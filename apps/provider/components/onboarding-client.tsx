@@ -392,7 +392,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
             type="checkbox"
             checked={bgConsent}
             onChange={(e) => setBgConsent(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-hairline text-ink focus:ring-ink"
+            className="mt-1 h-4 w-4 rounded border-hairline text-ink focus:ring-3 focus:ring-ink"
           />
           <div className="space-y-0.5">
             <span className="text-sm font-semibold text-ink block">Background Check Authorization</span>

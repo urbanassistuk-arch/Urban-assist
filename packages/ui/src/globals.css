@@ -1,6 +1,19 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+  v4 removed the default border color of gray-200, replacing it with `currentcolor`. This
+  restores the old default so the ~1100 bare `border` class uses across the three apps keep
+  their prior color without touching every call site — many of which pick the color via a
+  conditional template literal that a codemod cannot safely rewrite anyway. Pseudo-element list
+  matches what v4's own preflight resets.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 @layer base {
   :root {
@@ -53,29 +66,37 @@
   }
 }
 
-@layer utilities {
-  .card {
-    @apply rounded-[var(--card-radius)] border border-hairline bg-white p-4 sm:p-5;
-  }
-  .card-shadow {
-    box-shadow: 0 4px 14px rgba(31, 58, 77, 0.05);
-  }
-  .tap {
-    min-height: 48px;
-    min-width: 48px;
-  }
+@utility card {
+  /* Arbitrary-value form, not `border-hairline`: a named theme color sourced from the JS
+     preset via @config resolves fine for classes scanned out of .tsx files, but is NOT visible
+     to @apply inside a CSS-native @utility block — that failed at build time with "Cannot apply
+     unknown utility class `border-hairline`". The CSS custom property itself has no such
+     limitation, so reference it directly. */
+  @apply rounded-[var(--card-radius)] border border-[rgb(var(--hairline))] bg-white p-4 sm:p-5;
+}
+
+@utility card-shadow {
+  box-shadow: 0 4px 14px rgba(31, 58, 77, 0.05);
+}
+
+@utility tap {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+@utility above-tabbar {
   /* Sticky bottom bars: clear the tab bar (when shown) + the home indicator. */
-  .above-tabbar {
-    bottom: calc(var(--tabbar-clearance) + env(safe-area-inset-bottom));
-  }
-  .safe-pb {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  }
+  bottom: calc(var(--tabbar-clearance) + env(safe-area-inset-bottom));
+}
+
+@utility safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@utility scrollbar-none {
   /* Horizontal snap rows: content scrolls, the scrollbar stays hidden. */
-  .scrollbar-none {
-    scrollbar-width: none;
-  }
-  .scrollbar-none::-webkit-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
     display: none;
   }
 }

@@ -83,7 +83,7 @@ export function ProviderOperations({
                 type="checkbox"
                 checked={categoryIds.includes(category.id)}
                 onChange={() => toggleCategory(category.id)}
-                className="h-4 w-4 rounded border-hairline text-accent focus:ring-accent"
+                className="h-4 w-4 rounded border-hairline text-accent focus:ring-3 focus:ring-accent"
               />
               {category.name}
             </label>
