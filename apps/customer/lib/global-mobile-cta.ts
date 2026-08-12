@@ -1,25 +1,20 @@
 /**
  * Path helpers for the global mobile Book CTA.
  * Pure so route edge cases (e.g. /book vs /bookings) stay unit-tested.
+ *
+ * The bar is FUNNEL-ONLY by design. It used to render on every screen
+ * (account, bookings, messages, ...) as a permanent "Book now" strip — on a
+ * task surface that is an ad, not an action, it duplicated the same intent
+ * under a different label per route, and it covered the bottom of every list
+ * because no page reserved clearance for it. Discovery surfaces are the only
+ * places where "book" is genuinely the next step.
  */
 
-/** Routes that already own an immersive sticky CTA (wizard / rate / detail actions). */
-export function ownsOwnSticky(pathname: string | null): boolean {
+/** Discovery-funnel routes: the only places the global Book CTA renders. */
+export function showsGlobalCta(pathname: string | null): boolean {
   if (!pathname) return false;
-  // Public home already owns the primary discovery CTA and bottom navigation.
-  if (pathname === '/') return true;
-  if (pathname.startsWith('/login')) return true;
-  // Nothing to book from a placeholder page.
-  if (pathname.startsWith('/coming-soon')) return true;
-  // Book wizard only — must not match /bookings (prefix collision).
-  if (pathname === '/book' || pathname.startsWith('/book/')) return true;
-  // Cart owns Checkout — a second "Book now" CTA mid-purchase is noise.
-  if (pathname === '/cart') return true;
-  if (/^\/bookings\/[^/]+\/rate\/?$/.test(pathname)) return true;
-  // Booking detail: Rate / Confirm cash sticky
-  if (/^\/bookings\/[^/]+\/?$/.test(pathname)) return true;
-  // Provider profile may show cart sticky
-  if (pathname.startsWith('/providers')) return true;
+  if (pathname === '/services' || pathname.startsWith('/services/')) return true;
+  if (pathname === '/browse' || pathname.startsWith('/browse/')) return true;
   return false;
 }
 
@@ -89,46 +84,11 @@ export function resolveCta(pathname: string | null): {
     };
   }
 
-  if (path.startsWith('/bookings')) {
-    return {
-      label: 'Need help again?',
-      subtitle: 'Book another visit',
-      href: '/browse',
-      ctaLabel: 'Book a service',
-    };
-  }
-
-  if (path.startsWith('/saved') || path.startsWith('/referrals')) {
-    return {
-      label: 'Urban Assist',
-      subtitle: 'Trusted home help',
-      href: '/browse',
-      ctaLabel: 'Book now',
-    };
-  }
-
-  if (path.startsWith('/messages') || path.startsWith('/notifications') || path.startsWith('/help')) {
-    return {
-      label: 'Need a pro?',
-      subtitle: 'Browse services',
-      href: '/browse',
-      ctaLabel: 'Book now',
-    };
-  }
-
-  if (path.startsWith('/account')) {
-    return {
-      label: 'Home help',
-      subtitle: 'Book your next visit',
-      href: '/browse',
-      ctaLabel: 'Book now',
-    };
-  }
-
+  // /browse: send people who can't find a pro back to the structured catalog.
   return {
     label: 'Urban Assist',
     subtitle: 'Book trusted home help',
-    href: path.startsWith('/browse') ? '/services' : '/browse',
-    ctaLabel: 'Book now',
+    href: '/services',
+    ctaLabel: 'All services',
   };
 }

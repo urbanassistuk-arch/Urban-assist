@@ -1,34 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { hasBottomTabs, ownsOwnSticky, resolveCta } from './global-mobile-cta';
+import { hasBottomTabs, resolveCta, showsGlobalCta } from './global-mobile-cta';
 
-describe('ownsOwnSticky', () => {
-  it('hides on book wizard paths only', () => {
-    expect(ownsOwnSticky('/book')).toBe(true);
-    expect(ownsOwnSticky('/book/svc-1')).toBe(true);
-    // Cart owns Checkout; no second "Book now" mid-purchase.
-    expect(ownsOwnSticky('/cart')).toBe(true);
+describe('showsGlobalCta', () => {
+  it('shows only on the discovery funnel', () => {
+    expect(showsGlobalCta('/services')).toBe(true);
+    expect(showsGlobalCta('/services/cleaning')).toBe(true);
+    expect(showsGlobalCta('/services/cleaning/deep-clean')).toBe(true);
+    expect(showsGlobalCta('/services/cleaning/deep-clean/oven')).toBe(true);
+    expect(showsGlobalCta('/browse')).toBe(true);
   });
 
-  it('does not treat /bookings as the book wizard (prefix collision)', () => {
-    expect(ownsOwnSticky('/bookings')).toBe(false);
-    expect(ownsOwnSticky('/bookings/')).toBe(false);
+  it('never shows on task surfaces — there it is an ad over content', () => {
+    expect(showsGlobalCta('/account')).toBe(false);
+    expect(showsGlobalCta('/bookings')).toBe(false);
+    expect(showsGlobalCta('/bookings/abc')).toBe(false);
+    expect(showsGlobalCta('/messages')).toBe(false);
+    expect(showsGlobalCta('/notifications')).toBe(false);
+    expect(showsGlobalCta('/saved')).toBe(false);
+    expect(showsGlobalCta('/referrals')).toBe(false);
+    expect(showsGlobalCta('/help')).toBe(false);
   });
 
-  it('hides on booking detail and rate', () => {
-    expect(ownsOwnSticky('/bookings/abc')).toBe(true);
-    expect(ownsOwnSticky('/bookings/abc/')).toBe(true);
-    expect(ownsOwnSticky('/bookings/abc/rate')).toBe(true);
-  });
-
-  it('hides on login and provider profiles', () => {
-    expect(ownsOwnSticky('/login')).toBe(true);
-    expect(ownsOwnSticky('/providers/p1')).toBe(true);
-  });
-
-  it('lets home own discovery actions and shows on browse and account', () => {
-    expect(ownsOwnSticky('/')).toBe(true);
-    expect(ownsOwnSticky('/browse')).toBe(false);
-    expect(ownsOwnSticky('/account')).toBe(false);
+  it('never shows on flows that own their own sticky action', () => {
+    expect(showsGlobalCta('/')).toBe(false);
+    expect(showsGlobalCta('/cart')).toBe(false);
+    expect(showsGlobalCta('/book')).toBe(false);
+    expect(showsGlobalCta('/book/svc-1')).toBe(false);
+    expect(showsGlobalCta('/login')).toBe(false);
+    expect(showsGlobalCta('/providers/p1')).toBe(false);
+    expect(showsGlobalCta('/coming-soon')).toBe(false);
   });
 });
 
@@ -59,18 +59,25 @@ describe('hasBottomTabs', () => {
   });
 });
 
-describe('coming-soon', () => {
-  it('shows no global Book CTA', () => {
-    expect(ownsOwnSticky('/coming-soon')).toBe(true);
-  });
-});
-
 describe('resolveCta', () => {
-  it('uses bookings-list copy on /bookings', () => {
-    expect(resolveCta('/bookings')).toMatchObject({
-      label: 'Need help again?',
-      href: '/browse',
-      ctaLabel: 'Book a service',
+  it('deep service routes book the specific service', () => {
+    expect(resolveCta('/services/cleaning/home-cleaning/regular-house-cleaning')).toMatchObject({
+      ctaLabel: 'Book now',
+      href: '/browse?category=cleaning&q=regular%20house%20cleaning',
+    });
+  });
+
+  it('category routes browse the category', () => {
+    expect(resolveCta('/services/cleaning')).toMatchObject({
+      ctaLabel: 'Browse & book',
+      href: '/browse?category=cleaning',
+    });
+  });
+
+  it('browse routes point back at the structured catalog', () => {
+    expect(resolveCta('/browse')).toMatchObject({
+      ctaLabel: 'All services',
+      href: '/services',
     });
   });
 });

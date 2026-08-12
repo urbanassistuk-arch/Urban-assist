@@ -9,10 +9,13 @@ export function RatingStars({
   value,
   size = 14,
   className,
+  showValue = true,
 }: {
   value: number;
   size?: number;
   className?: string;
+  /** Set false when the surrounding layout already prints the numeral. */
+  showValue?: boolean;
 }) {
   return (
     <span className={cn('inline-flex items-center gap-0.5', className)} aria-label={`Rated ${value.toFixed(1)} of 5`}>
@@ -24,7 +27,7 @@ export function RatingStars({
           className={n <= Math.round(value) ? 'fill-accent stroke-accent' : 'stroke-hairline fill-transparent'}
         />
       ))}
-      <span className="ml-1 font-mono-utility text-muted">{value.toFixed(1)}</span>
+      {showValue && <span className="ml-1 font-mono-utility text-muted">{value.toFixed(1)}</span>}
     </span>
   );
 }

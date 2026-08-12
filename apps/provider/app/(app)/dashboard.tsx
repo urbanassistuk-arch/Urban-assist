@@ -135,7 +135,8 @@ export function Dashboard({
           <div className="font-mono-utility text-xs text-muted">Rating</div>
           <div className="mt-1 flex items-center gap-1.5">
             <span className="font-display text-lg font-bold">{Number(profile.rating_avg ?? 0).toFixed(1)}</span>
-            <RatingStars value={Number(profile.rating_avg ?? 0)} />
+            {/* showValue off: the bold numeral on the left already prints it. */}
+            <RatingStars value={Number(profile.rating_avg ?? 0)} showValue={false} />
           </div>
           <div className="text-[11px] text-muted mt-1">{profile.rating_count ?? 0} reviews</div>
         </Card>

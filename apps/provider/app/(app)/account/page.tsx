@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   User,
   Briefcase,
+  FileText,
   Inbox,
   GraduationCap,
   Settings as SettingsIcon,
@@ -257,14 +258,15 @@ export default function AccountPage() {
         <h1 className="font-display text-2xl font-bold text-ink">Account</h1>
       </header>
 
-      {/* The bottom nav is full at six tabs, so this is the entry point for the
-          screens that do not have one. */}
+      {/* Entry point for every screen without its own tab — the bottom nav caps
+          at five, so Documents and friends route through here. */}
       <nav className="grid grid-cols-2 gap-2">
         {[
           { href: '/profile', label: 'Public profile', icon: <User className="h-4 w-4" /> },
           { href: '/performance', label: 'Performance', icon: <Star className="h-4 w-4" /> },
           { href: '/jobs', label: 'All jobs', icon: <Briefcase className="h-4 w-4" /> },
           { href: '/offers', label: 'Job offers', icon: <Inbox className="h-4 w-4" /> },
+          { href: '/documents', label: 'Documents', icon: <FileText className="h-4 w-4" /> },
           { href: '/training', label: 'Training', icon: <GraduationCap className="h-4 w-4" /> },
           { href: '/settings', label: 'Settings', icon: <SettingsIcon className="h-4 w-4" /> },
           { href: '/help', label: 'Help & support', icon: <LifeBuoy className="h-4 w-4" /> },
