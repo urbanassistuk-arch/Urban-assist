@@ -100,7 +100,7 @@ export default async function CategoryPage({ params }: { params: { category: str
                       <SubcategoryIcon
                         subSlug={sub.slug}
                         fallbackIcon={sub.icon}
-                        imgClassName="h-6 w-6 object-contain"
+                        imgClassName="h-full w-full rounded-[inherit] object-cover"
                         iconClassName="h-5 w-5 transition-colors group-hover:text-accent"
                         iconStyle={{ color: taxonomyCategory?.color ?? '#1F3A4D' }}
                       />
