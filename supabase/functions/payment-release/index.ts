@@ -6,7 +6,7 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 // @ts-expect-error Deno remote import
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 // @ts-expect-error Deno remote import
-import Stripe from 'https://esm.sh/stripe@16.12.0?target=denonext';
+import Stripe from 'https://esm.sh/stripe@22.4.0?target=denonext';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -16,8 +16,11 @@ const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
 });
+// Kept in step with packages/integrations/src/stripe/client.ts by hand — this function
+// imports its own Stripe from esm.sh rather than the npm package, so Dependabot cannot bump it
+// and a version drift between the two transfers.create() callers is silent until it isn't.
 const stripe = new Stripe(STRIPE_SECRET_KEY || 'sk_test_placeholder', {
-  apiVersion: '2024-06-20',
+  apiVersion: '2026-07-29.dahlia',
 });
 
 interface PayoutClaim {
