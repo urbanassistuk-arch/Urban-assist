@@ -474,11 +474,15 @@ export function AccountClient({
 
       {/* Sticky Bottom CTA for Mobile */}
       {!addingAddress && (
-        <div className="lg:hidden fixed above-tabbar left-0 right-0 p-4 bg-white border-t border-hairline z-sticky">
-           <Button className="w-full shadow-lg" onClick={() => setAddingAddress(true)}>
-             + ADD NEW ADDRESS
-           </Button>
-        </div>
+        <>
+          {/* In-flow clearance so the fixed bar never covers the last address row. */}
+          <div aria-hidden className="h-24 lg:hidden" />
+          <div className="lg:hidden fixed above-tabbar left-0 right-0 p-4 bg-white border-t border-hairline z-sticky">
+            <Button className="w-full shadow-lg" onClick={() => setAddingAddress(true)}>
+              + ADD NEW ADDRESS
+            </Button>
+          </div>
+        </>
       )}
     </div>
   );

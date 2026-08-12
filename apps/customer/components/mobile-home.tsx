@@ -209,14 +209,11 @@ function MostBooked({ items }: { items: HomepageService[] }) {
             className="tap w-[220px] shrink-0 snap-start transition active:scale-[0.98]"
           >
             <Reveal index={i}>
-              <div className="grid aspect-[4/3] place-items-center rounded-2xl border border-hairline bg-bg p-6">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/images/services/${item.categorySlug}.webp`}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-contain"
-                />
+              {/* Card art (scene photography), not the small badge icon stretched to
+                  4:3 — ServiceImage falls back to icon-on-tile when a category has
+                  no -card art yet. */}
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-bg">
+                <ServiceImage slug={item.categorySlug} caption="" variant="card" />
               </div>
               <p className="mt-2 line-clamp-2 text-[14px] font-bold leading-5 text-charcoal">
                 {item.title}

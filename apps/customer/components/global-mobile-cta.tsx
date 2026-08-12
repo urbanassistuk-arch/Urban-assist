@@ -2,31 +2,38 @@
 
 import { usePathname } from 'next/navigation';
 import { StickyBookBar } from './sticky-book-bar';
-import { hasBottomTabs, ownsOwnSticky, resolveCta } from '../lib/global-mobile-cta';
+import { hasBottomTabs, resolveCta, showsGlobalCta } from '../lib/global-mobile-cta';
 
 /**
- * Global mobile sticky Book CTA — shown on every customer screen except
- * immersive flows that already provide their own sticky action bar.
+ * Global mobile sticky Book CTA — discovery funnel only (/services*, /browse).
+ * Task surfaces (bookings, account, messages, ...) never show it: there it is
+ * an ad over the user's content, not the next step.
  * Sits above the bottom tab bar when tabs are present.
  */
 export function GlobalMobileCta() {
   const pathname = usePathname();
 
-  if (ownsOwnSticky(pathname)) return null;
+  if (!showsGlobalCta(pathname)) return null;
 
   const tabs = hasBottomTabs(pathname);
   const cta = resolveCta(pathname);
 
   return (
-    <StickyBookBar
-      label={cta.label}
-      subtitle={cta.subtitle}
-      href={cta.href}
-      ctaLabel={cta.ctaLabel}
-      zClassName="z-sticky"
-      // --tabbar-clearance is the single source for tab-bar height (ui/globals.css)
-      bottomClassName={tabs ? 'above-tabbar' : 'bottom-0'}
-      safeArea={!tabs}
-    />
+    <>
+      {/* In-flow clearance: this component mounts after the page content, so a
+          spacer here extends the scroll height by the bar's footprint — without
+          it the fixed bar permanently covers the last rows of every funnel page. */}
+      <div aria-hidden className="h-20 lg:hidden" />
+      <StickyBookBar
+        label={cta.label}
+        subtitle={cta.subtitle}
+        href={cta.href}
+        ctaLabel={cta.ctaLabel}
+        zClassName="z-sticky"
+        // --tabbar-clearance is the single source for tab-bar height (ui/globals.css)
+        bottomClassName={tabs ? 'above-tabbar' : 'bottom-0'}
+        safeArea={!tabs}
+      />
+    </>
   );
 }

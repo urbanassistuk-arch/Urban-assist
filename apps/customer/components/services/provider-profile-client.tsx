@@ -286,15 +286,19 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
       </div>
 
       {cart && (
-        <StickyActionBar bottomClassName="above-tabbar">
-          <StickyActionMeta label="1 item" value={pence(cart.pricePence)} />
-          <Link
-            href="/cart"
-            className="min-h-12 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-white transition hover:bg-accent-hover"
-          >
-            View cart
-          </Link>
-        </StickyActionBar>
+        <>
+          {/* In-flow clearance so the cart bar never covers the reviews card. */}
+          <div aria-hidden className="h-20 lg:hidden" />
+          <StickyActionBar bottomClassName="above-tabbar">
+            <StickyActionMeta label="1 item" value={pence(cart.pricePence)} />
+            <Link
+              href="/cart"
+              className="min-h-12 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-white transition hover:bg-accent-hover"
+            >
+              View cart
+            </Link>
+          </StickyActionBar>
+        </>
       )}
     </div>
   );

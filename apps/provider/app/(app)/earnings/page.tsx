@@ -239,7 +239,7 @@ export default function EarningsPage() {
                 </p>
               ) : (
                 <p className="text-xs text-muted mt-1 max-w-[260px]">
-                  Card jobs only — cash jobs are paid to you on site and never enter the balance.
+                  Card jobs only. Cash jobs are paid to you on site and never enter the balance.
                 </p>
               )}
             </div>
@@ -374,6 +374,10 @@ export default function EarningsPage() {
         </div>
 
       </div>
+
+      {/* In-flow clearance so the fixed bar below never covers the last section
+          (it was permanently sitting on top of Recent payouts). */}
+      <div aria-hidden className="h-24 lg:hidden" />
 
       {/* Sticky Bottom CTA for Mobile */}
       <div className="lg:hidden fixed above-tabbar left-0 right-0 p-4 bg-white border-t border-hairline z-sticky">
