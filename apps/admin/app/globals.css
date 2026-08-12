@@ -1,2 +1,9 @@
 /* Urban Assist Admin — uses the same design tokens as customer/provider */
+@import 'tailwindcss';
+
+/* v4 backward-compat mode: keeps the shared JS preset (tailwind-preset.js — colors,
+   animations, screens, radii, shadows) unchanged rather than porting it to a CSS @theme
+   block. presets/extend/content all resolve the same way they did under v3. */
+@config '../tailwind.config.js';
+
 @import '@urban-assist/ui/globals.css';

@@ -169,7 +169,7 @@ export function BrowseClient({
                     type="checkbox"
                     checked={selectedCats.includes(cat.id)}
                     onChange={() => toggleCategory(cat.id)}
-                    className="rounded border-hairline text-accent focus:ring-accent"
+                    className="rounded border-hairline text-accent focus:ring-3 focus:ring-accent"
                   />
                   <span>{cat.name}</span>
                 </label>
@@ -213,7 +213,7 @@ export function BrowseClient({
                     name="rating-filter"
                     checked={minRating === opt.val}
                     onChange={() => setMinRating(opt.val)}
-                    className="text-accent focus:ring-accent"
+                    className="text-accent focus:ring-3 focus:ring-accent"
                   />
                   <span>{opt.label}</span>
                 </label>

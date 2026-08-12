@@ -312,7 +312,7 @@ function RolePicker({ roles, onToggle, disabledRole }: {
             checked={roles.includes(role.code)}
             disabled={disabledRole === role.code || (roles.length === 1 && roles[0] === role.code)}
             onChange={() => onToggle(role.code)}
-            className="mt-1 h-4 w-4 rounded border-hairline text-accent focus:ring-accent"
+            className="mt-1 h-4 w-4 rounded border-hairline text-accent focus:ring-3 focus:ring-accent"
           />
         </label>
       ))}

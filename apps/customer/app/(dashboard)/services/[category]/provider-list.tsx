@@ -145,7 +145,7 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
                     type="checkbox"
                     checked={selectedTypes.includes(type)}
                     onChange={() => handleTypeToggle(type)}
-                    className="rounded border-hairline text-accent focus:ring-accent"
+                    className="rounded border-hairline text-accent focus:ring-3 focus:ring-accent"
                   />
                   <span>{type}</span>
                 </label>
@@ -183,7 +183,7 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
                     name="minRating"
                     checked={minRating === rating}
                     onChange={() => handleRatingChange(rating)}
-                    className="text-accent focus:ring-accent border-hairline"
+                    className="text-accent focus:ring-3 focus:ring-accent border-hairline"
                   />
                   <span>{rating === 0 ? 'Any Rating' : `${rating}+ Stars`}</span>
                 </label>
