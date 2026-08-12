@@ -49,7 +49,7 @@ Severity: **P0** = trust/conversion breaker or broken UX, **P1** = quality gap v
 | 12 | `/saved` | customer | Rows link to `/profile/:id` — route does not exist; every saved provider 404s | `saved/page.tsx:97` | P0 |
 | 13 | Slot booking | both | No `Europe/London` pinning — slots built from device-local time; non-UK device books wrong absolute time | `lib/booking-slots.ts`, `packages/utils/src/format.ts` | P0 |
 | 14 | Navigation | provider | 14 of 20 in-app routes highlight no tab; `/account` is a de-facto overflow menu | `app/(app)/layout.tsx:8-15`, `app-shell.tsx:146` | P1 |
-| 15 | Cancellation policy | customer | FAQ says free up to 2h; cancel modal says 24h + £10 fee | `[subcategory]/page.tsx:75` vs `booking-detail.tsx:599-601` | P1 |
+| 15 | Cancellation policy | customer | FAQ says free up to 2h; cancel modal says 24h + £10 fee | `[subcategory]/page.tsx:75` vs `booking-detail.tsx:599-601` | P1 |ˀ
 | 16 | Typography / contrast | both | ~94 uses of 9–11px text (violates own 11px floor); accent/success as small text fail AA; chat timestamps 2.8:1 | e.g. `messages-client.tsx:347`, `earnings/page.tsx:274` | P1 |
 | 17 | Shared primitives | all | No Toast/Dialog/BottomSheet/Spinner/Tabs/Switch → hand-rolled modals (2 scrim styles), native `alert()`/`confirm()` | `packages/ui/src/index.ts`; `services-editor.tsx:198,210` | P1 |
 | 18 | Status vocabulary | all 3 apps | Booking-status label/tone maps diverge 3 ways (`assigned` = "Scheduled"/accent vs "Upcoming"/muted) | `apps/customer/lib/booking-status.ts`, `jobs-list.tsx:17-34`, `admin/components/bento.tsx:275` | P1 |

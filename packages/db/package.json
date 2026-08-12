@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
-    "@supabase/supabase-js": "^2.112.0"
+    "@supabase/supabase-js": "^2.112.2"
   },
   "peerDependencies": {
     "next": "^14.2.4",
