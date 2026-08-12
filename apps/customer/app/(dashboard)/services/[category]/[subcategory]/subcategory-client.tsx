@@ -152,7 +152,7 @@ export function SubcategoryClient({
               <SubcategoryIcon
                 subSlug={subcategory.slug}
                 fallbackIcon={subcategory.icon ?? category.icon}
-                imgClassName="h-5 w-5 object-contain"
+                imgClassName="h-full w-full rounded-[inherit] object-cover"
                 iconClassName="h-4 w-4"
                 iconStyle={{ color: catColor }}
               />
@@ -242,7 +242,7 @@ export function SubcategoryClient({
                   <SubcategoryIcon
                     subSlug={subcategory.slug}
                     fallbackIcon={subcategory.icon ?? category.icon}
-                    imgClassName="h-9 w-9 object-contain"
+                    imgClassName="h-full w-full rounded-[inherit] object-cover"
                     iconClassName="h-8 w-8"
                     iconStyle={{ color: catColor }}
                   />
@@ -734,7 +734,7 @@ export function SubcategoryClient({
                         <SubcategoryIcon
                           subSlug={sibling.slug}
                           fallbackIcon={sibling.icon ?? category.icon}
-                          imgClassName="h-6 w-6 object-contain"
+                          imgClassName="h-full w-full rounded-[inherit] object-cover"
                           iconClassName="h-5 w-5"
                           iconStyle={{ color: catColor }}
                         />

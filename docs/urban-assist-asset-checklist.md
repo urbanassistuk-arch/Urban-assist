@@ -48,7 +48,7 @@
 |---:|---|---:|---|---|
 | 1 | `images/services/subs/home-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
 | 2 | `images/services/subs/kitchen-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
-| 3 | `images/services/subs/bathroom-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
+| 3 | `images/services/subs/bathroom-cleaning.webp` | 512 × 512 | WebP | ⬜ Not started |
 | 4 | `images/services/subs/carpet-upholstery.webp` | 512 × 512 | WebP | ✅ Already done |
 | 5 | `images/services/subs/window-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
 | 6 | `images/services/subs/plumbing-repairs.webp` | 512 × 512 | WebP | ✅ Already done |
@@ -63,8 +63,8 @@
 | 15 | `images/services/subs/interior-painting.webp` | 512 × 512 | WebP | ✅ Already done |
 | 16 | `images/services/subs/exterior-painting.webp` | 512 × 512 | WebP | ✅ Already done |
 | 17 | `images/services/subs/carpentry-furniture.webp` | 512 × 512 | WebP | ✅ Already done |
-| 18 | `images/services/subs/carpentry-doors.webp` | 512 × 512 | WebP | ✅ Already done |
-| 19 | `images/services/subs/carpentry-flooring.webp` | 512 × 512 | WebP | ✅ Already done |
+| 18 | `images/services/subs/carpentry-doors.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 19 | `images/services/subs/carpentry-flooring.webp` | 512 × 512 | WebP | ⬜ Not started |
 | 20 | `images/services/subs/garden-maintenance.webp` | 512 × 512 | WebP | ✅ Already done |
 | 21 | `images/services/subs/landscaping.webp` | 512 × 512 | WebP | ✅ Already done |
 | 22 | `images/services/subs/trees.webp` | 512 × 512 | WebP | ✅ Already done |
@@ -75,20 +75,20 @@
 | 27 | `images/services/subs/bed-bugs.webp` | 512 × 512 | WebP | ✅ Already done |
 | 28 | `images/services/subs/fleas.webp` | 512 × 512 | WebP | ✅ Already done |
 | 29 | `images/services/subs/birds.webp` | 512 × 512 | WebP | ✅ Already done |
-| 30 | `images/services/subs/appliance-repair.webp` | 512 × 512 | WebP | ✅ Already done |
-| 31 | `images/services/subs/appliance-installation.webp` | 512 × 512 | WebP | ✅ Already done |
+| 30 | `images/services/subs/appliance-repair.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 31 | `images/services/subs/appliance-installation.webp` | 512 × 512 | WebP | ⬜ Not started |
 | 32 | `images/services/subs/boiler.webp` | 512 × 512 | WebP | ✅ Already done |
 | 33 | `images/services/subs/heating-services.webp` | 512 × 512 | WebP | ✅ Already done |
 | 34 | `images/services/subs/gas-services.webp` | 512 × 512 | WebP | ✅ Already done |
 | 35 | `images/services/subs/ac-installation.webp` | 512 × 512 | WebP | ✅ Already done |
 | 36 | `images/services/subs/ac-repair.webp` | 512 × 512 | WebP | ✅ Already done |
-| 37 | `images/services/subs/ac-servicing.webp` | 512 × 512 | WebP | ✅ Already done |
+| 37 | `images/services/subs/ac-servicing.webp` | 512 × 512 | WebP | ⬜ Not started |
 | 38 | `images/services/subs/ac-gas-recharge.webp` | 512 × 512 | WebP | ✅ Already done |
 | 39 | `images/services/subs/roof-repair.webp` | 512 × 512 | WebP | ✅ Already done |
 | 40 | `images/services/subs/roof-replacement.webp` | 512 × 512 | WebP | ✅ Already done |
 | 41 | `images/services/subs/chimney-gutter.webp` | 512 × 512 | WebP | ✅ Already done |
 | 42 | `images/services/subs/lockout-service.webp` | 512 × 512 | WebP | ✅ Already done |
-| 43 | `images/services/subs/lock-replacement.webp` | 512 × 512 | WebP | ✅ Already done |
+| 43 | `images/services/subs/lock-replacement.webp` | 512 × 512 | WebP | ⬜ Not started |
 | 44 | `images/services/subs/door-repair-locksmith.webp` | 512 × 512 | WebP | ✅ Already done |
 | 45 | `images/services/subs/security-upgrade.webp` | 512 × 512 | WebP | ✅ Already done |
 | 46 | `images/services/subs/house-move.webp` | 512 × 512 | WebP | ✅ Already done |
@@ -101,20 +101,20 @@
 
 | # | Filename | Dimensions | Format | Status |
 |---:|---|---:|---|---|
-| 1 | `images/services/cleaning-card.webp` | 800 × 600 | WebP | 🟡 Generated — verify/export |
-| 2 | `images/services/plumbing-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 3 | `images/services/electrical-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 4 | `images/services/gardening-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 5 | `images/services/appliance-repair-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 6 | `images/services/handyman-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 7 | `images/services/carpentry-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 8 | `images/services/painting-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 9 | `images/services/locksmith-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 10 | `images/services/pest-control-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 11 | `images/services/heating-gas-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 12 | `images/services/air-conditioning-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 13 | `images/services/roofing-card.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 14 | `images/services/moving-services-card.webp` | 800 × 600 | WebP | ⬜ Not started |
+| 1 | `images/services/cleaning-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 2 | `images/services/plumbing-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 3 | `images/services/electrical-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 4 | `images/services/gardening-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 5 | `images/services/appliance-repair-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 6 | `images/services/handyman-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 7 | `images/services/carpentry-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 8 | `images/services/painting-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 9 | `images/services/locksmith-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 10 | `images/services/pest-control-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 11 | `images/services/heating-gas-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 12 | `images/services/air-conditioning-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 13 | `images/services/roofing-card.webp` | 800 × 600 | WebP | ✅ Already done |
+| 14 | `images/services/moving-services-card.webp` | 800 × 600 | WebP | ✅ Already done |
 
 ## Banner art
 

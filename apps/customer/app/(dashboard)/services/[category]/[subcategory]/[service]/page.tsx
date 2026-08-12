@@ -106,7 +106,7 @@ export default async function ServiceDetailPage({
                   <SubcategoryIcon
                     subSlug={subcategory.slug}
                     fallbackIcon={service.icon ?? subcategory.icon}
-                    imgClassName="h-7 w-7 object-contain"
+                    imgClassName="h-full w-full rounded-[inherit] object-cover"
                     iconClassName="h-6 w-6"
                     iconStyle={{ color: catColor }}
                   />

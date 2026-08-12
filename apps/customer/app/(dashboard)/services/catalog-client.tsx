@@ -185,7 +185,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
                             <span className="relative grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-bg transition-colors group-hover:bg-accent/10">
                               <SubcategoryIcon
                                 subSlug={sub.slug}
-                                imgClassName="absolute inset-0 h-full w-full object-contain p-1.5"
+                                imgClassName="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
                                 fallbackNode={<ServiceImage slug={cat.slug} caption="" />}
                               />
                             </span>

@@ -25,7 +25,7 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
         <SubcategoryIcon
           subSlug={subcategorySlug}
           fallbackIcon={service.icon ?? icon ?? 'sparkles'}
-          imgClassName="h-16 w-16 object-contain transition-transform group-hover:scale-105"
+          imgClassName="h-full w-full rounded-[inherit] object-cover transition-transform group-hover:scale-105"
           iconClassName="h-16 w-16 text-accent transition-transform group-hover:scale-105"
         />
       </div>
