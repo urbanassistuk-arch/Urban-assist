@@ -33,7 +33,8 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
           if (e.key === 'Enter' && q.trim()) router.push(`/browse?q=${encodeURIComponent(q.trim())}`);
         }}
         placeholder="Search services, providers..."
-        className={`w-full rounded-xl border border-hairline bg-white py-3 pl-11 pr-4 text-[13px] text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
+        // 16px below lg: any smaller and iOS Safari auto-zooms the page on focus
+        className={`w-full rounded-xl border border-hairline bg-white py-3 pl-11 pr-4 text-[16px] lg:text-[13px] text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
         style={{ minHeight: 44 }}
       />
       {q.trim().length >= 2 && results.length === 0 && (
