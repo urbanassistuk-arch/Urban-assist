@@ -278,7 +278,8 @@ function PromoBanner({ promoCode }: { promoCode: HomepageData['promoCode'] }) {
   if (!promoCode) return null;
 
   return (
-    <section className="bg-bg px-4 pb-6 lg:hidden" aria-label="First booking offer">
+    // py not pb: this section follows the white MostBooked band, so it owns its top gap
+    <section className="bg-bg px-4 py-6 lg:hidden" aria-label="First booking offer">
       <Reveal>
         <Link
           href="/services"
