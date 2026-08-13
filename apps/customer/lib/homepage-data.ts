@@ -40,11 +40,20 @@ export interface HomepageService {
   reviewCount?: number;
 }
 
+export interface HomepagePro {
+  id: string;
+  name: string;
+  avatarUrl?: string;
+  ratingAvg: number;
+  ratingCount: number;
+}
+
 export interface HomepageData {
   categories: HomepageCategory[];
   reviews: HomepageReview[];
   trending: HomepageService[];
   mostBooked: HomepageService[];
+  topPros: HomepagePro[];
   promoCode: { code: string; discountType: string; discountValue: number } | null;
 }
 
@@ -186,6 +195,37 @@ async function fetchMostBooked(): Promise<HomepageService[]> {
   return FALLBACK_MOST_BOOKED;
 }
 
+async function fetchTopPros(): Promise<HomepagePro[]> {
+  // Real providers only — no fallback list. The section renders nothing until
+  // approved pros with reviews exist; a fabricated pro on a trust surface is
+  // worse than an absent section.
+  try {
+    const db = getSupabaseServer();
+    const { data } = await db
+      .from('profiles')
+      .select('id, full_name, avatar_url, rating_avg, rating_count')
+      .eq('role', 'provider')
+      .eq('kyc_status', 'approved')
+      .gt('rating_count', 0)
+      .order('rating_avg', { ascending: false })
+      .order('rating_count', { ascending: false })
+      .limit(6);
+
+    if (data && data.length > 0) {
+      return data.map((p) => ({
+        id: p.id,
+        name: p.full_name ?? 'Urban Assist pro',
+        avatarUrl: p.avatar_url ?? undefined,
+        ratingAvg: Number(p.rating_avg) || 0,
+        ratingCount: p.rating_count ?? 0,
+      }));
+    }
+  } catch {
+    // section hides itself
+  }
+  return [];
+}
+
 async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
   try {
     const db = getSupabaseServer();
@@ -212,13 +252,14 @@ async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
 /* ── Public API ─────────────────────────────────────────── */
 
 export async function getHomepageData(): Promise<HomepageData> {
-  const [categories, reviews, trending, mostBooked, promoCode] = await Promise.all([
+  const [categories, reviews, trending, mostBooked, topPros, promoCode] = await Promise.all([
     fetchCategories(),
     fetchReviews(),
     fetchTrending(),
     fetchMostBooked(),
+    fetchTopPros(),
     fetchPromoCode(),
   ]);
 
-  return { categories, reviews, trending, mostBooked, promoCode };
+  return { categories, reviews, trending, mostBooked, topPros, promoCode };
 }
