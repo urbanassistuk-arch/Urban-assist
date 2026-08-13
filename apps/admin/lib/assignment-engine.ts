@@ -13,6 +13,30 @@ export interface AssignmentCandidate {
   is_preferred?: boolean;
   /** False when gating training for the booking category is incomplete. */
   training_eligible?: boolean;
+  /** Non-cancelled jobs already on this booking's day (the booking itself excluded). */
+  jobs_today?: number;
+  /** When the provider's last job that day ends; null when the day is free. */
+  last_job_ends_at?: string | null;
+}
+
+/**
+ * Ranks candidates for the admin panel. Higher is better; training-ineligible
+ * providers sink to the bottom regardless of other signals.
+ *
+ * ponytail: hand-tuned linear weights. When ML scoring lands, implement it as an
+ * AssignmentStrategy (the 'ml_recommendation' stub below) that returns candidates
+ * already ordered — this function then only serves the manual strategy.
+ */
+export function computeProviderScore(c: AssignmentCandidate): number {
+  if (c.training_eligible === false) return Number.NEGATIVE_INFINITY;
+  let score = 0;
+  if (c.is_preferred) score += 100; // customer preference dominates
+  if (c.is_available) score += 50;
+  score += Number(c.rating ?? 0) * 10;
+  score += Math.min(c.completed_jobs ?? 0, 50); // experience, capped so veterans don't monopolise
+  score -= Number(c.cancellation_rate ?? 0);
+  score -= (c.jobs_today ?? 0) * 5; // spread the day's load
+  return score;
 }
 
 export interface AssignmentCommand {

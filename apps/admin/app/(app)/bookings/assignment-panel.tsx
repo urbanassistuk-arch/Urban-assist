@@ -2,20 +2,10 @@
 
 import * as React from 'react';
 import { Button } from '@urban-assist/ui';
-
-type Provider = {
-  provider_id: string;
-  full_name: string | null;
-  email: string | null;
-  rating: number;
-  completed_jobs: number;
-  cancellation_rate: number;
-  last_seen_at: string | null;
-  earnings_pence: number;
-  is_available: boolean;
-  is_preferred?: boolean;
-  training_eligible?: boolean;
-};
+import {
+  computeProviderScore,
+  type AssignmentCandidate as Provider,
+} from '../../../lib/assignment-engine';
 
 export function AssignmentPanel({ bookingId }: { bookingId: string }) {
   const [providers, setProviders] = React.useState<Provider[]>([]);
@@ -30,11 +20,7 @@ export function AssignmentPanel({ bookingId }: { bookingId: string }) {
     const response = await fetch(`/api/bookings/${bookingId}/assignment-options`);
     const body = await response.json();
     const list = (body.providers ?? []) as Provider[];
-    list.sort(
-      (a, b) =>
-        Number(b.training_eligible !== false) - Number(a.training_eligible !== false) ||
-        Number(b.is_preferred) - Number(a.is_preferred),
-    );
+    list.sort((a, b) => computeProviderScore(b) - computeProviderScore(a));
     setProviders(list);
     if (!response.ok) setMessage(body.error ?? 'Unable to load providers');
     setLoading(false);
@@ -111,6 +97,7 @@ export function AssignmentPanel({ bookingId }: { bookingId: string }) {
                   ? 'Available'
                   : 'Unavailable'}{' '}
               · {Number(provider.rating ?? 0).toFixed(1)} rating · {provider.completed_jobs} jobs
+              {(provider.jobs_today ?? 0) > 0 ? ` · ${provider.jobs_today} that day` : ''}
             </span>
           </Button>
         ))}

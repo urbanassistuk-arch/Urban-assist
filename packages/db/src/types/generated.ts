@@ -2607,6 +2607,8 @@ export type Database = {
           full_name: string
           is_available: boolean
           is_preferred: boolean
+          jobs_today: number
+          last_job_ends_at: string | null
           last_seen_at: string
           provider_id: string
           rating: number
