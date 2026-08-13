@@ -11,10 +11,15 @@ import {
   CalendarCheck2,
   ChevronDown,
   Grid3X3,
+  Hammer,
+  LifeBuoy,
+  Lock,
   MapPin,
   Quote,
   ShieldCheck,
+  Sparkles,
   Star,
+  Wrench,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -23,11 +28,13 @@ import { pence } from '@urban-assist/lib';
 import type {
   HomepageCategory,
   HomepageData,
+  HomepagePro,
   HomepageReview,
   HomepageService,
 } from '../lib/homepage-data';
 import { PostcodeGate } from './postcode-gate';
 import { ReviewAvatar } from './review-avatar';
+import { ServiceSearch } from './services/service-search';
 
 interface MobileHomeProps {
   data: HomepageData;
@@ -75,8 +82,122 @@ function MobileIntro() {
           <p className="mt-2 text-[12px] leading-5 text-footer-muted">
             Enter your postcode to see services and availability nearby.
           </p>
+          <div className="mt-4">
+            <ServiceSearch />
+          </div>
+          <Link
+            href="/services"
+            className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-white transition-colors hover:bg-accent-hover active:scale-[0.99]"
+          >
+            Browse services near you <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </Reveal>
+    </section>
+  );
+}
+
+/** Deep links into the busiest real catalog paths — one tap from the fold to a
+    bookable page. Copy makes no response-time promises: V1 assignment is manual. */
+function QuickActions() {
+  const actions = [
+    {
+      label: 'Fix a leaking tap',
+      meta: 'Plumbing repairs',
+      href: '/services/plumbing/plumbing-repairs/tap-repair',
+      icon: Wrench,
+    },
+    {
+      label: 'End-of-tenancy clean',
+      meta: 'Deposit-ready clean',
+      href: '/services/cleaning/home-cleaning/end-of-tenancy-cleaning',
+      icon: Sparkles,
+    },
+    {
+      label: 'Flat-pack assembly',
+      meta: 'Handyman visit',
+      href: '/services/handyman/furniture-assembly',
+      icon: Hammer,
+    },
+  ];
+
+  return (
+    <section className="bg-bg px-4 pb-6 lg:hidden" aria-labelledby="quick-actions-title">
+      <h2
+        id="quick-actions-title"
+        className="mb-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
+      >
+        Need something sorted fast?
+      </h2>
+      <div className="space-y-2.5">
+        {actions.map(({ label, meta, href, icon: Icon }, i) => (
+          <Reveal key={href} index={i}>
+            <Link
+              href={href}
+              className="tap flex items-center gap-3.5 rounded-2xl border border-hairline bg-white px-4 py-3.5 transition active:scale-[0.99]"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-bg text-ink">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-bold leading-5 text-charcoal">{label}</span>
+                <span className="block text-[12px] leading-4 text-muted">{meta}</span>
+              </span>
+              <span className="shrink-0 rounded-md bg-success-deep/10 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.04em] text-success-deep">
+                Popular
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Rated, approved pros from the live DB. Renders nothing until real pros with
+    reviews exist — a fabricated pro on a trust surface is worse than no section. */
+function TopPros({ pros }: { pros: HomepagePro[] }) {
+  if (pros.length === 0) return null;
+
+  const displayName = (name: string) => {
+    const [first, ...rest] = name.trim().split(/\s+/);
+    const last = rest.at(-1);
+    return last ? `${first} ${last[0]}.` : first;
+  };
+
+  return (
+    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="top-pros-title">
+      <div id="top-pros-title" className="contents">
+        <SectionHeading title="Top-rated pros near you" />
+      </div>
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+        {pros.map((pro, i) => (
+          <Link
+            key={pro.id}
+            href={`/providers/${pro.id}`}
+            className="tap w-[160px] shrink-0 snap-start transition active:scale-[0.98]"
+          >
+            <Reveal index={i}>
+              <div className="flex flex-col items-center rounded-2xl border border-hairline bg-white px-4 py-5 text-center">
+                <ReviewAvatar name={pro.name} src={pro.avatarUrl} className="h-14 w-14 text-[16px]" />
+                <p className="mt-3 line-clamp-1 text-[14px] font-bold text-charcoal">
+                  {displayName(pro.name)}
+                </p>
+                <p className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-muted">
+                  <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
+                  {pro.ratingAvg.toFixed(1)}
+                  <span>({pro.ratingCount})</span>
+                </p>
+                <p className="mt-1.5 flex items-center gap-1 text-[11px] font-bold text-success-deep">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Vetted
+                </p>
+              </div>
+            </Reveal>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }
@@ -284,6 +405,18 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
           <h2 id="customer-proof-title" className="text-[18px] font-extrabold">Trusted in real homes</h2>
           <Quote className="h-6 w-6 text-amber" aria-hidden="true" />
         </div>
+        <ul className="mt-4 space-y-2 border-b border-white/15 pb-4">
+          {[
+            { label: 'Vetted professionals', icon: ShieldCheck },
+            { label: 'Secure payments', icon: Lock },
+            { label: 'Support 7 days a week', icon: LifeBuoy },
+          ].map(({ label, icon: Icon }) => (
+            <li key={label} className="flex items-center gap-2.5 text-[13px] font-semibold text-white">
+              <Icon className="h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ul>
         <div className="mt-4 flex items-center gap-1 text-amber" role="img" aria-label={`${review.rating} out of 5 stars`}>
           {Array.from({ length: 5 }, (_, index) => (
             <Star
@@ -302,6 +435,37 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
             {review.authorName} · {review.location}
           </span>
         </p>
+      </div>
+    </section>
+  );
+}
+
+function HelpPreview() {
+  const links = [
+    { label: 'Help centre & FAQs', meta: 'Answers to common questions', href: '/help', icon: LifeBuoy },
+    { label: 'My bookings', meta: 'Track or manage a visit', href: '/bookings', icon: CalendarCheck2 },
+  ];
+
+  return (
+    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="help-preview-title">
+      <h2
+        id="help-preview-title"
+        className="mb-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
+      >
+        Need a hand?
+      </h2>
+      <div className="grid grid-cols-2 gap-2.5">
+        {links.map(({ label, meta, href, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="tap rounded-2xl border border-hairline bg-white px-4 py-4 transition active:scale-[0.98]"
+          >
+            <Icon className="h-5 w-5 text-success-deep" aria-hidden="true" />
+            <p className="mt-2.5 text-[13px] font-bold leading-4 text-charcoal">{label}</p>
+            <p className="mt-1 text-[11px] leading-4 text-muted">{meta}</p>
+          </Link>
+        ))}
       </div>
     </section>
   );
@@ -385,7 +549,7 @@ function MobileFooter() {
 }
 
 export function MobileHome({ data }: MobileHomeProps) {
-  const { categories, reviews, mostBooked, trending, promoCode } = data;
+  const { categories, reviews, mostBooked, trending, topPros, promoCode } = data;
   const popular = mostBooked.length > 0 ? mostBooked : trending;
 
   return (
@@ -394,10 +558,13 @@ export function MobileHome({ data }: MobileHomeProps) {
         <MobileIntro />
         <TrustStrip />
         <ServiceCategories categories={categories} />
-        <PromoBanner promoCode={promoCode} />
+        <QuickActions />
         <MostBooked items={popular} />
+        <PromoBanner promoCode={promoCode} />
+        <TopPros pros={topPros} />
         <HowItWorks />
         <CustomerProof reviews={reviews} />
+        <HelpPreview />
       </main>
       <MobileFooter />
     </div>
