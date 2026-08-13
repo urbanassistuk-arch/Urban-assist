@@ -14,8 +14,9 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: { category: string } }) {
   const cat = await getCategoryBySlug(params.category);
   return {
-    title: cat ? `${cat.name} - Urban Assist` : 'Services - Urban Assist',
+    title: cat?.name ?? 'Services',
     description: cat?.description,
+    alternates: { canonical: `/services/${params.category}` },
   };
 }
 

@@ -7,8 +7,9 @@ import { ShieldCheck, BadgePoundSterling, CalendarCheck } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'All Services · Urban Assist',
+  title: 'All Services',
   description: 'Browse every home service category, room and job Urban Assist covers.',
+  alternates: { canonical: '/services' },
 };
 
 const TRUST_CHIPS = [

@@ -22,9 +22,20 @@ const jetbrainsMono = JetBrains_Mono({
 
 
 export const metadata: Metadata = {
-  title: 'Urban Assist — Home Services in the UK',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
+  title: {
+    default: 'Urban Assist — Home Services in the UK',
+    template: '%s — Urban Assist',
+  },
   description:
     'Book trusted home services across the UK — cleaning, repair, installation, and more. Verified professionals, transparent pricing.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Urban Assist',
+    locale: 'en_GB',
+    images: ['/login-bg.png'],
+  },
+  twitter: { card: 'summary_large_image' },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,

@@ -51,9 +51,14 @@ async function fetchProviders(categorySlug: string, serviceName: string, service
 
 export async function generateMetadata({ params }: { params: { category: string; subcategory: string; service: string } }) {
   const service = await getServiceBySlug(params.category, params.subcategory, params.service);
+  const canonical = `/services/${params.category}/${params.subcategory}/${params.service}`;
   return {
-    title: service ? `${service.name} - Urban Assist` : 'Service - Urban Assist',
+    title: service?.name ?? 'Service',
     description: service?.description,
+    alternates: { canonical },
+    openGraph: service
+      ? { title: service.name, description: service.description, url: canonical }
+      : undefined,
   };
 }
 
@@ -74,8 +79,27 @@ export default async function ServiceDetailPage({
   const related = subcategory.services.filter((s) => s.slug !== service.slug).slice(0, 3);
   const catColor = category.color ?? '#1F3A4D';
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.name,
+    description: service.description,
+    provider: { '@type': 'Organization', name: 'Urban Assist' },
+    areaServed: 'GB',
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'GBP',
+      lowPrice: (service.minPricePence / 100).toFixed(2),
+      highPrice: (service.maxPricePence / 100).toFixed(2),
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-muted mb-3 font-medium flex-wrap">

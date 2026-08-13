@@ -1,0 +1,30 @@
+import type { MetadataRoute } from 'next';
+import { getCatalogTree } from '@/lib/catalog';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+
+  const urls: MetadataRoute.Sitemap = [
+    { url: base, priority: 1 },
+    { url: `${base}/services`, priority: 0.9 },
+    { url: `${base}/browse`, priority: 0.8 },
+    { url: `${base}/privacy`, priority: 0.3 },
+    { url: `${base}/terms`, priority: 0.3 },
+  ];
+
+  const tree = await getCatalogTree();
+  for (const cat of tree) {
+    urls.push({ url: `${base}/services/${cat.slug}`, priority: 0.8 });
+    for (const sub of cat.subcategories) {
+      urls.push({ url: `${base}/services/${cat.slug}/${sub.slug}`, priority: 0.7 });
+      for (const svc of sub.services) {
+        urls.push({
+          url: `${base}/services/${cat.slug}/${sub.slug}/${svc.slug}`,
+          priority: 0.6,
+        });
+      }
+    }
+  }
+
+  return urls;
+}

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { LoginForm } from './login-form';
 import { Logo } from '@urban-assist/ui';
 
-export const metadata = { title: 'Sign in — Urban Assist' };
+export const metadata = { title: 'Sign in', robots: { index: false } };
 
 export default function LoginPage() {
   return (

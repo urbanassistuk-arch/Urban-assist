@@ -3,7 +3,8 @@ import { CANCELLATION_POLICY, VAT_RATE } from '@urban-assist/utils';
 import { LegalPage, Section } from '../../components/legal-page';
 
 export const metadata = {
-  title: 'Terms of Use — Urban Assist',
+  title: 'Terms of Use',
+  alternates: { canonical: '/terms' },
   description:
     'The terms on which you book home services through Urban Assist: pricing, payment, cancellation and your consumer rights.',
 };

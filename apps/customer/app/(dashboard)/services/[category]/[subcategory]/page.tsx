@@ -20,8 +20,9 @@ export async function generateMetadata({
     getCategoryBySlug(params.category),
   ]);
   return {
-    title: sub ? `${sub.name} - ${cat?.name} - Urban Assist` : 'Services - Urban Assist',
+    title: sub ? `${sub.name} — ${cat?.name}` : 'Services',
     description: sub?.description,
+    alternates: { canonical: `/services/${params.category}/${params.subcategory}` },
   };
 }
 
