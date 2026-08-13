@@ -68,9 +68,15 @@ function SectionHeading({
 
 function MobileIntro() {
   return (
-    <section className="bg-ink px-4 pb-6 text-white lg:hidden">
+    <section className="relative overflow-hidden bg-ink px-4 pb-6 text-white lg:hidden">
+      {/* Static warm glow behind the headline — brand presence without motion or imagery */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-[0.14]"
+        style={{ background: 'radial-gradient(circle, #D9A441 0%, transparent 70%)' }}
+      />
       <Reveal>
-        <div className="max-w-md">
+        <div className="relative max-w-md">
           <p className="flex items-center gap-1.5 font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
             <MapPin className="h-4 w-4" aria-hidden="true" />
             London &amp; the South East
@@ -149,6 +155,63 @@ function QuickActions() {
               <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
             </Link>
           </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Editorial layer: wide cards spotlighting real catalog paths with card art.
+    Curated in code, not invented — every card is a bookable destination. */
+function Spotlight() {
+  const items = [
+    {
+      title: 'End-of-tenancy essentials',
+      copy: 'Deposit-ready cleaning, guaranteed thorough.',
+      href: '/services/cleaning/home-cleaning/end-of-tenancy-cleaning',
+      artSlug: 'cleaning',
+    },
+    {
+      title: 'Emergency plumbing',
+      copy: 'Burst pipe or blocked drain? Book an urgent visit.',
+      href: '/services/plumbing/emergency-plumbing',
+      artSlug: 'plumbing',
+    },
+    {
+      title: 'Summer garden tidy',
+      copy: 'Lawn, hedges and clearance while the sun lasts.',
+      href: '/services/gardening/garden-maintenance',
+      artSlug: 'gardening',
+    },
+  ];
+
+  return (
+    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="spotlight-title">
+      <div id="spotlight-title" className="contents">
+        <SectionHeading title="In the spotlight" />
+      </div>
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+        {items.map((item, i) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="tap w-[280px] shrink-0 snap-start transition active:scale-[0.98]"
+          >
+            <Reveal index={i}>
+              <div className="overflow-hidden rounded-2xl border border-hairline bg-white">
+                <div className="relative aspect-[16/10] bg-bg">
+                  <ServiceImage slug={item.artSlug} caption="" variant="card" />
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[15px] font-extrabold leading-5 text-ink">{item.title}</p>
+                  <p className="mt-1 text-[12px] leading-4 text-muted">{item.copy}</p>
+                  <p className="mt-2 flex items-center gap-1 text-[12px] font-bold text-accent">
+                    Book now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          </Link>
         ))}
       </div>
     </section>
@@ -396,8 +459,7 @@ function HowItWorks() {
 }
 
 function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
-  const review = reviews[0];
-  if (!review) return null;
+  if (reviews.length === 0) return null;
 
   return (
     <section className="bg-white px-4 py-7 lg:hidden" aria-labelledby="customer-proof-title">
@@ -418,24 +480,28 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex items-center gap-1 text-amber" role="img" aria-label={`${review.rating} out of 5 stars`}>
-          {Array.from({ length: 5 }, (_, index) => (
-            <Star
-              key={index}
-              className={`h-4 w-4 ${index < review.rating ? 'fill-amber' : ''}`}
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-        <blockquote className="mt-3 text-[14px] leading-6 text-white text-pretty">
-          “{review.comment}”
-        </blockquote>
-        <p className="mt-4 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
-          <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-[10px]" />
-          <span>
-            {review.authorName} · {review.location}
-          </span>
-        </p>
+        {reviews.slice(0, 2).map((r, i) => (
+          <div key={r.id} className={i > 0 ? 'mt-5 border-t border-white/15 pt-5' : ''}>
+            <div className={`${i === 0 ? 'mt-4' : ''} flex items-center gap-1 text-amber`} role="img" aria-label={`${r.rating} out of 5 stars`}>
+              {Array.from({ length: 5 }, (_, index) => (
+                <Star
+                  key={index}
+                  className={`h-4 w-4 ${index < r.rating ? 'fill-amber' : ''}`}
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+            <blockquote className="mt-3 text-[14px] leading-6 text-white text-pretty">
+              “{r.comment}”
+            </blockquote>
+            <p className="mt-4 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
+              <ReviewAvatar name={r.authorName} src={r.avatarUrl} className="h-7 w-7 text-[10px]" />
+              <span>
+                {r.authorName} · {r.location}
+              </span>
+            </p>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -561,6 +627,7 @@ export function MobileHome({ data }: MobileHomeProps) {
         <ServiceCategories categories={categories} />
         <QuickActions />
         <MostBooked items={popular} />
+        <Spotlight />
         <PromoBanner promoCode={promoCode} />
         <TopPros pros={topPros} />
         <HowItWorks />
