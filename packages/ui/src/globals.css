@@ -101,6 +101,33 @@
   }
 }
 
+/* Review marquee: track holds two copies of its content, so -50% loops
+   seamlessly. Paused on hover/focus; disabled (falls back to a plain
+   scrollable row) under reduced motion — the global 0.001ms clamp would
+   otherwise leave an infinite loop spinning. */
+@keyframes ua-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@utility marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ua-marquee var(--marquee-duration, 35s) linear infinite;
+  &:hover,
+  &:focus-within {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: auto;
+    overflow-x: auto;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

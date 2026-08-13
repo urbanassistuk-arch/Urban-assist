@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Logo, Reveal, ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import type {
@@ -452,51 +452,84 @@ function HowItWorks() {
   );
 }
 
+function ReviewCardItem({ review }: { review: HomepageReview }) {
+  return (
+    <figure className="flex h-full w-[260px] shrink-0 flex-col rounded-2xl bg-ink px-4 py-4 text-white">
+      <div className="flex items-center gap-1 text-amber" role="img" aria-label={`${review.rating} out of 5 stars`}>
+        {Array.from({ length: 5 }, (_, index) => (
+          <Star
+            key={index}
+            className={`h-3.5 w-3.5 ${index < review.rating ? 'fill-amber' : ''}`}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+      <blockquote className="mt-2.5 line-clamp-4 flex-1 text-[13px] leading-5 text-white text-pretty">
+        “{review.comment}”
+      </blockquote>
+      <figcaption className="mt-3 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
+        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-[10px]" />
+        <span className="truncate">
+          {review.authorName} · {review.location}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Compact review cards. With 3+ real reviews the row becomes a slow CSS
+    marquee (pauses on hover/focus, off under reduced motion); below that a
+    marquee would loop the same card and read as fake, so it stays a static
+    swipe row that upgrades itself as reviews accumulate. */
 function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
   if (reviews.length === 0) return null;
+  const marquee = reviews.length >= 3;
+  const shown = reviews.slice(0, 6);
 
   return (
     <section className="bg-white px-4 py-7 lg:hidden" aria-labelledby="customer-proof-title">
-      <div className="rounded-2xl bg-ink px-5 py-6 text-white">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="customer-proof-title" className="text-[18px] font-extrabold">Trusted in real homes</h2>
-          <Quote className="h-6 w-6 text-amber" aria-hidden="true" />
-        </div>
-        <ul className="mt-4 space-y-2 border-b border-white/15 pb-4">
-          {[
-            { label: 'Vetted professionals', icon: ShieldCheck },
-            { label: 'Secure payments', icon: Lock },
-            { label: 'Support 7 days a week', icon: LifeBuoy },
-          ].map(({ label, icon: Icon }) => (
-            <li key={label} className="flex items-center gap-2.5 text-[13px] font-semibold text-white">
-              <Icon className="h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
-              {label}
-            </li>
-          ))}
-        </ul>
-        {reviews.slice(0, 2).map((r, i) => (
-          <div key={r.id} className={i > 0 ? 'mt-5 border-t border-white/15 pt-5' : ''}>
-            <div className={`${i === 0 ? 'mt-4' : ''} flex items-center gap-1 text-amber`} role="img" aria-label={`${r.rating} out of 5 stars`}>
-              {Array.from({ length: 5 }, (_, index) => (
-                <Star
-                  key={index}
-                  className={`h-4 w-4 ${index < r.rating ? 'fill-amber' : ''}`}
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
-            <blockquote className="mt-3 text-[14px] leading-6 text-white text-pretty">
-              “{r.comment}”
-            </blockquote>
-            <p className="mt-4 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
-              <ReviewAvatar name={r.authorName} src={r.avatarUrl} className="h-7 w-7 text-[10px]" />
-              <span>
-                {r.authorName} · {r.location}
-              </span>
-            </p>
-          </div>
-        ))}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id="customer-proof-title" className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
+          Trusted in real homes
+        </h2>
+        <Quote className="h-6 w-6 shrink-0 text-amber" aria-hidden="true" />
       </div>
+
+      <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1.5">
+        {[
+          { label: 'Vetted professionals', icon: ShieldCheck },
+          { label: 'Secure payments', icon: Lock },
+          { label: '7-day support', icon: LifeBuoy },
+        ].map(({ label, icon: Icon }) => (
+          <li key={label} className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
+            <Icon className="h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
+
+      {marquee ? (
+        <div className="-mx-4 overflow-hidden">
+          {/* Two identical halves: -50% in the keyframe lands exactly on the seam */}
+          <div className="marquee-track" style={{ '--marquee-duration': `${shown.length * 9}s` } as CSSProperties}>
+            {[0, 1].map((copy) => (
+              <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-3 pr-3">
+                {shown.map((r) => (
+                  <ReviewCardItem key={`${copy}-${r.id}`} review={r} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+          {shown.map((r, i) => (
+            <Reveal key={r.id} index={i} className="shrink-0 snap-start">
+              <ReviewCardItem review={r} />
+            </Reveal>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
