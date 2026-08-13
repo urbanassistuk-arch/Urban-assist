@@ -21,6 +21,7 @@ import {
   Star,
   Wrench,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Logo, Reveal, ServiceImage } from '@urban-assist/ui';
@@ -34,7 +35,6 @@ import type {
 } from '../lib/homepage-data';
 import { PostcodeGate } from './postcode-gate';
 import { ReviewAvatar } from './review-avatar';
-import { ServiceSearch } from './services/service-search';
 
 interface MobileHomeProps {
   data: HomepageData;
@@ -66,47 +66,11 @@ function SectionHeading({
   );
 }
 
+/** One input, one CTA. Search lives in the AppShell header — repeating it here
+    made the hero read as a form. Service art + gradient carries the premium
+    feel; no video asset exists and autoplay loops are against the design system. */
 function MobileIntro() {
-  return (
-    <section className="relative overflow-hidden bg-ink px-4 pb-6 text-white lg:hidden">
-      {/* Static warm glow behind the headline — brand presence without motion or imagery */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-[0.14]"
-        style={{ background: 'radial-gradient(circle, #D9A441 0%, transparent 70%)' }}
-      />
-      <Reveal>
-        <div className="relative max-w-md">
-          <p className="flex items-center gap-1.5 font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
-            <MapPin className="h-4 w-4" aria-hidden="true" />
-            London &amp; the South East
-          </p>
-          <h1 className="mt-3 max-w-[18rem] text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white text-balance">
-            What needs sorting at home?
-          </h1>
-          <PostcodeGate variant="compact" className="mt-4" placeholder="e.g. SW1A 1AA" />
-          <p className="mt-2 text-[12px] leading-5 text-footer-muted">
-            Enter your postcode to see services and availability nearby.
-          </p>
-          <div className="mt-4">
-            <ServiceSearch />
-          </div>
-          <Link
-            href="/services"
-            className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-white transition-colors hover:bg-accent-hover active:scale-[0.99]"
-          >
-            Browse services near you <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </Reveal>
-    </section>
-  );
-}
-
-/** Deep links into the busiest real catalog paths — one tap from the fold to a
-    bookable page. Copy makes no response-time promises: V1 assignment is manual. */
-function QuickActions() {
-  const actions = [
+  const promos = [
     {
       label: 'Fix a leaking tap',
       meta: 'Plumbing repairs',
@@ -115,7 +79,7 @@ function QuickActions() {
     },
     {
       label: 'End-of-tenancy clean',
-      meta: 'Deposit-ready clean',
+      meta: 'Deposit-ready',
       href: '/services/cleaning/home-cleaning/end-of-tenancy-cleaning',
       icon: Sparkles,
     },
@@ -128,34 +92,64 @@ function QuickActions() {
   ];
 
   return (
-    <section className="bg-bg px-4 pb-6 lg:hidden" aria-labelledby="quick-actions-title">
-      <h2
-        id="quick-actions-title"
-        className="mb-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
-      >
-        Need something sorted fast?
-      </h2>
-      <div className="space-y-2.5">
-        {actions.map(({ label, meta, href, icon: Icon }, i) => (
-          <Reveal key={href} index={i}>
+    <section className="relative flex min-h-[62dvh] flex-col justify-end overflow-hidden bg-ink text-white lg:hidden">
+      <Image
+        src="/images/services/cleaning-card.webp"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-top"
+      />
+      {/* Legibility gradient: art shows through up top, content sits on near-solid ink */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/75 to-ink"
+      />
+      <div className="relative px-4 pb-5">
+        <Reveal>
+          <div className="max-w-md">
+            <p className="flex items-center gap-1.5 font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              London &amp; the South East
+            </p>
+            <h1 className="mt-3 max-w-[18rem] text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white text-balance">
+              What needs sorting at home?
+            </h1>
+            <PostcodeGate variant="compact" className="mt-4" placeholder="e.g. SW1A 1AA" />
+            <p className="mt-2 text-[12px] leading-5 text-footer-muted">
+              Enter your postcode to see services and availability nearby.
+            </p>
             <Link
-              href={href}
-              className="tap flex items-center gap-3.5 rounded-2xl border border-hairline bg-white px-4 py-3.5 transition active:scale-[0.99]"
+              href="/services"
+              className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-white transition-colors hover:bg-accent-hover active:scale-[0.99]"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-bg text-ink">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-bold leading-5 text-charcoal">{label}</span>
-                <span className="block text-[12px] leading-4 text-muted">{meta}</span>
-              </span>
-              <span className="shrink-0 rounded-md bg-success-deep/10 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.04em] text-success-deep">
-                Popular
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+              Browse services near you <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-          </Reveal>
-        ))}
+          </div>
+        </Reveal>
+
+        {/* Promo strip: the quick-action deep links, compact, swipeable. Manual
+            scroll, not auto — the design system bans auto-playing carousels. */}
+        <div className="-mx-4 mt-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 scrollbar-none">
+          {promos.map(({ label, meta, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="tap flex w-[200px] shrink-0 snap-start items-center gap-3 rounded-xl bg-white px-3.5 py-3 transition active:scale-[0.98]"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-bg text-ink">
+                <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-bold leading-4 text-charcoal">
+                  {label}
+                </span>
+                <span className="block text-[11px] leading-4 text-muted">{meta}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -625,7 +619,6 @@ export function MobileHome({ data }: MobileHomeProps) {
         <MobileIntro />
         <TrustStrip />
         <ServiceCategories categories={categories} />
-        <QuickActions />
         <MostBooked items={popular} />
         <Spotlight />
         <PromoBanner promoCode={promoCode} />
