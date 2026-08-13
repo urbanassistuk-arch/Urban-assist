@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import type { AssignmentCandidate } from '../../../../../lib/assignment-engine';
+import {
+  computeProviderScore,
+  type AssignmentCandidate,
+} from '../../../../../lib/assignment-engine';
 import { Button, Textarea } from '@urban-assist/ui';
 
 interface AssignmentWorkspaceProps {
@@ -81,11 +84,7 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
   }
 
   const sorted = React.useMemo(() => {
-    return [...candidates].sort((a, b) => {
-      const train = Number(b.training_eligible !== false) - Number(a.training_eligible !== false);
-      if (train) return train;
-      return Number(b.is_preferred) - Number(a.is_preferred);
-    });
+    return [...candidates].sort((a, b) => computeProviderScore(b) - computeProviderScore(a));
   }, [candidates]);
 
   return (
@@ -146,7 +145,7 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
                 <label
                   key={provider.provider_id}
                   className={
-                    'grid cursor-pointer gap-3 border-b border-hairline p-4 last:border-b-0 md:grid-cols-[minmax(0,1.5fr)_repeat(5,minmax(5rem,1fr))] ' +
+                    'grid cursor-pointer gap-3 border-b border-hairline p-4 last:border-b-0 md:grid-cols-[minmax(0,1.5fr)_repeat(6,minmax(5rem,1fr))] ' +
                     (selected ? 'bg-bg' : 'hover:bg-bg/60') +
                     (selectable ? '' : ' opacity-60')
                   }
@@ -186,6 +185,17 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
                   <Metric label="Rating" value={Number(provider.rating).toFixed(1)} />
                   <Metric label="Completed" value={String(provider.completed_jobs)} />
                   <Metric label="Cancellation" value={Number(provider.cancellation_rate).toFixed(1) + '%'} />
+                  <Metric
+                    label="That day"
+                    value={
+                      (provider.jobs_today ?? 0) === 0
+                        ? 'Free'
+                        : `${provider.jobs_today} job${provider.jobs_today === 1 ? '' : 's'}` +
+                          (provider.last_job_ends_at
+                            ? ` · ends ${new Date(provider.last_job_ends_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+                            : '')
+                    }
+                  />
                   <Metric label="Earnings" value={formatMoney(provider.earnings_pence)} />
                   <Metric
                     label="Last seen"
