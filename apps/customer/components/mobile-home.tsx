@@ -432,7 +432,11 @@ function HowItWorks() {
       <ol className="mt-5 space-y-4">
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3">
-            <span className="w-8 shrink-0 text-[28px] font-extrabold leading-none text-ink/15">
+            {/* ink/15 measured 1.41:1. These numerals carry the step order, so
+                they are not "pure decoration" and do need contrast; at 28px they
+                are WCAG large text, so the floor is 3:1. ink/60 measures 3.46:1
+                and still sits below the step title in the hierarchy. */}
+            <span className="w-8 shrink-0 text-[28px] font-extrabold leading-none text-ink/60">
               0{index + 1}
             </span>
             <div className="pt-0.5">

@@ -4,7 +4,16 @@ import { useState } from 'react';
 
 // Avatar circle with an initials fallback when no photo is set or the URL dies.
 // Calm, tinted — no stock-photo energy until real avatars exist.
-const TINTS = ['bg-bg text-ink', 'bg-accent/10 text-accent-deep', 'bg-success/10 text-success-deep'];
+// Opaque on purpose. With a 10% tint the parent's ground bleeds through, so the
+// identical chip measured 4.46:1 on a light card and 2.3:1 on the dark
+// testimonial card — the -deep tokens are only AA-safe over light. These are the
+// old accent/10 and success/10 tints flattened over white, which pins contrast at
+// 6.1:1 and 5.0:1 wherever the avatar is placed.
+const TINTS = [
+  'bg-bg text-ink',
+  'bg-[#F9EFEA] text-accent-deep',
+  'bg-[#F0F4F0] text-success-deep',
+];
 
 function initials(name: string) {
   return name
