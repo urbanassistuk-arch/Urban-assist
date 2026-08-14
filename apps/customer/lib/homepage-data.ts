@@ -1,4 +1,5 @@
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { unstable_cache } from 'next/cache';
+import { createAnonServer } from '@urban-assist/db/server';
 import { getCatalogTree } from './catalog';
 
 /* Icon resolution lives in the central taxonomy (services-data.ts) so the
@@ -100,7 +101,7 @@ async function fetchCategories(): Promise<HomepageCategory[]> {
 
 async function fetchReviews(): Promise<HomepageReview[]> {
   try {
-    const db = await getSupabaseServer();
+    const db = createAnonServer();
     const { data } = await db
       .from('reviews')
       .select('id, rating, comment, author_id, target_id, created_at')
@@ -139,7 +140,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
 
 async function fetchTrending(): Promise<HomepageService[]> {
   try {
-    const db = await getSupabaseServer();
+    const db = createAnonServer();
     const { data } = await db
       .from('provider_services')
       .select('id, title, price_pence, duration_mins, is_active, category_id, categories:category_id(slug,name,icon)')
@@ -168,7 +169,7 @@ async function fetchTrending(): Promise<HomepageService[]> {
 
 async function fetchMostBooked(): Promise<HomepageService[]> {
   try {
-    const db = await getSupabaseServer();
+    const db = createAnonServer();
     const { data } = await db
       .from('provider_services')
       .select('id, title, price_pence, category_id, categories:category_id(slug,name,icon)')
@@ -200,7 +201,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
   // approved pros with reviews exist; a fabricated pro on a trust surface is
   // worse than an absent section.
   try {
-    const db = await getSupabaseServer();
+    const db = createAnonServer();
     const { data } = await db
       .from('profiles')
       .select('id, full_name, avatar_url, rating_avg, rating_count')
@@ -228,7 +229,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
 
 async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
   try {
-    const db = await getSupabaseServer();
+    const db = createAnonServer();
     const { data } = await db
       .from('promo_codes')
       .select('code, discount_type, discount_value')
@@ -251,15 +252,22 @@ async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
 
 /* ── Public API ─────────────────────────────────────────── */
 
-export async function getHomepageData(): Promise<HomepageData> {
-  const [categories, reviews, trending, mostBooked, topPros, promoCode] = await Promise.all([
-    fetchCategories(),
-    fetchReviews(),
-    fetchTrending(),
-    fetchMostBooked(),
-    fetchTopPros(),
-    fetchPromoCode(),
-  ]);
+// All six sections are public (anon-readable RLS) and none are user-specific,
+// so the whole bundle sits in the Next data cache for 5 minutes instead of
+// hitting the DB on every home visit.
+export const getHomepageData = unstable_cache(
+  async (): Promise<HomepageData> => {
+    const [categories, reviews, trending, mostBooked, topPros, promoCode] = await Promise.all([
+      fetchCategories(),
+      fetchReviews(),
+      fetchTrending(),
+      fetchMostBooked(),
+      fetchTopPros(),
+      fetchPromoCode(),
+    ]);
 
-  return { categories, reviews, trending, mostBooked, topPros, promoCode };
-}
+    return { categories, reviews, trending, mostBooked, topPros, promoCode };
+  },
+  ['homepage-data'],
+  { revalidate: 300 },
+);

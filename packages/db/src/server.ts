@@ -72,7 +72,7 @@ export const getSupabaseServer = cache(async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { cookies } = require('next/headers') as typeof import('next/headers');
   const store = await cookies();
-  return createServer({
+  const client = createServer({
     get: (name: string) => store.get(name),
     set: (name: string, value: string, options: any) => {
       try { store.set({ name, value, ...options }); } catch { /* noop */ }
@@ -81,7 +81,26 @@ export const getSupabaseServer = cache(async () => {
       try { store.set({ name, value: '', ...options, maxAge: 0 }); } catch { /* noop */ }
     },
   });
+  // Layouts and pages each call auth.getUser(); the client is request-scoped
+  // (cache() above), so memoising here collapses them into one auth round-trip
+  // per request without touching any call site.
+  const realGetUser = client.auth.getUser.bind(client.auth);
+  let memo: ReturnType<typeof realGetUser> | undefined;
+  client.auth.getUser = ((jwt?: string) =>
+    jwt ? realGetUser(jwt) : (memo ??= realGetUser())) as typeof client.auth.getUser;
+  return client;
 });
+
+/**
+ * Cookie-less anonymous client for public data. Safe inside `unstable_cache`
+ * (which forbids cookies()); sees exactly what a logged-out visitor sees.
+ */
+export function createAnonServer() {
+  const { url, anon } = readPublicEnv();
+  return createClient(url, anon, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 /**
  * Creates a Supabase admin client that bypasses RLS.

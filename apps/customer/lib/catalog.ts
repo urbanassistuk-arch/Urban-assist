@@ -1,5 +1,6 @@
 import { cache } from 'react';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { unstable_cache } from 'next/cache';
+import { createAnonServer } from '@urban-assist/db/server';
 import {
   SERVICE_CATEGORIES,
   type Category,
@@ -9,11 +10,13 @@ import {
 
 export type { Category, Subcategory, ServiceItem };
 
-// Deduped per request: getServiceBySlug → getSubcategoryBySlug → getCategoryBySlug
-// all call this; cache() collapses them into a single fetch.
-export const getCatalogTree = cache(async (): Promise<Category[]> => {
+// Catalog is public and changes rarely: served from the Next data cache with a
+// 5-minute TTL (anon client — unstable_cache forbids cookies()), plus cache()
+// so getServiceBySlug → getSubcategoryBySlug → getCategoryBySlug share one
+// call per request.
+const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
   try {
-    const db = await getSupabaseServer();
+    const db = createAnonServer();
     const [{ data: categories }, { data: subcategories }, { data: skus }] = await Promise.all([
       db.from('service_categories').select('*').order('sort_order'),
       db.from('service_subcategories').select('*').order('sort_order'),
@@ -83,7 +86,9 @@ export const getCatalogTree = cache(async (): Promise<Category[]> => {
     console.error('Failed to fetch catalog tree from DB, falling back to static taxonomy:', err);
     return SERVICE_CATEGORIES;
   }
-});
+}, ['catalog-tree'], { revalidate: 300 });
+
+export const getCatalogTree = cache(fetchCatalogTree);
 
 export async function getCategoryBySlug(slug: string): Promise<Category | undefined> {
   const tree = await getCatalogTree();
