@@ -32,7 +32,7 @@ const PatchSchema = z
 
 // Helper to check if current user is SuperAdmin
 async function checkSuperAdmin() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { isSuper: false, user: null };
 

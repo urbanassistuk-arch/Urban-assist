@@ -7,7 +7,7 @@ import { commissionResolver, loadCommissionTable } from '../../lib/provider-data
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
   const { data: profile } = await db.from('profiles').select('*').eq('id', user.id).single();

@@ -5,8 +5,9 @@ import { ProviderProfileClient } from '../../../../components/services/provider-
 
 export const dynamic = 'force-dynamic';
 
-export default async function ProviderPublicProfilePage({ params }: { params: { id: string } }) {
-  const db = getSupabaseServer();
+export default async function ProviderPublicProfilePage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
 
   // Fetch provider profile
   const { data: provider } = await db

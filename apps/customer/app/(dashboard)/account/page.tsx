@@ -6,7 +6,7 @@ import { AccountClient, type AccountPromo } from './account-client';
 export const dynamic = 'force-dynamic';
 
 export default async function AccountPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

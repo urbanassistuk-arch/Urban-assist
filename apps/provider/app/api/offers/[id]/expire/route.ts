@@ -5,8 +5,9 @@ import { expireOfferIfStale } from '@urban-assist/domain/matching';
 
 const IdSchema = z.string().uuid();
 
-export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+export async function POST(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const id = IdSchema.safeParse(params.id);

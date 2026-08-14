@@ -18,10 +18,11 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'status_update_failed';
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const {
     data: { user },
-  } = await getSupabaseServer().auth.getUser();
+  } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const parsed = Schema.safeParse(await req.json());

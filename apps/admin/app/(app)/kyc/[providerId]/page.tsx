@@ -8,9 +8,10 @@ import { ReviewActions } from './review-actions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function KYCReviewDetail({ params }: { params: { providerId: string } }) {
-  const db = getSupabaseServer();
-  
+export default async function KYCReviewDetail(props: { params: Promise<{ providerId: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
+
   // 1. Fetch provider details & documents using domain service
   let kycData;
   try {

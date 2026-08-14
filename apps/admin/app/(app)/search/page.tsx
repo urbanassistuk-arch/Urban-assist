@@ -36,13 +36,14 @@ function profileHref(p: { id: string; role: string }) {
   return '/staff';
 }
 
-export default async function SearchPage({
-  searchParams,
-}: {
-  searchParams: { q?: string };
-}) {
+export default async function SearchPage(
+  props: {
+    searchParams: Promise<{ q?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const q = (searchParams.q ?? '').trim();
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
 
   let profiles: any[] = [];
   let bookings: any[] = [];

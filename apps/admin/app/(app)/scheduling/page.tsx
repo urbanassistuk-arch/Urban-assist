@@ -70,11 +70,12 @@ function capacityLabel(tone: CapacityTone): string {
   }
 }
 
-export default async function SchedulingPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function SchedulingPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const { db } = await requireAdminPermission('can_manage_bookings');
   const filters = readSchedulingFilters(searchParams);
   const adminDb = db as any;

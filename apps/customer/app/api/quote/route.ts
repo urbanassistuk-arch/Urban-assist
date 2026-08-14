@@ -17,7 +17,7 @@ const Schema = z.object({
  * client-side via quote() on top of net_pence — identical to the server path.
  */
 export async function POST(req: Request) {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const parsed = Schema.safeParse(await req.json().catch(() => null));

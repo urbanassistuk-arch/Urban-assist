@@ -5,11 +5,12 @@ import { BrowseClient } from '../../../components/services/browse-client';
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  searchParams: { category?: string; q?: string };
+  searchParams: Promise<{ category?: string; q?: string }>;
 }
 
-export default async function ServicesPage({ searchParams }: PageProps) {
-  const db = getSupabaseServer();
+export default async function ServicesPage(props: PageProps) {
+  const searchParams = await props.searchParams;
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

@@ -7,7 +7,7 @@ import { pence } from '@urban-assist/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function ReferralDashboardPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
 
   // 1. Authenticate user
   const { data: { user: authUser } } = await db.auth.getUser();

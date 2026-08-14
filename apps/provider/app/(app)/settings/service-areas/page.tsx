@@ -7,7 +7,7 @@ import { ArrowLeft, MapPin } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export default async function ServiceAreasPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
 

@@ -3,7 +3,7 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { createPayoutOnboardingLink } from '@urban-assist/integrations/stripe';
 
 export async function POST(req: NextRequest) {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

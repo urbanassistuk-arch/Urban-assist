@@ -7,9 +7,10 @@ import { assignTicket, getTicket, updateTicketStatus } from '@urban-assist/domai
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const data = await getTicket(db, params.id);
     return NextResponse.json(data);
   } catch (e: any) {
@@ -27,9 +28,10 @@ const Schema = z
     message: 'status or assigned_to is required',
   });
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const parsed = Schema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 

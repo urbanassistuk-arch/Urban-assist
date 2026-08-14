@@ -5,12 +5,13 @@ import { Card, Badge } from '@urban-assist/ui';
 import { Heart, Tag, ArrowRight } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 
-export default async function SavedPage({
-  searchParams,
-}: {
-  searchParams: { tab?: string };
-}) {
-  const db = getSupabaseServer();
+export default async function SavedPage(
+  props: {
+    searchParams: Promise<{ tab?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return null;
 

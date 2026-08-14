@@ -16,7 +16,7 @@ function randomCode(): string {
 // Get-or-create the caller's referral code. The referrals table is
 // SELECT-only under RLS, so creation runs with the service role.
 export async function POST() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

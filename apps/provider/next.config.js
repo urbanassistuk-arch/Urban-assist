@@ -18,13 +18,12 @@ const nextConfig = {
     ];
   },
   transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib'],
-  // ponytail: Next 14 still nests this under experimental; top-level key is ignored
+  // Stable top-level since Next 15 (was experimental.outputFileTracingRoot).
+  outputFileTracingRoot: path.join(__dirname, '../..'),
+  // instrumentation.ts loads by default on Next 15 — the old
+  // experimental.instrumentationHook flag is gone.
   experimental: {
     serverActions: { bodySizeLimit: '10mb' },
-    outputFileTracingRoot: path.join(__dirname, '../..'),
-    // Required on Next 14 for instrumentation.ts to be loaded at all; stable from Next 15.
-    // Without it the server and edge Sentry configs never initialise.
-    instrumentationHook: true,
   },
   eslint: {
     ignoreDuringBuilds: true,

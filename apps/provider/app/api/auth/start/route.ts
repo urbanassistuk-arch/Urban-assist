@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { error } = await db.auth.signInWithOtp({
     phone,
     options: {

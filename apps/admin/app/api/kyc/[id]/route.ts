@@ -9,9 +9,10 @@ import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const data = await getProviderKyc(db, params.id);
     
     // Generate signed URLs for private files in provider_documents bucket
@@ -40,7 +41,8 @@ const ActionSchema = z.object({
   reason: z.string().trim().max(500).optional(),
 });
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const parsed = ActionSchema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

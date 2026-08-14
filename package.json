@@ -28,12 +28,11 @@
   },
   "pnpm": {
     "overrides": {
-      "postcss@<8.5.23": "8.5.26",
       "js-yaml@>=4.0.0 <4.3.1": "4.3.1",
       "brace-expansion@1": "1.1.16",
       "brace-expansion@2": "2.1.2"
     },
-    "//": "Security floors for transitive deps (GHSA postcss sourceMappingURL traversal, js-yaml !!omap CPU, brace-expansion expansion DoS). All same-major patches. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug. Drop the next-pinned postcss line when Next 15 lands (#37)."
+    "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS). Same-major patches. The postcss floor was dropped when Next 15 landed (it pins a patched postcss). uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug."
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

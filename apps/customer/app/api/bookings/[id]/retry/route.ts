@@ -4,12 +4,13 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { retryMatching } from '@urban-assist/domain';
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   try {
-    await retryMatching(getSupabaseServer(), createServiceRole(), {
+    await retryMatching(await getSupabaseServer(), createServiceRole(), {
       bookingId: params.id,
       userId: user.id,
     });

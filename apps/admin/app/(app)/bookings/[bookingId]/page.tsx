@@ -19,11 +19,12 @@ function money(pence: number | null | undefined) {
   return '£' + ((pence ?? 0) / 100).toFixed(2);
 }
 
-export default async function BookingDetailPage({
-  params,
-}: {
-  params: { bookingId: string };
-}) {
+export default async function BookingDetailPage(
+  props: {
+    params: Promise<{ bookingId: string }>;
+  }
+) {
+  const params = await props.params;
   const { db } = await requireAdminRole();
   const { data: booking, error } = await db
     .from('bookings')

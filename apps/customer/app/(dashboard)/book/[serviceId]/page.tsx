@@ -4,8 +4,9 @@ import { BookFlow } from './book-flow';
 
 export const dynamic = 'force-dynamic';
 
-export default async function BookPage({ params }: { params: { serviceId: string } }) {
-  const db = getSupabaseServer();
+export default async function BookPage(props: { params: Promise<{ serviceId: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const { data: service } = await db
     .from('provider_services')
     .select(

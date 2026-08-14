@@ -100,7 +100,7 @@ async function fetchCategories(): Promise<HomepageCategory[]> {
 
 async function fetchReviews(): Promise<HomepageReview[]> {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data } = await db
       .from('reviews')
       .select('id, rating, comment, author_id, target_id, created_at')
@@ -139,7 +139,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
 
 async function fetchTrending(): Promise<HomepageService[]> {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data } = await db
       .from('provider_services')
       .select('id, title, price_pence, duration_mins, is_active, category_id, categories:category_id(slug,name,icon)')
@@ -168,7 +168,7 @@ async function fetchTrending(): Promise<HomepageService[]> {
 
 async function fetchMostBooked(): Promise<HomepageService[]> {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data } = await db
       .from('provider_services')
       .select('id, title, price_pence, category_id, categories:category_id(slug,name,icon)')
@@ -200,7 +200,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
   // approved pros with reviews exist; a fabricated pro on a trust surface is
   // worse than an absent section.
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data } = await db
       .from('profiles')
       .select('id, full_name, avatar_url, rating_avg, rating_count')
@@ -228,7 +228,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
 
 async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data } = await db
       .from('promo_codes')
       .select('code, discount_type, discount_value')

@@ -3,8 +3,9 @@ import { NextResponse } from 'next/server';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { cancelBooking } from '@urban-assist/domain';
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   let reason: string | null = null;

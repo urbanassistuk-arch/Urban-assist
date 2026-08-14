@@ -8,7 +8,7 @@ export async function requireAdminPermission(permission: string) {
 }
 
 export async function requireAdminRole(allowedRoles?: readonly string[]) {
-  const sessionDb = getSupabaseServer();
+  const sessionDb = await getSupabaseServer();
   const {
     data: { user },
   } = await sessionDb.auth.getUser();

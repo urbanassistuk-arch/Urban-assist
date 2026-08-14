@@ -11,7 +11,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function KYCQueuePage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: pending } = await db
     .from('profiles')
     .select('id, full_name, email, created_at')

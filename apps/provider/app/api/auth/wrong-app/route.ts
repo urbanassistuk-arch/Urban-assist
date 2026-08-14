@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
 
 export async function GET(request: NextRequest) {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   await db.auth.signOut();
 
   const loginUrl = request.nextUrl.clone();

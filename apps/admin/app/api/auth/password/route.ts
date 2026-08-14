@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const sessionDb = getSupabaseServer();
+  const sessionDb = await getSupabaseServer();
   const {
     data: { user },
   } = await sessionDb.auth.getUser();

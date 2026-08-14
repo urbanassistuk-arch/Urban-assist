@@ -15,7 +15,7 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

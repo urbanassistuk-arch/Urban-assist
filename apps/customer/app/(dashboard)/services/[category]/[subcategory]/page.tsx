@@ -10,11 +10,12 @@ import { CANCELLATION_POLICY } from '@urban-assist/utils';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { category: string; subcategory: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ category: string; subcategory: string }>;
+  }
+) {
+  const params = await props.params;
   const [sub, cat] = await Promise.all([
     getSubcategoryBySlug(params.category, params.subcategory),
     getCategoryBySlug(params.category),
@@ -28,7 +29,7 @@ export async function generateMetadata({
 
 async function fetchProviders(categorySlug: string) {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data: cat } = await db
       .from('service_categories')
       .select('id')
@@ -111,11 +112,12 @@ function getDefaultFaqs(subcategoryName: string) {
   ];
 }
 
-export default async function SubcategoryPage({
-  params,
-}: {
-  params: { category: string; subcategory: string };
-}) {
+export default async function SubcategoryPage(
+  props: {
+    params: Promise<{ category: string; subcategory: string }>;
+  }
+) {
+  const params = await props.params;
   const [category, subcategory] = await Promise.all([
     getCategoryBySlug(params.category),
     getSubcategoryBySlug(params.category, params.subcategory),

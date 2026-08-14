@@ -7,11 +7,12 @@ import { PageHeader, BentoTile, TableTile, BentoEmpty } from '@/components/bento
 
 export const dynamic = 'force-dynamic';
 
-export default async function AuditLogPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function AuditLogPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const { db, user } = await requireAdminPermission('can_view_audit_log');
   const value = (key: string) => {
     const raw = searchParams[key];

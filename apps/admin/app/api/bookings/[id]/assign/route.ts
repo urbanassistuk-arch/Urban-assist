@@ -15,7 +15,8 @@ const Schema = z.object({
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { db, user, roles } = await requireAdminPermission('can_manage_bookings');
     const parsed = Schema.safeParse(await req.json());
