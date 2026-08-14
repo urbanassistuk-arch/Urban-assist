@@ -168,7 +168,7 @@ export default async function SupportTicketDetailPage({ params }: { params: { id
                 }`}
               >
                 <div className="text-xs truncate">{q.category}</div>
-                <div className={`text-[11px] uppercase font-mono-utility mt-1 ${q.id === ticket.id ? 'text-bg/85 font-semibold' : 'text-accent'}`}>
+                <div className={`text-[11px] uppercase font-mono-utility mt-1 ${q.id === ticket.id ? 'text-bg/85 font-semibold' : 'text-accent-deep'}`}>
                   {q.status}
                 </div>
               </Link>

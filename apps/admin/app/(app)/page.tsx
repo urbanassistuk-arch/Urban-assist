@@ -178,7 +178,7 @@ export default async function AdminDashboardPage() {
     limit: 6,
     emptyLabel: 'Unknown city',
   });
-  const dayIso = todayStart.toISOString().slice(0, 10);
+  const dayIso = todayStart.toLocaleDateString('en-CA');
 
   const liquidityData = trustedCache
     ? cachedStats.liquidityData
@@ -209,25 +209,25 @@ export default async function AdminDashboardPage() {
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs text-muted">Gross volume today</p>
-              <p className="mt-1 text-3xl lg:text-4xl font-bold font-mono tracking-tight text-accent">
+              <p className="text-xs font-medium text-ink/80">Gross volume today</p>
+              <p className="mt-1 text-3xl lg:text-4xl font-bold font-mono tracking-tight text-accent-deep">
                 £{(grossVolumePence / 100).toFixed(2)}
               </p>
               {volumeChange !== undefined && (
                 <p
-                  className={`text-[11px] mt-1 ${volumeChange >= 0 ? 'text-success' : 'text-danger'}`}
+                  className={`text-[11px] mt-1 ${volumeChange >= 0 ? 'text-success-deep' : 'text-danger'}`}
                 >
                   {volumeChange >= 0 ? '↑' : '↓'} {Math.abs(volumeChange)}% vs yesterday
                 </p>
               )}
             </div>
-            <Briefcase className="h-4 w-4 text-muted shrink-0" aria-hidden />
+            <Briefcase className="h-4 w-4 text-ink/60 shrink-0" aria-hidden />
           </div>
           <div className="mt-6">
-            <p className="text-[11px] text-muted mb-2">Volume rhythm (supply / demand)</p>
+            <p className="text-[11px] font-medium text-ink/80 mb-2">Volume rhythm (supply / demand)</p>
             <SparkBars values={sparkValues} />
           </div>
-          <div className="mt-4 flex flex-wrap gap-3 text-[11px] text-muted">
+          <div className="mt-4 flex flex-wrap gap-3 text-[11px] font-medium text-ink/80">
             <span>
               <span className="font-mono text-ink">{providersOnline}</span> providers online
             </span>
@@ -283,7 +283,7 @@ export default async function AdminDashboardPage() {
         <SectionHeader
           title="Today by status"
           trailing={
-            <Link href="/scheduling" className="text-accent hover:underline">
+            <Link href="/scheduling" className="text-accent-deep hover:underline">
               Day grid
             </Link>
           }
@@ -345,7 +345,7 @@ export default async function AdminDashboardPage() {
           <SectionHeader
             title="Today by city"
             trailing={
-              <Link href="/customers" className="text-accent hover:underline">
+              <Link href="/customers" className="text-accent-deep hover:underline">
                 Customers
               </Link>
             }
@@ -384,7 +384,7 @@ export default async function AdminDashboardPage() {
           <SectionHeader
             title="Today's exceptions"
             trailing={
-              <Link href="/bookings" className="text-accent hover:underline">
+              <Link href="/bookings" className="text-accent-deep hover:underline">
                 View bookings
               </Link>
             }
@@ -507,7 +507,7 @@ export default async function AdminDashboardPage() {
         <SectionHeader
           title={`Pending KYC (${kycPending})`}
           trailing={
-            <Link href="/kyc" className="text-accent hover:underline">
+            <Link href="/kyc" className="text-accent-deep hover:underline">
               Open queue
             </Link>
           }

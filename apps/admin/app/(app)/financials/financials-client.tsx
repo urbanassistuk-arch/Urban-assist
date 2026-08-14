@@ -172,14 +172,14 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
       value: metrics.gross_processed_pence,
       detail: 'Latest successful payment per booking',
       icon: CircleDollarSign,
-      iconClass: 'bg-accent/10 text-accent',
+      iconClass: 'bg-accent/10 text-accent-deep',
     },
     {
       label: 'Provider payable',
       value: metrics.provider_payable_pence,
       detail: 'Completed and settled service value',
       icon: WalletCards,
-      iconClass: 'bg-success/12 text-success',
+      iconClass: 'bg-success/12 text-success-deep',
     },
     {
       label: 'Platform fee revenue',
@@ -193,7 +193,7 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
       value: metrics.vat_collected_pence,
       detail: 'Tax recorded on successful payments',
       icon: ReceiptText,
-      iconClass: 'bg-amber/15 text-amber',
+      iconClass: 'bg-amber/15 text-amber-deep',
     },
   ];
 
@@ -231,12 +231,12 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
           aria-live="polite"
           className={`flex items-start gap-2.5 rounded-xl border p-4 text-sm font-medium ${
             message.type === 'success'
-              ? 'border-success/30 bg-success/10 text-success'
+              ? 'border-success/30 bg-success/10 text-success-deep'
               : 'border-danger/30 bg-danger/10 text-danger'
           }`}
         >
           {message.type === 'success' ? (
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success-deep" aria-hidden="true" />
           ) : (
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
           )}

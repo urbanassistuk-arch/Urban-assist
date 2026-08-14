@@ -6,8 +6,12 @@ import { DesktopNav, MobileNav } from './nav-links';
 
 function SearchForm({ className }: { className?: string }) {
   return (
-    <form action="/search" className={className}>
+    <form action="/search" role="search" className={className}>
+      <label className="sr-only" htmlFor="global-search">
+        Search users, bookings, tickets…
+      </label>
       <input
+        id="global-search"
         type="search"
         name="q"
         placeholder="Search users, bookings, tickets…"
@@ -65,13 +69,15 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       </header>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex flex-col w-56 border-r border-hairline px-4 py-6 gap-1 shrink-0 bg-white">
-        <div className="px-2 mb-4">
-          <span className="font-display text-base font-bold text-ink">Urban Assist</span>
-          <span className="ml-1 text-xs text-muted font-mono">ADMIN</span>
+      <aside className="hidden lg:flex flex-col w-60 border-r border-hairline px-4 py-6 gap-1 shrink-0 bg-white">
+        <div className="px-2 mb-5">
+          <span className="font-display text-base font-bold tracking-tight text-ink">Urban Assist</span>
+          <span className="ml-1.5 text-[10px] uppercase tracking-widest text-muted font-mono">
+            Admin
+          </span>
         </div>
 
-        <SearchForm className="px-2 mb-2" />
+        <SearchForm className="px-2 mb-3" />
 
         <div className="flex-1 overflow-y-auto min-h-0">
           <DesktopNav kycPending={kycPending} />
@@ -79,12 +85,15 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
 
         <div className="mt-auto shrink-0">
           <div className="border-t border-hairline px-2 py-3">
-            <p className="truncate text-xs font-medium text-ink">{identityName}</p>
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 font-display text-sm font-bold text-accent-deep">
+              {(identityName[0] ?? 'A').toUpperCase()}
+            </div>
+            <p className="mt-2 truncate text-xs font-semibold text-ink">{identityName}</p>
             <p className="truncate text-[11px] text-muted">{identityEmail}</p>
             <p className="truncate text-[11px] capitalize text-muted">{identityRole}</p>
             <Link
               href="/settings/account"
-              className="mt-2 inline-block text-[11px] font-medium text-accent hover:underline"
+              className="mt-2 inline-block text-[11px] font-medium text-accent-deep hover:underline"
             >
               Account & password
             </Link>

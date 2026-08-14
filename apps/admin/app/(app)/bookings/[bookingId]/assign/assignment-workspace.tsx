@@ -165,7 +165,7 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
                           {provider.full_name ?? provider.email ?? provider.provider_id.slice(0, 8)}
                         </span>
                         {provider.is_preferred ? (
-                          <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
+                          <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-deep">
                             Preferred
                           </span>
                         ) : null}

@@ -48,7 +48,7 @@ export function BentoTile({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-hairline p-5 flex flex-col justify-between',
+        'rounded-2xl border border-hairline p-5 lg:p-6 flex flex-col justify-between',
         accent ? 'bg-accent/8' : 'bg-white',
         hero ? 'shadow-hero' : 'shadow-card',
         !isStatic && 'transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transform-none',
@@ -85,28 +85,30 @@ export function StatTile({
 }: StatTileProps) {
   const subTone =
     deltaTone === 'success'
-      ? 'text-success'
+      ? 'text-success-deep'
       : deltaTone === 'danger'
         ? 'text-danger'
-        : 'text-muted';
+        : accent
+          ? 'text-ink/80'
+          : 'text-muted';
 
   return (
-    <BentoTile accent={accent} hero={hero} className={cn('gap-3', className)}>
+    <BentoTile accent={accent} hero={hero} className={cn('gap-4', className)}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs text-muted">{label}</p>
-        {Icon ? <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden /> : null}
+        <p className={cn('text-[11px] font-medium uppercase tracking-[0.08em]', accent ? 'text-ink/80' : 'text-muted')}>{label}</p>
+        {Icon ? <Icon className={cn('h-4 w-4 shrink-0', accent ? 'text-ink/60' : 'text-muted')} aria-hidden /> : null}
       </div>
       <div>
         <p
           className={cn(
             'text-2xl lg:text-3xl font-bold font-mono tracking-tight tabular-nums truncate',
-            accent ? 'text-accent' : 'text-ink',
+            accent ? 'text-accent-deep' : 'text-ink',
           )}
         >
           {value}
         </p>
         {sub != null && sub !== '' ? (
-          <p className={cn('text-[11px] mt-1', subTone)}>{sub}</p>
+          <p className={cn('text-[11px] mt-1.5', subTone)}>{sub}</p>
         ) : null}
       </div>
     </BentoTile>
@@ -117,7 +119,7 @@ export type StatusTone = 'success' | 'pending' | 'danger' | 'accent';
 
 const statusToneClass: Record<StatusTone, string> = {
   success: 'bg-success/12 text-success-deep',
-  pending: 'bg-hairline text-muted',
+  pending: 'bg-hairline/70 text-muted',
   danger: 'bg-danger/10 text-danger',
   accent: 'bg-accent/10 text-accent-deep',
 };
@@ -215,9 +217,11 @@ export function PageHeader({
 }) {
   return (
     <div className={cn('mb-8 flex flex-wrap items-start justify-between gap-4', className)}>
-      <div>
-        <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
-        {subtitle ? <p className="text-sm text-muted mt-1">{subtitle}</p> : null}
+      <div className="min-w-0">
+        <h1 className="font-display text-2xl lg:text-3xl font-bold tracking-tight text-ink">
+          {title}
+        </h1>
+        {subtitle ? <p className="text-sm text-muted mt-1.5">{subtitle}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -239,12 +243,12 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        'mb-3 flex items-baseline justify-between gap-2',
+        'mb-4 flex items-baseline justify-between gap-2',
         divider && 'border-b border-hairline pb-2',
         className,
       )}
     >
-      <h2 className="text-sm font-bold text-ink">{title}</h2>
+      <h2 className="text-sm font-bold tracking-tight text-ink">{title}</h2>
       {trailing ? <div className="text-xs text-muted">{trailing}</div> : null}
     </div>
   );

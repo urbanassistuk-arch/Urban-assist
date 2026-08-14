@@ -199,7 +199,7 @@ export default async function BookingsPage({
                   <div className="flex flex-col items-end gap-1">
                     <StatusChip tone={statusToneFrom(b.status)}>{bookingStatusLabel(b.status)}</StatusChip>
                     {b.preferred_provider_id ? (
-                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
+                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-deep">
                         Pref · {b.preference_outcome}
                       </span>
                     ) : null}
@@ -244,7 +244,7 @@ export default async function BookingsPage({
                     {bookingStatusLabel(b.status)}
                   </StatusChip>
                   {b.preferred_provider_id ? (
-                    <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
+                    <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-deep">
                       Pref · {b.preference_outcome}
                     </span>
                   ) : null}
