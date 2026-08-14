@@ -5,6 +5,11 @@ const { securityHeaders, noStoreHeaders } = require('../../tooling/security-head
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // next dev and next build used to share .next; a dev server left the dir in a
+  // state that made a later build fail (PageNotFoundError) or ship stale CSS.
+  // Dev gets its own dir so the two can never mix. NODE_ENV is set by the CLI
+  // before this file loads: dev => 'development', build/start => 'production'.
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders() },

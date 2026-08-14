@@ -113,10 +113,16 @@ To log in or test the **Customer** and **Provider** apps without generating real
 | `pnpm dev:provider` | Start provider app in dev mode (port 3001) |
 | `pnpm dev:admin` | Start admin panel in dev mode (port 3002) |
 | `pnpm build` | Build all apps and packages |
+| `pnpm clean` | Delete every app's `.next` and `.next-dev` (use when a build cache is suspect) |
 | `pnpm lint` | Lint all apps and packages |
 | `pnpm typecheck` | Type-check all apps and packages |
 | `pnpm db:types` | Regenerate TypeScript types from local Supabase schema |
 | `pnpm db:migrate` | Push migrations to Supabase |
+
+Dev servers build into `.next-dev`; `pnpm build` (and `next start`) use `.next`. The
+split means a running or crashed dev server can never corrupt a production build —
+previously both shared `.next`, and building after `next dev` could fail with
+`PageNotFoundError` or ship stale CSS until the directory was deleted by hand.
 
 ---
 
