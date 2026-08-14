@@ -6,7 +6,7 @@ import { TrainingList } from './training-list';
 export const dynamic = 'force-dynamic';
 
 export default async function TrainingPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

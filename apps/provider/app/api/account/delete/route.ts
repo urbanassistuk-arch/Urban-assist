@@ -5,7 +5,7 @@ import { deleteUserAccount } from '@urban-assist/domain';
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

@@ -5,8 +5,9 @@ import { RatingPrompt } from '../../../../../components/rating-prompt';
 
 export const dynamic = 'force-dynamic';
 
-export default async function RateBookingPage({ params }: { params: { id: string } }) {
-  const db = getSupabaseServer();
+export default async function RateBookingPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

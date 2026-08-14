@@ -20,11 +20,12 @@ function pctLabel(rate: number | null) {
   return `${Math.round(rate * 100)}%`;
 }
 
-export default async function AdminProviderTrainingPage({
-  params,
-}: {
-  params: { providerId: string };
-}) {
+export default async function AdminProviderTrainingPage(
+  props: {
+    params: Promise<{ providerId: string }>;
+  }
+) {
+  const params = await props.params;
   let data;
   try {
     data = await getAdminProviderTrainingDetail(params.providerId);

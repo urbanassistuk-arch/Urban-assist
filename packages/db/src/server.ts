@@ -60,16 +60,18 @@ export function createServer(cookies: CookieStore) {
  *
  * @example
  * import { getSupabaseServer } from '@urban-assist/db/server';
- * const db = getSupabaseServer();
+ * const db = await getSupabaseServer();
  * const { data: { user } } = await db.auth.getUser();
  */
-export const getSupabaseServer = cache(() => {
+// Async since Next 15: cookies() returns a Promise. cache() memoises the
+// promise per request, so concurrent callers share one cookie read.
+export const getSupabaseServer = cache(async () => {
   // Dynamically import cookies() so this file stays importable in non-Next
   // environments (e.g., edge functions, tests) — the error only surfaces at
   // call time if the Next.js runtime isn't present.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { cookies } = require('next/headers') as typeof import('next/headers');
-  const store = cookies();
+  const store = await cookies();
   return createServer({
     get: (name: string) => store.get(name),
     set: (name: string, value: string, options: any) => {

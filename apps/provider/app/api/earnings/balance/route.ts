@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * Commission rules are service-role-only, so the net must be computed here.
  */
 export async function GET() {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const admin = createServiceRole();

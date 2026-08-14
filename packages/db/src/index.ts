@@ -1,5 +1,8 @@
 export { createBrowser, getSupabaseBrowser } from './client/browser';
-export { createServer, getSupabaseServer } from './client/server';
+// Re-export the canonical factory from ./server — src/client/server.ts was a
+// byte-identical duplicate (flagged in the 2026-08-07 hardening audit as a
+// surface a future security edit could miss half of) and is now deleted.
+export { createServer, getSupabaseServer } from './server';
 export { createServiceRole } from './client/service-role';
 export { readPublicEnv, readServerEnv } from './client/env';
 export type { Database, Json } from './types/generated';

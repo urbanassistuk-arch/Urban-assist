@@ -14,11 +14,9 @@ const SubmitSchema = z.object({
 });
 
 /** Public quiz payload — never includes correct_index. */
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { itemId: string } },
-) {
-  const db = getSupabaseServer();
+export async function GET(_req: NextRequest, props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();
@@ -60,11 +58,9 @@ export async function GET(
 }
 
 /** Score answers server-side; upsert completion only on pass. */
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { itemId: string } },
-) {
-  const db = getSupabaseServer();
+export async function POST(req: NextRequest, props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

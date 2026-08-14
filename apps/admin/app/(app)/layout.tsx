@@ -22,7 +22,7 @@ function SearchForm({ className }: { className?: string }) {
 }
 
 export default async function AdminAppLayout({ children }: { children: React.ReactNode }) {
-  const sessionDb = getSupabaseServer();
+  const sessionDb = await getSupabaseServer();
   const {
     data: { user },
   } = await sessionDb.auth.getUser();

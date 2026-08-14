@@ -10,7 +10,7 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
  * token string is not enough to unregister someone else's device.
  */
 export async function DELETE(req: NextRequest) {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

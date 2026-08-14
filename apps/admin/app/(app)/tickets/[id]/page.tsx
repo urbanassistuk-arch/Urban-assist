@@ -7,8 +7,9 @@ import { TicketClient } from './ticket-client';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SupportTicketDetailPage({ params }: { params: { id: string } }) {
-  const db = getSupabaseServer();
+export default async function SupportTicketDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
 
   // 1. Fetch support ticket details
   const { data: ticket, error } = await db

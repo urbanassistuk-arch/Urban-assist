@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export async function POST() {
   const {
     data: { user },
-  } = await getSupabaseServer().auth.getUser();
+  } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   try {

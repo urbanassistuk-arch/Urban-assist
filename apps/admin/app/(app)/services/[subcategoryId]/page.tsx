@@ -82,11 +82,12 @@ async function updateSku(formData: FormData) {
   revalidatePath(`/services/${subcategory_id}`);
 }
 
-export default async function SubcategoryDetailPage({
-  params,
-}: {
-  params: { subcategoryId: string };
-}) {
+export default async function SubcategoryDetailPage(
+  props: {
+    params: Promise<{ subcategoryId: string }>;
+  }
+) {
+  const params = await props.params;
   const { db } = await requireAdminPermission('can_manage_bookings');
 
   const { data: sub } = await (db as any)

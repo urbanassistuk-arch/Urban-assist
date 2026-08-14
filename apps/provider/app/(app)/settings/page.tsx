@@ -5,7 +5,7 @@ import { SettingsView } from './settings-view';
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
 

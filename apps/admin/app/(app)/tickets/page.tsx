@@ -12,7 +12,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function SupportTicketsPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: tickets } = await db
     .from('support_tickets')
     .select('id, category, description, status, created_at, assignee:profiles!support_tickets_assigned_to_fkey(full_name)')

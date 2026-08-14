@@ -11,7 +11,8 @@ import { SubcategoryIcon } from '@/components/subcategory-icon';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { category: string } }) {
+export async function generateMetadata(props: { params: Promise<{ category: string }> }) {
+  const params = await props.params;
   const cat = await getCategoryBySlug(params.category);
   return {
     title: cat?.name ?? 'Services',
@@ -20,8 +21,9 @@ export async function generateMetadata({ params }: { params: { category: string 
   };
 }
 
-export default async function CategoryPage({ params }: { params: { category: string } }) {
-  const db = getSupabaseServer();
+export default async function CategoryPage(props: { params: Promise<{ category: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
 
   const taxonomyCategory = await getCategoryBySlug(params.category);
 

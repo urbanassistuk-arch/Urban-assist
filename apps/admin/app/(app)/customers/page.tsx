@@ -22,11 +22,12 @@ type CustomerSummary = {
   created_at: string;
 };
 
-export default async function CustomersPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function CustomersPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const { db } = await requireAdminPermission('can_manage_users');
   const filters = readCustomerListFilters(searchParams);
   const adminDb = db as any;

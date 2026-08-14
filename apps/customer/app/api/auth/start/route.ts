@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
     if (!success) return tooManyAttempts();
   }
 
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { error } = await db.auth.signInWithOtp({
     phone: phone!,
     options: {

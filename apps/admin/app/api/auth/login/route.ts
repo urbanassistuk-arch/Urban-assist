@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Enter a valid email and password.' }, { status: 400 });
   }
 
-  const sessionDb = getSupabaseServer();
+  const sessionDb = await getSupabaseServer();
   const { data, error } = await sessionDb.auth.signInWithPassword(parsed.data);
   if (error || !data.user) {
     return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });

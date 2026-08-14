@@ -7,7 +7,7 @@ import { PerformanceView } from './performance-view';
 export const dynamic = 'force-dynamic';
 
 export default async function PerformancePage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

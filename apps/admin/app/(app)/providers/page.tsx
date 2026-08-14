@@ -17,11 +17,12 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export default async function ProvidersPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function ProvidersPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const filters = readProviderFilters(searchParams);
   const { providers, categories, count } = await listAdminProviders(filters);
   const onlineCount = providers.filter((provider) => provider.is_online).length;

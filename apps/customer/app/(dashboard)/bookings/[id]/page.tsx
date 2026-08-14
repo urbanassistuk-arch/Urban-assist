@@ -4,8 +4,9 @@ import { BookingDetail } from './booking-detail';
 
 export const dynamic = 'force-dynamic';
 
-export default async function BookingPage({ params }: { params: { id: string } }) {
-  const db = getSupabaseServer();
+export default async function BookingPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const { data: booking } = await db
     .from('bookings')
     .select(

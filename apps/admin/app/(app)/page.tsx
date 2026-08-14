@@ -48,7 +48,7 @@ function SparkBars({
 }
 
 export default async function AdminDashboardPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const adminDb = createServiceRole() as any;
 
   const todayStart = new Date();

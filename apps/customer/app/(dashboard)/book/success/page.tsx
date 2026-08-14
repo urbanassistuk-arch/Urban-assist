@@ -10,12 +10,13 @@ import { StickyActionBar } from '../../../../components/sticky-action-bar';
 
 export const dynamic = 'force-dynamic';
 
-export default async function BookingSuccessPage({ searchParams }: { searchParams: { id?: string } }) {
+export default async function BookingSuccessPage(props: { searchParams: Promise<{ id?: string }> }) {
+  const searchParams = await props.searchParams;
   if (!searchParams.id) {
     redirect('/');
   }
 
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) {
     redirect('/login');

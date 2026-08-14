@@ -17,7 +17,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 async function fetchProviders(categorySlug: string, serviceName: string, serviceId: string) {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const { data: cat } = await db.from('service_categories').select('id').eq('slug', categorySlug).single();
     let query = db
       .from('provider_services')
@@ -49,7 +49,10 @@ async function fetchProviders(categorySlug: string, serviceName: string, service
   }
 }
 
-export async function generateMetadata({ params }: { params: { category: string; subcategory: string; service: string } }) {
+export async function generateMetadata(
+  props: { params: Promise<{ category: string; subcategory: string; service: string }> }
+) {
+  const params = await props.params;
   const service = await getServiceBySlug(params.category, params.subcategory, params.service);
   const canonical = `/services/${params.category}/${params.subcategory}/${params.service}`;
   return {
@@ -62,11 +65,12 @@ export async function generateMetadata({ params }: { params: { category: string;
   };
 }
 
-export default async function ServiceDetailPage({
-  params,
-}: {
-  params: { category: string; subcategory: string; service: string };
-}) {
+export default async function ServiceDetailPage(
+  props: {
+    params: Promise<{ category: string; subcategory: string; service: string }>;
+  }
+) {
+  const params = await props.params;
   const [category, service] = await Promise.all([
     getCategoryBySlug(params.category),
     getServiceBySlug(params.category, params.subcategory, params.service),

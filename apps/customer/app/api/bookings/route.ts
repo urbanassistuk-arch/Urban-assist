@@ -18,7 +18,7 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const user = await getSupabaseServer().auth.getUser();
+  const user = await (await getSupabaseServer()).auth.getUser();
   if (!user.data.user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const rl = bookingCreateRateLimit();
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   const body = parsed.data;
 
   try {
-    const result = await createBooking(getSupabaseServer(), createServiceRole(), {
+    const result = await createBooking(await getSupabaseServer(), createServiceRole(), {
       customerId: user.data.user.id,
       providerServiceId: body.provider_service_id,
       addressId: body.address_id,

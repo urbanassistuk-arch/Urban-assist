@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Enter the six-digit authenticator code.' }, { status: 400 });
   }
 
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Session expired. Sign in again.' }, { status: 401 });
 

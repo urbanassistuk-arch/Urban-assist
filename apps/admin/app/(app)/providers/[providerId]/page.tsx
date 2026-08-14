@@ -25,7 +25,8 @@ function money(pence: number) {
   }).format(pence / 100);
 }
 
-export default async function ProviderDetailPage({ params }: { params: { providerId: string } }) {
+export default async function ProviderDetailPage(props: { params: Promise<{ providerId: string }> }) {
+  const params = await props.params;
   let data;
   try {
     data = await getAdminProviderDetail(params.providerId);

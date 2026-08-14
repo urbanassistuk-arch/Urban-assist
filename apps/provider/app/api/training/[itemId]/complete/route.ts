@@ -17,11 +17,9 @@ const Schema = z.object({
  * once completions gate anything, for themselves outside this route. provider_id is
  * always taken from the session, never the request body.
  */
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { itemId: string } },
-) {
-  const db = getSupabaseServer();
+export async function POST(req: NextRequest, props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

@@ -29,10 +29,10 @@ const isPublicPath = (pathname: string) =>
   PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
 
-  const headersList = headers();
+  const headersList = await headers();
   const pathname = headersList.get('x-next-pathname') || headersList.get('x-invoke-path') || '/';
 
   if (!user) {

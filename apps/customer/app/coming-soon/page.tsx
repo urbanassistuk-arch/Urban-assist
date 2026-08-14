@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { MapPin, Bell } from 'lucide-react';
 
 interface Props {
-  searchParams: { postcode?: string };
+  searchParams: Promise<{ postcode?: string }>;
 }
 
-export default function ComingSoonPage({ searchParams }: Props) {
+export default async function ComingSoonPage(props: Props) {
+  const searchParams = await props.searchParams;
   const postcode = searchParams.postcode;
 
   return (

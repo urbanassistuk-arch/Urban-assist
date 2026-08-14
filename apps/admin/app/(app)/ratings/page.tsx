@@ -22,11 +22,12 @@ type Review = {
     | null;
 };
 
-export default async function RatingsPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function RatingsPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const { db } = await requireAdminPermission('can_manage_users');
   const lowOnly = (Array.isArray(searchParams.low) ? searchParams.low[0] : searchParams.low) === '1';
 

@@ -10,8 +10,9 @@ const Schema = z.object({
   decline_reason: z.string().max(200).optional().nullable(),
 });
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const rl = offerRespondRateLimit();

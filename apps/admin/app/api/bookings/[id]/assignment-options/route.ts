@@ -5,7 +5,8 @@ import { AssignmentEngine, resolveAssignmentStrategy } from '../../../../../lib/
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { db, user, roles } = await requireAdminPermission('can_manage_bookings');
     const { data: booking, error: bookingError } = await db

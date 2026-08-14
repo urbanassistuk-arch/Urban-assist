@@ -9,11 +9,12 @@ import { AssignmentWorkspace } from './assignment-workspace';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AssignBookingPage({
-  params,
-}: {
-  params: { bookingId: string };
-}) {
+export default async function AssignBookingPage(
+  props: {
+    params: Promise<{ bookingId: string }>;
+  }
+) {
+  const params = await props.params;
   const { db, user, roles } = await requireAdminPermission('can_manage_bookings');
   const { data: booking, error } = await db
     .from('bookings')

@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const data = await listPendingKyc(db);
     return NextResponse.json(data);
   } catch (e: any) {

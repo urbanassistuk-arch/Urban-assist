@@ -9,8 +9,9 @@ import { TrainingQuiz } from './training-quiz';
 
 export const dynamic = 'force-dynamic';
 
-export default async function TrainingItemPage({ params }: { params: { itemId: string } }) {
-  const db = getSupabaseServer();
+export default async function TrainingItemPage(props: { params: Promise<{ itemId: string }> }) {
+  const params = await props.params;
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

@@ -6,8 +6,9 @@ import { z } from 'zod';
 
 const Schema = z.object({ scheduled_at: z.string().datetime() });
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const { data: { user } } = await getSupabaseServer().auth.getUser();
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));

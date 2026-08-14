@@ -6,7 +6,7 @@ import { loadServiceCatalog } from '../../../lib/provider-data';
 export const dynamic = 'force-dynamic';
 
 export default async function ServicesPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
 

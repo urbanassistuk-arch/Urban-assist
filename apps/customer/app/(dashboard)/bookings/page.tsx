@@ -21,9 +21,10 @@ const EMPTY_COPY: Record<Tab, { title: string; description: string }> = {
   cancelled: { title: 'No cancelled bookings', description: 'Good news: nothing here.' },
 };
 
-export default async function BookingsList({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function BookingsList(props: { searchParams: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
   const tab: Tab = Object.hasOwn(TABS, searchParams.tab ?? '') ? (searchParams.tab as Tab) : 'active';
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) {
     redirect('/login');

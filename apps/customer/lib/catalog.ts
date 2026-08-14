@@ -13,7 +13,7 @@ export type { Category, Subcategory, ServiceItem };
 // all call this; cache() collapses them into a single fetch.
 export const getCatalogTree = cache(async (): Promise<Category[]> => {
   try {
-    const db = getSupabaseServer();
+    const db = await getSupabaseServer();
     const [{ data: categories }, { data: subcategories }, { data: skus }] = await Promise.all([
       db.from('service_categories').select('*').order('sort_order'),
       db.from('service_subcategories').select('*').order('sort_order'),

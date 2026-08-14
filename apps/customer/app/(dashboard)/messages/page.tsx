@@ -5,7 +5,7 @@ import { MessagesClient } from './messages-client';
 export const dynamic = 'force-dynamic';
 
 export default async function MessagesPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) {
     redirect('/login');

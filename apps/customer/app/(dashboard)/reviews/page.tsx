@@ -14,7 +14,7 @@ interface ReviewQueryRow {
 }
 
 export default async function ReviewsPage() {
-  const db = getSupabaseServer();
+  const db = await getSupabaseServer();
   const {
     data: { user },
   } = await db.auth.getUser();

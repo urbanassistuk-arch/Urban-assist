@@ -61,11 +61,12 @@ async function toggleGating(formData: FormData) {
   revalidatePath('/training');
 }
 
-export default async function AdminTrainingPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function AdminTrainingPage(
+  props: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const filters = readTrainingFilters(searchParams);
   const { rows, categories, stats, alerts } = await listAdminTrainingCompliance(filters);
 
