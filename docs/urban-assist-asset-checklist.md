@@ -3,6 +3,7 @@
 **Repository root:** `apps/customer/public/`
 
 **Status legend:**
+
 - ✅ Already done
 - 🟡 Generated — verify/export/optimize
 - ⬜ Not started
@@ -10,7 +11,7 @@
 ## Category icons
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `images/services/cleaning.webp` | Existing | WebP | ✅ Already done |
 | 2 | `images/services/cleaning.svg` | Fallback | SVG | ✅ Already done |
 | 3 | `images/services/plumbing.webp` | Existing | WebP | ✅ Already done |
@@ -45,7 +46,7 @@
 **Specification:** 512 × 512 px, transparent background (app tints the tile), ≤ 20 KB, WebP, badge-illustration style, ~15% padding. Fallback = current lucide glyph.
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `images/services/subs/home-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
 | 2 | `images/services/subs/kitchen-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
 | 3 | `images/services/subs/bathroom-cleaning.webp` | 512 × 512 | WebP | ⬜ Not started |
@@ -100,7 +101,7 @@
 **Specification:** 800 × 600 px, 4:3, WebP, ≤ 60 KB.
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `images/services/cleaning-card.webp` | 800 × 600 | WebP | ✅ Already done |
 | 2 | `images/services/plumbing-card.webp` | 800 × 600 | WebP | ✅ Already done |
 | 3 | `images/services/electrical-card.webp` | 800 × 600 | WebP | ✅ Already done |
@@ -120,22 +121,70 @@
 
 **Specification:** 1680 × 720 px, 21:9, WebP, ≤ 120 KB. Keep the left third visually calm for overlaid titles.
 
+> ⛔ **The 2026-08-14 delivery was rejected in full — do not wire these into the app.**
+> Thirteen files arrived at the correct 1680 × 720 / 21:9 and were compressed to
+> budget, but every one is a stock-style *promotional poster*, not the environmental
+> photography this slot needs. They fail the delivery checklist below on baked-in
+> text, logos, prices and watermarks, and several make claims the platform cannot
+> stand behind. See "Why the banner delivery was rejected" for the re-brief.
+
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
-| 1 | `images/services/cleaning-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 2 | `images/services/plumbing-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 3 | `images/services/electrical-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 4 | `images/services/gardening-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 5 | `images/services/appliance-repair-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 6 | `images/services/handyman-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 7 | `images/services/carpentry-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 8 | `images/services/painting-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 9 | `images/services/locksmith-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 10 | `images/services/pest-control-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 11 | `images/services/heating-gas-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 12 | `images/services/air-conditioning-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 13 | `images/services/roofing-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
-| 14 | `images/services/moving-services-banner.webp` | 1680 × 720 | WebP | ⬜ Not started |
+| ---: | --- | ---: | --- | --- |
+| 1 | `images/services/cleaning-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — poster art, baked-in text |
+| 2 | `images/services/plumbing-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — poster art, "24/7 emergency" claim |
+| 3 | `images/services/electrical-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — "licensed & insured", "guaranteed" |
+| 4 | `images/services/gardening-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — poster art, "satisfaction guaranteed" |
+| 5 | `images/services/appliance-repair-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — "100% satisfaction", "same day", warranty |
+| 6 | `images/services/handyman-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — same family (not individually inspected) |
+| 7 | `images/services/carpentry-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — "100% satisfaction", fake "Carpentry Expert" brand |
+| 8 | `images/services/painting-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — fake "Painting Experts" logo on uniform |
+| 9 | `images/services/locksmith-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — advertises automotive/commercial/safe work we don't sell |
+| 10 | `images/services/pest-control-banner.webp` | 1680 × 720 | WebP | ⬜ Missing — its art was delivered under the `heating-gas` name |
+| 11 | `images/services/heating-gas-banner.webp` | 1680 × 720 | WebP | ⛔ **Wrong subject** — file contains pest-control art |
+| 12 | `images/services/air-conditioning-banner.webp` | 1680 × 720 | WebP | ⛔ **Wrong subject** — contains heating & gas art claiming "Gas Safe Registered" |
+| 13 | `images/services/roofing-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — "fully licensed & insured", "100% customer satisfaction" |
+| 14 | `images/services/moving-services-banner.webp` | 1680 × 720 | WebP | ⛔ Rejected — same family (not individually inspected) |
+
+### Why the banner delivery was rejected
+
+**1. Regulated-trade claims the platform does not verify.** The file currently named
+`air-conditioning-banner.webp` carries a **"Gas Safe Registered Engineers"** badge twice.
+Gas Safe is a statutory UK register; the mark is licensed per business with a displayed
+registration number, and gas work by an unregistered fitter is a criminal offence. The
+roofing, electrical, pest-control and locksmith banners carry "Licensed, Insured &
+Trusted". Urban Assist does not hold or check those registrations per provider, so
+printing them platform-wide on a category page is a misleading commercial practice
+under the CPRs — and it contradicts our own pricing-normalization rule that regulated
+services must carry a *qualification caveat*, not a blanket assurance.
+
+**2. Fabricated guarantees and metrics.** "100% Customer Satisfaction", "All Work
+Guaranteed", "Workmanship Guaranteed", "Warranty on Repairs", "Same Day Service in Most
+Areas", "24/7 Emergency Service", "Free Inspection & Estimate", "No Hidden Charges".
+None are backed by a policy we operate. This is the standing honest-V1 line: no invented
+metrics, badges or promises.
+
+**3. Baked-in text, logos and CTAs.** Every banner has a headline, a tagline, a service
+icon strip and (on most) a **"BOOK NOW"** button competing with the page's real CTA.
+Several put a fabricated third-party brand on the worker's uniform — "Painting Experts",
+"Carpentry Expert", "Locksmith Expert", "Appliance Expert", "Heating & Gas Expert".
+The delivery checklist already forbids all of this. Raster text is also invisible to
+screen readers, untranslatable, and illegible in the 384 px slot it renders into.
+
+**4. Off-brand palette.** Royal blue / bright orange / yellow throughout. The product is
+Warm Stone `#F5F1EB`, Slate Navy `#1F3A4D`, Terracotta `#C1622E`.
+
+**5. Composition inverted.** The spec asks for a calm left third because the title
+overlays there. These put the largest headline exactly in that band.
+
+**6. Wrong market and wrong catalogue.** Pest-control art advertises termites and
+mosquitoes (not UK domestic pests); the locksmith banner sells automotive, commercial
+and safe work that is not in our catalogue.
+
+**Re-brief for the next attempt:** a single wide environmental photograph — a real room
+or exterior mid-work, or the finished result. No text, no logos, no badges, no icon
+strips, no buttons, no uniform branding. Left third calm and uncluttered. Warm, natural
+light that sits beside the Warm Stone / Slate Navy / Terracotta palette. One image per
+category, named for the category it actually depicts.
 
 ## Video loops and posters
 
@@ -144,7 +193,7 @@
 **Poster specification:** 1280 × 720 px, WebP, ≤ 50 KB, use a matching first frame.
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `media/loops/cleaning-loop-poster.webp` | 1280 × 720 | WebP | ⬜ Not started |
 | 2 | `media/loops/cleaning-loop.mp4` | 1280 × 720 | H.264 MP4 | ⬜ Not started |
 | 3 | `media/loops/plumbing-loop-poster.webp` | 1280 × 720 | WebP | ⬜ Not started |
@@ -157,7 +206,7 @@
 **Specification:** 800 × 600 px, 4:3, WebP, ≤ 60 KB per file. Each pair must have identical framing, angle, and lighting.
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `images/services/cleaning-before.webp` | 800 × 600 | WebP | ⬜ Not started |
 | 2 | `images/services/cleaning-after.webp` | 800 × 600 | WebP | ⬜ Not started |
 | 3 | `images/services/gardening-before.webp` | 800 × 600 | WebP | ⬜ Not started |
@@ -170,7 +219,7 @@
 **Specification:** 480 × 480 px, square, WebP or genuine SVG, ≤ 40 KB.
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `images/steps/step-1.webp` | 480 × 480 | WebP | ⬜ Not started |
 | 2 | `images/steps/step-2.webp` | 480 × 480 | WebP | ⬜ Not started |
 | 3 | `images/steps/step-3.webp` | 480 × 480 | WebP | ⬜ Not started |
@@ -180,7 +229,7 @@
 **Specification:** 256 × 256 px, square, WebP, ≤ 15 KB per file. AI-generated or licensed imagery only; no identifiable unlicensed people.
 
 | # | Filename | Dimensions | Format | Status |
-|---:|---|---:|---|---|
+| ---: | --- | ---: | --- | --- |
 | 1 | `images/people/avatar-01.webp` | 256 × 256 | WebP | ⬜ Not started |
 | 2 | `images/people/avatar-02.webp` | 256 × 256 | WebP | ⬜ Not started |
 | 3 | `images/people/avatar-03.webp` | 256 × 256 | WebP | ⬜ Not started |
