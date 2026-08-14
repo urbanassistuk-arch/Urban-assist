@@ -29,15 +29,15 @@ export default function GlobalError({
           placeItems: 'center',
           padding: '1.5rem',
           fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-          background: '#faf9f7',
-          color: '#1a1a1a',
+          background: '#F9F9F9',
+          color: '#092634',
         }}
       >
         <main style={{ maxWidth: '28rem', textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 0.5rem' }}>
             Something went wrong
           </h1>
-          <p style={{ margin: '0 0 1.25rem', lineHeight: 1.5, color: '#5c5c5c' }}>
+          <p style={{ margin: '0 0 1.25rem', lineHeight: 1.5, color: '#51646E' }}>
             We could not load the app. Nothing you have booked or been paid is affected.
           </p>
           <button
@@ -46,9 +46,9 @@ export default function GlobalError({
             style={{
               cursor: 'pointer',
               borderRadius: '0.75rem',
-              border: '1px solid #1a1a1a',
-              background: '#1a1a1a',
-              color: '#fff',
+              border: '1px solid #092634',
+              background: '#092634',
+              color: '#F9F9F9',
               padding: '0.625rem 1.25rem',
               fontSize: '0.875rem',
               fontWeight: 700,

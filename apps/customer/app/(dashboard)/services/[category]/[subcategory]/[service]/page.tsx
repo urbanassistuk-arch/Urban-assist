@@ -81,7 +81,7 @@ export default async function ServiceDetailPage(
 
   const providers = await fetchProviders(params.category, service.name, service.id);
   const related = subcategory.services.filter((s) => s.slug !== service.slug).slice(0, 3);
-  const catColor = category.color ?? '#1F3A4D';
+  const catColor = category.color ?? '#004E72';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -246,7 +246,7 @@ export default async function ServiceDetailPage(
               <p className="mt-1 text-[12px] text-muted">Final price depends on the professional and job size.</p>
               <Link
                 href={`/browse?category=${category.slug}&q=${encodeURIComponent(service.name)}`}
-                className="mt-4 block rounded-xl bg-accent px-5 py-3 text-center text-[14px] font-bold text-white transition hover:bg-accent-hover"
+                className="mt-4 block rounded-xl bg-accent px-5 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
               >
                 Book now
               </Link>

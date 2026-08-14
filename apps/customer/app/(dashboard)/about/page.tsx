@@ -4,21 +4,21 @@ import { Card, Button } from '@urban-assist/ui';
 import { ArrowLeft, Users, Star, MapPin, Briefcase } from 'lucide-react';
 
 const AboutHero = () => (
-  <div className="relative w-full h-48 md:h-60 rounded-2xl bg-gradient-to-br from-accent/90 to-[#1F3A4D] overflow-hidden flex items-center justify-center p-6 text-center border border-hairline/30 shadow-lg">
+  <div className="relative w-full h-48 md:h-60 rounded-2xl bg-gradient-to-br from-accent/90 to-[#004E72] overflow-hidden flex items-center justify-center p-6 text-center border border-hairline/30 shadow-lg">
     <div className="space-y-2.5 z-10">
-      <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-[#F5F1EB] px-3 py-1 rounded-full uppercase tracking-wider">
+      <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-[#F9F9F9] px-3 py-1 rounded-full uppercase tracking-wider">
         About Us
       </span>
-      <h2 className="font-display text-2xl md:text-3xl font-extrabold text-[#F5F1EB] drop-shadow-sm">
+      <h2 className="font-display text-2xl md:text-3xl font-extrabold text-[#F9F9F9] drop-shadow-sm">
         We make home care effortless.
       </h2>
-      <p className="text-xs text-[#9FB1BC] max-w-sm mx-auto leading-relaxed">
+      <p className="text-xs text-[#8CA6B5] max-w-sm mx-auto leading-relaxed">
         Connecting millions of households with vetted, reliable local professionals.
       </p>
     </div>
     {/* Decorative blur rings */}
     <div className="absolute -top-10 -left-10 h-32 w-32 rounded-full bg-accent/20 blur-2xl" />
-    <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[#9FB1BC]/10 blur-2xl" />
+    <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[#8CA6B5]/10 blur-2xl" />
   </div>
 );
 
@@ -126,6 +126,18 @@ export default function AboutPage() {
             </Button>
           </Link>
         </Card>
+        <p className="pl-0.5 text-[11px] text-muted">
+          Icons:{' '}
+          <a
+            href="https://github.com/Arcticons-Team/Arcticons"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-ink"
+          >
+            Arcticons
+          </a>
+          , CC BY-SA 4.0.
+        </p>
       </section>
     </div>
   );

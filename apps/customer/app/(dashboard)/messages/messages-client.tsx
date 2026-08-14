@@ -229,11 +229,11 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                     {showDivider && <div className="py-2 text-center text-[11px] text-muted font-bold">{label}</div>}
                     <div
                       className={`flex max-w-[80%] flex-col rounded-2xl px-3.5 py-2.5 shadow-sm leading-relaxed ${
-                        mine ? 'ml-auto bg-accent text-white' : 'mr-auto bg-white text-ink border border-hairline'
+                        mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-white text-ink border border-hairline'
                       }`}
                     >
                       <span>{m.content}</span>
-                      <span className={`mt-1 self-end text-[11px] ${mine ? 'text-white/90' : 'text-muted'}`}>
+                      <span className={`mt-1 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}>
                         {hhmm(m.created_at)}
                       </span>
                     </div>
@@ -340,11 +340,11 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                       {showDivider && <div className="py-1.5 text-center text-[11px] text-muted">{label}</div>}
                       <div
                         className={`flex max-w-[75%] flex-col rounded-xl px-3 py-2 shadow-sm ${
-                          mine ? 'ml-auto bg-accent text-white' : 'mr-auto bg-white text-ink border border-hairline'
+                          mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-white text-ink border border-hairline'
                         }`}
                       >
                         <span>{m.content}</span>
-                        <span className={`mt-0.5 self-end text-[11px] ${mine ? 'text-white/90' : 'text-muted'}`}>
+                        <span className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}>
                           {hhmm(m.created_at)}
                         </span>
                       </div>

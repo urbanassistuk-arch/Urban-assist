@@ -78,7 +78,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
         minPricePence: c.min_price_pence ?? 0,
         maxPricePence: c.max_price_pence ?? 0,
         sortOrder: c.sort_order ?? 0,
-        color: c.color ?? '#1F3A4D',
+        color: c.color ?? '#004E72',
         subcategories: mappedSubs,
       };
     });

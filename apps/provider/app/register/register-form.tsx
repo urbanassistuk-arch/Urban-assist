@@ -132,7 +132,7 @@ export function RegisterForm({
                   done
                     ? 'bg-success text-white'
                     : active
-                      ? 'bg-accent text-white'
+                      ? 'bg-accent text-on-accent'
                       : 'border border-hairline bg-white text-muted'
                 }`}
               >

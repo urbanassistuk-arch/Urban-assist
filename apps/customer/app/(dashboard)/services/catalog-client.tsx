@@ -139,7 +139,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
                 onClick={() => scrollToSection(cat.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm border transition-all ${
                   isActive
-                    ? 'bg-accent border-accent text-white'
+                    ? 'bg-accent border-accent text-on-accent'
                     : 'bg-white border-hairline text-muted hover:text-ink'
                 }`}
               >

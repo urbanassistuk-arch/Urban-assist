@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F5F1EB',
+  themeColor: '#F9F9F9',
   width: 'device-width',
   initialScale: 1,
   // Let fixed bottom bars extend under the iPhone home indicator (safe-area insets).

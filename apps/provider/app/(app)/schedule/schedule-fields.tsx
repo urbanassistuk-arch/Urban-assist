@@ -215,7 +215,7 @@ export function DateField({
         <div
           role="dialog"
           aria-label={`Choose ${label.toLowerCase()}`}
-          className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-hairline bg-white p-3 shadow-[0_8px_24px_rgba(31,58,77,0.12)]"
+          className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-hairline bg-white p-3 shadow-[0_8px_24px_rgba(9,38,52,0.12)]"
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <button

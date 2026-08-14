@@ -14,8 +14,8 @@ identical to today, never a broken image — so you can deliver in any order.
 - **Transparent background** — the app renders each icon on its own tinted
   tile (category colour at ~10% opacity).
 - Same illustration language as the category badge icons
-  (`images/services/<slug>.webp`): palette `#1F3A4D` navy / `#C1622E`
-  terracotta / `#6B8F6B` sage / `#D9A441` amber.
+  (`images/services/<slug>.webp`): palette `#004E72` marine / `#C84518`
+  ember-deep / `#6B8F6B` sage / `#D9A441` amber.
 - One clear subject, centred, **~15% padding** — icons render at 16–64 px, so
   keep shapes bold and legible at small sizes.
 - No text in the image.

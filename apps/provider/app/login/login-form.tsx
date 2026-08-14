@@ -191,7 +191,7 @@ export function LoginForm() {
             <button
               type="submit"
               disabled={busy || !valid}
-              className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
+              className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
             >
               {busy ? 'Sending…' : 'SEND CODE'}
             </button>
@@ -220,7 +220,7 @@ export function LoginForm() {
             <button
               type="submit"
               disabled={busy || otp.length < 6}
-              className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
+              className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
             >
               {busy ? 'Verifying…' : 'Verify and continue'}
             </button>

@@ -9,13 +9,13 @@ interface CategoryGridProps {
 
 const badgeColors: Record<string, { bg: string; label: string }> = {
   sparkles: { bg: '#6B8F6B', label: 'Top rated' },
-  wrench: { bg: '#C1622E', label: 'Popular' },
+  wrench: { bg: '#C84518', label: 'Popular' },
   zap: { bg: '#D9A441', label: 'Popular' },
-  settings: { bg: '#C1622E', label: 'Trending' },
+  settings: { bg: '#C84518', label: 'Trending' },
   leaf: { bg: '#6B8F6B', label: 'Trending' },
-  hammer: { bg: '#1F3A4D', label: 'Popular' },
-  paintbrush: { bg: '#1F3A4D', label: 'Popular' },
-  lock: { bg: '#1F3A4D', label: 'New' },
+  hammer: { bg: '#004E72', label: 'Popular' },
+  paintbrush: { bg: '#004E72', label: 'Popular' },
+  lock: { bg: '#004E72', label: 'New' },
 };
 
 export function CategoryGrid({ categories }: CategoryGridProps) {
@@ -128,7 +128,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Browse catalog',
       spanClass: 'col-span-1 row-span-1',
-      badge: { bg: '#1F3A4D', label: 'Browse' },
+      badge: { bg: '#004E72', label: 'Browse' },
     },
     {
       id: gardening.id,
@@ -225,7 +225,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                           </span>
                         </div>
                       )}
-                      <span className="rounded-lg border border-accent text-accent-deep px-4 py-1.5 text-xs font-bold transition group-hover:bg-accent group-hover:text-white">
+                      <span className="rounded-lg border border-accent text-accent-deep px-4 py-1.5 text-xs font-bold transition group-hover:bg-accent group-hover:text-on-accent">
                         Book now
                       </span>
                     </div>

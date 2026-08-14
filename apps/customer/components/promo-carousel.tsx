@@ -12,7 +12,7 @@ interface PromoCarouselProps {
 
 // Real carousel, zero deps: CSS scroll-snap + JS that only observes
 // (chevrons/dots). Scroll listeners attach after the section is visible.
-const TINTS = ['#E4D4C4', '#DFEADF', '#F3E2DD'];
+const TINTS = ['#FFE3D9', '#D6E7F0', '#F1F4F5'];
 
 export function PromoCarousel({ promoCode }: PromoCarouselProps) {
   const discountLabel = promoCode
@@ -116,7 +116,7 @@ export function PromoCarousel({ promoCode }: PromoCarouselProps) {
                 <p className="mt-2 text-[13px] text-muted">{slide.body}</p>
                 <a
                   href={slide.cta.href}
-                  className="mt-4 inline-block rounded-lg bg-accent px-5 py-2.5 text-[14px] font-bold text-white transition hover:bg-accent-hover"
+                  className="mt-4 inline-block rounded-lg bg-accent px-5 py-2.5 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
                 >
                   {slide.cta.label}
                 </a>

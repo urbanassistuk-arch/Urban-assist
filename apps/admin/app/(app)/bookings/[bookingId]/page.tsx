@@ -85,7 +85,7 @@ export default async function BookingDetailPage(
             </StatusChip>
             {canAssign && (
               <Link
-                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-hover transition-colors"
                 href={'/bookings/' + booking.id + '/assign'}
               >
                 {booking.provider_id ? 'Reassign provider' : 'Assign provider'}

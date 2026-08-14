@@ -78,7 +78,7 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
           className={cn(
             "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-bold transition-all shadow-sm duration-200",
             isActive
-              ? "border-accent bg-accent text-white font-extrabold hover:bg-accent-hover"
+              ? "border-accent bg-accent text-on-accent font-extrabold hover:bg-accent-hover"
               : "border-hairline bg-bg/50 text-ink/70 hover:border-accent hover:text-accent hover:bg-white"
           )}
         >

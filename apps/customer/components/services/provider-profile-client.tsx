@@ -88,7 +88,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                 lands. Avatar overlaps the seam. */}
             <div
               className="h-20 w-full"
-              style={{ background: 'repeating-linear-gradient(135deg, #E9F0E9 0 10px, #DEE9DE 10px 20px)' }}
+              style={{ background: 'repeating-linear-gradient(135deg, #EEF5F9 0 10px, #D6E7F0 10px 20px)' }}
               aria-hidden="true"
             />
             <div className="px-5 pb-5 space-y-4 -mt-8">
@@ -199,7 +199,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         <Card className="border border-hairline bg-white rounded-xl shadow-card overflow-hidden">
           <div
             className="h-14 w-full"
-            style={{ background: 'repeating-linear-gradient(135deg, #E9F0E9 0 10px, #DEE9DE 10px 20px)' }}
+            style={{ background: 'repeating-linear-gradient(135deg, #EEF5F9 0 10px, #D6E7F0 10px 20px)' }}
             aria-hidden="true"
           />
           <div className="p-4 pt-0 flex items-end gap-4">
@@ -293,7 +293,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             <StickyActionMeta label="1 item" value={pence(cart.pricePence)} />
             <Link
               href="/cart"
-              className="min-h-12 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-white transition hover:bg-accent-hover"
+              className="min-h-12 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
             >
               View cart
             </Link>

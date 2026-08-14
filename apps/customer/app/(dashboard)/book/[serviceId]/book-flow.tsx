@@ -260,9 +260,9 @@ export function BookFlow({
         style: {
           base: {
             fontSize: '15px',
-            color: '#2B2B28',
+            color: '#092634',
             fontFamily: 'Inter, system-ui, sans-serif',
-            '::placeholder': { color: '#6B6A62' },
+            '::placeholder': { color: '#51646E' },
           },
         },
       });
@@ -518,7 +518,7 @@ export function BookFlow({
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                     current
-                      ? 'bg-accent text-white animate-pop-in'
+                      ? 'bg-accent text-on-accent animate-pop-in'
                       : done
                         ? 'bg-hairline text-amber-deep'
                         : 'bg-surface-sunk text-muted'
@@ -601,7 +601,7 @@ export function BookFlow({
                                 type="radio"
                                 checked={field.value === a.id}
                                 onChange={() => field.onChange(a.id)}
-                                className="mt-1 accent-[var(--accent,#C1622E)]"
+                                className="mt-1 accent-[rgb(var(--accent))]"
                               />
                               <div className="flex-1">
                                 <div className="flex items-center gap-1.5 text-sm font-bold text-ink">
@@ -754,7 +754,7 @@ export function BookFlow({
                             type="checkbox"
                             checked={Boolean(field.value)}
                             onChange={(e) => field.onChange(e.target.checked)}
-                            className="mt-0.5 h-5 w-5 accent-[var(--accent,#C1622E)]"
+                            className="mt-0.5 h-5 w-5 accent-[rgb(var(--accent))]"
                           />
                           <span className="text-sm text-ink">
                             <span className="font-medium">Prefer {previousProvider.full_name} from last time</span>
@@ -807,7 +807,7 @@ export function BookFlow({
                               name="payMethod"
                               checked={field.value === 'card'}
                               onChange={() => field.onChange('card')}
-                              className="accent-[var(--accent,#C1622E)]"
+                              className="accent-[rgb(var(--accent))]"
                               disabled={Boolean(paymentSecret) || !cardEnabled}
                             />
                             <CreditCard className="h-4 w-4 text-muted" />
@@ -831,7 +831,7 @@ export function BookFlow({
                               name="payMethod"
                               checked={field.value === 'cash'}
                               onChange={() => field.onChange('cash')}
-                              className="accent-[var(--accent,#C1622E)]"
+                              className="accent-[rgb(var(--accent))]"
                               disabled={Boolean(paymentSecret)}
                             />
                             <Banknote className="h-4 w-4 text-muted" />

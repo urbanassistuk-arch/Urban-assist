@@ -44,7 +44,7 @@ export default async function ComingSoonPage(props: Props) {
 
       <Link
         href="/"
-        className="mt-8 inline-block rounded-lg bg-accent px-6 py-3 text-[14px] font-bold text-white transition hover:bg-accent-hover"
+        className="mt-8 inline-block rounded-lg bg-accent px-6 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
       >
         Back to Home
       </Link>
