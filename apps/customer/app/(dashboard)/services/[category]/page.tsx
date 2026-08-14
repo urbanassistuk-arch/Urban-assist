@@ -63,11 +63,13 @@ export default async function CategoryPage({ params }: { params: { category: str
           <ArrowLeft className="h-4 w-4" /> All services
         </Link>
 
-          {/* Category hero: title block + banner-art slot on lg. Video-ready:
-              ServiceImage renders the designed fallback beneath a transparent
-              <video>; drop `media/loops/<slug>-loop-poster.webp` (+ later the
+          {/* Category hero: art band above the title on mobile, side column on lg —
+              same rhythm as the subcategory hero, so the two pages read as one
+              system. Video-ready: ServiceImage renders the designed fallback
+              beneath a transparent <video>; drop
+              `media/loops/<slug>-loop-poster.webp` (+ later the
               `<slug>-loop.mp4`) and it becomes a real loop. */}
-          <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-center">
+          <div className="mt-3 mb-8 flex flex-col gap-6 lg:flex-row lg:items-center">
             <div className="flex min-w-0 flex-1 items-center gap-4">
               <span className="h-14 w-14 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,7 +81,9 @@ export default async function CategoryPage({ params }: { params: { category: str
               </div>
             </div>
 
-            <div className="hidden w-full shrink-0 overflow-hidden rounded-2xl bg-bg lg:block lg:w-96">
+            <div className="order-first w-full shrink-0 overflow-hidden rounded-2xl bg-bg lg:order-last lg:w-96">
+              {/* 16:10 at both sizes: the card art behind this slot is 4:3, and a
+                  wider crop would cut the worker and tools out of frame. */}
               <div className="relative aspect-[16/10]">
                 <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="card" priority stripeType="B" />
                 <VideoLoop
