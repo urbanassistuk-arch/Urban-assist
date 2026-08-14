@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { Footer } from '@/components/footer';
@@ -51,16 +51,31 @@ export default async function CategoryPage({ params }: { params: { category: str
   return (
     <>
       <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6">
-        <div className="flex items-center gap-2 text-xs text-muted mb-4 font-medium">
-          <Link href="/" className="hover:text-ink transition">Home</Link>
-          <span>{'>'}</span>
-          <Link href="/services" className="hover:text-ink transition">Services</Link>
-          <span>{'>'}</span>
-          <span className="text-ink font-bold">{category.name}</span>
-        </div>
+        {/* A breadcrumb trail is a pointer-era affordance and duplicated the back
+            link below it. It stays from sm up for orientation; mobile gets the
+            single, thumb-sized back control iOS expects instead. */}
+        <nav aria-label="Breadcrumb" className="mb-4 hidden sm:block">
+          <ol className="flex items-center gap-2 text-xs font-medium text-muted">
+            <li><Link href="/" className="transition hover:text-ink">Home</Link></li>
+            <li className="flex items-center" aria-hidden="true">
+              <ChevronRight className="h-3.5 w-3.5" />
+            </li>
+            <li><Link href="/services" className="transition hover:text-ink">Services</Link></li>
+            <li className="flex items-center" aria-hidden="true">
+              <ChevronRight className="h-3.5 w-3.5" />
+            </li>
+            <li>
+              <span aria-current="page" className="font-bold text-ink">{category.name}</span>
+            </li>
+          </ol>
+        </nav>
 
-        <Link href="/services" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink">
-          <ArrowLeft className="h-4 w-4" /> All services
+        {/* Negative margin keeps the 44pt hit area from visually indenting the row. */}
+        <Link
+          href="/services"
+          className="-ml-2 inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-muted transition hover:text-ink sm:min-h-0 sm:text-xs"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All services
         </Link>
 
           {/* Category hero: art band above the title on mobile, side column on lg —
@@ -112,7 +127,7 @@ export default async function CategoryPage({ params }: { params: { category: str
                     </span>
                     <div>
                       <p className="text-[13px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">{sub.name}</p>
-                      <p className="mt-0.5 text-[11px] text-muted">{sub.services.length} service{sub.services.length !== 1 ? 's' : ''}</p>
+                      <p className="mt-0.5 text-xs text-muted">{sub.services.length} service{sub.services.length !== 1 ? 's' : ''}</p>
                     </div>
                     <ArrowRight className="h-3.5 w-3.5 text-muted opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all" />
                   </Link>

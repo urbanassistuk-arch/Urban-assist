@@ -22,18 +22,23 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
     <header className="sticky top-0 z-header border-b border-hairline bg-white pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-page items-center gap-4 px-4 py-3 lg:px-6">
         {/* Logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
+        <Link href="/" aria-label="Urban Assist home" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5">
           <Logo />
           <span className="hidden text-[15px] font-extrabold text-ink sm:inline">
             Urban Assist
           </span>
         </Link>
 
-        {/* Location */}
-        <button className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-ink">
-          <MapPin className="h-4 w-4 text-accent" />
+        {/* Location. The label is display:none below sm, which drops it from the
+            accessibility tree too — so the control is unlabelled on exactly the
+            screens where it is icon-only. aria-label covers both breakpoints. */}
+        <button
+          aria-label="Change location, currently London"
+          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 text-[13px] font-medium text-ink sm:justify-start"
+        >
+          <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
           <span className="hidden sm:inline">London</span>
-          <ChevronDown className="h-3 w-3 text-muted" />
+          <ChevronDown className="h-3 w-3 text-muted" aria-hidden="true" />
         </button>
 
         {/* Search */}

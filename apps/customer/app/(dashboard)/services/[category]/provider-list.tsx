@@ -125,9 +125,10 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
         </span>
         <button
           onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-          className="lg:hidden flex items-center gap-1.5 rounded-full border border-hairline bg-white px-4 py-2 text-xs font-bold text-ink shadow-sm"
+          aria-expanded={mobileFiltersOpen}
+          className="lg:hidden flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-white px-4 py-2 text-xs font-bold text-ink shadow-sm"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" /> Filters
+          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" /> Filters
         </button>
       </div>
 
