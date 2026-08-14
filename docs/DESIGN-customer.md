@@ -1,174 +1,285 @@
-# Urban Assist — Design System
+# Urban Assist — Design System (Customer)
 
-Reference spec for this project. Any new page/component must match these values exactly — do not invent new colors, fonts, spacing, or icon styles.
+Reference spec for the customer app. Any new page/component must match these values exactly — do not invent new colors, fonts, spacing, or icon styles. **Live code is canonical**: tokens in `packages/ui/src/globals.css` + `packages/ui/tailwind-preset.js`; this document explains them.
+
+> **Palette v2 (2026-08-15).** Brand colors moved from the warm terracotta/sage/stone family to a cool marine family built on four seeds: `#F9F9F9`, `#004E72`, `#092634`, `#FF6E42`. Section 2 defines every derived shade. Section 12 maps old → new hex for migration.
 
 ---
 
 ## 1. Brand
 
 - **Name:** Urban Assist
-- **Market:** United Kingdom (London-first)
-- **Currency:** GBP — always `£`, two decimals for prices that have pence (e.g. `£63.90`), no decimals only if the source data has none.
-- **Logo mark:** rounded-square tile, background Slate Navy `#1F3A4D`, white "UA" monogram, 15–16px font-weight 800. Size: 34–36px square, border-radius 9px.
-- **Wordmark:** "Urban Assist", weight 800, Slate Navy on light backgrounds / Warm Stone `#F5F1EB` on dark (footer).
-- **Tone:** premium, warm, trustworthy, calm — never loud/urgent except in explicit semantic states (amber/rust).
+- **Market:** United Kingdom (London & the South East first)
+- **Currency:** GBP — always `£`, two decimals when pence exist (`£63.90`).
+- **Logo mark:** rounded-square tile, background Marine `#004E72`, white "UA" monogram, weight 800. 34–36px square, radius 9px.
+- **Wordmark:** "Urban Assist", weight 800. Ink `#092634` on light backgrounds, Neutral `#F9F9F9` on dark (footer).
+- **Tone:** premium, calm, trustworthy. Never loud or urgent except true semantic states. British plain-spoken copy.
 
 ---
 
-## 2. Color Palette
+## 2. Color
 
-| Token | Hex | Usage |
+### 2.1 The four seeds
+
+| Seed | Hex | Role |
 |---|---|---|
-| Slate Navy | `#1F3A4D` | Headings, nav active state, prices, logo, icon accents, footer background |
-| Terracotta | `#C1622E` | Primary CTAs ("Book now", "Buy now", "Add"), active nav underline, location-pin icon, promo tag text |
-| Terracotta hover | `#A9531F` | Button hover state |
-| Sage Green | `#6B8F6B` | Verified checkmarks, "Popular"/"Top rated" badges, trust icons, rating bar for 5★ is NOT sage (see Amber) |
-| Warm Stone (bg) | `#F5F1EB` | Page/body background, alternating section band, search-bar fill |
-| White | `#FFFFFF` | Card backgrounds, header background, section bands that alternate with Warm Stone |
-| Charcoal (text primary) | `#2B2B28` | Body copy, card titles |
-| Muted text | `#6B6A62` | Metadata, timestamps, descriptions, breadcrumbs |
-| Amber (semantic: in-progress / rating fill) | `#D9A441` | Star ratings (★), review bar-chart fill |
-| Rust Red (semantic: urgent/cancelled) | `#B23A2E` | Reserved for error/urgent/cancelled states — not yet used on built pages; use for destructive actions, cancelled bookings, warnings |
-| Card border / hairline | `#ECE6D9` | Card borders, section dividers, header bottom border |
-| Input/tile border | `#E2DACB` | Search bar border, quick-tile border, icon-button border |
-| Placeholder stripe A | `#EDE6D8` / `#E4DBC9` | Diagonal repeating-linear-gradient stripes for image placeholders (warm/neutral content) |
-| Placeholder stripe B (sage-tinted) | `#E9F0E9` / `#DEE9DE` | Placeholder stripes for cleaning/appliance imagery |
-| Footer text muted | `#9FB1BC` | Footer body copy on navy |
-| Footer text faint | `#7E93A0` | Footer copyright line |
+| **Neutral** | `#F9F9F9` | Page background |
+| **Marine** | `#004E72` | Brand primary — logo, headings accents, links on dark, promo fills |
+| **Ink** | `#092634` | Darkest color — headings, body-strong, footer background, CTA text on orange |
+| **Ember** | `#FF6E42` | Action accent — CTAs, active nav, selection, highlights |
 
-**Rules:**
-- Never use pure black. Charcoal `#2B2B28` is the darkest text color; Slate Navy is the darkest brand color.
-- Max 2 accent hues on screen at once besides navy/terracotta/sage (which are core, not "accents").
-- Promo cards may use solid brand-adjacent fills: Slate Navy `#1F3A4D`, a muted terracotta-tan `#E4D4C4` (text: navy/charcoal on this), or a deep sage-charcoal `#2B3F35` (text: warm stone/light sage). Do not introduce further one-off promo colors.
+### 2.2 Full ramps
+
+Every shade the UI may use. Nothing outside these ramps except the semantic colors in 2.5.
+
+**Ember (orange) — action**
+
+| Step | Hex | Use |
+|---|---|---|
+| 50 | `#FFF3EF` | Tinted hover background on tiles/rows |
+| 100 | `#FFE3D9` | Selected-state background, promo tint |
+| 200 | `#FFC7B3` | Decorative fills, progress track |
+| 300 | `#FFA483` | Decorative only |
+| 400 | `#FF8760` | **CTA hover fill** (with Ink text) |
+| 500 | `#FF6E42` | **Base.** CTA fill (Ink text only), active nav underline, focus ring, badges with Ink text |
+| 600 | `#E85A2E` | Pressed/active fill (Ink text) |
+| 700 | `#C84518` | **`accent-deep`** — orange text/icons on white or Neutral at any size |
+| 800 | `#A23811` | Orange text on Ember-100/200 tints |
+| 900 | `#7C2B0D` | Rare — max-contrast orange |
+
+**Marine (blue) — brand**
+
+| Step | Hex | Use |
+|---|---|---|
+| 50 | `#EEF5F9` | Info-tinted surfaces |
+| 100 | `#D6E7F0` | Selected/secondary chip background |
+| 200 | `#ABCDDE` | Decorative, illustration fills |
+| 300 | `#7BB0C9` | Decorative, footer icons |
+| 400 | `#3F82A6` | Large-only text/icons on white |
+| 500 | `#10618A` | Links/text on white ≥14px |
+| 600 | `#004E72` | **Base.** Logo, brand fills (white text ✓ 9.0:1), section headings accent |
+| 700 | `#013F5D` | Brand fill hover |
+| 800 | `#023349` | Deep brand surface |
+| 900 | `#092634` | = Ink seed; ramps converge here |
+
+**Ink (blue-black) — text & neutral-cool ramp**
+
+| Step | Hex | Use |
+|---|---|---|
+| 50 | `#F1F4F5` | Sunk surface behind white cards (`surface-sunk`) |
+| 100 | `#E4E9EC` | **Hairline** — card borders, dividers |
+| 200 | `#C2CCD2` | Input/tile borders (`input-border`) |
+| 300 | `#93A3AC` | Disabled text/icons, placeholder art captions |
+| 500 | `#51646E` | **`muted`** — metadata, descriptions, timestamps (5.9:1 on Neutral ✓) |
+| 700 | `#2E4450` | Secondary headings, icon default |
+| 900 | `#092634` | **Base.** H1–H3, prices, body-strong, footer bg, tab-bar active |
+
+**Neutral (gray) — surfaces**
+
+| Step | Hex | Use |
+|---|---|---|
+| 0 | `#FFFFFF` | Cards, header, inputs, sheets |
+| 100 | `#F9F9F9` | **Base.** Page/body background |
+| 200 | `#F1F3F4` | Alternating section band, skeleton base |
+
+### 2.3 Token mapping (globals.css)
+
+| Token | New value | Was |
+|---|---|---|
+| `--bg` | `#F9F9F9` | `#F5F1EB` warm stone |
+| `--ink` | `#092634` | `#1F3A4D` slate navy |
+| `--charcoal` | `#092634` (alias — one text dark now) | `#2B2B28` |
+| `--accent` | `#FF6E42` | `#A9531F` terracotta |
+| `--accent-hover` | `#FF8760` (hover **lightens**; text stays Ink) | `#8F4620` |
+| `--accent-deep` | `#C84518` | `#8F4620` |
+| `--muted` | `#51646E` | `#6B6A62` |
+| `--hairline` | `#E4E9EC` | `#ECE6D9` |
+| `--surface-sunk` | `#F1F4F5` | `#EFEAE1` |
+| `--input-border` | `#C2CCD2` | `#E2DACB` |
+| `--footer-muted` | `#8CA6B5` | `#9FB1BC` |
+| `--footer-faint` | `#7E96A6` | `#7E93A0` |
+| *(new)* `--brand` | `#004E72` | — (Marine had no slot; old system merged brand into ink) |
+| *(new)* `--brand-strong` | `#013F5D` | — hover for brand fills |
+
+### 2.4 Contrast matrix (verified, WCAG 2.1)
+
+| Pair | Ratio | Verdict |
+|---|---|---|
+| Ink `#092634` on Neutral `#F9F9F9` | 14.5:1 | ✓ any size |
+| Ink on White | 15.3:1 | ✓ any size |
+| Ink on Ember-500 `#FF6E42` | 5.5:1 | ✓ any size — **this is the CTA pair** |
+| Ink on Ember-400 `#FF8760` | 6.4:1 | ✓ any size — CTA hover |
+| Muted `#51646E` on Neutral | 5.9:1 | ✓ any size |
+| Muted on White | 6.2:1 | ✓ any size |
+| White on Marine-600 `#004E72` | 9.0:1 | ✓ any size |
+| White on Ink `#092634` | 15.3:1 | ✓ any size |
+| Accent-deep `#C84518` on Neutral | 4.6:1 | ✓ any size |
+| Footer-muted `#8CA6B5` on Ink | 6.0:1 | ✓ any size |
+| Footer-faint `#7E96A6` on Ink | 4.9:1 | ✓ any size |
+| **White on Ember-500** | **2.8:1** | ✗ **BANNED for text.** Icons/decoration only |
+
+**Hard rules**
+- Primary CTA = Ember-500 fill + **Ink text**, never white text. Hover = Ember-400 (lighter; text stays Ink). Pressed = Ember-600.
+- Orange **text** on light backgrounds is always Ember-700 `#C84518` (`accent-deep`), never 500.
+- Never pure black. Ink `#092634` is the darkest value in the system.
+- Max 2 accent hues visible per screen besides Marine/Ink/Ember cores.
+- Promo cards may use solid fills from: Marine-600 (white text), Ember-100 (Ink text), Ink-900 (white/Neutral text). No other one-off promo colors.
+
+### 2.5 Semantic colors (unchanged hues, outside the four seeds)
+
+| State | Token | Hex | Notes |
+|---|---|---|---|
+| Verified / success | `--success` / `--success-deep` | `#6B8F6B` / `#4E7050` | deep variant for text <18px bold |
+| Star rating / in-progress | `--amber` / `--amber-deep` | `#D9A441` / `#8A6516` | stars stay amber |
+| Error / cancelled / destructive | `--danger` | `#B23A2E` | watch for ambiguity next to Ember orange — if confusion shows in testing, deepen danger toward `#9E2B21` |
+
+Semantic states always pair color with text/icon — never color alone.
 
 ---
 
 ## 3. Typography
 
-- **Font family:** `Inter`, loaded from Google Fonts, weights 400/500/600/700/800. Sans-serif fallback only.
-- **Scale (desktop):**
-  - Hero H1: 44px / line-height 1.12 / weight 800 / letter-spacing -0.02em / Slate Navy
-  - Section H2: 26px / weight 800 / Slate Navy
-  - Sub-section H2 (detail pages): 20–22px / weight 800 / Slate Navy
-  - Card title: 14–15px / weight 700 / Charcoal
-  - Body / description: 13–14px / weight 400 / Muted `#6B6A62`
-  - Price: 14–16px / weight 800 / Slate Navy
-  - Old/struck price: 12px / Muted, `text-decoration: line-through`
-  - Meta (ratings, timestamps, breadcrumbs): 11–13px / weight 400–600 / Muted
-  - Nav links: 15px / weight 500 (inactive) or 700 with 2px Terracotta bottom-border (active)
-  - Badge text: 10–11px / weight 800 / uppercase, letter-spacing 0.04em where used on promo tags
-- Never go below 11px for any UI text. Never use a font other than Inter.
+- **Sans (everything):** `Outfit`, self-hosted via `next/font` (`--font-sans`), weights 400–800. Fallback `system-ui, sans-serif`.
+- **Mono (utility):** `JetBrains Mono` (`--font-mono`) — prices in rails, postcode display, eyebrow labels (`font-mono-utility`).
+- **Scale (from live app):**
+  - Page H1: 32px / weight 700–800 / tracking -0.02em / Ink (40px on `lg`)
+  - Section H2: 22px / weight 800 / tracking -0.02em / Ink
+  - Card title: 13–15px / weight 700 / Ink
+  - Body: 13–15px / weight 400 / Muted, line-height relaxed
+  - Price: 14–16px / weight 800 / Ink, mono-utility in rails
+  - Meta / badges: 11–12px / weight 600–800 / Muted (uppercase + 0.04–0.14em tracking only for eyebrows/badges)
+  - Struck old price: 12px / Muted / line-through
+- Floor: **11px**. No other families. Letter-spacing floor -0.03em.
+- `text-wrap: balance` on H1–H3 where copy can wrap.
 
 ---
 
-## 4. Spacing, Radius, Shadow
+## 4. Spacing, Radius, Shadow, Z, Motion
 
-- **Radius:** cards/images 12–18px (buckets: 10px small controls, 12–14px cards, 16–18px hero imagery/promo blocks). Pills/circular icon buttons: 50%.
-- **Shadow:** soft only — `0 4px 14px rgba(31,58,77,0.05)` for cards, `0 8px 24px rgba(31,58,77,0.06)` for hero panels. Never heavy/dark shadows.
-- **Grid gaps:** 12px (tight tile grids) / 18–20px (card rows) / 28–48px (major section padding).
-- **Page container:** `max-width: 1440px`, side padding 24–48px (48px on homepage, 24px on detail pages — keep consistent within one page).
-- **Section vertical rhythm:** 48–56px padding between major sections; alternate white/Warm-Stone bands to create rhythm (max 2 bg colors per page).
+Tokens from `tailwind-preset.js` — use the utilities, not raw values.
+
+- **Radius:** `rounded-lg` 8px small controls · `xl` 14px cards (`--card-radius`) · `2xl` 18px imagery/promo · `3xl` 24px hero panels · full for pills.
+- **Shadow:** `shadow-card` `0 4px 14px rgba(9,38,52,0.05)` · `shadow-hero` `0 8px 24px rgba(9,38,52,0.06)`. Never heavier. (Migration: shadow rgba base moves from `31,58,77` to `9,38,52` — visually identical at 5–6% alpha.)
+- **Grid gaps:** 12px tight tiles · 18–20px card rows · 28–48px section padding.
+- **Container:** `max-w-page` (1440px), side padding 16px mobile / 24px `lg`.
+- **Section rhythm:** 48–56px between major sections; alternate White / Neutral-100 bands, max 2 background colors per page.
+- **Z scale (semantic only):** `tabbar 40 · sticky 45 · header 50 · sheet/modal 60 · toast 70`. Never arbitrary z values.
+- **Motion:** `duration-fast` 150ms · `duration-base` 250ms · `ease-out-soft` `cubic-bezier(0.22,1,0.36,1)`. Named animations only (`sheet-up`, `fade-in`, `toast-in`, `pop-in`, `draw-circle/check`, `float`, marquee). Motion conveys state, not decoration. Every animation respects `prefers-reduced-motion` (global clamp + marquee fallback already in globals.css).
+- **Touch:** `tap` utility = 48px minimum target. Sticky bottom bars use `above-tabbar` + `safe-pb`.
 
 ---
 
 ## 5. Iconography
 
-- Simple **line icons only** — SVG, `stroke` based, `stroke-width="2"`, no fill except small solid dots/shapes.
-- Never hand-draw complex illustrative SVGs. Primitives only: circle, line, path with straight/simple curves (location pin, search magnifier, cart, profile, chevron, checkmark‑ish paths).
-- Star rating glyph: unicode `★` in Amber `#D9A441` — not an SVG star.
-- Verified checkmark: unicode `✓` in Sage `#6B8F6B`.
-- Chevron/expand icons: simple `<path d="M6 9l6 6 6-6">` stroke, Muted color.
-- Icon buttons: 38–40px circular, 1px `#E2DACB` border, white fill.
+Two tiers — never mixed within one context:
+
+- **UI chrome (nav, buttons, inputs, status, meta): lucide-react** line icons, default stroke (2px). Sizes 14–20px inline, 24px nav.
+- **Category/service illustration tiles: Arcticons subset** (`packages/ui/src/arcticons.tsx`, `<ArcticonIcon>`): 48-viewBox handcrafted line glyphs, stroke-width 2.5, `currentColor`. Used only where photographic tile art is missing (fallback chain in `SubcategoryIcon`: webp → Arcticon → lucide). License CC BY-SA 4.0 — attribution line lives on the About page; derivative markup documented in `packages/ui/src/arcticons.license.md`. Never below 32px render.
+- Icon color follows text color of its context; standalone accents use Marine-600 or accent-deep, decorative marks `aria-hidden`.
+- Star rating: lucide `Star` with `fill-amber text-amber`.
+- Icon buttons: 38–48px, radius full or 10px, White fill, Ink-200 border.
 
 ---
 
-## 6. Imagery Placeholders
+## 6. Imagery
 
-No real photography yet. All imagery slots use a **diagonal repeating-linear-gradient stripe** placeholder with a centered monospace caption describing the real content to drop in, e.g. `AC service — photo`.
-
-```
-background: repeating-linear-gradient(135deg, #EDE6D8, #EDE6D8 10px, #E4DBC9 10px, #E4DBC9 20px);
-```
-- Font for captions: `monospace`, 10–12px, color `#8A8574`, centered, padded.
-- Two stripe palettes in rotation: warm-stone tan (default) and sage-tinted (`#E9F0E9`/`#DEE9DE`) for cleaning/greenery-adjacent content — don't mix more than these two per page.
-- Replace with real UK home-services photography when available: bright, professional, trustworthy — not glossy stock.
+- Real photography lives in `/public/images/services/` (`.webp`): category art (`cleaning.webp`), card scenes (`cleaning-card.webp`), subcategory tiles (`subs/*.webp`).
+- `ServiceImage` / `SubcategoryIcon` components handle fallback: missing file degrades to icon-on-tile — never a broken image, never a 404 visible to the user.
+- Style for new photography: bright, professional, UK-domestic, uniformed pros; not glossy stock.
+- Placeholder (only when no art exists): Neutral-200 tile + centered lucide icon. The old diagonal-stripe placeholders are retired.
 
 ---
 
 ## 7. Components
 
-### Header
-- Sticky, white background, 1px `#ECE6D9` bottom border.
-- Left: logo. Center-left: nav links (Home active w/ Terracotta underline). Right: location icon-button, search bar (Warm Stone fill, magnifier icon + placeholder text), cart icon button, profile icon button.
-- Must remain responsive: search bar `flex:1 1 120px; min-width:0`, all icon buttons `flex-shrink:0`, nav/logo `flex-shrink:0`, wrap allowed at very narrow widths.
+### AppShell header
+Sticky, White, 1px Hairline bottom border, `z-header`. Logo · location chip · global search (Neutral-100 fill) · primary nav (active = weight 700 + 2px Ember-500 underline) · cart · notifications. Mobile: bottom tab bar (`z-tabbar`), active item Ink + Ember dot.
 
 ### Buttons
-- Primary CTA: Terracotta fill `#C1622E`, white text, weight 700, radius 8–10px, padding ~11px 22px; hover `#A9531F`.
-- Secondary/outline: white fill, Terracotta 1–1.5px border + text; hover inverts to Terracotta fill / white text.
-- "Add" button (service line items): outline style, pill-ish radius 8px, small padding (7px 20px).
+- **Primary:** Ember-500 fill, **Ink text**, weight 700, radius 10px, padding ~11px 22px. Hover Ember-400, pressed Ember-600, focus ring 2px Ember-500 offset 2. Disabled: 40% opacity, no pointer events.
+- **Secondary:** White fill, 1.5px Marine-600 border + Marine-600 text; hover fills Marine-600/white text.
+- **Tertiary/text link:** accent-deep `#C84518`, weight 700, no underline until hover.
+- **Destructive:** danger fill, white text (danger passes with white).
 
 ### Cards
-- White background, `#ECE6D9` 1px border (or shadow-only, no border, for most-booked/category cards), radius 12–16px.
-- Image block on top (placeholder stripe), padding 12–14px below with title (weight 700), rating row (★ + number), price row (current + optional struck old price).
-- Optional badge, top-left of image: Sage `#6B8F6B` fill, white text, e.g. "Popular", "Top rated", "Verified".
+White, 1px Hairline border (or `shadow-card` borderless for rails), `--card-radius` 14px. Image top (4:3 rails, square tiles), 12–14px padding: title 700 Ink → rating row (amber star + count, Muted) → price (mono-utility, Ink). Badge top-left: success fill, white text ("Popular", "Verified").
 
-### Quick-tile grid (hero "What are you looking for?")
-- 3-column grid, white parent card, each tile: bordered box, small colored icon swatch (tinted bg + solid inner square), label, optional time meta in Sage.
-- Hover: border → Terracotta, background → very light terracotta tint `#FBF4EE`.
+### Rails (Most booked / trending)
+Horizontal snap row: `snap-x snap-mandatory`, `scrollbar-none`, 220px cards, `-mx-4 px-4` bleed on mobile. Hide rail below 3 unique items.
 
-### Promo cards (3-up row)
-- Full-bleed color fill (see palette rule above), 18px radius, optional uppercase tag pill top-left (translucent white overlay), bold title, muted-on-color subtitle, Terracotta CTA button bottom.
+### Category "select a service" sheet
+One White card per category: 3–6-col grid of image tiles (64px rounded-2xl) + 11px bold label + service count. Hover: tile bg → Ember-50.
 
-### Service detail line item (category page pattern)
-- Row: title (700) → rating+reviews meta → bold price ("Starts at £X") → short description → "View details" text link (Terracotta) — paired with a small placeholder thumbnail and an outline "Add" button stacked to the right.
-- Grouped under H2 section headers (e.g. "Repair", "Installation & uninstallation").
+### Location bar
+`MapPin` Marine-600 + postcode (uppercase, 0.03em) + Muted region + "Change" outline chip. No saved location → inline compact PostcodeGate.
 
-### Trust / Promise box
-- White card, bordered, title "Urban Assist Promise", 3 rows of Sage checkmark + label (Verified Professionals / Hassle-Free Booking / Transparent Pricing).
+### Promo cards
+Solid fill per rule 2.4 only, radius 18px, optional uppercase tag pill (translucent white), bold title, CTA per button spec. Max one promo band per page.
 
-### FAQ accordion
-- Row: bold question + chevron-down icon, muted answer text below (currently always expanded in static mockups — wire up real toggle behavior when interactivity is added).
+### Trust chips / Promise box
+White pill or card, Hairline border, success icon + 12px bold Ink label. Copy must reflect the real vetting workflow — no claims (DBS, insurance) that provider records don't back.
 
 ### Reviews
-- Rating summary: large bold average, review count, 5-row horizontal bar chart (Amber fill on `#ECE6D9` track) for star distribution.
-- Review card: name + star (Amber) top row, muted date/location line, Charcoal review text.
+Summary: large bold average (Ink) + count (Muted) + 5-row bar chart, amber fill on Hairline track. Card: name + amber star, Muted date/location, Ink text. Marquee rows use `marquee-track` (pauses on hover, static under reduced motion).
 
 ### Footer
-- Slate Navy `#1F3A4D` background, 4–5 column grid: brand blurb, Company, For customers, For professionals, Social links + app-store badges.
-- Column headers: Warm Stone `#F5F1EB`, weight 700. Links: `#9FB1BC`. Divider: `rgba(245,241,235,0.14)`. Copyright line: `#7E93A0`, 12px.
-- Copy: "© 2026 Urban Assist Services Ltd. Registered in England & Wales. All rights reserved."
+Ink `#092634` background. Headers Neutral `#F9F9F9` weight 700; links `--footer-muted #8CA6B5`; divider `rgba(249,249,249,0.14)`; copyright `--footer-faint #7E96A6` 12px. Copy: "© 2026 Urban Assist Services Ltd. Registered in England & Wales. All rights reserved."
+
+### Forms
+Inputs: White fill, Ink-200 border, radius 12px, 16px text (prevents iOS zoom), placeholder Muted (5.9:1 ✓). Focus: Ember ring per global `:focus-visible`. Errors: danger text below field + `aria-invalid` + `role=alert`.
+
+### Skeletons
+`animate-pulse`, Neutral-200 blocks matching final layout. Every route segment keeps a `loading.tsx` (parent segment files cover child routes).
 
 ---
 
 ## 8. States & Semantics
 
-- **Verified / trust:** Sage Green `#6B8F6B`.
-- **In-progress / pending:** Amber `#D9A441` (also doubles as the star-rating color — don't let this create ambiguity in booking-status contexts; label pending states explicitly with text, not color alone).
-- **Urgent / cancelled / error:** Rust Red `#B23A2E`. Not yet used in built screens — apply to cancellation banners, form errors, destructive-action confirmations when built.
-- **Hover:** buttons darken/invert per Section 7; cards/tiles get a subtle border-color shift to Terracotta, no scale/shadow-pop effects.
-- **Disabled:** not yet defined — default to 40% opacity + no pointer events until specified.
+- **Verified/trust:** success green. **Pending/in-progress:** amber + explicit text label. **Error/cancelled:** danger + text. Never color alone.
+- **Hover:** fills shift one ramp step; cards/tiles border → Ember-500 or bg → Ember-50. No scale/shadow pops (small `active:scale-[0.98]` on tap targets is the one exception, already shipped).
+- **Selected:** Ember-100 bg + Ink text, or Ember-500 underline for nav.
+- **Disabled:** 40% opacity, no pointer events, `aria-disabled` where element stays focusable.
+- **Focus:** global 2px Ember-500 outline, offset 2px — never removed, never restyled per-component.
 
 ---
 
-## 9. Animation
+## 9. Accessibility floor
 
-No motion system has been built yet — all pages are static mockups. If/when animation is added:
-- Keep it minimal: color/border transitions on hover (150–200ms ease), no bouncy easing, no parallax, no auto-playing carousels without pause controls.
-- Do not add motion "for polish" unilaterally — confirm with design owner first, per project content guidelines.
+WCAG AA. Body text ≥4.5:1 (see matrix 2.4), large text ≥3:1, UI text ≥11px, touch targets ≥48px (`tap`), reduced-motion honored globally, semantic landmarks + skip link (already in AppShell), OTP auth flows must work for email and phone.
 
 ---
 
-## 10. Page Inventory (built so far)
+## 10. Content Rules
 
-1. **`Home Services Homepage.dc.html`** — full marketplace homepage: header, hero (quick tiles + collage), 3-up promo row, "Most booked services" rail, three category sections (Cleaning / Pest control / Repair & installation), footer.
-2. **`Service Detail - Washing Machine Repair.dc.html`** — category/service detail template: breadcrumb strip, service header + thumbnails, grouped service line-items with Add, sticky cart + Promise box, FAQ + location blurb, reviews with rating bar chart, About section, Quick Links accordion, footer.
-
-Use these two files as the literal source of truth for exact class-free inline styles — this document summarizes them, but the `.dc.html` files are canonical if there's ever a conflict.
+- Service names, prices, categories trace to the real Supabase catalog. No invented services, prices, ratings, or review counts — surfaces hide rather than fabricate (see top-pros pattern).
+- Honest V1: manual provider assignment; never promise automation, availability windows, or vetting claims the backend doesn't hold.
+- No filler marketing copy; every card carries a real name and price.
 
 ---
 
-## 11. Content Rules
+## 11. Page Inventory
 
-- All service names, prices, and categories should trace back to the real UrbanAssist UK service catalog (Cleaning, Repair, Decoration, Installation, Maintenance, Assemble, Laundry, Pest Control, Energy Efficiency, Beauty, Gardening, Auto, Homefix) — do not invent unrelated categories.
-- Ratings/review counts on new items should stay in the realistic 4.6–4.9 / thousands-to-hundreds-of-thousands range already established, unless real data is supplied.
-- No filler/placeholder marketing copy beyond what's structurally necessary — every card needs a real (or catalog-sourced) name and price, not lorem ipsum.
+Live routes are the source of truth (`apps/customer/app`): home (dual mobile/desktop layouts), `/services` (rail + directory), category/subcategory/service detail, browse, cart, book flow, bookings + detail, account, reviews, referrals, help/about/legal. The historical `.dc.html` mockups are superseded — do not reference them.
+
+---
+
+## 12. Migration map (palette v1 → v2)
+
+Apply at the token layer (`packages/ui/src/globals.css`); component classes reference tokens, so most call sites need no edits. Grep for raw hex stragglers after.
+
+| Old (v1) | New (v2) |
+|---|---|
+| `#F5F1EB` warm stone bg | `#F9F9F9` |
+| `#1F3A4D` slate navy | `#092634` (text/footer) · `#004E72` (brand fills/logo) |
+| `#2B2B28` charcoal | `#092634` |
+| `#A9531F` / `#C1622E` terracotta | `#FF6E42` (fills, Ink text) · `#C84518` (text) |
+| `#8F4620` accent-hover/deep | `#FF8760` (hover fill) · `#C84518` (deep) |
+| `#6B6A62` muted | `#51646E` |
+| `#ECE6D9` hairline | `#E4E9EC` |
+| `#EFEAE1` surface-sunk | `#F1F4F5` |
+| `#E2DACB` input border | `#C2CCD2` |
+| `#9FB1BC` / `#7E93A0` footer | `#8CA6B5` / `#7E96A6` |
+| shadow rgba(31,58,77,…) | rgba(9,38,52,…) |
+| stripe placeholders `#EDE6D8…` | retired — Neutral-200 + icon |
+
+**Known behavioural change:** primary buttons flip from white-on-terracotta to **Ink-on-Ember** (white on `#FF6E42` fails AA at 2.8:1). Hover direction flips to lighter. Audit any component assuming white CTA text during rollout.

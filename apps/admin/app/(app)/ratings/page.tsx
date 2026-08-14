@@ -62,7 +62,7 @@ export default async function RatingsPage(
               href="/ratings"
               className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
                 !lowOnly
-                  ? 'bg-accent font-semibold text-white'
+                  ? 'bg-accent font-semibold text-on-accent'
                   : 'border border-hairline bg-white text-ink hover:bg-bg'
               }`}
             >
@@ -72,7 +72,7 @@ export default async function RatingsPage(
               href="/ratings?low=1"
               className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
                 lowOnly
-                  ? 'bg-accent font-semibold text-white'
+                  ? 'bg-accent font-semibold text-on-accent'
                   : 'border border-hairline bg-white text-ink hover:bg-bg'
               }`}
             >

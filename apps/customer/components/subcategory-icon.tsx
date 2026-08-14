@@ -1,7 +1,21 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArcticonIcon } from '@urban-assist/ui';
 import { getCategoryIcon } from '../lib/services-data';
+
+// Subcategory slugs with no webp art yet that have a good Arcticons line-icon
+// match (packages/ui/src/arcticons.tsx, CC BY-SA 4.0). Chain: webp art →
+// Arcticon → fallbackNode → lucide. Extend per-slug as gaps appear.
+const ARCTICON_BY_SUB: Record<string, string> = {
+  'bathroom-cleaning': 'bathtub',
+  'appliance-repair': 'gear',
+  'appliance-installation': 'plug',
+  'carpentry-doors': 'saw',
+  'carpentry-flooring': 'hammer',
+  'lock-replacement': 'lock',
+  'ac-servicing': 'snowflake',
+};
 
 // Subcategory icon slot with a drop-a-file convention:
 // drop `public/images/services/subs/<sub-slug>.webp` and every slot shows the
@@ -52,6 +66,18 @@ export function SubcategoryIcon({
     );
   }
 
+  // Specific line glyph beats the generic category photo: without it, a tile
+  // with no art repeats the same category webp its neighbours already show.
+  const arcticon = subSlug ? ARCTICON_BY_SUB[subSlug] : undefined;
+  if (arcticon) {
+    return (
+      <ArcticonIcon
+        name={arcticon}
+        className={iconClassName ?? 'h-9 w-9 text-brand'}
+        style={iconStyle}
+      />
+    );
+  }
   if (fallbackNode) return <>{fallbackNode}</>;
   const Icon = getCategoryIcon(fallbackIcon ?? '');
   return <Icon className={iconClassName} style={iconStyle} />;

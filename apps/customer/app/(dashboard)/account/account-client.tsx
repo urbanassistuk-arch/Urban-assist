@@ -733,7 +733,7 @@ export function AccountClient({
         <aside className="border border-hairline bg-white rounded-xl shadow-card overflow-hidden">
           {/* User profile summary */}
           <div className="p-5 border-b border-hairline bg-bg/20 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-accent text-white flex items-center justify-center font-display text-base font-bold">
+            <div className="h-12 w-12 rounded-full bg-accent text-on-accent flex items-center justify-center font-display text-base font-bold">
               {profile?.full_name ? profile.full_name[0].toUpperCase() : 'U'}
             </div>
             <div className="min-w-0">
@@ -817,7 +817,7 @@ export function AccountClient({
             {/* Header User Card */}
             <div className="flex items-center justify-between border border-hairline p-4 rounded-xl bg-white shadow-card">
               <div className="flex items-center gap-3">
-                <div className="h-11 w-11 rounded-full bg-accent text-white flex items-center justify-center font-display text-sm font-bold">
+                <div className="h-11 w-11 rounded-full bg-accent text-on-accent flex items-center justify-center font-display text-sm font-bold">
                   {profile?.full_name ? profile.full_name[0].toUpperCase() : 'U'}
                 </div>
                 <div>

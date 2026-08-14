@@ -243,7 +243,7 @@ function ButtonLike({
       className={cn(
         'tap flex-1 rounded-xl px-4 py-2.5 text-sm font-medium transition duration-fast',
         variant === 'outline' && 'border border-hairline bg-white text-ink hover:bg-bg',
-        variant === 'primary' && 'bg-accent text-white hover:brightness-95',
+        variant === 'primary' && 'bg-accent text-on-accent hover:bg-accent-hover',
         variant === 'danger' && 'bg-danger text-bg hover:brightness-110',
       )}
     >

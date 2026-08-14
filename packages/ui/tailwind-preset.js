@@ -9,8 +9,11 @@ module.exports = {
         bg: 'rgb(var(--bg) / <alpha-value>)',
         ink: 'rgb(var(--ink) / <alpha-value>)',
         charcoal: 'rgb(var(--charcoal) / <alpha-value>)',
+        brand: 'rgb(var(--brand) / <alpha-value>)',
+        'brand-strong': 'rgb(var(--brand-strong) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
         'accent-hover': 'rgb(var(--accent-hover) / <alpha-value>)',
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
         amber: 'rgb(var(--amber) / <alpha-value>)',
@@ -102,8 +105,8 @@ module.exports = {
         '2xl': '1440px',
       },
       boxShadow: {
-        card: '0 4px 14px rgba(31,58,77,0.05)',
-        hero: '0 8px 24px rgba(31,58,77,0.06)',
+        card: '0 4px 14px rgba(9,38,52,0.05)',
+        hero: '0 8px 24px rgba(9,38,52,0.06)',
       },
       maxWidth: {
         page: '1440px',

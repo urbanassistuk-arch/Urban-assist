@@ -118,13 +118,13 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
               {subcategories.map((sub) => {
                 return (
                   <Link key={sub.id} href={`/services/${params.category}/${sub.slug}`} className="group flex flex-col items-center gap-3 rounded-2xl border border-input-border bg-white p-5 text-center shadow-sm transition-all hover:border-accent hover:shadow-md hover:-translate-y-0.5">
-                    <span className="grid h-12 w-12 place-items-center rounded-xl transition-colors group-hover:bg-accent/10" style={{ background: `${taxonomyCategory?.color ?? '#1F3A4D'}12` }}>
+                    <span className="grid h-12 w-12 place-items-center rounded-xl transition-colors group-hover:bg-accent/10" style={{ background: `${taxonomyCategory?.color ?? '#004E72'}12` }}>
                       <SubcategoryIcon
                         subSlug={sub.slug}
                         fallbackIcon={sub.icon}
                         imgClassName="h-full w-full rounded-[inherit] object-cover"
                         iconClassName="h-5 w-5 transition-colors group-hover:text-accent"
-                        iconStyle={{ color: taxonomyCategory?.color ?? '#1F3A4D' }}
+                        iconStyle={{ color: taxonomyCategory?.color ?? '#004E72' }}
                       />
                     </span>
                     <div>

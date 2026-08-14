@@ -55,8 +55,8 @@ export function RatingPrompt({
         style: {
           base: {
             fontSize: '15px',
-            color: '#2B2B28',
-            '::placeholder': { color: '#6B6A62' },
+            color: '#092634',
+            '::placeholder': { color: '#51646E' },
           },
         },
       });
@@ -244,7 +244,7 @@ export function RatingPrompt({
                 }}
                 className={`tap min-h-12 rounded-xl border text-sm font-semibold transition ${
                   selectedTip === tip
-                    ? 'border-accent bg-accent text-white'
+                    ? 'border-accent bg-accent text-on-accent'
                     : 'border-hairline bg-white text-ink'
                 }`}
               >
@@ -256,7 +256,7 @@ export function RatingPrompt({
               onClick={() => setSelectedTip('other')}
               className={`tap min-h-12 rounded-xl border text-sm font-semibold transition ${
                 selectedTip === 'other'
-                  ? 'border-accent bg-accent text-white'
+                  ? 'border-accent bg-accent text-on-accent'
                   : 'border-hairline bg-white text-ink'
               }`}
             >

@@ -13,7 +13,7 @@ export function LoginCard({ redirectTo = '/' }: { redirectTo?: string }) {
       </p>
       <Link
         href={target}
-        className="tap mt-5 inline-block rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition hover:bg-accent-hover"
+        className="tap mt-5 inline-block rounded-xl bg-accent px-6 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover"
       >
         Sign in
       </Link>

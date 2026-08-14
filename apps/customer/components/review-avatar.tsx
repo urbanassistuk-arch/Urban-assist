@@ -11,8 +11,8 @@ import { useState } from 'react';
 // 6.1:1 and 5.0:1 wherever the avatar is placed.
 const TINTS = [
   'bg-bg text-ink',
-  'bg-[#F9EFEA] text-accent-deep',
-  'bg-[#F0F4F0] text-success-deep',
+  'bg-[#FFF3EF] text-accent-deep',
+  'bg-[#EEF5F9] text-success-deep',
 ];
 
 function initials(name: string) {

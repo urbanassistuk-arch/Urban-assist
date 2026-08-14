@@ -5,7 +5,7 @@ import { SubcategoryBlock } from './subcategory-block';
 
 export function CategorySection({ category }: { category: Category }) {
   const Icon = getCategoryIcon(category.icon);
-  const tint = category.color ?? '#1F3A4D';
+  const tint = category.color ?? '#004E72';
   return (
     <section id={category.slug} className="scroll-mt-[136px]">
       {/* Section Header */}

@@ -17,30 +17,28 @@
 
 @layer base {
   :root {
-    --bg: 245 241 235;          /* Warm Stone  #F5F1EB */
-    --ink: 31 58 77;            /* Slate Navy  #1F3A4D — headings, prices, nav */
-    --charcoal: 43 43 40;       /* Charcoal    #2B2B28 — body text */
-    /* Deepened from #C1622E: white on the old terracotta measured 4.16:1, short
-     * of the 4.5 floor, and the CTA labels are 14-15px so the 3:1 large-text
-     * exemption did not apply. Changed at the token rather than the ~31 call
-     * sites so no white-on-accent button is left behind. Hover moves down a step
-     * to keep the rest/hover states distinct. */
-    --accent: 169 83 31;        /* Terracotta  #A9531F — primary CTAs, 5.32:1 on white */
-    --accent-hover: 143 70 32;  /* Terracotta hover #8F4620 */
-    --success: 107 143 107;     /* Sage Green  #6B8F6B — verified, badges */
-    --danger: 178 58 46;        /* Rust Red    #B23A2E — urgent/error */
-    --amber: 217 164 65;        /* Amber       #D9A441 — star ratings */
-    --muted: 107 106 98;        /* Muted text  #6B6A62 */
-    --hairline: 236 230 217;    /* Card border #ECE6D9 */
-    --surface-sunk: 239 234 225; /* Sunk gutter #EFEAE1 — behind white bento tiles */
-    --input-border: 226 218 203;/* Input/tile border #E2DACB */
-    --footer-muted: 159 177 188; /* #9FB1BC */
-    --footer-faint: 126 147 160; /* #7E93A0 */
+    --bg: 249 249 249;            /* #F9F9F9 */
+    --ink: 9 38 52;               /* #092634 — headings, prices, nav */
+    --charcoal: 9 38 52;          /* #092634 (alias — one text dark) */
+    --brand: 0 78 114;            /* #004E72 */
+    --brand-strong: 1 63 93;      /* #013F5D */
+    --accent: 255 110 66;         /* Ember #FF6E42 — primary CTAs, Ink text */
+    --accent-hover: 255 135 96;   /* Ember hover #FF8760 — hover lightens */
+    --accent-deep: 200 69 24;     /* #C84518 */
+    --on-accent: 9 38 52;         /* Ink on Ember */
+    --success: 107 143 107;       /* Sage Green #6B8F6B — verified, badges */
+    --danger: 178 58 46;          /* Rust Red #B23A2E — urgent/error */
+    --amber: 217 164 65;          /* Amber #D9A441 — star ratings */
+    --muted: 81 100 110;          /* Muted text #51646E */
+    --hairline: 228 233 236;      /* Card border #E4E9EC */
+    --surface-sunk: 241 244 245;  /* Sunk gutter #F1F4F5 — behind white bento tiles */
+    --input-border: 194 204 210;  /* Input/tile border #C2CCD2 */
+    --footer-muted: 140 166 181;  /* #8CA6B5 */
+    --footer-faint: 126 150 166;  /* #7E96A6 */
     --card-radius: 14px;
 
     /* AA-safe text variants. accent/success/amber only clear 4.5:1 as fills or
      * ≥18px bold; these clear it on white and --bg at any size. */
-    --accent-deep: 143 70 32;    /* #8F4620 */
     --success-deep: 78 112 80;   /* #4E7050 */
     --amber-deep: 138 101 22;    /* #8A6516 */
 
@@ -81,7 +79,7 @@
 }
 
 @utility card-shadow {
-  box-shadow: 0 4px 14px rgba(31, 58, 77, 0.05);
+  box-shadow: 0 4px 14px rgba(9, 38, 52, 0.05);
 }
 
 @utility tap {

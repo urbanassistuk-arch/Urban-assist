@@ -16,8 +16,8 @@ import { cn } from './cn';
 // webp is ~30× smaller than the raster-wrapped SVG originals. Card/banner
 // slots fall back to the icon asset centred on a tinted tile, then stripes.
 const STRIPES: Record<'A' | 'B', string> = {
-  A: 'repeating-linear-gradient(135deg, #EDE6D8, #EDE6D8 10px, #E4DBC9 10px, #E4DBC9 20px)',
-  B: 'repeating-linear-gradient(135deg, #E9F0E9, #E9F0E9 10px, #DEE9DE 10px, #DEE9DE 20px)',
+  A: 'repeating-linear-gradient(135deg, #F1F4F5, #F1F4F5 10px, #E4E9EC 10px, #E4E9EC 20px)',
+  B: 'repeating-linear-gradient(135deg, #EEF5F9, #EEF5F9 10px, #D6E7F0 10px, #D6E7F0 20px)',
 };
 
 type Variant = 'icon' | 'card' | 'banner';

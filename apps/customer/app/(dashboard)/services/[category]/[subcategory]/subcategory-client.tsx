@@ -73,7 +73,7 @@ export function SubcategoryClient({
   const [openFaqIndex, setOpenFaqIndex] = React.useState<number | null>(0);
   const heroRef = React.useRef<HTMLElement | null>(null);
 
-  const catColor = category.color ?? '#1F3A4D';
+  const catColor = category.color ?? '#004E72';
 
   // Sticky sub-header appears once the hero scrolls out. IO on the hero, not a
   // scroll listener — scroll handlers run every frame and are banned here.
@@ -178,7 +178,7 @@ export function SubcategoryClient({
 
           <button
             onClick={scrollToServices}
-            className="rounded-xl bg-accent px-4 py-2 text-[13px] font-bold text-white shadow-sm transition hover:bg-accent-hover active:scale-95"
+            className="rounded-xl bg-accent px-4 py-2 text-[13px] font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:scale-95"
           >
             Book a Service →
           </button>
@@ -305,11 +305,11 @@ export function SubcategoryClient({
                 onClick={() => setPopularOnly(!popularOnly)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold transition ${
                   popularOnly
-                    ? 'bg-accent text-white shadow-sm'
+                    ? 'bg-accent text-on-accent shadow-sm'
                     : 'bg-bg text-ink hover:bg-hairline border border-hairline'
                 }`}
               >
-                <Flame className={`h-3.5 w-3.5 ${popularOnly ? 'text-white' : 'text-accent'}`} />
+                <Flame className={`h-3.5 w-3.5 ${popularOnly ? 'text-on-accent' : 'text-accent'}`} />
                 <span>Popular only</span>
               </button>
 
@@ -382,7 +382,7 @@ export function SubcategoryClient({
                       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-bg sm:mb-3 sm:h-auto sm:w-full sm:aspect-[4/3]">
                         <ServiceImage slug={category.slug} caption="" variant="card" />
                         {service.isPopular && (
-                          <span className="absolute left-2 top-2 hidden items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-sm sm:inline-flex">
+                          <span className="absolute left-2 top-2 hidden items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-on-accent shadow-sm sm:inline-flex">
                             <Flame className="h-3 w-3 fill-current" /> Popular
                           </span>
                         )}
@@ -440,7 +440,7 @@ export function SubcategoryClient({
                         </Link>
                         <Link
                           href={detailUrl}
-                          className="rounded-xl bg-accent px-3 py-2 text-center text-[12px] font-bold text-white shadow-sm transition hover:bg-accent-hover active:scale-[0.98]"
+                          className="rounded-xl bg-accent px-3 py-2 text-center text-[12px] font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:scale-[0.98]"
                         >
                           Book now →
                         </Link>
@@ -536,7 +536,7 @@ export function SubcategoryClient({
 
                     <Link
                       href={`/book/${p.id}`}
-                      className="mt-4 block rounded-xl bg-bg border border-hairline py-2 text-center text-[12px] font-bold text-ink transition hover:bg-accent hover:text-white hover:border-accent"
+                      className="mt-4 block rounded-xl bg-bg border border-hairline py-2 text-center text-[12px] font-bold text-ink transition hover:bg-accent hover:text-on-accent hover:border-accent"
                     >
                       Book professional
                     </Link>

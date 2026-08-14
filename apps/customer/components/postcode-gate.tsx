@@ -10,12 +10,15 @@ interface PostcodeGateProps {
   className?: string;
   /** Visual variant: 'hero' for the desktop landing, 'compact' for the mobile header */
   variant?: 'hero' | 'compact';
+  /** When set, called with the stored location after a valid postcode instead of navigating to /services. */
+  onSuccess?: (location: { postcode: string; region: string }) => void;
 }
 
 export function PostcodeGate({
   placeholder = 'Enter your postcode',
   className = '',
   variant = 'hero',
+  onSuccess,
 }: PostcodeGateProps) {
   const [postcode, setPostcode] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -43,18 +46,20 @@ export function PostcodeGate({
 
       // Valid postcode — store in localStorage so the app remembers location
       const data = await res.json();
-      localStorage.setItem(
-        'ua_location',
-        JSON.stringify({
-          postcode: data.postcode,
-          lat: data.lat,
-          lng: data.lng,
-          region: data.admin_district ?? data.admin_ward ?? data.region ?? '',
-        }),
-      );
+      const stored = {
+        postcode: data.postcode,
+        lat: data.lat,
+        lng: data.lng,
+        region: data.admin_district ?? data.admin_ward ?? data.region ?? '',
+      };
+      localStorage.setItem('ua_location', JSON.stringify(stored));
 
-      // Navigate to browse services
-      router.push('/services');
+      if (onSuccess) {
+        onSuccess({ postcode: stored.postcode, region: stored.region });
+      } else {
+        // Navigate to browse services
+        router.push('/services');
+      }
     } catch {
       setError('Something went wrong. Please try again.');
     } finally {
@@ -83,7 +88,7 @@ export function PostcodeGate({
           <button
             type="submit"
             disabled={busy || !postcode.trim()}
-            className="absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[10px] bg-accent text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+            className="absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[10px] bg-accent text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
             aria-label={busy ? 'Checking postcode' : 'Check postcode'}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
@@ -118,7 +123,7 @@ export function PostcodeGate({
         <button
           type="submit"
           disabled={busy || !postcode.trim()}
-          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-white transition hover:bg-accent-hover disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" />

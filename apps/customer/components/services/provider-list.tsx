@@ -121,7 +121,7 @@ export function ProviderList({ providers }: { providers: ProviderService[] }) {
             </div>
             <Link
               href="/cart"
-              className="rounded-xl bg-accent px-8 py-3 text-[14px] font-bold text-white transition hover:bg-accent-hover"
+              className="rounded-xl bg-accent px-8 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
             >
               VIEW CART
             </Link>

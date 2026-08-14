@@ -27,7 +27,7 @@ export function HowItWorks() {
             </p>
             <Link
               href="/services"
-              className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-bold text-white transition hover:bg-accent-hover active:scale-[0.98]"
+              className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover active:scale-[0.98]"
             >
               Browse services <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

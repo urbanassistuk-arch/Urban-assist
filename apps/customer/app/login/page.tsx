@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div
-        className="hidden items-center justify-center lg:flex relative overflow-hidden bg-[#fbfaf8]"
+        className="hidden items-center justify-center lg:flex relative overflow-hidden bg-[#F9F9F9]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

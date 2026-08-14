@@ -530,12 +530,12 @@ export function BookingDetail({
                 )}
                 <li
                   className={`flex max-w-[80%] flex-col rounded-xl px-3 py-2 ${
-                    mine ? 'ml-auto bg-accent text-white' : 'mr-auto bg-bg text-ink'
+                    mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-bg text-ink'
                   }`}
                 >
                   <span>{m.content}</span>
                   <span
-                    className={`mt-0.5 self-end text-[11px] ${mine ? 'text-white/90' : 'text-muted'}`}
+                    className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}
                   >
                     {hhmm(m.created_at)}
                   </span>
