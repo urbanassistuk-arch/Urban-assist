@@ -10,6 +10,7 @@
     "dev:provider": "pnpm --filter @urban-assist/provider dev",
     "dev:admin": "pnpm --filter @urban-assist/admin dev",
     "build": "pnpm -r build",
+    "clean": "node -e \"for (const a of ['customer','provider','admin']) for (const d of ['.next','.next-dev']) require('fs').rmSync('apps/'+a+'/'+d, {recursive:true, force:true})\"",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\" --ignore-path .gitignore",
