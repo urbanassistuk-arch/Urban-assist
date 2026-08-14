@@ -20,8 +20,13 @@
     --bg: 245 241 235;          /* Warm Stone  #F5F1EB */
     --ink: 31 58 77;            /* Slate Navy  #1F3A4D — headings, prices, nav */
     --charcoal: 43 43 40;       /* Charcoal    #2B2B28 — body text */
-    --accent: 193 98 46;        /* Terracotta  #C1622E — primary CTAs */
-    --accent-hover: 169 83 31;  /* Terracotta hover #A9531F */
+    /* Deepened from #C1622E: white on the old terracotta measured 4.16:1, short
+     * of the 4.5 floor, and the CTA labels are 14-15px so the 3:1 large-text
+     * exemption did not apply. Changed at the token rather than the ~31 call
+     * sites so no white-on-accent button is left behind. Hover moves down a step
+     * to keep the rest/hover states distinct. */
+    --accent: 169 83 31;        /* Terracotta  #A9531F — primary CTAs, 5.32:1 on white */
+    --accent-hover: 143 70 32;  /* Terracotta hover #8F4620 */
     --success: 107 143 107;     /* Sage Green  #6B8F6B — verified, badges */
     --danger: 178 58 46;        /* Rust Red    #B23A2E — urgent/error */
     --amber: 217 164 65;        /* Amber       #D9A441 — star ratings */
