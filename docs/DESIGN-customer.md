@@ -191,6 +191,8 @@ Two tiers — never mixed within one context:
 - Real photography lives in `/public/images/services/` (`.webp`): category art (`cleaning.webp`), card scenes (`cleaning-card.webp`), subcategory tiles (`subs/*.webp`).
 - `ServiceImage` / `SubcategoryIcon` components handle fallback: missing file degrades to icon-on-tile — never a broken image, never a 404 visible to the user.
 - Style for new photography: bright, professional, UK-domestic, uniformed pros; not glossy stock.
+- **Crop/ratio standards** (from the UC audit, `docs/uc-reference/NOTES.md` §0): **1:1** subcategory tiles · **4:3** rail/service cards · **21:9 mobile / 16:10 desktop** hero banners (UA's chosen banner crop; UC uses 16:9). Radii from §4 buckets. New media slots pick from these three — no novel ratios.
+- **Video**: slots exist via `VideoLoop` (poster-first, `preload="none"`, source attached on first intersection, pauses offscreen, `prefers-reduced-motion` renders the poster image only). Ship a video only when a real ≤2MB 10–20s loop exists; the poster is the LCP element, never the video. No sound, ever.
 - Placeholder (only when no art exists): Neutral-200 tile + centered lucide icon. The old diagonal-stripe placeholders are retired.
 
 ---

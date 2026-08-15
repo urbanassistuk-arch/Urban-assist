@@ -18,10 +18,10 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
   return (
     <Link
       href={href}
-      className="group flex flex-col rounded-lg border border-hairline bg-white transition-all hover:border-accent hover:shadow-sm hover:shadow-accent/20 overflow-hidden"
+      className="group flex flex-col rounded-lg border border-hairline bg-white transition hover:border-accent hover:shadow-sm hover:shadow-accent/20 overflow-hidden"
     >
       {/* Top: Square Image/Icon Area - Compact */}
-      <div className="relative aspect-[16/9] sm:aspect-square w-full flex items-center justify-center bg-gradient-to-br from-accent/10 to-accent/5 transition-all group-hover:from-accent/20 group-hover:to-accent/10">
+      <div className="relative aspect-[16/9] sm:aspect-square w-full flex items-center justify-center bg-gradient-to-br from-accent/10 to-accent/5 transition group-hover:from-accent/20 group-hover:to-accent/10">
         <SubcategoryIcon
           subSlug={subcategorySlug}
           fallbackIcon={service.icon ?? icon ?? 'sparkles'}

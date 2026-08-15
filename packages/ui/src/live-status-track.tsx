@@ -53,7 +53,7 @@ export function LiveStatusTrack({
         <div className="relative border-l-2 border-hairline ml-2 space-y-8 py-4">
           {/* filled portion */}
           <div
-            className="absolute top-0 bottom-0 left-[-2px] border-l-2 border-accent transition-all duration-700"
+            className="absolute top-0 bottom-0 left-[-2px] border-l-2 border-accent transition duration-700"
             style={{ height: `${pct}%` }}
           />
           {ORDER.map((s, i) => {
@@ -91,7 +91,7 @@ export function LiveStatusTrack({
       <div className="relative h-1.5 rounded-full bg-hairline">
         {/* filled portion */}
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-accent transition-all duration-700"
+          className="absolute inset-y-0 left-0 rounded-full bg-accent transition duration-700"
           style={{ width: `${pct}%` }}
         />
         {/* nodes */}

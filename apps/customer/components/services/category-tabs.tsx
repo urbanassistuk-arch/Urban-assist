@@ -76,7 +76,7 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
           key={c.id}
           href={`#${c.slug}`}
           className={cn(
-            "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-bold transition-all shadow-sm duration-200",
+            "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-bold transition shadow-sm duration-base",
             isActive
               ? "border-accent bg-accent text-on-accent font-extrabold hover:bg-accent-hover"
               : "border-hairline bg-bg/50 text-ink/70 hover:border-accent hover:text-accent hover:bg-white"
@@ -94,7 +94,7 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
       <nav
         ref={navRef}
         className={cn(
-          "sticky top-[56px] z-30 -mx-4 lg:top-[64px] lg:-mx-6 transition-all duration-200",
+          "sticky top-[56px] z-30 -mx-4 lg:top-[64px] lg:-mx-6 transition duration-base",
           isSticky
             ? "bg-bg/95 backdrop-blur-md shadow-sm border-b border-hairline"
             : "bg-transparent"

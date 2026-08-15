@@ -152,7 +152,7 @@ export function PromoCarousel({ promoCode }: PromoCarouselProps) {
                 onClick={() => goTo(i)}
                 aria-label={`Go to offer ${i + 1}`}
                 className={cn(
-                  'h-2 rounded-full transition-all',
+                  'h-2 rounded-full transition',
                   i === active ? 'w-5 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
                 )}
               />
