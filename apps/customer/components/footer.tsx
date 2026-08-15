@@ -4,16 +4,27 @@ import Link from 'next/link';
 import { Logo } from '@urban-assist/ui';
 import { Plus, Minus } from 'lucide-react';
 
+// UC-style taxonomy: legal lives inside Company (UC has no separate legal
+// column); Services + For customers give the footer real navigation value.
 const footerLinks = {
   COMPANY: [
     { label: 'About Us', href: '/about' },
     { label: 'Careers', href: '/coming-soon' },
-    { label: 'Investor Relations', href: '/coming-soon' },
-    { label: 'Blog', href: '/coming-soon' },
-  ],
-  LEGAL: [
     { label: 'Terms of Use', href: '/terms' },
     { label: 'Privacy Notice', href: '/privacy' },
+  ],
+  SERVICES: [
+    { label: 'Home cleaning', href: '/services/cleaning' },
+    { label: 'Plumbing', href: '/services/plumbing' },
+    { label: 'Electrical', href: '/services/electrical' },
+    { label: 'Gardening', href: '/services/gardening' },
+    { label: 'All services', href: '/services' },
+  ],
+  'FOR CUSTOMERS': [
+    { label: 'Browse professionals', href: '/browse' },
+    { label: 'Reviews', href: '/reviews' },
+    { label: 'Refer a friend', href: '/referrals' },
+    { label: 'Help Centre', href: '/help' },
   ],
   'FOR PROVIDERS': [
     { label: 'Join as a Pro', href: '/coming-soon' },
@@ -86,7 +97,7 @@ export function Footer() {
 
       <div className="mx-auto max-w-page px-6 py-12">
         {/* DESKTOP VIEW: Link Columns (lg and up) */}
-        <div className="hidden lg:grid grid-cols-4 gap-8">
+        <div className="hidden lg:grid grid-cols-5 gap-8">
           <div>
             <div className="flex items-center gap-2.5">
               <Logo inverted />
