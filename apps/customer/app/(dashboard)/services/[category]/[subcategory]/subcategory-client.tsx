@@ -285,15 +285,61 @@ export function SubcategoryClient({
                 </div>
                 <div className="flex items-center gap-2 rounded-xl bg-bg px-3.5 py-2 text-[12px] font-semibold text-ink border border-hairline">
                   <Calendar className="h-4 w-4 text-amber-deep" />
-                  <span>Same-day slot availability</span>
+                  <span>Flexible booking &amp; scheduling</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
+        {/* ── UC-style desktop split: sticky sub-service rail left, services
+            right. The rail is lg-only; mobile keeps the bottom "Also in"
+            grid (section 8) as its sibling navigation. */}
+        <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-8 lg:items-start">
+          <aside className="hidden lg:block lg:sticky lg:top-24">
+            <h2 className="text-xs font-bold text-muted font-mono-utility tracking-wider uppercase">
+              In {category.name}
+            </h2>
+            <ul className="mt-3 space-y-1">
+              {[subcategory, ...siblingSubcategories].map((sub) => {
+                const isActive = sub.id === subcategory.id;
+                return (
+                  <li key={sub.id}>
+                    <Link
+                      href={`/services/${category.slug}/${sub.slug}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-all ${
+                        isActive
+                          ? 'bg-accent/10 font-bold text-accent-deep shadow-sm'
+                          : 'font-medium text-muted hover:bg-bg/40 hover:text-ink'
+                      }`}
+                    >
+                      <span
+                        className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg"
+                        style={{ background: `${catColor}14` }}
+                      >
+                        <SubcategoryIcon
+                          subSlug={sub.slug}
+                          fallbackIcon={sub.icon ?? category.icon}
+                          imgClassName="h-full w-full rounded-[inherit] object-cover"
+                          iconClassName="h-3.5 w-3.5"
+                          iconStyle={{ color: catColor }}
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{sub.name}</span>
+                      <span className="shrink-0 text-[11px] font-semibold text-muted">
+                        {sub.services.length}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
+
+          <div className="min-w-0">
         {/* ── SECTION 3: QUICK FILTER BAR ───────────────────────── */}
-        <section id="services-grid" className="sticky top-0 z-30 mb-6 -mx-4 px-4 py-3 bg-white/95 backdrop-blur border-y border-hairline shadow-sm lg:-mx-6 lg:px-6">
+        <section id="services-grid" className="sticky top-0 z-30 mb-6 -mx-4 px-4 py-3 bg-white/95 backdrop-blur border-y border-hairline shadow-sm lg:mx-0 lg:rounded-2xl lg:border lg:px-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 text-[12px] font-bold text-ink mr-1">
@@ -399,9 +445,31 @@ export function SubcategoryClient({
                             {service.name}
                           </h3>
                         </Link>
-                        <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-muted">
-                          {service.description}
-                        </p>
+                        {/* UC line-item anatomy: two real inclusion bullets beat
+                            a prose description; fall back to description when
+                            the SKU has no inclusions data. */}
+                        {service.inclusions && service.inclusions.length > 0 ? (
+                          <ul className="mt-1.5 space-y-1">
+                            {service.inclusions.slice(0, 2).map((item) => (
+                              <li key={item} className="flex items-start gap-1.5 text-[12px] leading-snug text-muted">
+                                <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-success" aria-hidden="true" />
+                                <span className="line-clamp-1">{item}</span>
+                              </li>
+                            ))}
+                            <li>
+                              <Link
+                                href={detailUrl}
+                                className="text-[12px] font-bold text-accent-deep transition hover:text-accent"
+                              >
+                                View details
+                              </Link>
+                            </li>
+                          </ul>
+                        ) : (
+                          <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-muted">
+                            {service.description}
+                          </p>
+                        )}
                         <div className="mt-2 flex items-center gap-3 text-[12px] text-muted sm:hidden">
                           <span className="flex items-center gap-1 font-medium">
                             <Clock className="h-3.5 w-3.5" />
@@ -452,6 +520,8 @@ export function SubcategoryClient({
             </div>
           )}
         </section>
+          </div>
+        </div>
 
         {/* ── SECTION 4b: BEFORE/AFTER (transformation categories) ── */}
         {TRANSFORM_CATEGORIES.has(category.slug) && (
@@ -624,7 +694,7 @@ export function SubcategoryClient({
                 icon: ShieldCheck,
                 tint: 'bg-success/10 text-success-deep',
                 title: 'Verified & DBS Checked',
-                body: 'Every professional undergo strict identity verification, reference checks, and DBS background screening.',
+                body: 'Every professional undergoes strict identity verification, reference checks, and DBS background screening.',
               },
               {
                 icon: Tag,
@@ -703,9 +773,10 @@ export function SubcategoryClient({
           </section>
         )}
 
-        {/* ── SECTION 8: RELATED SUBCATEGORIES ───────────────────── */}
+        {/* ── SECTION 8: RELATED SUBCATEGORIES (mobile only — the desktop
+            left rail already provides sibling navigation) ─────────── */}
         {siblingSubcategories.length > 0 && (
-          <section className="mb-8">
+          <section className="mb-8 lg:hidden">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-[18px] font-extrabold text-ink">
                 Also in {category.name}
