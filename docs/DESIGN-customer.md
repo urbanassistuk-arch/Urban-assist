@@ -141,13 +141,17 @@ Semantic states always pair color with text/icon — never color alone.
 
 - **Sans (everything):** `Outfit`, self-hosted via `next/font` (`--font-sans`), weights 400–800. Fallback `system-ui, sans-serif`.
 - **Mono (utility):** `JetBrains Mono` (`--font-mono`) — prices in rails, postcode display, eyebrow labels (`font-mono-utility`).
-- **Scale (from live app):**
-  - Page H1: 32px / weight 700–800 / tracking -0.02em / Ink (40px on `lg`)
-  - Section H2: 22px / weight 800 / tracking -0.02em / Ink
-  - Card title: 13–15px / weight 700 / Ink
-  - Body: 13–15px / weight 400 / Muted, line-height relaxed
-  - Price: 14–16px / weight 800 / Ink, mono-utility in rails
-  - Meta / badges: 11–12px / weight 600–800 / Muted (uppercase + 0.04–0.14em tracking only for eyebrows/badges)
+- **Scale (measured & normalized from Urban Company audit):**
+  - Page Display H1 (Desktop): 36px / weight 700–800 / line-height 44px / tracking -0.02em / Ink (40px on `lg`)
+  - Page Display H1 (Mobile): 26–28px / weight 800 / line-height 32px / tracking -0.02em / Ink
+  - Section Heading H2 (Desktop): 24px / weight 800 / line-height 32px / tracking -0.02em / Ink
+  - Section Heading H2 (Mobile): 20–22px / weight 800 / line-height 28px / tracking -0.02em / Ink
+  - Subsection H3: 16–18px / weight 700 / line-height 24px / Ink
+  - Card Title: 14–16px / weight 700 / line-height 20–22px / Ink
+  - Category Grid Label: 12px / weight 600 / line-height 16px / Ink
+  - Body: 13–14px / weight 400 / line-height relaxed / Muted
+  - Price: 14–16px / weight 800 / Ink, mono-utility in rails and card footers
+  - Meta / Badges / Sub-service: 11–12px / weight 600–700 / Muted (uppercase + 0.04–0.14em tracking for eyebrows/badges)
   - Struck old price: 12px / Muted / line-through
 - Floor: **11px**. No other families. Letter-spacing floor -0.03em.
 - `text-wrap: balance` on H1–H3 where copy can wrap.
@@ -158,13 +162,14 @@ Semantic states always pair color with text/icon — never color alone.
 
 Tokens from `tailwind-preset.js` — use the utilities, not raw values.
 
-- **Radius:** `rounded-lg` 8px small controls · `xl` 14px cards (`--card-radius`) · `2xl` 18px imagery/promo · `3xl` 24px hero panels · full for pills.
-- **Shadow:** `shadow-card` `0 4px 14px rgba(9,38,52,0.05)` · `shadow-hero` `0 8px 24px rgba(9,38,52,0.06)`. Never heavier. (Migration: shadow rgba base moves from `31,58,77` to `9,38,52` — visually identical at 5–6% alpha.)
-- **Grid gaps:** 12px tight tiles · 18–20px card rows · 28–48px section padding.
-- **Container:** `max-w-page` (1440px), side padding 16px mobile / 24px `lg`.
-- **Section rhythm:** 48–56px between major sections; alternate White / Neutral-100 bands, max 2 background colors per page.
+- **Radius:** `rounded-lg` 8px small controls & icon tiles · `xl` 14px cards (`--card-radius`) · `2xl` 18px imagery/promo · `3xl` 24px hero panels · full for pills.
+- **Shadow:** `shadow-card` `0 4px 14px rgba(9,38,52,0.05)` · `shadow-hero` `0 8px 24px rgba(9,38,52,0.06)`. Never heavier.
+- **Card Aspect Ratios:** Most-booked rail top image 4:3 (`aspect-[4/3]`) · Category icon tiles 1:1 (`56×56px` to `64×64px`) · Service detail hero 16:10 or 4:3 · Promo banners 4:1 desktop, 2:1 mobile.
+- **Grid gaps:** 12px tight tiles · 16–20px card rows · 24–32px mobile section padding · 48–56px desktop section padding.
+- **Container:** `max-w-page` (1440px), side padding 16px mobile (`px-4`) / 24px `lg` (`px-6`).
+- **Section rhythm:** 48–56px between major sections on desktop; 24–32px on mobile; alternate White / Neutral-100 bands, max 2 background colors per page.
 - **Z scale (semantic only):** `tabbar 40 · sticky 45 · header 50 · sheet/modal 60 · toast 70`. Never arbitrary z values.
-- **Motion:** `duration-fast` 150ms · `duration-base` 250ms · `ease-out-soft` `cubic-bezier(0.22,1,0.36,1)`. Named animations only (`sheet-up`, `fade-in`, `toast-in`, `pop-in`, `draw-circle/check`, `float`, marquee). Motion conveys state, not decoration. Every animation respects `prefers-reduced-motion` (global clamp + marquee fallback already in globals.css).
+- **Motion:** `duration-fast` 150ms · `duration-base` 250ms · `ease-out-soft` `cubic-bezier(0.22,1,0.36,1)`. Named animations only (`sheet-up`, `fade-in`, `toast-in`, `pop-in`, `draw-circle/check`, `float`, marquee). Motion conveys state, not decoration. Every animation respects `prefers-reduced-motion`.
 - **Touch:** `tap` utility = 48px minimum target. Sticky bottom bars use `above-tabbar` + `safe-pb`.
 
 ---
