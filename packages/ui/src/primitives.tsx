@@ -4,12 +4,12 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from './cn';
 
 const buttonStyles = cva(
-  'tap inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none',
+  'tap inline-flex items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none',
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-on-accent hover:bg-accent-hover',
-        secondary: 'bg-ink text-bg hover:brightness-110',
+        primary: 'bg-accent text-on-accent hover:bg-accent-hover shadow-sm',
+        secondary: 'border-2 border-brand bg-white text-brand hover:bg-brand hover:text-white',
         outline: 'border border-hairline bg-white text-ink hover:bg-bg',
         ghost: 'text-ink hover:bg-hairline/40',
         danger: 'bg-danger text-bg hover:brightness-110',

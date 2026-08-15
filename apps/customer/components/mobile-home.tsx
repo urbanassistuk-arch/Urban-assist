@@ -24,7 +24,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
-import { Logo, Reveal, ServiceImage } from '@urban-assist/ui';
+import { Logo, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import type {
   HomepageCategory,
@@ -331,40 +331,6 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
   );
 }
 
-function PromoBanner({ promoCode }: { promoCode: HomepageData['promoCode'] }) {
-  if (!promoCode) return null;
-
-  return (
-    // py not pb: this section follows the white MostBooked band, so it owns its top gap
-    <section className="bg-bg px-4 py-6 lg:hidden" aria-label="First booking offer">
-      <Reveal>
-        <Link
-          href="/services"
-          className="tap block overflow-hidden rounded-2xl bg-accent px-5 py-4 transition active:scale-[0.99]"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-[15px] font-extrabold leading-snug text-white">
-                Save on your first booking
-              </p>
-              <p className="mt-1 text-[12px] leading-5 text-white/85">
-                Use code{' '}
-                <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono-utility font-bold text-white">
-                  {promoCode.code}
-                </span>{' '}
-                at checkout
-              </p>
-            </div>
-            <span className="shrink-0 rounded-xl bg-white px-4 py-2 text-[12px] font-bold text-accent-deep">
-              Book now
-            </span>
-          </div>
-        </Link>
-      </Reveal>
-    </section>
-  );
-}
-
 /** UC-style horizontal card row: image top, title, rating, price. */
 function MostBooked({ items }: { items: HomepageService[] }) {
   // One card per category: with a small marketplace the raw list repeats the
@@ -658,7 +624,26 @@ export function MobileHome({ data }: MobileHomeProps) {
         <ServiceCategories categories={categories} />
         <MostBooked items={popular} />
         <Spotlight />
-        <PromoBanner promoCode={promoCode} />
+        {/* Promo slot (DESIGN §7): real code only; section owns its top gap
+            because it follows the white MostBooked band. */}
+        {promoCode && (
+          <section className="bg-bg px-4 py-6 lg:hidden" aria-label="First booking offer">
+            <Reveal>
+              <PromoBanner
+                title={`${
+                  promoCode.discountType === 'percent'
+                    ? `Save ${promoCode.discountValue}%`
+                    : `Save ${pence(promoCode.discountValue)}`
+                } on your first booking`}
+                code={promoCode.code}
+                badge="Special offer"
+                variant="brand"
+                href="/services"
+                ctaLabel="Book now"
+              />
+            </Reveal>
+          </section>
+        )}
         <TopPros pros={topPros} />
         <HowItWorks />
         <CustomerProof reviews={reviews} />

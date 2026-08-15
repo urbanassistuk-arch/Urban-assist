@@ -15,26 +15,32 @@ interface PromoCarouselProps {
 const TINTS = ['#FFE3D9', '#D6E7F0', '#F1F4F5'];
 
 export function PromoCarousel({ promoCode }: PromoCarouselProps) {
+  // No live promo_codes row → no offer slide. A fabricated fallback code
+  // would fail at checkout; the value-prop slides carry the slot instead.
   const discountLabel = promoCode
     ? promoCode.discountType === 'percent'
       ? `Save ${promoCode.discountValue}%`
       : `Save ${pence(promoCode.discountValue)}`
-    : 'Save 20%';
-  const code = promoCode?.code ?? 'URBAN20';
+    : null;
+  const code = promoCode?.code;
 
   const slides = React.useMemo(
     () => [
-      {
-        badge: 'Limited offer',
-        headline: `${discountLabel} on your first booking`,
-        body: (
-          <>
-            Use code <strong className="text-accent">{code}</strong> at checkout. Valid for
-            new customers only. Terms apply.
-          </>
-        ),
-        cta: { label: 'Book now', href: '/services' },
-      },
+      ...(discountLabel && code
+        ? [
+            {
+              badge: 'Limited offer',
+              headline: `${discountLabel} on your first booking`,
+              body: (
+                <>
+                  Use code <strong className="text-accent">{code}</strong> at checkout. Valid
+                  for new customers only. Terms apply.
+                </>
+              ),
+              cta: { label: 'Book now', href: '/services' },
+            },
+          ]
+        : []),
       {
         badge: 'Handpicked pros',
         headline: 'Vetted, rated, reviewed',

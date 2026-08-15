@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { getCatalogTree } from '@/lib/catalog';
 import { getHomepageData } from '@/lib/homepage-data';
 import { LocationBar } from '@/components/services/location-bar';
-import { ServiceImage } from '@urban-assist/ui';
+import { ServiceImage, PromoBanner } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import { ShieldCheck, BadgePoundSterling, CalendarCheck, Star } from 'lucide-react';
 
@@ -97,10 +97,30 @@ export default async function AllServicesPage() {
           </section>
         )}
 
+        {/* Promo slot: single per page, real promo_codes only (DESIGN §7) */}
+        {home.promoCode && (
+          <section className="mb-10">
+            <PromoBanner
+              title={`${
+                home.promoCode.discountType === 'percent'
+                  ? `Save ${home.promoCode.discountValue}%`
+                  : `Save ${pence(home.promoCode.discountValue)}`
+              } on your first booking`}
+              description="Valid for new customers only. Terms apply."
+              code={home.promoCode.code}
+              variant="brand"
+              href="#catalog-directory"
+              ctaLabel="Explore services"
+            />
+          </section>
+        )}
+
         {/* Dense Catalog & Directory Client */}
-        <Suspense fallback={<div className="h-96 animate-pulse bg-bg/5 rounded-3xl" />}>
-          <CatalogClient categories={categories} />
-        </Suspense>
+        <div id="catalog-directory">
+          <Suspense fallback={<div className="h-96 animate-pulse bg-bg/5 rounded-3xl" />}>
+            <CatalogClient categories={categories} />
+          </Suspense>
+        </div>
       </main>
       <Footer />
     </>
