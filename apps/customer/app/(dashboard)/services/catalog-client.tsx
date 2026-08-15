@@ -112,7 +112,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
                   <li key={cat.id}>
                     <button
                       onClick={() => scrollToSection(cat.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition-all ${
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition ${
                         isActive
                           ? 'bg-accent/10 font-bold text-accent shadow-sm'
                           : 'text-muted hover:text-ink hover:bg-bg/40 font-medium'
@@ -137,7 +137,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
               <button
                 key={cat.id}
                 onClick={() => scrollToSection(cat.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm border transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm border transition ${
                   isActive
                     ? 'bg-accent border-accent text-on-accent'
                     : 'bg-white border-hairline text-muted hover:text-ink'

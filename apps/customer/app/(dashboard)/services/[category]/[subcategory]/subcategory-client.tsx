@@ -139,7 +139,7 @@ export function SubcategoryClient({
     <div className="relative min-h-screen bg-bg">
       {/* ── SECTION 1: STICKY SUB-HEADER (SCROLL DETECTED) ─────── */}
       <div
-        className={`fixed inset-x-0 top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur transition duration-base ${
           isScrolled ? 'translate-y-0 opacity-100 shadow-sm' : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
@@ -308,7 +308,7 @@ export function SubcategoryClient({
                     <Link
                       href={`/services/${category.slug}/${sub.slug}`}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-all ${
+                      className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition ${
                         isActive
                           ? 'bg-accent/10 font-bold text-accent-deep shadow-sm'
                           : 'font-medium text-muted hover:bg-bg/40 hover:text-ink'
@@ -420,7 +420,7 @@ export function SubcategoryClient({
                 return (
                   <div
                     key={service.id}
-                    className="group flex flex-col justify-between rounded-2xl border border-input-border bg-white p-4 shadow-sm transition-all hover:border-accent hover:shadow-md sm:p-5 sm:hover:-translate-y-0.5"
+                    className="group flex flex-col justify-between rounded-2xl border border-input-border bg-white p-4 shadow-sm transition hover:border-accent hover:shadow-md sm:p-5 sm:hover:-translate-y-0.5"
                   >
                     {/* UC-style on mobile: text left, media right. From sm up the
                         card goes vertical with the media on top. */}
@@ -795,7 +795,7 @@ export function SubcategoryClient({
                   <Link
                     key={sibling.id}
                     href={`/services/${category.slug}/${sibling.slug}`}
-                    className="group flex flex-col gap-3 rounded-2xl border border-input-border bg-white p-4 shadow-sm transition-all hover:border-accent hover:shadow-md hover:-translate-y-0.5"
+                    className="group flex flex-col gap-3 rounded-2xl border border-input-border bg-white p-4 shadow-sm transition hover:border-accent hover:shadow-md hover:-translate-y-0.5"
                   >
                     <div className="flex items-center justify-between">
                       <span
@@ -810,7 +810,7 @@ export function SubcategoryClient({
                           iconStyle={{ color: catColor }}
                         />
                       </span>
-                      <ArrowRight className="h-4 w-4 text-muted opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all" />
+                      <ArrowRight className="h-4 w-4 text-muted opacity-0 group-hover:opacity-100 group-hover:text-accent transition" />
                     </div>
                     <div>
                       <p className="text-[13px] font-extrabold text-ink group-hover:text-accent transition-colors leading-tight">

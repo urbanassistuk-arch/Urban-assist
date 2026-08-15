@@ -117,7 +117,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {subcategories.map((sub) => {
                 return (
-                  <Link key={sub.id} href={`/services/${params.category}/${sub.slug}`} className="group flex flex-col items-center gap-3 rounded-2xl border border-input-border bg-white p-5 text-center shadow-sm transition-all hover:border-accent hover:shadow-md hover:-translate-y-0.5">
+                  <Link key={sub.id} href={`/services/${params.category}/${sub.slug}`} className="group flex flex-col items-center gap-3 rounded-2xl border border-input-border bg-white p-5 text-center shadow-sm transition hover:border-accent hover:shadow-md hover:-translate-y-0.5">
                     <span className="grid h-12 w-12 place-items-center rounded-xl transition-colors group-hover:bg-accent/10" style={{ background: `${taxonomyCategory?.color ?? '#004E72'}12` }}>
                       <SubcategoryIcon
                         subSlug={sub.slug}
@@ -131,7 +131,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                       <p className="text-[13px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">{sub.name}</p>
                       <p className="mt-0.5 text-xs text-muted">{sub.services.length} service{sub.services.length !== 1 ? 's' : ''}</p>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-muted opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all" />
+                    <ArrowRight className="h-3.5 w-3.5 text-muted opacity-0 group-hover:opacity-100 group-hover:text-accent transition" />
                   </Link>
                 );
               })}
