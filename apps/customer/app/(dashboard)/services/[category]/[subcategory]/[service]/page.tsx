@@ -214,7 +214,7 @@ export default async function ServiceDetailPage(
               {providers.length === 0 ? (
                 <div className="mt-3 rounded-xl border border-hairline bg-white p-5">
                   <p className="text-[14px] text-ink">No professionals have listed this exact service yet.</p>
-                  <Link href={`/browse?category=${category.slug}`} className="mt-1 inline-block text-[13px] font-semibold text-accent hover:text-accent-hover">
+                  <Link href={`/browse?category=${category.slug}`} className="mt-1 inline-block text-[13px] font-bold text-accent-deep hover:text-accent-deep-hover">
                     Browse all {category.name} providers
                   </Link>
                 </div>

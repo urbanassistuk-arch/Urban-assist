@@ -174,7 +174,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           </div>
           <a
             href="/services"
-            className="flex items-center gap-1 text-[14px] font-semibold text-accent hover:text-accent-hover"
+            className="flex items-center gap-1 text-[14px] font-bold text-accent-deep hover:text-accent-deep-hover"
           >
             View all <ArrowRight className="h-4 w-4" />
           </a>

@@ -114,7 +114,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
                       onClick={() => scrollToSection(cat.id)}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition ${
                         isActive
-                          ? 'bg-accent/10 font-bold text-accent shadow-sm'
+                          ? 'bg-accent/10 font-bold text-accent-deep shadow-sm'
                           : 'text-muted hover:text-ink hover:bg-bg/40 font-medium'
                       }`}
                     >

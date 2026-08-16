@@ -74,7 +74,7 @@ export function ProviderList({ providers }: { providers: ProviderService[] }) {
                   </div>
                   
                   {isAdded ? (
-                    <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2.5 py-1.5 text-accent font-bold text-sm">
+                    <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2.5 py-1.5 text-accent-deep font-bold text-sm">
                       <span>Added</span>
                       <button
                         onClick={removeFromCart}

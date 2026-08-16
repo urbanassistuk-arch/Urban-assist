@@ -33,7 +33,7 @@ export function PromoCarousel({ promoCode }: PromoCarouselProps) {
               headline: `${discountLabel} on your first booking`,
               body: (
                 <>
-                  Use code <strong className="text-accent">{code}</strong> at checkout. Valid
+                  Use code <strong className="text-accent-deep">{code}</strong> at checkout. Valid
                   for new customers only. Terms apply.
                 </>
               ),

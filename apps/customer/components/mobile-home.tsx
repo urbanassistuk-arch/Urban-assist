@@ -199,7 +199,7 @@ function Spotlight() {
                 <div className="px-4 py-3.5">
                   <p className="text-[15px] font-extrabold leading-5 text-ink">{item.title}</p>
                   <p className="mt-1 text-[12px] leading-4 text-muted">{item.copy}</p>
-                  <p className="mt-2 flex items-center gap-1 text-[12px] font-bold text-accent">
+                  <p className="mt-2 flex items-center gap-1 text-[12px] font-bold text-accent-deep">
                     Book now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </p>
                 </div>

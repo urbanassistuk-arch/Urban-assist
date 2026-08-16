@@ -20,6 +20,9 @@ import { pence } from '@urban-assist/lib';
 import { Reveal, BeforeAfter, ServiceImage, VideoLoop } from '@urban-assist/ui';
 import type { Subcategory } from '@/lib/services-data';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
+import { CategoryCartSidebar } from '@/components/services/category-cart-sidebar';
+import { SubcategoryJumpMenu } from '@/components/services/subcategory-jump-menu';
+import { useCart } from '@/components/cart-context';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
 
 // Transformation categories get a before/after slider — a proven conversion
@@ -66,6 +69,7 @@ export function SubcategoryClient({
   ratings,
 }: SubcategoryClientProps) {
   // ── States ───────────────────────────────────────────────────
+  const { cart, addToCart } = useCart();
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [popularOnly, setPopularOnly] = React.useState(false);
   const [sortBy, setSortBy] = React.useState<'popular' | 'price_low' | 'price_high' | 'duration'>('popular');
@@ -292,10 +296,9 @@ export function SubcategoryClient({
           </div>
         </section>
 
-        {/* ── UC-style desktop split: sticky sub-service rail left, services
-            right. The rail is lg-only; mobile keeps the bottom "Also in"
-            grid (section 8) as its sibling navigation. */}
-        <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-8 lg:items-start">
+        {/* ── UC-style desktop 3-column split: sticky sub-service rail left,
+            services center, sticky Cart & Promise sidebar right. */}
+        <div className="lg:grid lg:grid-cols-[220px_1fr] xl:grid-cols-[220px_1fr_320px] lg:gap-8 lg:items-start">
           <aside className="hidden lg:block lg:sticky lg:top-24">
             <h2 className="text-xs font-bold text-muted font-mono-utility tracking-wider uppercase">
               In {category.name}
@@ -414,9 +417,34 @@ export function SubcategoryClient({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-5">
               {filteredServices.map((service) => {
                 const detailUrl = `/services/${category.slug}/${subcategory.slug}/${service.slug}`;
+                // Match-only: no providers[0] fallback — quick-adding an
+                // arbitrary provider can cart a different service/price than
+                // the card shows. No match → the detail page picks the pro.
+                const matchingProvider = providers.find((p) =>
+                  p.title.toLowerCase().includes(service.name.toLowerCase()),
+                );
+                const isItemInCart =
+                  cart?.title === service.name || (matchingProvider && cart?.id === matchingProvider.id);
+
+                const handleQuickAdd = (e: React.MouseEvent) => {
+                  e.preventDefault();
+                  if (matchingProvider) {
+                    addToCart({
+                      id: matchingProvider.id,
+                      title: service.name,
+                      pricePence: matchingProvider.price_pence || service.minPricePence,
+                      durationMins: service.durationMins,
+                      providerName: matchingProvider.provider.full_name,
+                      providerAvatar: matchingProvider.provider.avatar_url,
+                    });
+                  } else {
+                    window.location.href = detailUrl;
+                  }
+                };
+
                 return (
                   <div
                     key={service.id}
@@ -497,21 +525,30 @@ export function SubcategoryClient({
                         </div>
                       </div>
 
-                      {/* Dual Action Buttons — primary goes to the service detail
-                          page (providers + Add to cart), search is secondary */}
+                      {/* Dual Action Buttons — View details & Quick Add */}
                       <div className="grid grid-cols-2 gap-2">
                         <Link
-                          href={`/browse?category=${category.slug}&q=${encodeURIComponent(service.name)}`}
+                          href={detailUrl}
                           className="rounded-xl border border-hairline bg-bg px-3 py-2 text-center text-[12px] font-bold text-ink transition hover:border-muted/30 hover:bg-hairline"
                         >
-                          Browse pros
+                          View details
                         </Link>
-                        <Link
-                          href={detailUrl}
-                          className="rounded-xl bg-accent px-3 py-2 text-center text-[12px] font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:scale-[0.98]"
-                        >
-                          Book now →
-                        </Link>
+                        {isItemInCart ? (
+                          <Link
+                            href="/cart"
+                            className="flex items-center justify-center gap-1 rounded-xl bg-success-deep px-3 py-2 text-center text-[12px] font-bold text-white shadow-sm transition hover:brightness-110"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" /> In Cart
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleQuickAdd}
+                            className="rounded-xl bg-accent px-3 py-2 text-center text-[12px] font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:scale-[0.98]"
+                          >
+                            + Add
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -521,6 +558,9 @@ export function SubcategoryClient({
           )}
         </section>
           </div>
+
+          {/* Right Rail: Sticky Cart Summary & Urban Assist Promise */}
+          <CategoryCartSidebar categoryName={category.name} />
         </div>
 
         {/* ── SECTION 4b: BEFORE/AFTER (transformation categories) ── */}
@@ -826,6 +866,15 @@ export function SubcategoryClient({
             </div>
           </section>
         )}
+
+        {/* ── MOBILE QUICK JUMP FLOATING MENU (UC parity) ──────── */}
+        <SubcategoryJumpMenu
+          categorySlug={category.slug}
+          categoryName={category.name}
+          categoryColor={catColor}
+          currentSubSlug={subcategory.slug}
+          subcategories={[subcategory, ...siblingSubcategories]}
+        />
       </main>
     </div>
   );

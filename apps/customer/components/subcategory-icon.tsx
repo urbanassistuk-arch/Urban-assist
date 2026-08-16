@@ -8,13 +8,81 @@ import { getCategoryIcon } from '../lib/services-data';
 // match (packages/ui/src/arcticons.tsx, CC BY-SA 4.0). Chain: webp art →
 // Arcticon → fallbackNode → lucide. Extend per-slug as gaps appear.
 const ARCTICON_BY_SUB: Record<string, string> = {
+  // Cleaning
+  'home-cleaning': 'cleaner',
+  'kitchen-cleaning': 'sponge',
   'bathroom-cleaning': 'bathtub',
+  'carpet-upholstery': 'couch',
+  'window-cleaning': 'window',
+
+  // Plumbing
+  'plumbing-repairs': 'hammer-wrench',
+  'plumbing-installations': 'faucet',
+  'emergency-plumbing': 'droplet',
+
+  // Electrical
+  'electrical-repairs': 'screwdriver',
+  'electrical-installations': 'plug',
+  'electrical-testing': 'shield',
+
+  // Handyman
+  'furniture-assembly': 'chair',
+  'wall-mounting': 'ladder',
+  'general-handyman': 'toolbox',
+
+  // Painting
+  'interior-painting': 'palette',
+  'exterior-painting': 'ladder',
+
+  // Carpentry
+  'carpentry-furniture': 'saw',
+  'carpentry-doors': 'door',
+  'carpentry-flooring': 'brick',
+
+  // Gardening
+  'garden-maintenance': 'plant',
+  'landscaping': 'shovel',
+  'trees': 'tree',
+
+  // Pest Control
+  'rats-mice': 'rat',
+  'wasps': 'bee',
+  'ants': 'ant',
+  'cockroaches': 'cockroach',
+  'bed-bugs': 'bed',
+  'fleas': 'bug',
+  'birds': 'bird',
+
+  // Appliance Repair
   'appliance-repair': 'gear',
   'appliance-installation': 'plug',
-  'carpentry-doors': 'saw',
-  'carpentry-flooring': 'hammer',
-  'lock-replacement': 'lock',
+
+  // Heating & Gas
+  'boiler': 'fire',
+  'heating-services': 'radiator',
+  'gas-services': 'fire',
+
+  // Air Conditioning
+  'ac-installation': 'snowflake',
+  'ac-repair': 'screwdriver',
   'ac-servicing': 'snowflake',
+  'ac-gas-recharge': 'droplet',
+
+  // Roofing
+  'roof-repair': 'ladder',
+  'roof-replacement': 'home',
+  'chimney-gutter': 'pipe',
+
+  // Locksmith
+  'lockout-service': 'lock-open',
+  'lock-replacement': 'lock',
+  'door-repair-locksmith': 'door',
+  'security-upgrade': 'shield',
+
+  // Moving Services
+  'house-move': 'truck',
+  'packing-services': 'package',
+  'man-van': 'truck',
 };
 
 // Subcategory icon slot with a drop-a-file convention:
