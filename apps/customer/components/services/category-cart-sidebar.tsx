@@ -9,21 +9,16 @@ import {
   ShieldCheck,
   BadgePoundSterling,
   CalendarCheck,
-  CheckCircle2,
 } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
 import { useCart } from '../cart-context';
 
 interface CategoryCartSidebarProps {
-  categorySlug: string;
   categoryName: string;
 }
 
-export function CategoryCartSidebar({
-  categorySlug,
-  categoryName,
-}: CategoryCartSidebarProps) {
+export function CategoryCartSidebar({ categoryName }: CategoryCartSidebarProps) {
   const { cart, hydrated, removeFromCart } = useCart();
 
   return (

@@ -560,10 +560,7 @@ export function SubcategoryClient({
           </div>
 
           {/* Right Rail: Sticky Cart Summary & Urban Assist Promise */}
-          <CategoryCartSidebar
-            categorySlug={category.slug}
-            categoryName={category.name}
-          />
+          <CategoryCartSidebar categoryName={category.name} />
         </div>
 
         {/* ── SECTION 4b: BEFORE/AFTER (transformation categories) ── */}
