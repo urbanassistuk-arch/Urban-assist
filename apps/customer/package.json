@@ -25,6 +25,7 @@
     "@urban-assist/ui": "workspace:*",
     "@urban-assist/utils": "workspace:*",
     "@vercel/speed-insights": "^2.0.0",
+    "boneyard-js": "^1.9.0",
     "framer-motion": "^11.2.10",
     "lucide-react": "^1.30.0",
     "next": "15.5.21",
@@ -35,13 +36,13 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.2.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^8.57.0",
     "eslint-config-next": "15.5.21",
     "postcss": "^8.5.25",
-    "@tailwindcss/postcss": "^4.3.3",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.4.5"
   }

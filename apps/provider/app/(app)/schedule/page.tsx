@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Card, Button, Badge, EmptyState } from '@urban-assist/ui';
+import { Card, Button, Badge, EmptyState, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate, ukDateTime } from '@urban-assist/lib';
 import { Calendar, Check, Clock, Coffee, History, Plus, Trash2 } from 'lucide-react';
@@ -259,13 +259,7 @@ export default function SchedulePage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-4 py-8 animate-pulse">
-        <div className="h-8 w-48 bg-hairline rounded" />
-        <div className="h-12 bg-hairline rounded-xl" />
-        <div className="h-64 bg-hairline rounded-xl" />
-      </div>
-    );
+    return <PageSkeleton variant="form" rows={4} />;
   }
 
   return (

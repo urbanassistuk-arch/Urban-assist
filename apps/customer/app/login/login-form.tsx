@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import { Skeleton } from 'boneyard-js/react';
 import { Button, Field, Input, Card } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { normaliseMobile } from '@urban-assist/utils';
@@ -157,110 +158,110 @@ export function LoginForm() {
           {PROFESSIONAL_ACCOUNT_MESSAGE}
         </div>
       )}
-      <Card className="space-y-4 shadow-card border border-hairline bg-white p-5 rounded-xl">
-        {phase === 'enter' ? (
-          <form onSubmit={handleSendOtp} className="space-y-4">
-            <Field label="Mobile phone number">
-              <div className="flex gap-2">
-                <select
-                  value={selectedCountry.code}
-                  onChange={(e) => {
-                    const found = COUNTRIES.find((c) => c.code === e.target.value);
-                    if (found) setSelectedCountry(found);
-                  }}
-                  className="rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent font-semibold"
+      <Skeleton name="customer-login-form" loading={loading}>
+        <Card className="space-y-4 shadow-card border border-hairline bg-white p-5 rounded-xl">
+          {phase === 'enter' ? (
+            <form onSubmit={handleSendOtp} className="space-y-4">
+              <Field label="Mobile phone number">
+                <div className="flex gap-2">
+                  <select
+                    value={selectedCountry.code}
+                    onChange={(e) => {
+                      const found = COUNTRIES.find((c) => c.code === e.target.value);
+                      if (found) setSelectedCountry(found);
+                    }}
+                    className="rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent font-semibold"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.flag} {c.dial}
+                      </option>
+                    ))}
+                  </select>
+                  <Input
+                    autoFocus
+                    required
+                    type="tel"
+                    placeholder={selectedCountry.placeholder}
+                    value={phoneVal}
+                    onChange={handlePhoneChange}
+                    className="flex-1"
+                  />
+                </div>
+              </Field>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowReferralCode((shown) => !shown)}
+                  className="text-xs font-semibold text-accent-deep hover:underline"
+                  aria-expanded={showReferralCode}
                 >
-                  {COUNTRIES.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.flag} {c.dial}
-                    </option>
-                  ))}
-                </select>
+                  Have a referral code?
+                </button>
+                {showReferralCode && (
+                  <Field label="Referral code" hint="Optional">
+                    <Input
+                      maxLength={32}
+                      value={referralCode}
+                      onChange={(e) => setReferralCode(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </Field>
+                )}
+              </div>
+
+              {error && <p className="text-xs text-danger font-semibold">{error}</p>}
+
+              <Button size="block" type="submit" disabled={loading || !phoneVal}>
+                {loading ? 'Sending…' : 'SEND OTP'}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <Field label="6-digit code" hint={`Sent to ${selectedCountry.dial} ${phoneVal}`}>
                 <Input
                   autoFocus
                   required
-                  type="tel"
-                  placeholder={selectedCountry.placeholder}
-                  value={phoneVal}
-                  onChange={handlePhoneChange}
-                  className="flex-1"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  className="text-center tracking-widest font-bold text-lg"
                 />
+              </Field>
+
+              {error && <p className="text-xs text-danger font-semibold">{error}</p>}
+
+              <Button size="block" type="submit" disabled={loading || otp.length < 6}>
+                {loading ? 'Verifying…' : 'VERIFY & CONTINUE'}
+              </Button>
+
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhase('enter');
+                    setOtp('');
+                    setError(null);
+                  }}
+                  className="text-xs text-muted hover:text-ink font-medium"
+                >
+                  Use a different number
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSendOtp()}
+                  disabled={loading || cooldown > 0}
+                  className="text-xs font-semibold text-accent-deep hover:underline disabled:opacity-50"
+                >
+                  {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
+                </button>
               </div>
-            </Field>
-
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => setShowReferralCode((shown) => !shown)}
-                className="text-xs font-semibold text-accent-deep hover:underline"
-                aria-expanded={showReferralCode}
-              >
-                Have a referral code?
-              </button>
-              {showReferralCode && (
-                <Field label="Referral code" hint="Optional">
-                  <Input
-                    maxLength={32}
-                    value={referralCode}
-                    onChange={(e) => setReferralCode(e.target.value)}
-                    autoComplete="off"
-                  />
-                </Field>
-              )}
-            </div>
-
-            {error && <p className="text-xs text-danger font-semibold">{error}</p>}
-
-            <Button size="block" type="submit" disabled={loading || !phoneVal}>
-              {loading ? 'Sending…' : 'SEND OTP'}
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <Field label="6-digit code" hint={`Sent to ${selectedCountry.dial} ${phoneVal}`}>
-              <Input
-                autoFocus
-                required
-                inputMode="numeric"
-                maxLength={6}
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                className="text-center tracking-widest font-bold text-lg"
-              />
-            </Field>
-
-            {error && <p className="text-xs text-danger font-semibold">{error}</p>}
-
-            <Button size="block" type="submit" disabled={loading || otp.length < 6}>
-              {loading ? 'Verifying…' : 'VERIFY & CONTINUE'}
-            </Button>
-
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => {
-                  setPhase('enter');
-                  setOtp('');
-                  setError(null);
-                }}
-                className="text-xs text-muted hover:text-ink font-medium"
-              >
-                Use a different number
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSendOtp()}
-                disabled={loading || cooldown > 0}
-                className="text-xs font-semibold text-accent-deep hover:underline disabled:opacity-50"
-              >
-                {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
-              </button>
-            </div>
-          </form>
-        )}
-
-
-      </Card>
+            </form>
+          )}
+        </Card>
+      </Skeleton>
 
       {/* Professional Apply Footer (Only Customer login) */}
       <div className="text-center text-xs text-muted">

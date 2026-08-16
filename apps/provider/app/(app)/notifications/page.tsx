@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Bell, BellDot, CheckCircle2 } from 'lucide-react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDateTime } from '@urban-assist/lib';
-import { Button, Card, EmptyState, Skeleton } from '@urban-assist/ui';
+import { Button, Card, EmptyState, PageSkeleton } from '@urban-assist/ui';
 
 type Notification = {
   id: string;
@@ -137,13 +137,7 @@ export default function NotificationsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-3" aria-label="Loading notifications">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-24 w-full rounded-2xl" />
-        <Skeleton className="h-24 w-full rounded-2xl" />
-      </div>
-    );
+    return <PageSkeleton variant="thread" rows={5} />;
   }
 
   const unreadCount = notifications.filter((notification) => !notification.read_at).length;

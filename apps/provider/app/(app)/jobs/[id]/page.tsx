@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Card, Badge, Button, Field, RatingInput, EmptyState, Input } from '@urban-assist/ui';
+import { Card, Badge, Button, Field, RatingInput, EmptyState, Input, PageSkeleton } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import {
@@ -590,12 +590,7 @@ export default function JobDetailPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-4 py-8 animate-pulse">
-        <div className="h-8 w-48 bg-hairline rounded" />
-        <div className="h-48 bg-hairline rounded-xl" />
-      </div>
-    );
+    return <PageSkeleton variant="detail" rows={4} />;
   }
 
   const formatTimer = (s: number) => {

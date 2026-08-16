@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm } from '@urban-assist/ui';
+import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
@@ -332,12 +332,7 @@ export function AccountClient({
   }
 
   if (loading) {
-    return (
-      <div className="space-y-4 py-8 animate-pulse">
-        <div className="h-8 w-48 bg-hairline rounded" />
-        <div className="h-64 bg-hairline rounded-xl" />
-      </div>
-    );
+    return <PageSkeleton variant="profile" />;
   }
 
   const renderProfileSettings = () => (

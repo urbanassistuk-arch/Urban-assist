@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { Card, Badge, Button } from '@urban-assist/ui';
+import { Card, Badge, Button, PageSkeleton } from '@urban-assist/ui';
 import { ukDateTime } from '@urban-assist/lib';
 import { SupportForm } from './support-form';
 import Link from 'next/link';
@@ -94,12 +94,7 @@ export default function HelpPage() {
   }, [searchQuery]);
 
   if (loading) {
-    return (
-      <div className="space-y-4 py-8 animate-pulse">
-        <div className="h-8 w-48 bg-hairline rounded" />
-        <div className="h-64 bg-hairline rounded-xl" />
-      </div>
-    );
+    return <PageSkeleton variant="list" rows={4} />;
   }
 
   return (

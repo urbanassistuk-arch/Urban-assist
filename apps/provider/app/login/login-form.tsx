@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import { Skeleton } from 'boneyard-js/react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -145,108 +146,110 @@ export function LoginForm() {
           provider number.
         </div>
       )}
-      <div className="rounded-xl border border-hairline bg-white p-5 shadow-card space-y-4">
-        {phase === 'phone' ? (
-          <form onSubmit={sendCode} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="phone" className="text-xs font-medium text-muted">
-                Mobile number
-              </label>
-              <div className="tap flex items-stretch overflow-hidden rounded-xl border border-input-border bg-white focus-within:border-ink">
-                <label className="sr-only" htmlFor="country">
-                  Country
+      <Skeleton name="provider-login-form" loading={busy}>
+        <div className="rounded-xl border border-hairline bg-white p-5 shadow-card space-y-4">
+          {phase === 'phone' ? (
+            <form onSubmit={sendCode} className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="phone" className="text-xs font-medium text-muted">
+                  Mobile number
                 </label>
-                <select
-                  id="country"
-                  value={country.code}
-                  onChange={(e) => {
-                    setCountry(COUNTRIES.find((c) => c.code === e.target.value)!);
-                    setLocal('');
-                  }}
-                  className="select-none border-r border-input-border bg-bg px-3 text-sm font-medium text-ink focus:outline-none"
-                >
-                  {COUNTRIES.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.flag} {c.dial}
-                    </option>
-                  ))}
-                </select>
+                <div className="tap flex items-stretch overflow-hidden rounded-xl border border-input-border bg-white focus-within:border-ink">
+                  <label className="sr-only" htmlFor="country">
+                    Country
+                  </label>
+                  <select
+                    id="country"
+                    value={country.code}
+                    onChange={(e) => {
+                      setCountry(COUNTRIES.find((c) => c.code === e.target.value)!);
+                      setLocal('');
+                    }}
+                    className="select-none border-r border-input-border bg-bg px-3 text-sm font-medium text-ink focus:outline-none"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.flag} {c.dial}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    id="phone"
+                    autoFocus
+                    required
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    placeholder={country.placeholder}
+                    maxLength={10}
+                    className="w-full bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-muted focus:outline-none"
+                    value={local}
+                    onChange={(e) => setLocal(e.target.value.replace(/\D/g, '').replace(/^0+/, ''))}
+                  />
+                </div>
+                <p className="text-xs text-muted">We&apos;ll text you a 6-digit code to sign in.</p>
+              </div>
+              {err && <p className="text-xs text-danger font-semibold">{err}</p>}
+              <button
+                type="submit"
+                disabled={busy || !valid}
+                className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
+              >
+                {busy ? 'Sending…' : 'SEND CODE'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={verify} className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="otp" className="text-xs font-medium text-muted">
+                  6-digit code
+                </label>
                 <input
-                  id="phone"
+                  id="otp"
                   autoFocus
                   required
-                  type="tel"
                   inputMode="numeric"
-                  autoComplete="tel-national"
-                  placeholder={country.placeholder}
-                  maxLength={10}
-                  className="w-full bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-muted focus:outline-none"
-                  value={local}
-                  onChange={(e) => setLocal(e.target.value.replace(/\D/g, '').replace(/^0+/, ''))}
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  className="tap w-full rounded-xl border border-input-border bg-white px-3.5 py-2.5 text-center text-lg tracking-[0.4em] text-charcoal placeholder:text-muted focus:border-ink focus:outline-none"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                 />
+                <p className="text-xs text-muted">Sent to {e164}</p>
               </div>
-              <p className="text-xs text-muted">We&apos;ll text you a 6-digit code to sign in.</p>
-            </div>
-            {err && <p className="text-xs text-danger font-semibold">{err}</p>}
-            <button
-              type="submit"
-              disabled={busy || !valid}
-              className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
-            >
-              {busy ? 'Sending…' : 'SEND CODE'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={verify} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="otp" className="text-xs font-medium text-muted">
-                6-digit code
-              </label>
-              <input
-                id="otp"
-                autoFocus
-                required
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                className="tap w-full rounded-xl border border-input-border bg-white px-3.5 py-2.5 text-center text-lg tracking-[0.4em] text-charcoal placeholder:text-muted focus:border-ink focus:outline-none"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              />
-              <p className="text-xs text-muted">Sent to {e164}</p>
-            </div>
-            {err && <p className="text-xs text-danger font-semibold">{err}</p>}
-            {notice && <p className="text-xs text-success-deep font-semibold">{notice}</p>}
-            <button
-              type="submit"
-              disabled={busy || otp.length < 6}
-              className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
-            >
-              {busy ? 'Verifying…' : 'Verify and continue'}
-            </button>
-            <button
-              type="button"
-              disabled={busy || cooldown > 0}
-              onClick={() => sendCode(undefined, true)}
-              className="tap w-full rounded-xl px-5 py-2 text-sm font-medium text-ink transition hover:text-accent disabled:pointer-events-none disabled:text-muted"
-            >
-              {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPhase('phone');
-                setOtp('');
-                setErr(null);
-                setNotice(null);
-              }}
-              className="tap w-full rounded-xl px-5 py-2 text-sm font-medium text-muted transition hover:text-ink"
-            >
-              Use a different number
-            </button>
-          </form>
-        )}
-      </div>
+              {err && <p className="text-xs text-danger font-semibold">{err}</p>}
+              {notice && <p className="text-xs text-success-deep font-semibold">{notice}</p>}
+              <button
+                type="submit"
+                disabled={busy || otp.length < 6}
+                className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
+              >
+                {busy ? 'Verifying…' : 'Verify and continue'}
+              </button>
+              <button
+                type="button"
+                disabled={busy || cooldown > 0}
+                onClick={() => sendCode(undefined, true)}
+                className="tap w-full rounded-xl px-5 py-2 text-sm font-medium text-ink transition hover:text-accent disabled:pointer-events-none disabled:text-muted"
+              >
+                {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPhase('phone');
+                  setOtp('');
+                  setErr(null);
+                  setNotice(null);
+                }}
+                className="tap w-full rounded-xl px-5 py-2 text-sm font-medium text-muted transition hover:text-ink"
+              >
+                Use a different number
+              </button>
+            </form>
+          )}
+        </div>
+      </Skeleton>
     </div>
   );
 }

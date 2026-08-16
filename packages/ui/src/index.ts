@@ -1,5 +1,6 @@
 export * from './cn';
 export * from './primitives';
+export * from './skeletons';
 export * from './overlay';
 export * from './toast';
 export * from './service-worker';

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { getSupabaseBrowser } from '@urban-assist/db/browser';
 import { Settings2, ShieldCheck, UserPlus, X } from 'lucide-react';
-import { Button, Field as FormField, Input, Skeleton } from '@urban-assist/ui';
+import { Button, Field as FormField, Input, Skeleton, PageSkeleton } from '@urban-assist/ui';
 
 import {
   PERMISSION_LABELS,
@@ -127,7 +127,7 @@ export default function StaffRolesPage() {
     }
   }
 
-  if (loading) return <Skeleton className="h-52 w-full rounded-2xl" />;
+  if (loading) return <PageSkeleton variant="table" rows={5} />;
 
   if (!isSuperAdmin) {
     return (
