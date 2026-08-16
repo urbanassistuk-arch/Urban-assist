@@ -1,6 +1,14 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
+    "21st": {
+      "type": "remote",
+      "url": "https://21st.dev/api/mcp",
+      "headers": {
+        "x-api-key": "21st_sk_ae743344200e3b055e7895baf6b9a68236b54d49c23e947c46c42af3acc9251d"
+      },
+      "enabled": true
+    },
     "supabase": {
       "type": "remote",
       "url": "https://mcp.supabase.com/mcp?project_ref=xouanfmyieodnqmmkuxi&features=storage",

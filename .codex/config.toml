@@ -1,6 +1,10 @@
 # MCP servers for Codex CLI.
 # Codex reads ~/.codex/config.toml - merge these blocks there if project-level config is not picked up.
 
+[mcp_servers.21st]
+url = "https://21st.dev/api/mcp"
+http_headers = { "x-api-key" = "21st_sk_ae743344200e3b055e7895baf6b9a68236b54d49c23e947c46c42af3acc9251d" }
+
 [mcp_servers.supabase]
 url = "https://mcp.supabase.com/mcp?project_ref=xouanfmyieodnqmmkuxi&features=storage"
 

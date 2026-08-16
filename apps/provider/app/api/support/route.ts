@@ -22,6 +22,18 @@ export async function POST(req: NextRequest) {
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
+  if (parsed.data.booking_id) {
+    const { data: booking } = await db
+      .from('bookings')
+      .select('id, provider_id')
+      .eq('id', parsed.data.booking_id)
+      .maybeSingle();
+
+    if (!booking || booking.provider_id !== user.id) {
+      return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
+    }
+  }
+
   const { data, error } = await db
     .from('support_tickets')
     .insert({

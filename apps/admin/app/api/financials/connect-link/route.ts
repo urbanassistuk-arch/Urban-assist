@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createPayoutOnboardingLink } from '@urban-assist/integrations/stripe';
 import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
     const returnUrl = `${providerAppUrl}/earnings`;
 
     const result = await createPayoutOnboardingLink(db, parsed.data.providerId, returnUrl);
+    const { ipAddress, userAgent } = getRequestContext(req);
 
     await (db as any).rpc('append_admin_action_log', {
       p_actor_user_id: user.id,
@@ -31,8 +33,8 @@ export async function POST(req: Request) {
       p_entity_type: 'provider',
       p_entity_id: parsed.data.providerId,
       p_context: { expires_at: result.expires_at },
-      p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-      p_user_agent: req.headers.get('user-agent'),
+      p_ip_address: ipAddress,
+      p_user_agent: userAgent,
     });
 
     return NextResponse.json({ success: true, ...result });

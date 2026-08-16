@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
 import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
+    const { ipAddress, userAgent } = getRequestContext(req);
+
     if (parsed.data.providerId) {
       const result = await releaseProviderEarnings(db, parsed.data.providerId);
       await (db as any).rpc('append_admin_action_log', {
@@ -31,8 +34,8 @@ export async function POST(req: Request) {
         p_entity_type: 'provider',
         p_entity_id: parsed.data.providerId,
         p_context: result,
-        p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-        p_user_agent: req.headers.get('user-agent'),
+        p_ip_address: ipAddress,
+        p_user_agent: userAgent,
       });
       return NextResponse.json({ success: true, ...result });
     }
@@ -77,8 +80,8 @@ export async function POST(req: Request) {
       p_entity_type: 'payout',
       p_entity_id: user.id,
       p_context: { provider_count: providerIds.length, processed },
-      p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-      p_user_agent: req.headers.get('user-agent'),
+      p_ip_address: ipAddress,
+      p_user_agent: userAgent,
     });
     return NextResponse.json({ success: true, processed });
   } catch (error: unknown) {

@@ -5,6 +5,7 @@ import { refundPaymentIntent, stripe } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
 import { isFullRefund, refundablePence } from '../../../../../lib/admin-ticket-macros';
+import { getRequestContext } from '../../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   const params = await props.params;
   try {
     const { db: admin, user, roles } = await requireAdminPermission('can_manage_tickets');
+    const { ipAddress, userAgent } = getRequestContext(req);
 
     const parsed = ActionSchema.safeParse(await req.json());
     if (!parsed.success) {
@@ -157,8 +159,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
           full,
           cancelled: shouldCancel,
         },
-        p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-        p_user_agent: req.headers.get('user-agent'),
+        p_ip_address: ipAddress,
+        p_user_agent: userAgent,
       });
 
       return NextResponse.json({ ok: true, amount_pence: refundAmount, full, cancelled: shouldCancel });
@@ -205,8 +207,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
           amount_pence: body.amount_pence,
           reason: body.reason,
         },
-        p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-        p_user_agent: req.headers.get('user-agent'),
+        p_ip_address: ipAddress,
+        p_user_agent: userAgent,
       });
 
       return NextResponse.json({ ok: true });
@@ -244,8 +246,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         p_entity_type: 'provider',
         p_entity_id: booking.provider_id,
         p_context: { ticket_id: ticket.id, reason: body.reason },
-        p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-        p_user_agent: req.headers.get('user-agent'),
+        p_ip_address: ipAddress,
+        p_user_agent: userAgent,
       });
 
       return NextResponse.json({ ok: true });
@@ -269,8 +271,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         p_entity_type: 'support_ticket',
         p_entity_id: ticket.id,
         p_context: { note: body.content },
-        p_ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null,
-        p_user_agent: req.headers.get('user-agent'),
+        p_ip_address: ipAddress,
+        p_user_agent: userAgent,
       });
 
       return NextResponse.json({ ok: true });

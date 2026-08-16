@@ -68,15 +68,9 @@ export async function POST(req: NextRequest) {
     .update({
       full_name: body.full_name,
       email: body.email,
-      date_of_birth: body.date_of_birth,
       business_name: body.business_name,
-      nino: body.nino.toUpperCase(),
-      utr_number: body.utr_number ?? null,
       years_experience: body.years_experience,
       bio: body.bio || null,
-      bank_account_holder_name: body.bank_account_holder_name,
-      bank_sort_code: body.bank_sort_code,
-      bank_account_number: body.bank_account_number,
       travel_radius_miles: body.travel_radius_miles,
       role: 'provider',
       registration_completed: true,
@@ -84,6 +78,25 @@ export async function POST(req: NextRequest) {
     .eq('id', user.id);
   if (profileErr) {
     return NextResponse.json({ error: profileErr.message }, { status: 400 });
+  }
+
+  const { error: sensitiveErr } = await (admin as any)
+    .from('provider_sensitive_details')
+    .upsert(
+      {
+        provider_id: user.id,
+        nino: body.nino.toUpperCase(),
+        utr_number: body.utr_number ?? null,
+        bank_account_holder_name: body.bank_account_holder_name,
+        bank_sort_code: body.bank_sort_code,
+        bank_account_number: body.bank_account_number,
+        date_of_birth: body.date_of_birth,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'provider_id' },
+    );
+  if (sensitiveErr) {
+    return NextResponse.json({ error: sensitiveErr.message }, { status: 400 });
   }
 
   const { error: locErr } = await admin

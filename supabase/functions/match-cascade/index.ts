@@ -135,7 +135,7 @@ async function sendNext(bookingId: string) {
 
     const { data: services } = await db
       .from('provider_services')
-      .select('provider_id, profiles!inner(id,rating_avg,acceptance_rate,kyc_status)')
+      .select('provider_id, profiles!inner(id,rating_avg,acceptance_rate,kyc_status,is_blocked,registration_completed)')
       .eq('category_id', (booking as any).category_id)
       .eq('is_active', true);
     if (!services?.length) {
@@ -149,6 +149,34 @@ async function sendNext(bookingId: string) {
       locationMap(ids),
     ]);
 
+    // Check for category training gating requirements
+    const { data: gatingItems } = await db
+      .from('training_items')
+      .select('id, pass_score')
+      .eq('category_id', (booking as any).category_id)
+      .eq('is_active', true)
+      .eq('gates_category', true);
+
+    const eligibleProviders = new Set<string>();
+    if (gatingItems && gatingItems.length > 0) {
+      const itemIds = gatingItems.map((item: any) => item.id);
+      const { data: completions } = await db
+        .from('provider_training_completions')
+        .select('provider_id, item_id, score')
+        .in('provider_id', ids)
+        .in('item_id', itemIds);
+
+      for (const pid of ids) {
+        const pComps = (completions ?? []).filter((c: any) => c.provider_id === pid);
+        const passedAll = gatingItems.every((item: any) => {
+          const comp = pComps.find((c: any) => c.item_id === item.id);
+          if (!comp) return false;
+          return item.pass_score == null || (comp.score != null && comp.score >= item.pass_score);
+        });
+        if (passedAll) eligibleProviders.add(pid);
+      }
+    }
+
     const { data: prev } = await db
       .from('booking_offers')
       .select('provider_id')
@@ -158,7 +186,15 @@ async function sendNext(bookingId: string) {
     const cands = (services as any[])
       .filter((s: any) => {
         const pid = s.profiles?.id ?? s.provider_id;
-        return online.has(pid) && s.profiles?.kyc_status === 'approved' && !seen.has(s.provider_id);
+        const isTrainingOk = !gatingItems?.length || eligibleProviders.has(s.provider_id);
+        return (
+          online.has(pid) &&
+          s.profiles?.kyc_status === 'approved' &&
+          !s.profiles?.is_blocked &&
+          s.profiles?.registration_completed !== false &&
+          !seen.has(s.provider_id) &&
+          isTrainingOk
+        );
       })
       .map((s: any) => {
         const loc = locMap.get(s.provider_id);

@@ -1,5 +1,10 @@
-const SUPABASE_URL = 'https://xouanfmyieodnqmmkuxi.supabase.co';
-const SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzMyODUyNiwiZXhwIjoyMDk4OTA0NTI2fQ._4z3ofPyN6-01jROMgkjq_VBk3TKgTjL8MVEruECHvM';
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!SUPABASE_URL || !SERVICE_KEY) {
+  console.error('Error: SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY must be set in environment.');
+  process.exit(1);
+}
 
 const headers = {
   'apikey': SERVICE_KEY,
@@ -8,8 +13,13 @@ const headers = {
 };
 
 async function seedAdmin() {
-  const email = 'urbanassistuk@gmail.com';
-  const password = 'Admin@1234';
+  const email = process.env.ADMIN_EMAIL || 'urbanassistuk@gmail.com';
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!password) {
+    console.error('Error: ADMIN_PASSWORD environment variable is required.');
+    process.exit(1);
+  }
 
   console.log(`Setting up Admin user: ${email}...`);
 

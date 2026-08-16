@@ -13,9 +13,9 @@ Create these 4 env files. Every variable that has a value below must be written 
 
 ```env
 # Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://xouanfmyieodnqmmkuxi.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzMjg1MjYsImV4cCI6MjA5ODkwNDUyNn0.ujCyyogMY4s-z-CF9eU0cTSGPDgilb8eHzs7qEe81oQ
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzMyODUyNiwiZXhwIjoyMDk4OTA0NTI2fQ._4z3ofPyN6-01jROMgkjq_VBk3TKgTjL8MVEruECHvM
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
 # Firebase (push notifications only)
 NEXT_PUBLIC_FIREBASE_API_KEY=
@@ -31,8 +31,8 @@ STRIPE_WEBHOOK_SECRET=
 STRIPE_CONNECT_CLIENT_ID=
 
 # Upstash Redis
-UPSTASH_REDIS_REST_URL=https://right-kiwi-106716.upstash.io
-UPSTASH_REDIS_REST_TOKEN=gQAAAAAAAaDcAAIgcDE4MjVkOWU4NmU1ZTE0NmYxOGZiZGU5NmE0MWE1ZTY5MA
+UPSTASH_REDIS_REST_URL=https://<your-redis-instance>.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-redis-token
 
 # Maps / address lookup
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
@@ -50,9 +50,9 @@ NEXT_PUBLIC_VAT_RATE=0.20
 
 ```env
 # Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://xouanfmyieodnqmmkuxi.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzMjg1MjYsImV4cCI6MjA5ODkwNDUyNn0.ujCyyogMY4s-z-CF9eU0cTSGPDgilb8eHzs7qEe81oQ
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzMyODUyNiwiZXhwIjoyMDk4OTA0NTI2fQ._4z3ofPyN6-01jROMgkjq_VBk3TKgTjL8MVEruECHvM
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
 # Firebase (push notifications only)
 NEXT_PUBLIC_FIREBASE_API_KEY=
@@ -68,8 +68,8 @@ STRIPE_WEBHOOK_SECRET=
 STRIPE_CONNECT_CLIENT_ID=
 
 # Upstash Redis
-UPSTASH_REDIS_REST_URL=https://right-kiwi-106716.upstash.io
-UPSTASH_REDIS_REST_TOKEN=gQAAAAAAAaDcAAIgcDE4MjVkOWU4NmU1ZTE0NmYxOGZiZGU5NmE0MWE1ZTY5MA
+UPSTASH_REDIS_REST_URL=https://<your-redis-instance>.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-redis-token
 
 # Maps / address lookup
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
@@ -87,9 +87,9 @@ NEXT_PUBLIC_VAT_RATE=0.20
 
 ```env
 # Supabase
-NEXT_PUBLIC_SUPABASE_URL=https://xouanfmyieodnqmmkuxi.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzMjg1MjYsImV4cCI6MjA5ODkwNDUyNn0.ujCyyogMY4s-z-CF9eU0cTSGPDgilb8eHzs7qEe81oQ
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvdWFuZm15aWVvZG5xbW1rdXhpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzMyODUyNiwiZXhwIjoyMDk4OTA0NTI2fQ._4z3ofPyN6-01jROMgkjq_VBk3TKgTjL8MVEruECHvM
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
 # Firebase
 NEXT_PUBLIC_FIREBASE_API_KEY=
@@ -106,8 +106,8 @@ STRIPE_WEBHOOK_SECRET=
 STRIPE_CONNECT_CLIENT_ID=
 
 # Upstash Redis
-UPSTASH_REDIS_REST_URL=https://right-kiwi-106716.upstash.io
-UPSTASH_REDIS_REST_TOKEN=gQAAAAAAAaDcAAIgcDE4MjVkOWU4NmU1ZTE0NmYxOGZiZGU5NmE0MWE1ZTY5MA
+UPSTASH_REDIS_REST_URL=https://<your-redis-instance>.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-redis-token
 
 # Maps / address lookup
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=

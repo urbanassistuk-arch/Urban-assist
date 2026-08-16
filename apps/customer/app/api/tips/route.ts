@@ -1,7 +1,7 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { createTipIntent } from '@urban-assist/integrations/stripe';
 import { paymentIntentRateLimit } from '@urban-assist/integrations/redis';
 
@@ -26,10 +26,10 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     const { booking_id, amount_pence } = parsed.data;
 
-    // Fetch booking and provider's stripe account id
+    // Fetch booking
     const { data: booking, error: bookingErr } = await db
       .from('bookings')
-      .select('id, customer_id, provider:profiles!bookings_provider_id_fkey(stripe_account_id)')
+      .select('id, customer_id, provider_id')
       .eq('id', booking_id)
       .single();
 
@@ -41,7 +41,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
 
-    const providerStripeAccountId = (booking.provider as any)?.stripe_account_id;
+    if (!booking.provider_id) {
+      return NextResponse.json({ error: 'no_provider_assigned' }, { status: 400 });
+    }
+
+    const admin = createServiceRole();
+    const { data: sensitive } = await (admin as any)
+      .from('provider_sensitive_details')
+      .select('stripe_account_id')
+      .eq('provider_id', booking.provider_id)
+      .maybeSingle();
+
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('stripe_account_id')
+      .eq('id', booking.provider_id)
+      .maybeSingle();
+
+    const providerStripeAccountId = sensitive?.stripe_account_id || (profile as any)?.stripe_account_id;
     if (!providerStripeAccountId) {
       return NextResponse.json({ error: 'provider_not_setup_for_payouts' }, { status: 400 });
     }
