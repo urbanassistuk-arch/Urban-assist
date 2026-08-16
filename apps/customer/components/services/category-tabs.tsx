@@ -79,7 +79,7 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
             "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-bold transition shadow-sm duration-base",
             isActive
               ? "border-accent bg-accent text-on-accent font-extrabold hover:bg-accent-hover"
-              : "border-hairline bg-bg/50 text-ink/70 hover:border-accent hover:text-accent hover:bg-white"
+              : "border-hairline bg-bg/50 text-ink/70 hover:border-accent hover:text-accent-deep hover:bg-white"
           )}
         >
           <Icon className="h-3.5 w-3.5 shrink-0" />

@@ -45,7 +45,7 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
       {q.trim().length >= 2 && results.length === 0 && (
         <div className="absolute z-40 mt-2 w-full rounded-xl border border-hairline bg-white p-5 shadow-lg">
           <p className="text-[13px] text-ink font-medium">No services match &quot;{q.trim()}&quot;</p>
-          <Link href="/services" className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:text-accent-hover transition">
+          <Link href="/services" className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-accent-deep hover:text-accent-deep-hover transition">
             Browse all services <ArrowRight className="h-3 w-3" />
           </Link>
         </div>

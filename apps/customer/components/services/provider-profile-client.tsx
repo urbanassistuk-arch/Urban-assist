@@ -159,7 +159,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                         {pence(s.price_pence)}
                       </span>
                       {isAdded ? (
-                        <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-3 py-1.5 text-accent font-bold text-sm">
+                        <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-3 py-1.5 text-accent-deep font-bold text-sm">
                           <span>Added</span>
                           <button aria-label={`Remove ${s.title} from cart`} onClick={removeFromCart} className="tap rounded px-2 hover:bg-accent/10">
                             <Minus className="h-3.5 w-3.5" aria-hidden />
@@ -251,7 +251,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                       {pence(s.price_pence)}
                     </span>
                     {isAdded ? (
-                      <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2 py-1 text-accent font-bold text-sm">
+                      <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2 py-1 text-accent-deep font-bold text-sm">
                         <span>Added</span>
                         <button aria-label={`Remove ${s.title} from cart`} onClick={removeFromCart} className="tap px-2">
                           <Minus className="h-3.5 w-3.5" aria-hidden />

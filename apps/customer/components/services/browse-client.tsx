@@ -124,8 +124,8 @@ export function BrowseClient({
 
         <button
           onClick={() => setMinRating(minRating === 4 ? 0 : 4)}
-          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
-            minRating >= 4 ? 'border-accent bg-accent/10 text-accent' : 'border-hairline bg-white text-muted'
+          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
+            minRating >= 4 ? 'border-accent bg-accent/10 text-accent-deep' : 'border-hairline bg-white text-muted'
           }`}
         >
           4★+
@@ -134,8 +134,8 @@ export function BrowseClient({
         {customerLocation && (
           <button
             onClick={() => setMaxDistance(maxDistance === 5 ? 20 : 5)}
-            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
-              maxDistance <= 5 ? 'border-accent bg-accent/10 text-accent' : 'border-hairline bg-white text-muted'
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
+              maxDistance <= 5 ? 'border-accent bg-accent/10 text-accent-deep' : 'border-hairline bg-white text-muted'
             }`}
           >
             &lt; 5 Miles
@@ -144,8 +144,8 @@ export function BrowseClient({
 
         <button
           onClick={() => setMaxPrice(maxPrice === 30 ? 100 : 30)}
-          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
-            maxPrice <= 30 ? 'border-accent bg-accent/10 text-accent' : 'border-hairline bg-white text-muted'
+          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
+            maxPrice <= 30 ? 'border-accent bg-accent/10 text-accent-deep' : 'border-hairline bg-white text-muted'
           }`}
         >
           &lt; £30
@@ -405,10 +405,10 @@ export function BrowseClient({
                     <button
                       key={cat.id}
                       onClick={() => toggleCategory(cat.id)}
-                      className={`tap rounded-xl border py-2 px-3 text-left text-xs font-medium transition ${
+                      className={`tap rounded-xl border py-2 px-3 text-left text-xs transition ${
                         isSelected
-                          ? 'border-accent bg-accent/10 text-accent font-bold'
-                          : 'border-hairline bg-white text-ink'
+                          ? 'border-accent bg-accent/10 text-accent-deep font-bold'
+                          : 'border-hairline bg-white text-ink font-medium'
                       }`}
                     >
                       {cat.name}

@@ -25,6 +25,7 @@
     --accent: 255 110 66;         /* Ember #FF6E42 — primary CTAs, Ink text */
     --accent-hover: 255 135 96;   /* Ember hover #FF8760 — hover lightens */
     --accent-deep: 200 69 24;     /* #C84518 */
+    --accent-deep-hover: 162 56 17; /* #A23811 — hover for accent-deep text links */
     --on-accent: 9 38 52;         /* Ink on Ember */
     --success: 107 143 107;       /* Sage Green #6B8F6B — verified, badges */
     --danger: 178 58 46;          /* Rust Red #B23A2E — urgent/error */

@@ -265,7 +265,7 @@ export function LoginForm() {
       {/* Professional Apply Footer (Only Customer login) */}
       <div className="text-center text-xs text-muted">
         Are you a professional?{' '}
-        <a href={`${PROVIDER_APP_URL}/register`} className="text-accent font-bold hover:underline">
+        <a href={`${PROVIDER_APP_URL}/register`} className="text-accent-deep font-bold hover:underline">
           Apply Here
         </a>
       </div>

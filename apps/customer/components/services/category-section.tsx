@@ -24,7 +24,7 @@ export function CategorySection({ category }: { category: Category }) {
         </div>
         <Link
           href={`/services/${category.slug}`}
-          className="hidden shrink-0 items-center gap-2 rounded-lg bg-accent/10 px-4 py-2 text-[13px] font-semibold text-accent transition hover:bg-accent/20 hover:text-accent sm:inline-flex"
+          className="hidden shrink-0 items-center gap-2 rounded-lg bg-accent/10 px-4 py-2 text-[13px] font-bold text-accent-deep transition hover:bg-accent/20 hover:text-accent-deep sm:inline-flex"
         >
           View all <ArrowRight className="h-4 w-4" />
         </Link>

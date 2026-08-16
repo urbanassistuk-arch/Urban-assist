@@ -26,6 +26,7 @@ module.exports = {
         // AA-safe text variants — use these whenever accent/success/amber
         // carries text below 18px bold.
         'accent-deep': 'rgb(var(--accent-deep) / <alpha-value>)',
+        'accent-deep-hover': 'rgb(var(--accent-deep-hover) / <alpha-value>)',
         'success-deep': 'rgb(var(--success-deep) / <alpha-value>)',
         'amber-deep': 'rgb(var(--amber-deep) / <alpha-value>)',
       },
