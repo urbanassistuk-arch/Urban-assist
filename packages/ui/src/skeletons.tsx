@@ -335,6 +335,173 @@ export function TableSkeleton({
 }
 
 /**
+ * Page header skeleton (title + subtitle + optional action button).
+ * Mirrors the PageHeader blocks used across all apps.
+ */
+export function PageHeaderSkeleton({
+  titleWidth = 'w-52',
+  subtitleWidth = 'w-72',
+  action = false,
+  className,
+}: {
+  titleWidth?: string;
+  subtitleWidth?: string;
+  action?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cn('mb-8 flex flex-wrap items-start justify-between gap-4', className)} role="status" aria-busy="true">
+      <div className="min-w-0 space-y-2">
+        <Skeleton className={cn('h-7 lg:h-8', titleWidth)} />
+        {subtitleWidth && <Skeleton className={cn('h-4', subtitleWidth)} />}
+      </div>
+      {action && <SkeletonButton className="shrink-0" />}
+    </div>
+  );
+}
+
+/**
+ * Grid of KPI / stat tile skeletons (admin bento boards, provider dashboards).
+ */
+export function StatsRowSkeleton({
+  tiles = 4,
+  cols = 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
+  className,
+}: {
+  tiles?: number;
+  cols?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn('grid gap-3', cols, className)} role="status" aria-busy="true">
+      {Array.from({ length: tiles }).map((_, i) => (
+        <div key={i} className="card space-y-2 p-4 shadow-card">
+          <Skeleton className="h-3.5 w-20" />
+          <Skeleton className="h-7 w-24" />
+          <Skeleton className="h-3 w-16" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Filter / control bar skeleton for list pages with search, selects and buttons.
+ */
+export function FilterBarSkeleton({
+  inputs = 3,
+  className,
+}: {
+  inputs?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex flex-wrap items-center gap-2', className)} role="status" aria-busy="true">
+      {Array.from({ length: inputs }).map((_, i) => (
+        <Skeleton key={i} className="h-10 w-36 rounded-xl" />
+      ))}
+      <Skeleton className="ml-auto h-10 w-24 rounded-xl" />
+    </div>
+  );
+}
+
+/**
+ * Weekly calendar / schedule grid skeleton (admin scheduling, provider availability).
+ */
+export function ScheduleGridSkeleton({
+  days = 7,
+  rows = 4,
+  className,
+}: {
+  days?: number;
+  rows?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('grid gap-3', className)} role="status" aria-busy="true">
+      {Array.from({ length: days }).map((_, d) => (
+        <div key={d} className="space-y-2">
+          <Skeleton className="h-4 w-12" />
+          {Array.from({ length: rows }).map((_, r) => (
+            <Skeleton key={r} className="h-8 w-full rounded-lg" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Long-form article / legal text skeleton (privacy, terms, help, coming-soon).
+ */
+export function TextArticleSkeleton({
+  sections = 4,
+  className,
+}: {
+  sections?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('space-y-6', className)} role="status" aria-busy="true">
+      <Skeleton className="h-8 w-64" />
+      {Array.from({ length: sections }).map((_, i) => (
+        <div key={i} className="space-y-2">
+          <Skeleton className="h-5 w-40" />
+          <SkeletonText lines={3} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Chat thread skeleton — alternating left/right message bubbles.
+ */
+export function ChatThreadSkeleton({
+  messages = 6,
+  className,
+}: {
+  messages?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('space-y-3', className)} role="status" aria-busy="true">
+      {Array.from({ length: messages }).map((_, i) => (
+        <div key={i} className={cn('flex', i % 3 === 1 ? 'justify-start' : 'justify-end')}>
+          <Skeleton className={cn('h-10 rounded-2xl', i % 3 === 1 ? 'w-2/3' : 'w-1/2')} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Review card skeleton — stars row, comment lines, attribution.
+ */
+export function ReviewSkeleton({
+  rows = 3,
+  className,
+}: {
+  rows?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('space-y-3', className)} role="status" aria-busy="true">
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="card space-y-2 p-5 shadow-card">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-4 w-24 rounded-full" />
+            <Skeleton className="h-3.5 w-16" />
+          </div>
+          <SkeletonText lines={2} />
+          <Skeleton className="h-3.5 w-40" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Route-level comprehensive placeholder with header and content variants.
  */
 export function PageSkeleton({

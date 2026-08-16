@@ -1,15 +1,13 @@
 import { Suspense } from 'react';
 import { LoginForm } from './login-form';
-import { Logo } from '@urban-assist/ui';
+import { Logo, FormSkeleton } from '@urban-assist/ui';
 
 export const metadata = { title: 'Sign in', robots: { index: false } };
 
 export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div
-        className="hidden items-center justify-center lg:flex relative overflow-hidden bg-[#F9F9F9]"
-      >
+      <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-[#F9F9F9]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/login-bg.png"
@@ -32,13 +30,19 @@ export default function LoginPage() {
             New to Urban Assist? You&apos;ll be signed up on first use.
           </p>
         </div>
-        <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-hairline" />}>
+        <Suspense fallback={<FormSkeleton fields={2} />}>
           <LoginForm />
         </Suspense>
         <p className="mt-8 text-center text-xs text-muted">
           By continuing you agree to the{' '}
-          <a className="underline" href="/terms">terms</a> and{' '}
-          <a className="underline" href="/privacy">privacy policy</a>.
+          <a className="underline" href="/terms">
+            terms
+          </a>{' '}
+          and{' '}
+          <a className="underline" href="/privacy">
+            privacy policy
+          </a>
+          .
         </p>
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Button } from '@urban-assist/ui';
+import { Button, Skeleton } from '@urban-assist/ui';
 import {
   computeProviderScore,
   type AssignmentCandidate as Provider,
@@ -64,7 +64,22 @@ export function AssignmentPanel({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="flex min-w-64 flex-col gap-2">
-      {loading && <span className="text-xs text-muted">Loading…</span>}
+      {loading && (
+        <div className="space-y-2" role="status" aria-busy="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 rounded-xl border border-hairline bg-white p-3 shadow-card"
+            >
+              <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {message && <span className="text-xs text-muted">{message}</span>}
       {!loading &&
         !message &&

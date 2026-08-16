@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { ServiceImage, VideoLoop } from '@urban-assist/ui';
+import { ServiceImage, VideoLoop, ListItemSkeleton } from '@urban-assist/ui';
 import { Footer } from '@/components/footer';
 import { ProviderList } from './provider-list';
 import { Suspense } from 'react';
@@ -141,7 +141,15 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
         <section>
           <h2 className="text-[18px] font-extrabold text-ink mb-4">Available professionals</h2>
-          <Suspense fallback={<div className="h-96 animate-pulse bg-bg/5 rounded-3xl" />}>
+          <Suspense
+            fallback={
+              <div className="space-y-3" role="status" aria-busy="true">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <ListItemSkeleton key={i} variant="list" />
+                ))}
+              </div>
+            }
+          >
             <ProviderList initialServices={activeServices} categorySlug={params.category} />
           </Suspense>
         </section>

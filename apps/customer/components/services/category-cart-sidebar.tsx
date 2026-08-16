@@ -11,6 +11,7 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
+import { Skeleton } from '@urban-assist/ui';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
 import { useCart } from '../cart-context';
 
@@ -41,8 +42,15 @@ export function CategoryCartSidebar({ categoryName }: CategoryCartSidebarProps) 
           </div>
 
           {!hydrated ? (
-            <div className="py-8 text-center text-xs text-muted animate-pulse">
-              Loading cart...
+            <div className="space-y-3 py-4" aria-busy="true">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="h-10 w-full rounded-xl" />
             </div>
           ) : !cart ? (
             /* Empty State */
@@ -61,9 +69,7 @@ export function CategoryCartSidebar({ categoryName }: CategoryCartSidebarProps) 
               <div className="rounded-xl border border-hairline bg-bg/50 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-extrabold text-ink">
-                      {cart.title}
-                    </p>
+                    <p className="truncate text-[13px] font-extrabold text-ink">{cart.title}</p>
                     <p className="mt-0.5 truncate text-[11px] text-muted">
                       with {cart.providerName}
                     </p>
@@ -80,8 +86,8 @@ export function CategoryCartSidebar({ categoryName }: CategoryCartSidebarProps) 
 
                 <div className="mt-3 flex items-center justify-between border-t border-hairline pt-2 text-[12px]">
                   <span className="flex items-center gap-1 text-muted">
-                    <Clock className="h-3 w-3" />
-                    ~{Math.round((cart.durationMins / 60) * 10) / 10} hrs
+                    <Clock className="h-3 w-3" />~{Math.round((cart.durationMins / 60) * 10) / 10}{' '}
+                    hrs
                   </span>
                   <span className="font-mono-utility text-[14px] font-extrabold text-ink">
                     {pence(cart.pricePence)}
@@ -124,15 +130,24 @@ export function CategoryCartSidebar({ categoryName }: CategoryCartSidebarProps) 
           </p>
           <ul className="mt-3 space-y-2.5">
             <li className="flex items-start gap-2 text-[12px] font-semibold text-ink">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
+              <ShieldCheck
+                className="mt-0.5 h-4 w-4 shrink-0 text-success-deep"
+                aria-hidden="true"
+              />
               <span>Vetted & DBS checked professionals</span>
             </li>
             <li className="flex items-start gap-2 text-[12px] font-semibold text-ink">
-              <BadgePoundSterling className="mt-0.5 h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
+              <BadgePoundSterling
+                className="mt-0.5 h-4 w-4 shrink-0 text-success-deep"
+                aria-hidden="true"
+              />
               <span>Transparent pricing with no hidden fees</span>
             </li>
             <li className="flex items-start gap-2 text-[12px] font-semibold text-ink">
-              <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
+              <CalendarCheck
+                className="mt-0.5 h-4 w-4 shrink-0 text-success-deep"
+                aria-hidden="true"
+              />
               <span>{CANCELLATION_POLICY}</span>
             </li>
           </ul>

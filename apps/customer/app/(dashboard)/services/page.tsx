@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { getCatalogTree } from '@/lib/catalog';
 import { getHomepageData } from '@/lib/homepage-data';
 import { LocationBar } from '@/components/services/location-bar';
-import { ServiceImage, PromoBanner } from '@urban-assist/ui';
+import { ServiceImage, PromoBanner, Skeleton } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import { ShieldCheck, BadgePoundSterling, CalendarCheck, Star } from 'lucide-react';
 
@@ -38,16 +38,22 @@ export default async function AllServicesPage() {
       <main className="mx-auto max-w-page px-4 pb-28 pt-8 lg:px-6">
         {/* Page Header */}
         <div className="mb-10">
-          <h1 className="text-[32px] font-bold text-ink lg:text-[40px] tracking-tight">All Services</h1>
+          <h1 className="text-[32px] font-bold text-ink lg:text-[40px] tracking-tight">
+            All Services
+          </h1>
           <p className="mt-2 max-w-2xl text-[15px] text-muted leading-relaxed">
-            Discover every home service category we cover. From cleaning to repairs, find trusted professionals in your area.
+            Discover every home service category we cover. From cleaning to repairs, find trusted
+            professionals in your area.
           </p>
           <div className="mt-4">
             <LocationBar />
           </div>
           <ul className="mt-4 flex flex-wrap gap-2">
             {TRUST_CHIPS.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1.5 text-[12px] font-semibold text-ink shadow-sm">
+              <li
+                key={label}
+                className="flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1.5 text-[12px] font-semibold text-ink shadow-sm"
+              >
                 <Icon className="h-3.5 w-3.5 text-success" aria-hidden="true" />
                 {label}
               </li>
@@ -117,7 +123,26 @@ export default async function AllServicesPage() {
 
         {/* Dense Catalog & Directory Client */}
         <div id="catalog-directory">
-          <Suspense fallback={<div className="h-96 animate-pulse bg-bg/5 rounded-3xl" />}>
+          <Suspense
+            fallback={
+              <div
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
+                role="status"
+                aria-busy="true"
+              >
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-col items-center gap-2 rounded-2xl border border-hairline bg-white p-5 shadow-sm"
+                  >
+                    <Skeleton className="h-12 w-12 rounded-xl" />
+                    <Skeleton className="h-3.5 w-20" />
+                    <Skeleton className="h-3 w-14" />
+                  </div>
+                ))}
+              </div>
+            }
+          >
             <CatalogClient categories={categories} />
           </Suspense>
         </div>
@@ -126,4 +151,3 @@ export default async function AllServicesPage() {
     </>
   );
 }
-

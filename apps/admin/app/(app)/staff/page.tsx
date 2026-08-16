@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { getSupabaseBrowser } from '@urban-assist/db/browser';
 import { Settings2, ShieldCheck, UserPlus, X } from 'lucide-react';
-import { Button, Field as FormField, Input, Skeleton, PageSkeleton } from '@urban-assist/ui';
+import { Button, Field as FormField, Input, PageSkeleton } from '@urban-assist/ui';
 
 import {
   PERMISSION_LABELS,
