@@ -1,13 +1,16 @@
 import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
 
 // ponytail: one root config for the whole workspace. No per-package configs, no
 // coverage thresholds, no setup files — those arrive when something needs them.
 // Scope is deliberately narrow: pure domain logic with real branches (pricing,
-// matching scores, status transitions). Anything needing a live Supabase client is
-// not covered here.
+// matching scores, status transitions) plus jsdom component tests in
+// apps/**/lib/*.test.tsx (tagged with a `// @vitest-environment jsdom` docblock).
 export default defineConfig({
+  // Component tests render JSX; plugin-react applies the automatic runtime.
+  plugins: [react()],
   test: {
-    include: ['packages/**/*.test.ts', 'apps/**/lib/*.test.ts'],
+    include: ['packages/**/*.test.ts', 'apps/**/lib/*.test.ts', 'apps/**/lib/*.test.tsx'],
     environment: 'node',
 
     // 5s (the default) is too tight for the *.db.test.ts suites: they share one local Postgres
