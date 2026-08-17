@@ -20,18 +20,10 @@ import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Banknote, Phone, MessageSquare, AlertOctagon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import type { ChatMessage } from '@urban-assist/types';
+import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import { StatusPill } from '../../../../components/status-pill';
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
 import { vatLabel } from '@urban-assist/ui';
-
-type DisplayMessage = Pick<ChatMessage, 'id' | 'booking_id' | 'sender_id' | 'content' | 'created_at'>;
-
-function mergeMessages(current: DisplayMessage[], incoming: DisplayMessage[]): DisplayMessage[] {
-  const byId = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) byId.set(message.id, message);
-  return Array.from(byId.values()).sort((a, b) => a.created_at.localeCompare(b.created_at));
-}
 
 export function BookingDetail({
   booking: initialBooking,
@@ -528,7 +520,7 @@ export function BookingDetail({
             </a>
           )}
         </div>
-        {pending && messages.length === 0 ? (
+        {shouldShowThreadSkeleton(pending, messages) ? (
           <ChatThreadSkeleton messages={5} />
         ) : (
           <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">

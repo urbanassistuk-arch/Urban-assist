@@ -19,15 +19,13 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import type { ChatMessage } from '@urban-assist/types';
+import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import {
   canProviderCancel,
   bookingStatusLabel,
   bookingStatusTone,
 } from '@urban-assist/domain/job-status';
 import { postCurrentLocation } from '../../../../lib/post-location';
-
-type DisplayMessage = Pick<ChatMessage, 'id' | 'booking_id' | 'sender_id' | 'content' | 'created_at'>;
 
 const LIFECYCLE_STEPS = [
   'assigned',
@@ -65,12 +63,6 @@ function JobTimeline({ status }: { status: string }) {
       })}
     </ol>
   );
-}
-
-function mergeMessages(current: DisplayMessage[], incoming: DisplayMessage[]): DisplayMessage[] {
-  const byId = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) byId.set(message.id, message);
-  return Array.from(byId.values()).sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
 type CompletionReport = {
@@ -965,7 +957,7 @@ export default function JobDetailPage() {
             <div className="text-xs font-mono-utility text-muted flex items-center gap-1">
               <MessageSquare className="h-3.5 w-3.5 text-muted" /> Chat with Customer
             </div>
-            {pending && messages.length === 0 ? (
+            {shouldShowThreadSkeleton(pending, messages) ? (
               <div className="max-h-48 overflow-y-auto bg-bg/30 p-2 rounded-xl border border-hairline">
                 <ChatThreadSkeleton messages={3} />
               </div>

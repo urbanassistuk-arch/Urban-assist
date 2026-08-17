@@ -6,15 +6,7 @@ import * as React from 'react';
 import { Button, ChatThreadSkeleton, EmptyState } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ArrowLeft, Phone } from 'lucide-react';
-import type { ChatMessage } from '@urban-assist/types';
-
-type DisplayMessage = Pick<ChatMessage, 'id' | 'booking_id' | 'sender_id' | 'content' | 'created_at'>;
-
-function mergeMessages(current: DisplayMessage[], incoming: DisplayMessage[]): DisplayMessage[] {
-  const byId = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) byId.set(message.id, message);
-  return Array.from(byId.values()).sort((a, b) => a.created_at.localeCompare(b.created_at));
-}
+import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 
 type Conversation = {
   id: string;
@@ -231,7 +223,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
 
             {/* Messages Timeline */}
             <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-xs">
-              {pending ? (
+              {shouldShowThreadSkeleton(pending, msgs) ? (
                 <ChatThreadSkeleton className="h-full" />
               ) : (
                 <>
@@ -348,7 +340,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                 )}
               </div>
               <div ref={scrollRef} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-4 py-3 text-sm bg-bg/5">
-                {pending ? (
+                {shouldShowThreadSkeleton(pending, msgs) ? (
                   <ChatThreadSkeleton className="h-full" />
                 ) : (
                   <>

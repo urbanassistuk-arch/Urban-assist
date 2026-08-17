@@ -13,6 +13,7 @@
     "./providers": "./src/providers/index.ts",
     "./reviews": "./src/reviews/index.ts",
     "./messages": "./src/messages/index.ts",
+    "./chat-thread": "./src/messages/thread.ts",
     "./admin": "./src/admin/index.ts",
     "./support": "./src/support/index.ts",
     "./pricing": "./src/pricing/index.ts",
