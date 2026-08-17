@@ -133,6 +133,11 @@ export async function getProviderKyc(db: SupabaseClient, providerId: string) {
     db.from('provider_documents').select('*').eq('provider_id', providerId),
   ]);
   if (profile.error) throw profile.error;
+  // Do not fall back to [] here. An RLS denial and a hard Postgres error both
+  // arrive as docs.error with docs.data null, and swallowing either renders as
+  // "this provider uploaded nothing" — indistinguishable from the truth, on the
+  // one screen where getting it wrong means approving unseen KYC.
+  if (docs.error) throw docs.error;
   return { profile: profile.data, documents: docs.data ?? [] };
 }
 
