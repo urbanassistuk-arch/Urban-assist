@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Card } from '@urban-assist/ui';
+import { Button, Card, QuizSkeleton } from '@urban-assist/ui';
 
 type QuizQuestionPublic = {
   id: string;
@@ -91,7 +91,7 @@ export function TrainingQuiz({
   }
 
   if (!questions) {
-    return <p className="text-sm text-muted">Loading quiz…</p>;
+    return <QuizSkeleton />;
   }
 
   if (initiallyPassed && !result) {

@@ -3,7 +3,7 @@
 // ponytail: no attach button (no attachment schema/storage) and no unread badges (no read_at column) — add schema first.
 
 import * as React from 'react';
-import { Button, EmptyState } from '@urban-assist/ui';
+import { Button, ChatThreadSkeleton, EmptyState } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ArrowLeft, Phone } from 'lucide-react';
 import type { ChatMessage } from '@urban-assist/types';
@@ -28,6 +28,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState('');
   const [draft, setDraft] = React.useState('');
+  const [pending, setPending] = React.useState(false);
   const [history, setHistory] = React.useState<Record<string, DisplayMessage[]>>(() =>
     Object.fromEntries(conversations.map((c) => [c.id, c.messages ?? []])),
   );
@@ -60,13 +61,21 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
     if (!selectedId) return;
     let active = true;
     let unsubscribe: (() => void) | undefined;
+    setPending(true);
 
     async function connectChat() {
       try {
         const response = await fetch('/api/firebase/token', { method: 'POST' });
-        if (!response.ok) return;
+        if (!response.ok) {
+          setPending(false);
+          return;
+        }
         const payload = (await response.json()) as { token?: string };
-        if (!payload.token || !active || !selectedId) return;
+        if (!payload.token) {
+          setPending(false);
+          return;
+        }
+        if (!active || !selectedId) return;
         const { subscribeToBookingChat } = await import(
           '@urban-assist/integrations/firebase/chat-client'
         );
@@ -76,6 +85,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
           participant: 'customer_id',
           onMessages(incoming) {
             if (!active || !selectedId) return;
+            setPending(false);
             setHistory((current) => ({
               ...current,
               [selectedId]: mergeMessages(current[selectedId] ?? [], incoming),
@@ -83,6 +93,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
           },
         });
       } catch (error) {
+        setPending(false);
         console.warn('[urban-assist] Firebase chat unavailable', error);
       }
     }
@@ -90,6 +101,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
     void connectChat();
     return () => {
       active = false;
+      setPending(false);
       unsubscribe?.();
     };
   }, [selectedId]);
@@ -219,27 +231,33 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
 
             {/* Messages Timeline */}
             <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-xs">
-              {msgs.length === 0 && <p className="text-center text-muted py-8">No messages yet — say hi.</p>}
-              {msgs.map((m, i) => {
-                const label = dayLabel(m.created_at);
-                const showDivider = i === 0 || dayLabel(msgs[i - 1].created_at) !== label;
-                const mine = m.sender_id === userId;
-                return (
-                  <React.Fragment key={m.id}>
-                    {showDivider && <div className="py-2 text-center text-[11px] text-muted font-bold">{label}</div>}
-                    <div
-                      className={`flex max-w-[80%] flex-col rounded-2xl px-3.5 py-2.5 shadow-sm leading-relaxed ${
-                        mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-white text-ink border border-hairline'
-                      }`}
-                    >
-                      <span>{m.content}</span>
-                      <span className={`mt-1 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}>
-                        {hhmm(m.created_at)}
-                      </span>
-                    </div>
-                  </React.Fragment>
-                );
-              })}
+              {pending ? (
+                <ChatThreadSkeleton className="h-full" />
+              ) : (
+                <>
+                  {msgs.length === 0 && <p className="text-center text-muted py-8">No messages yet — say hi.</p>}
+                  {msgs.map((m, i) => {
+                    const label = dayLabel(m.created_at);
+                    const showDivider = i === 0 || dayLabel(msgs[i - 1].created_at) !== label;
+                    const mine = m.sender_id === userId;
+                    return (
+                      <React.Fragment key={m.id}>
+                        {showDivider && <div className="py-2 text-center text-[11px] text-muted font-bold">{label}</div>}
+                        <div
+                          className={`flex max-w-[80%] flex-col rounded-2xl px-3.5 py-2.5 shadow-sm leading-relaxed ${
+                            mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-white text-ink border border-hairline'
+                          }`}
+                        >
+                          <span>{m.content}</span>
+                          <span className={`mt-1 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}>
+                            {hhmm(m.created_at)}
+                          </span>
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
+                </>
+              )}
             </div>
 
             {/* Mobile Footer Message Input */}
@@ -330,27 +348,33 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                 )}
               </div>
               <div ref={scrollRef} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-4 py-3 text-sm bg-bg/5">
-                {msgs.length === 0 && <p className="text-muted">No messages yet — say hi to your provider.</p>}
-                {msgs.map((m, i) => {
-                  const label = dayLabel(m.created_at);
-                  const showDivider = i === 0 || dayLabel(msgs[i - 1].created_at) !== label;
-                  const mine = m.sender_id === userId;
-                  return (
-                    <React.Fragment key={m.id}>
-                      {showDivider && <div className="py-1.5 text-center text-[11px] text-muted">{label}</div>}
-                      <div
-                        className={`flex max-w-[75%] flex-col rounded-xl px-3 py-2 shadow-sm ${
-                          mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-white text-ink border border-hairline'
-                        }`}
-                      >
-                        <span>{m.content}</span>
-                        <span className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}>
-                          {hhmm(m.created_at)}
-                        </span>
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
+                {pending ? (
+                  <ChatThreadSkeleton className="h-full" />
+                ) : (
+                  <>
+                    {msgs.length === 0 && <p className="text-muted">No messages yet — say hi to your provider.</p>}
+                    {msgs.map((m, i) => {
+                      const label = dayLabel(m.created_at);
+                      const showDivider = i === 0 || dayLabel(msgs[i - 1].created_at) !== label;
+                      const mine = m.sender_id === userId;
+                      return (
+                        <React.Fragment key={m.id}>
+                          {showDivider && <div className="py-1.5 text-center text-[11px] text-muted">{label}</div>}
+                          <div
+                            className={`flex max-w-[75%] flex-col rounded-xl px-3 py-2 shadow-sm ${
+                              mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-white text-ink border border-hairline'
+                            }`}
+                          >
+                            <span>{m.content}</span>
+                            <span className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}>
+                              {hhmm(m.created_at)}
+                            </span>
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </>
+                )}
               </div>
               <form onSubmit={send} className="flex gap-2 border-t border-hairline p-3 bg-white">
                 <input

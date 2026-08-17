@@ -476,6 +476,42 @@ export function ChatThreadSkeleton({
 }
 
 /**
+ * Quiz skeleton — progress header, question prompt, answer options, action row.
+ * Mirrors the TrainingQuiz loaded layout in the provider app.
+ */
+export function QuizSkeleton({
+  options = 4,
+  className,
+}: {
+  options?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn('space-y-4', className)} role="status" aria-busy="true">
+      <div className="space-y-1.5">
+        <div className="flex justify-between gap-4">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-3 w-14" />
+        </div>
+        <Skeleton className="h-1.5 w-full rounded-full" />
+      </div>
+      <div className="card space-y-3 p-4 shadow-card">
+        <Skeleton className="h-5 w-3/4" />
+        <div className="space-y-2">
+          {Array.from({ length: options }).map((_, i) => (
+            <Skeleton key={i} className="h-11 w-full rounded-xl" />
+          ))}
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <SkeletonButton className="flex-1" />
+        <SkeletonButton className="flex-1" />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Review card skeleton — stars row, comment lines, attribution.
  */
 export function ReviewSkeleton({

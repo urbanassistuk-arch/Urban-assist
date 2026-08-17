@@ -7,7 +7,7 @@
 // focus trap, Esc, and inert background this screen previously had none of.
 
 import * as React from 'react';
-import { Button, Dialog, Spinner } from '@urban-assist/ui';
+import { Button, Dialog, Skeleton, Spinner } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
 import { OFFER_TTL_SECONDS } from '@urban-assist/utils/constants';
 import { Clock, MapPin, ShieldAlert } from 'lucide-react';
@@ -211,9 +211,7 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
             />
           </div>
         ) : (
-          <div className="flex h-48 items-center justify-center rounded-xl bg-hairline/30 text-sm text-muted md:h-64">
-            Map preview loading…
-          </div>
+          <Skeleton className="h-48 w-full rounded-xl md:h-64" />
         )}
 
         {err && (
