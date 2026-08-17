@@ -12,11 +12,18 @@ export const dynamic = 'force-dynamic';
 
 export default async function KYCQueuePage() {
   const db = await getSupabaseServer();
+  // `kyc_status = 'pending'` alone is not a review queue. It is also the schema
+  // default (0001_schema.sql), so every abandoned signup — no name, no email, no
+  // documents — sat here forever with nothing to action. Require a finished
+  // registration and at least one uploaded document, so a row in this list always
+  // means there is something to look at. provider_documents!inner filters to
+  // profiles having >= 1 document without duplicating the parent row.
   const { data: pending } = await db
     .from('profiles')
-    .select('id, full_name, email, created_at')
+    .select('id, full_name, email, created_at, provider_documents!inner(id)')
     .eq('role', 'provider')
     .eq('kyc_status', 'pending')
+    .eq('registration_completed', true)
     .order('created_at', { ascending: false });
 
   const count = pending?.length ?? 0;

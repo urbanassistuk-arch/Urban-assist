@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { verifyProviderDocuments } from '@urban-assist/domain/providers';
+import { submitProviderDocumentsForReview } from '@urban-assist/domain/providers';
 
 const Schema = z.object({
   bg_consent: z.boolean(),
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       .eq('id', user.id);
     if (error) throw error;
 
-    const result = await verifyProviderDocuments(db, admin, user.id);
+    const result = await submitProviderDocumentsForReview(db, admin, user.id);
     return NextResponse.json(result);
   } catch (e: any) {
     return NextResponse.json({ error: e.message ?? 'verification_failed' }, { status: 400 });

@@ -116,11 +116,15 @@ export async function getProvider(db: SupabaseClient, providerId: string) {
 
 export async function listPendingKyc(db: SupabaseClient) {
   await requirePermission(db, 'can_manage_kyc');
+  // Mirrors apps/admin/app/(app)/kyc/page.tsx — see the note there. 'pending' is
+  // the schema default, so it alone would list every abandoned signup alongside
+  // real submissions.
   const { data, error } = await db
     .from('profiles')
-    .select('id, full_name, email, created_at')
+    .select('id, full_name, email, created_at, provider_documents!inner(id)')
     .eq('role', 'provider')
     .eq('kyc_status', 'pending')
+    .eq('registration_completed', true)
     .order('created_at', { ascending: false });
   if (error) throw error;
   return data ?? [];

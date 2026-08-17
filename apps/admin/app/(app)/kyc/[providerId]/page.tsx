@@ -24,11 +24,14 @@ export default async function KYCReviewDetail(props: { params: Promise<{ provide
   if (!profile) notFound();
 
   // 2. Fetch all other pending KYC providers for the left-hand sidebar queue
+  // Same filter as the /kyc list — the sidebar must not show a different queue
+  // from the page the admin arrived on.
   const { data: queue } = await db
     .from('profiles')
-    .select('id, full_name, email')
+    .select('id, full_name, email, provider_documents!inner(id)')
     .eq('role', 'provider')
     .eq('kyc_status', 'pending')
+    .eq('registration_completed', true)
     .order('created_at', { ascending: false });
 
   // 3. Generate signed URLs for documents to display in browser

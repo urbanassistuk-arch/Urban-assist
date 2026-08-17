@@ -1,1 +1,1 @@
-export { verifyProviderDocuments } from './services/kyc-service';
+export { submitProviderDocumentsForReview } from './services/kyc-service';
