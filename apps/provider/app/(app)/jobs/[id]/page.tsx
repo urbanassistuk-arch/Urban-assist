@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Card, Badge, Button, Field, RatingInput, EmptyState, Input, PageSkeleton } from '@urban-assist/ui';
+import { Card, Badge, Button, Field, RatingInput, EmptyState, Input, PageSkeleton, ChatThreadSkeleton } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import {
@@ -211,6 +211,7 @@ export default function JobDetailPage() {
   const [booking, setBooking] = React.useState<any>(null);
   const [payment, setPayment] = React.useState<any>(null);
   const [messages, setMessages] = React.useState<DisplayMessage[]>([]);
+  const [pending, setPending] = React.useState(false);
   const [draft, setDraft] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [elapsed, setElapsed] = React.useState(0);
@@ -378,13 +379,21 @@ export default function JobDetailPage() {
   React.useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
+    setPending(true);
 
     async function connectChat() {
       try {
         const response = await fetch('/api/firebase/token', { method: 'POST' });
-        if (!response.ok) return;
+        if (!response.ok) {
+          setPending(false);
+          return;
+        }
         const payload = (await response.json()) as { token?: string };
-        if (!payload.token || !active) return;
+        if (!payload.token) {
+          setPending(false);
+          return;
+        }
+        if (!active) return;
         const { subscribeToBookingChat } = await import(
           '@urban-assist/integrations/firebase/chat-client'
         );
@@ -393,10 +402,13 @@ export default function JobDetailPage() {
           customToken: payload.token,
           participant: 'provider_id',
           onMessages(incoming) {
-            if (active) setMessages((current) => mergeMessages(current, incoming));
+            if (!active) return;
+            setPending(false);
+            setMessages((current) => mergeMessages(current, incoming));
           },
         });
       } catch (error) {
+        setPending(false);
         console.warn('[urban-assist] Firebase chat unavailable', error);
       }
     }
@@ -404,6 +416,7 @@ export default function JobDetailPage() {
     void connectChat();
     return () => {
       active = false;
+      setPending(false);
       unsubscribe?.();
     };
   }, [id]);
@@ -952,32 +965,38 @@ export default function JobDetailPage() {
             <div className="text-xs font-mono-utility text-muted flex items-center gap-1">
               <MessageSquare className="h-3.5 w-3.5 text-muted" /> Chat with Customer
             </div>
-            <ul className="max-h-48 space-y-1.5 overflow-y-auto text-xs bg-bg/30 p-2 rounded-xl border border-hairline">
-              {messages.length === 0 && (
-                <li className="text-muted text-center py-4 text-xs">
-                  No messages. Send a message to start communicating.
-                </li>
-              )}
-              {messages.map((m) => {
-                const isSelf = m.sender_id === booking.provider_id;
-                return (
-                  <li
-                    key={m.id}
-                    className={`flex flex-col max-w-[80%] rounded-xl px-3 py-1.5 ${
-                      isSelf ? 'bg-ink text-bg ml-auto' : 'bg-bg text-ink mr-auto'
-                    }`}
-                  >
-                    <span>{m.content}</span>
-                    <span className="text-[11px] text-muted self-end mt-0.5">
-                      {new Date(m.created_at).toLocaleTimeString('en-GB', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
+            {pending && messages.length === 0 ? (
+              <div className="max-h-48 overflow-y-auto bg-bg/30 p-2 rounded-xl border border-hairline">
+                <ChatThreadSkeleton messages={3} />
+              </div>
+            ) : (
+              <ul className="max-h-48 space-y-1.5 overflow-y-auto text-xs bg-bg/30 p-2 rounded-xl border border-hairline">
+                {messages.length === 0 && (
+                  <li className="text-muted text-center py-4 text-xs">
+                    No messages. Send a message to start communicating.
                   </li>
-                );
-              })}
-            </ul>
+                )}
+                {messages.map((m) => {
+                  const isSelf = m.sender_id === booking.provider_id;
+                  return (
+                    <li
+                      key={m.id}
+                      className={`flex flex-col max-w-[80%] rounded-xl px-3 py-1.5 ${
+                        isSelf ? 'bg-ink text-bg ml-auto' : 'bg-bg text-ink mr-auto'
+                      }`}
+                    >
+                      <span>{m.content}</span>
+                      <span className="text-[11px] text-muted self-end mt-0.5">
+                        {new Date(m.created_at).toLocaleTimeString('en-GB', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {booking.status !== 'completed' && booking.status !== 'cancelled' && (
               <form onSubmit={sendChatMessage} className="flex gap-2">
                 <input

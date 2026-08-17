@@ -12,6 +12,7 @@ import {
   toast,
   BottomSheet,
   Spinner,
+  ChatThreadSkeleton,
 } from '@urban-assist/ui';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime } from '@urban-assist/utils';
@@ -47,6 +48,7 @@ export function BookingDetail({
   const [booking, setBooking] = React.useState(initialBooking);
   const [payment, setPayment] = React.useState(initialPayment);
   const [messages, setMessages] = React.useState<DisplayMessage[]>([]);
+  const [pending, setPending] = React.useState(true);
   const [draft, setDraft] = React.useState('');
   const [reviewed] = React.useState(hasReview);
   const [busy, setBusy] = React.useState(false);
@@ -167,9 +169,16 @@ export function BookingDetail({
     async function connectChat() {
       try {
         const response = await fetch('/api/firebase/token', { method: 'POST' });
-        if (!response.ok) return;
+        if (!response.ok) {
+          setPending(false);
+          return;
+        }
         const payload = (await response.json()) as { token?: string };
-        if (!payload.token || !active) return;
+        if (!payload.token) {
+          setPending(false);
+          return;
+        }
+        if (!active) return;
         const { subscribeToBookingChat } = await import(
           '@urban-assist/integrations/firebase/chat-client'
         );
@@ -178,10 +187,13 @@ export function BookingDetail({
           customToken: payload.token,
           participant: 'customer_id',
           onMessages(incoming) {
-            if (active) setMessages((current) => mergeMessages(current, incoming));
+            if (!active) return;
+            setPending(false);
+            setMessages((current) => mergeMessages(current, incoming));
           },
         });
       } catch (error) {
+        setPending(false);
         console.warn('[urban-assist] Firebase chat unavailable', error);
       }
     }
@@ -189,6 +201,7 @@ export function BookingDetail({
     void connectChat();
     return () => {
       active = false;
+      setPending(false);
       unsubscribe?.();
     };
   }, [initialBooking.id]);
@@ -515,35 +528,39 @@ export function BookingDetail({
             </a>
           )}
         </div>
-        <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
-          {messages.length === 0 && (
-            <li className="text-muted">No messages yet — say hi when you're matched.</li>
-          )}
-          {messages.map((m, i) => {
-            const label = dayLabel(m.created_at);
-            const showDivider = i === 0 || dayLabel(messages[i - 1].created_at) !== label;
-            const mine = m.sender_id === booking.customer_id;
-            return (
-              <React.Fragment key={m.id}>
-                {showDivider && (
-                  <li className="py-1.5 text-center text-[11px] text-muted">{label}</li>
-                )}
-                <li
-                  className={`flex max-w-[80%] flex-col rounded-xl px-3 py-2 ${
-                    mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-bg text-ink'
-                  }`}
-                >
-                  <span>{m.content}</span>
-                  <span
-                    className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}
+        {pending && messages.length === 0 ? (
+          <ChatThreadSkeleton messages={5} />
+        ) : (
+          <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
+            {messages.length === 0 && (
+              <li className="text-muted">No messages yet — say hi when you're matched.</li>
+            )}
+            {messages.map((m, i) => {
+              const label = dayLabel(m.created_at);
+              const showDivider = i === 0 || dayLabel(messages[i - 1].created_at) !== label;
+              const mine = m.sender_id === booking.customer_id;
+              return (
+                <React.Fragment key={m.id}>
+                  {showDivider && (
+                    <li className="py-1.5 text-center text-[11px] text-muted">{label}</li>
+                  )}
+                  <li
+                    className={`flex max-w-[80%] flex-col rounded-xl px-3 py-2 ${
+                      mine ? 'ml-auto bg-accent text-on-accent' : 'mr-auto bg-bg text-ink'
+                    }`}
                   >
-                    {hhmm(m.created_at)}
-                  </span>
-                </li>
-              </React.Fragment>
-            );
-          })}
-        </ul>
+                    <span>{m.content}</span>
+                    <span
+                      className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}
+                    >
+                      {hhmm(m.created_at)}
+                    </span>
+                  </li>
+                </React.Fragment>
+              );
+            })}
+          </ul>
+        )}
         <form onSubmit={sendMessage} className="flex gap-2">
           <input
             className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-sm"
