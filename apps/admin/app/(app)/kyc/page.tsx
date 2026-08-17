@@ -41,9 +41,17 @@ export default async function KYCQueuePage() {
               key={p.id}
               className="flex items-center justify-between gap-3 px-5 py-3 min-h-[44px] hover:bg-bg/60 transition-colors"
             >
+              {/* `??` missed the real case: an abandoned registration leaves full_name
+                  as '' and email as null, so the row rendered as a blank strip with
+                  nothing but a status chip — unidentifiable and unsearchable. Use `||`
+                  so empty strings fall back too, and always show something addressable. */}
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-ink text-sm truncate">{p.full_name ?? 'Unnamed'}</p>
-                <p className="text-xs text-muted font-mono truncate">{p.email}</p>
+                <p className="font-medium text-ink text-sm truncate">
+                  {p.full_name || 'Unnamed provider'}
+                </p>
+                <p className="text-xs text-muted font-mono truncate">
+                  {p.email || `no email · ${p.id.slice(0, 8)}`}
+                </p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <StatusChip tone="accent">Awaiting review</StatusChip>
