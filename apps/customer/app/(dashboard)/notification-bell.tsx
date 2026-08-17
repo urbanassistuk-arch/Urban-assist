@@ -52,7 +52,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
     >
       <Bell className="h-5 w-5 text-ink" aria-hidden />
       {unread > 0 && (
-        <span className="absolute top-1.5 right-1.5 flex h-3 w-3 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white">
+        <span className="badge-pop absolute top-1.5 right-1.5 flex h-3 w-3 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white">
           {unread > 9 ? '9+' : unread}
         </span>
       )}

@@ -198,7 +198,7 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
         </dl>
 
         {mapUrl ? (
-          <div className="h-48 overflow-hidden rounded-xl border border-hairline md:h-64">
+          <div className="h-48 overflow-hidden rounded-xl border border-hairline md:h-64 skeleton-shimmer">
             <iframe
               title="Route to the job address"
               width="100%"

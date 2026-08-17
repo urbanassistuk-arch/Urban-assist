@@ -195,7 +195,7 @@ export function OfferDetail({
           </span>
         </p>
         {mapUrl && (
-          <div className="h-48 rounded-xl overflow-hidden border border-hairline">
+          <div className="h-48 rounded-xl overflow-hidden border border-hairline skeleton-shimmer">
             <iframe
               title="Route to the job address"
               width="100%"

@@ -620,7 +620,7 @@ export default function JobDetailPage() {
   return (
     <div className="h-full flex flex-col lg:flex-row -mx-4 lg:-mx-8 -my-6 overflow-hidden">
       {/* LEFT PANEL / TOP VIEW: Live Routing Map */}
-      <div className="flex-1 min-h-[35vh] lg:min-h-0 relative bg-bg/50 border-r border-hairline">
+      <div className="flex-1 min-h-[35vh] lg:min-h-0 relative border-r border-hairline skeleton-shimmer">
         {mapUrl ? (
           <iframe
             title="Route to the job address"
@@ -630,7 +630,7 @@ export default function JobDetailPage() {
             allowFullScreen
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-muted">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg p-6 text-center text-muted">
             <MapPin className="h-10 w-10 text-muted mb-2 motion-safe:animate-pulse" />
             <p className="text-sm font-semibold text-ink">Routing Map Unavailable</p>
             <p className="text-xs mt-1">Please enable location services or complete setup.</p>

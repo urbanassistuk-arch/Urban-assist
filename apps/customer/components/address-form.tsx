@@ -219,7 +219,7 @@ export function AddressForm({
 
       {/* Map Preview */}
       {lat && lng && (
-        <div className="relative mt-2 h-48 overflow-hidden rounded-xl border border-hairline">
+        <div className="relative mt-2 h-48 overflow-hidden rounded-xl border border-hairline skeleton-shimmer">
           {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
             <iframe
               title={`Map of ${pc.toUpperCase()}`}
@@ -231,7 +231,7 @@ export function AddressForm({
               src={`https://www.google.com/maps/embed/v1/view?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&center=${lat},${lng}&zoom=16`}
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-bg/50 p-4 text-center">
+            <div className="flex h-full w-full flex-col items-center justify-center bg-bg p-4 text-center">
               <span className="mb-1 font-mono-utility text-xs text-muted">MAP PREVIEW</span>
               <span className="text-xs text-muted">
                 Lat: {lat.toFixed(4)}, Lng: {lng.toFixed(4)}

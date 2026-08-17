@@ -354,7 +354,7 @@ export function BookingDetail({
       ) : booking.status === 'on_the_way' || booking.status === 'in_progress' ? (
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="lg:w-2/3">
-            <Card className="p-0 overflow-hidden h-64 lg:h-96 relative">
+            <Card className="p-0 overflow-hidden h-64 lg:h-96 relative skeleton-shimmer">
               {providerLoc ? (
                 <iframe
                   title="Map of the job address"
