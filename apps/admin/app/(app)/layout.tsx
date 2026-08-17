@@ -33,11 +33,14 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   const db = createServiceRole();
   const [{ data: profile }, kycPendingRes, { data: memberships }] = await Promise.all([
     db.from('profiles').select('role, full_name, email').eq('id', user.id).single(),
+    // Must match the /kyc list's filter exactly, or the badge promises work the
+    // queue does not contain — it read 2 while the list showed 1.
     db
       .from('profiles')
-      .select('id', { count: 'exact', head: true })
+      .select('id, provider_documents!inner(id)', { count: 'exact', head: true })
       .eq('role', 'provider')
-      .eq('kyc_status', 'pending'),
+      .eq('kyc_status', 'pending')
+      .eq('registration_completed', true),
     (db as any)
       .from('admin_user_roles')
       .select('admin_roles!inner(code)')
