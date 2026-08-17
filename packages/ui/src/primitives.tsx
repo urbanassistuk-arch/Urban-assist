@@ -275,6 +275,8 @@ export function ErrorState({
   );
 }
 
-// --- Skeletons ---------------------------------------------------------
-export * from './skeletons';
+// Skeletons live in ./skeletons and are re-exported by the barrel (index.ts).
+// Do NOT `export *` from here: a `use client` module's export map is read
+// statically by Next's RSC loader, and a star re-export makes it give up — every
+// named export of this file then resolves to undefined inside Server Components.
 
