@@ -65,7 +65,7 @@ export function AppShell({
     wideRoutes?.some((r) => pathname === r || pathname?.startsWith(r + '/')) ?? false;
 
   return (
-    <div className={cn('min-h-dvh bg-bg', !topNav && 'lg:flex')}>
+    <div className={cn('min-h-dvh bg-bg w-full max-w-full overflow-x-hidden', !topNav && 'lg:flex')}>
       <a
         href="#main-content"
         className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-card"
@@ -85,7 +85,12 @@ export function AppShell({
       <main
         id="main-content"
         tabIndex={-1}
-        className={cn('flex-1 lg:pb-12', hideBottomNav ? 'pb-0' : 'pb-40')}
+        className={cn(
+          'flex-1 w-full max-w-full min-w-0 overflow-x-hidden lg:pb-12',
+          hideBottomNav
+            ? 'pb-0'
+            : 'pb-[calc(var(--tabbar-clearance)+env(safe-area-inset-bottom)+1.5rem)]',
+        )}
       >
         {!topNav && (
           <>

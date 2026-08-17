@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Tag, Copy, Check } from 'lucide-react';
+import { ArrowRight01Icon, Tag01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { AnimatedIcon } from './animated-icon';
 import { cn } from './cn';
 
 export interface PromoBannerProps {
@@ -95,7 +96,7 @@ export function PromoBanner({
                 variantStyles.badge,
               )}
             >
-              <Tag className="h-3 w-3" aria-hidden="true" />
+              <AnimatedIcon icon={Tag01Icon} size={12} variant="tilt" aria-hidden="true" />
               {badge}
             </span>
           )}
@@ -118,15 +119,15 @@ export function PromoBanner({
                 onClick={handleCopyCode}
                 title="Click to copy code"
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono-utility text-[12px] font-bold transition active:scale-95',
+                  'tap group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono-utility text-[12px] font-bold transition active:scale-95',
                   variantStyles.codeBox,
                 )}
               >
                 <span>{code}</span>
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                  <AnimatedIcon icon={Tick02Icon} size={14} variant="pop" className="text-success" aria-hidden="true" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  <AnimatedIcon icon={Copy01Icon} size={14} variant="bounce" className="opacity-70" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -137,12 +138,12 @@ export function PromoBanner({
           <Link
             href={href}
             className={cn(
-              'tap inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-bold shadow-sm transition active:scale-[0.98]',
+              'tap group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-bold shadow-sm transition active:scale-[0.98]',
               variantStyles.cta,
             )}
           >
             <span>{ctaLabel}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <AnimatedIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.25} variant="slide-right" aria-hidden="true" />
           </Link>
         </div>
       </div>

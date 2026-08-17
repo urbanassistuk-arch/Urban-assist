@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Skeleton } from 'boneyard-js/react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Button } from '@urban-assist/ui';
 
 /**
  * /api/auth/start already normalises and accepts both UK and India numbers, but this
@@ -190,13 +191,14 @@ export function LoginForm() {
                 <p className="text-xs text-muted">We&apos;ll text you a 6-digit code to sign in.</p>
               </div>
               {err && <p className="text-xs text-danger font-semibold">{err}</p>}
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 disabled={busy || !valid}
-                className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
+                className="w-full font-bold"
               >
                 {busy ? 'Sending…' : 'SEND CODE'}
-              </button>
+              </Button>
             </form>
           ) : (
             <form onSubmit={verify} className="space-y-4">
@@ -219,33 +221,36 @@ export function LoginForm() {
               </div>
               {err && <p className="text-xs text-danger font-semibold">{err}</p>}
               {notice && <p className="text-xs text-success-deep font-semibold">{notice}</p>}
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 disabled={busy || otp.length < 6}
-                className="tap w-full rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:pointer-events-none disabled:opacity-50"
+                className="w-full font-bold"
               >
                 {busy ? 'Verifying…' : 'Verify and continue'}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
                 disabled={busy || cooldown > 0}
                 onClick={() => sendCode(undefined, true)}
-                className="tap w-full rounded-xl px-5 py-2 text-sm font-medium text-ink transition hover:text-accent disabled:pointer-events-none disabled:text-muted"
+                className="w-full font-medium text-ink hover:text-accent disabled:text-muted"
               >
                 {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => {
                   setPhase('phone');
                   setOtp('');
                   setErr(null);
                   setNotice(null);
                 }}
-                className="tap w-full rounded-xl px-5 py-2 text-sm font-medium text-muted transition hover:text-ink"
+                className="w-full font-medium text-muted hover:text-ink"
               >
                 Use a different number
-              </button>
+              </Button>
             </form>
           )}
         </div>

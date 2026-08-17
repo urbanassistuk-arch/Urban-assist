@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Badge } from '@urban-assist/ui';
+import { Card, Badge, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDate, ukDateTime } from '@urban-assist/lib';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft01Icon, PrinterIcon } from '@hugeicons/core-free-icons';
 import { splitCommission } from '../../../../../lib/provider-data';
 
 export function InvoiceView({
@@ -31,26 +31,26 @@ export function InvoiceView({
     (payment?.method === 'cash' && !!payment?.cash_collected_at);
 
   return (
-    <div className="space-y-4 py-2 printable-container">
+    <div className="mx-auto max-w-2xl px-4 py-4 sm:px-6 lg:max-w-3xl lg:px-10 lg:py-8 space-y-4 printable-container">
       <div className="flex items-center justify-between no-print">
         <Link
           href={`/jobs/${booking.id}`}
-          className="tap inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
+          className="group tap inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-accent-deep transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to job
+          <AnimatedIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2.25} variant="slide-left" /> Back to job
         </Link>
         <button
           onClick={() => window.print()}
-          className="tap inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
+          className="group tap inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
         >
-          <Printer className="h-4 w-4" /> Print
+          <AnimatedIcon icon={PrinterIcon} size={16} variant="slide-up" /> Print
         </button>
       </div>
 
       <Card className="!p-6 bg-white space-y-6">
         <header className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
           <div>
-            <h1 className="font-display text-xl font-bold text-ink">Job statement</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">Job statement</h1>
             <p className="font-mono-utility text-xs text-muted mt-1">#{booking.short_code}</p>
           </div>
           <Badge tone={paid ? 'success' : 'muted'}>{paid ? 'Paid' : 'Awaiting payment'}</Badge>

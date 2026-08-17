@@ -7,7 +7,8 @@
 // to gate for reduced motion.
 'use client';
 import * as React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { AnimatedIcon } from './animated-icon';
 
 interface BeforeAfterProps {
   /** Category slug; looks for `<slug>-before.webp` / `<slug>-after.webp`. */
@@ -75,8 +76,8 @@ export function BeforeAfter({ slug, beforeLabel = 'Before', afterLabel = 'After'
         <div className="pointer-events-none absolute inset-y-0" style={{ left: `${pos}%` }}>
           <div className="absolute inset-y-0 -ml-px w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.35)]" />
           <div className="absolute top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/95 text-ink shadow-md">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            <ChevronRight className="-ml-2 h-4 w-4" aria-hidden="true" />
+            <AnimatedIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2.25} variant="slide-left" />
+            <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" className="-ml-1" />
           </div>
         </div>
 

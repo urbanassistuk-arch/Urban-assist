@@ -10,7 +10,7 @@ export function DesktopNav({ kycPending }: { kycPending: number }) {
     <nav aria-label="Admin primary navigation" className="space-y-1">
       {navSections.map((section) => (
         <div key={section.label}>
-          <p className="text-[11px] uppercase tracking-wider text-muted px-2 mt-4 mb-1 first:mt-0">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted px-3 mt-4 mb-1.5 first:mt-0">
             {section.label}
           </p>
           <div className="space-y-0.5">
@@ -20,18 +20,18 @@ export function DesktopNav({ kycPending }: { kycPending: number }) {
                 <Link
                   key={href}
                   href={href}
-                  className={`tap flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors ${
+                  className={`tap group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-all focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-inset ${
                     active
-                      ? 'bg-accent/10 font-semibold text-ink'
-                      : 'text-ink hover:bg-hairline/40'
+                      ? 'bg-accent/10 font-bold text-ink border border-accent/30 shadow-xs'
+                      : 'text-ink/80 border border-transparent hover:bg-hairline/50 hover:text-ink'
                   }`}
                 >
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${active ? 'text-accent-deep' : 'text-muted'}`}
+                    className={`h-4 w-4 shrink-0 transition-colors ${active ? 'text-accent-deep stroke-[2.25]' : 'text-muted group-hover:text-ink'}`}
                   />
-                  <span className="flex-1">{label}</span>
+                  <span className="flex-1 truncate">{label}</span>
                   {href === '/kyc' && kycPending > 0 && (
-                    <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[11px] font-bold text-accent-deep">
+                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent-deep shrink-0">
                       {kycPending}
                     </span>
                   )}

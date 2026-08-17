@@ -2,9 +2,16 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Badge, EmptyState } from '@urban-assist/ui';
+import { Card, Badge, EmptyState, AnimatedIcon } from '@urban-assist/ui';
 import { ukDate } from '@urban-assist/lib';
-import { Check, ExternalLink, PlayCircle, FileText, Users, ChevronRight } from 'lucide-react';
+import {
+  Tick02Icon,
+  ExternalLinkIcon,
+  PlayCircleIcon,
+  File01Icon,
+  UserGroupIcon,
+  ArrowRight01Icon,
+} from '@hugeicons/core-free-icons';
 
 interface Item {
   id: string;
@@ -21,10 +28,10 @@ interface Item {
 }
 
 const KIND_ICON = {
-  video: PlayCircle,
-  doc: FileText,
-  in_person: Users,
-  quiz: FileText,
+  video: PlayCircleIcon,
+  doc: File01Icon,
+  in_person: UserGroupIcon,
+  quiz: File01Icon,
 } as const;
 
 const KIND_LABEL = {
@@ -86,7 +93,7 @@ export function TrainingList({
   return (
     <div className="space-y-5 py-2">
       <header className="space-y-1">
-        <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
+        <h1 className="font-display text-2xl font-bold text-ink">
           Training
         </h1>
         {mandatoryTotal > 0 && (
@@ -159,7 +166,7 @@ function Section({
       <ul className="space-y-2">
         {items.map((item) => {
           const done = !!state[item.id];
-          const Icon = KIND_ICON[item.kind] ?? FileText;
+          const iconDef = KIND_ICON[item.kind] ?? File01Icon;
           return (
             <li key={item.id}>
               <Card
@@ -179,7 +186,7 @@ function Section({
                         : 'border-input-border bg-white hover:border-ink'
                     }`}
                   >
-                    {done && <Check className="h-4 w-4" />}
+                    {done && <AnimatedIcon icon={Tick02Icon} size={14} variant="pop" />}
                   </button>
 
                   <div className="min-w-0 flex-1 space-y-1">
@@ -204,7 +211,7 @@ function Section({
 
                     <div className="flex flex-wrap items-center gap-3 pt-0.5">
                       <span className="flex items-center gap-1 font-mono-utility text-[11px] uppercase tracking-wider text-muted">
-                        <Icon className="h-3.5 w-3.5" />
+                        <AnimatedIcon icon={iconDef} size={14} variant="bounce" />
                         {KIND_LABEL[item.kind] ?? item.kind}
                         {item.estimated_mins != null ? ` · ${item.estimated_mins}m` : ''}
                       </span>
@@ -213,9 +220,9 @@ function Section({
                           href={item.content_url}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="tap flex items-center gap-1 text-xs text-accent-deep hover:underline"
+                          className="tap group flex items-center gap-1 text-xs text-accent-deep hover:underline"
                         >
-                          Open <ExternalLink className="h-3 w-3" />
+                          Open <AnimatedIcon icon={ExternalLinkIcon} size={12} variant="pop" />
                         </a>
                       )}
                       {done && state[item.id] && (
@@ -225,9 +232,9 @@ function Section({
                       )}
                       <Link
                         href={`/training/${item.id}`}
-                        className="tap ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-accent-deep"
+                        className="tap group ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-accent-deep"
                       >
-                        Details <ChevronRight className="h-3.5 w-3.5" />
+                        Details <AnimatedIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.25} variant="slide-right" />
                       </Link>
                     </div>
                   </div>

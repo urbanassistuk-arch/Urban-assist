@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { LogOut } from 'lucide-react';
+import { Logo } from '@urban-assist/ui';
 import { DesktopNav, MobileNav } from './nav-links';
 
 function SearchForm({ className }: { className?: string }) {
@@ -65,29 +66,38 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       {/* MOBILE HEADER */}
       <header className="lg:hidden border-b border-hairline bg-white">
         <div className="flex items-center justify-between px-4 pt-3">
-          <span className="font-display text-sm font-bold text-ink">Admin Dashboard</span>
-          <span className="max-w-[45%] truncate text-[11px] text-muted">{identityEmail}</span>
+          <div className="flex items-center gap-2">
+            <Logo className="h-6 w-6" />
+            <span className="font-display text-sm font-bold text-ink">Urban Assist</span>
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[9px] font-bold uppercase tracking-widest text-accent-deep">
+              Admin
+            </span>
+          </div>
+          <span className="max-w-[35%] truncate text-[11px] text-muted font-mono">{identityEmail}</span>
         </div>
         <SearchForm className="px-4 py-2.5" />
       </header>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex flex-col w-60 border-r border-hairline px-4 py-6 gap-1 shrink-0 bg-white">
-        <div className="px-2 mb-5">
-          <span className="font-display text-base font-bold tracking-tight text-ink">Urban Assist</span>
-          <span className="ml-1.5 text-[10px] uppercase tracking-widest text-muted font-mono">
-            Admin
-          </span>
+      <aside className="hidden lg:flex flex-col w-64 border-r border-hairline px-4 py-6 gap-1 shrink-0 bg-white">
+        <div className="px-1 mb-5 flex items-center gap-2.5">
+          <Logo className="h-7 w-7" />
+          <div className="flex items-center gap-1.5">
+            <span className="font-display text-base font-bold tracking-tight text-ink">Urban Assist</span>
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[9px] font-bold uppercase tracking-widest text-accent-deep">
+              Admin
+            </span>
+          </div>
         </div>
 
-        <SearchForm className="px-2 mb-3" />
+        <SearchForm className="mb-3 w-full" />
 
-        <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="flex-1 overflow-y-auto min-h-0 -mr-2 pr-2">
           <DesktopNav kycPending={kycPending} />
         </div>
 
         <div className="mt-auto shrink-0">
-          <div className="border-t border-hairline px-2 py-3">
+          <div className="border-t border-hairline px-1 py-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 font-display text-sm font-bold text-accent-deep">
               {(identityName[0] ?? 'A').toUpperCase()}
             </div>
@@ -105,7 +115,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
             <button
               type="submit"
               id="admin-logout"
-              className="tap flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+              className="tap flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm text-muted transition-colors hover:bg-danger/10 hover:text-danger focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40 focus-visible:ring-inset"
             >
               <LogOut className="h-4 w-4 shrink-0" />
               Sign out

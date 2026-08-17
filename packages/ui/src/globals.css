@@ -51,12 +51,18 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: light;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
   }
 
   body {
     background: rgb(var(--bg));
     color: rgb(var(--charcoal));
     font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
   }
 
   :focus-visible {
@@ -180,6 +186,21 @@
 
 @utility badge-pop {
   animation: badge-pop 0.15s ease-out;
+}
+
+@keyframes bell-ring {
+  0% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-14deg); }
+  45% { transform: rotate(8deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+  100% { transform: rotate(0); }
+}
+
+@utility animate-bell-ring {
+  animation: bell-ring 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,17 @@
 'use client';
 import * as React from 'react';
-import { Card, Button, Badge, EmptyState, PageSkeleton } from '@urban-assist/ui';
+import { Card, Button, Badge, EmptyState, PageSkeleton, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate, ukDateTime } from '@urban-assist/lib';
-import { Calendar, Check, Clock, Coffee, History, Plus, Trash2 } from 'lucide-react';
+import {
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Coffee01Icon,
+  HistoryIcon,
+  Add01Icon,
+  Delete02Icon,
+} from '@hugeicons/core-free-icons';
 import { DateField, DayCheckbox, TimeField } from './schedule-fields';
 
 // DB convention: weekday 0 = Sunday (matches JS getDay()). UI renders Monday-first.
@@ -265,7 +273,6 @@ export default function SchedulePage() {
   return (
     <div className="space-y-6 py-4">
       <header>
-        <p className="font-mono-utility text-muted">Management</p>
         <h1 className="font-display text-2xl font-bold text-ink">Schedule</h1>
       </header>
 
@@ -279,7 +286,7 @@ export default function SchedulePage() {
             tab === 'jobs' ? 'bg-ink text-bg shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
-          <Calendar className="h-3.5 w-3.5" /> Agenda ({jobs.length})
+          <AnimatedIcon icon={Calendar03Icon} size={14} variant="bounce" /> Agenda ({jobs.length})
         </button>
         <button
           type="button"
@@ -290,7 +297,7 @@ export default function SchedulePage() {
             tab === 'history' ? 'bg-ink text-bg shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
-          <History className="h-3.5 w-3.5" /> History
+          <AnimatedIcon icon={HistoryIcon} size={14} variant="spin" /> History
         </button>
         <button
           type="button"
@@ -301,7 +308,7 @@ export default function SchedulePage() {
             tab === 'availability' ? 'bg-ink text-bg shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
-          <Clock className="h-3.5 w-3.5" /> Availability
+          <AnimatedIcon icon={Clock01Icon} size={14} variant="pulse" /> Availability
         </button>
       </div>
 
@@ -440,14 +447,14 @@ export default function SchedulePage() {
                           : 'bg-white'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                       <DayCheckbox
                         checked={w.enabled}
                         onChange={(enabled) => setDay(d, { enabled })}
                         label={WEEKDAYS[d]}
                       />
                       <div
-                        className={`flex min-w-0 flex-1 items-center gap-2 transition-opacity ${
+                        className={`flex flex-wrap sm:flex-nowrap items-center gap-2 transition-opacity ${
                           w.enabled ? 'opacity-100' : 'opacity-40'
                         }`}
                       >
@@ -488,7 +495,7 @@ export default function SchedulePage() {
               {scheduleError && <p className="mb-2 text-xs text-danger" role="alert">{scheduleError}</p>}
               {saved && !scheduleError && (
                 <p className="mb-2 flex items-center gap-1.5 text-xs text-success-deep" role="status">
-                  <Check className="h-3.5 w-3.5" aria-hidden /> Weekly hours saved
+                  <AnimatedIcon icon={CheckmarkCircle02Icon} size={14} variant="bounce" /> Weekly hours saved
                 </p>
               )}
               <Button
@@ -505,7 +512,7 @@ export default function SchedulePage() {
           <Card className="space-y-5">
             <div>
               <h3 className="mb-2 flex items-center gap-2 font-display text-base font-semibold text-ink">
-                <Coffee className="h-4 w-4 text-ink/70" aria-hidden /> Scheduled Time Off
+                <AnimatedIcon icon={Coffee01Icon} size={16} variant="wiggle" className="text-ink/70" /> Scheduled Time Off
               </h3>
               <p className="text-sm leading-relaxed text-muted">
                 Add dates when you want to block out work. The matching engine will not send you offers during these dates.
@@ -523,17 +530,17 @@ export default function SchedulePage() {
                     <button
                       type="button"
                       onClick={() => deleteTimeOff(t.id)}
-                      className="tap inline-flex items-center justify-center rounded-lg p-2 text-danger hover:bg-danger/10"
+                      className="tap group inline-flex items-center justify-center rounded-lg p-2 text-danger hover:bg-danger/10"
                       aria-label="Delete time off"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <AnimatedIcon icon={Delete02Icon} size={16} variant="pop" />
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
               <div className="rounded-xl border border-dashed border-hairline bg-bg/50 px-4 py-6 text-center">
-                <Calendar className="mx-auto mb-2 h-5 w-5 text-muted" aria-hidden />
+                <AnimatedIcon icon={Calendar03Icon} size={20} variant="bounce" className="mx-auto mb-2 text-muted" />
                 <p className="text-sm font-medium text-ink">No scheduled time off</p>
                 <p className="mt-1 text-xs text-muted">Pick dates below to block days you cannot work.</p>
               </div>
@@ -544,6 +551,7 @@ export default function SchedulePage() {
                 <DateField
                   label="Start date"
                   value={newStartOff}
+                  align="left"
                   onChange={(v) => {
                     setNewStartOff(v);
                     setTimeOffSaved(false);
@@ -555,6 +563,7 @@ export default function SchedulePage() {
                   label="End date"
                   value={newEndOff}
                   min={newStartOff || undefined}
+                  align="right"
                   onChange={(v) => {
                     setNewEndOff(v);
                     setTimeOffSaved(false);
@@ -570,7 +579,7 @@ export default function SchedulePage() {
               {timeOffError && <p className="text-xs text-danger" role="alert">{timeOffError}</p>}
               {timeOffSaved && !timeOffError && (
                 <p className="flex items-center gap-1.5 text-xs text-success-deep" role="status">
-                  <Check className="h-3.5 w-3.5" aria-hidden /> Time off added
+                  <AnimatedIcon icon={CheckmarkCircle02Icon} size={14} variant="bounce" /> Time off added
                 </p>
               )}
               <Button
@@ -580,7 +589,7 @@ export default function SchedulePage() {
                 className="w-full"
                 aria-busy={submitting}
               >
-                <Plus className="h-4 w-4" aria-hidden />
+                <AnimatedIcon icon={Add01Icon} size={16} variant="pop" className="mr-1.5" />
                 {submitting ? 'Adding…' : 'Add time off'}
               </Button>
               {!newStartOff || !newEndOff ? (

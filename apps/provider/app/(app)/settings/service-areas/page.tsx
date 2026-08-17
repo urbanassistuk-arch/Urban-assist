@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { Card, Badge, EmptyState } from '@urban-assist/ui';
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { Card, Badge, EmptyState, AnimatedIcon } from '@urban-assist/ui';
+import { ArrowLeft01Icon, Location01Icon } from '@hugeicons/core-free-icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,13 +32,13 @@ export default async function ServiceAreasPage() {
     <div className="space-y-4 py-2">
       <Link
         href="/settings"
-        className="tap inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
+        className="group tap inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-accent-deep transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" /> Settings
+        <AnimatedIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2.25} variant="slide-left" /> Settings
       </Link>
 
       <header className="space-y-1">
-        <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
+        <h1 className="font-display text-2xl font-bold text-ink">
           Where you work
         </h1>
         <p className="text-sm text-muted">
@@ -55,7 +55,7 @@ export default async function ServiceAreasPage() {
             {profile?.travel_radius_miles ? `${profile.travel_radius_miles} miles` : '—'}
           </p>
         </div>
-        <MapPin className="h-5 w-5 text-muted" />
+        <AnimatedIcon icon={Location01Icon} size={20} variant="bounce" className="text-muted" />
       </Card>
 
       <section className="space-y-3">

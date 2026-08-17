@@ -1,11 +1,31 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Button, Card, Badge, EmptyState, RatingStars } from '@urban-assist/ui';
+import { Button, Card, Badge, EmptyState, RatingStars, Switch, AnimatedIcon } from '@urban-assist/ui';
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { OfferCard } from './offer-card';
+import dynamic from 'next/dynamic';
 import type { WeeklyEarning } from '../../lib/weekly-earnings';
+
+// three.js + R3F stay out of the dashboard's initial bundle; the chart chunk
+// only downloads when this mounts client-side.
+const WeeklyEarningsChart3D = dynamic(
+  () =>
+    import('../../components/weekly-earnings-chart-3d').then(
+      (m) => m.WeeklyEarningsChart3D,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <Card className="p-4">
+        <div className="h-4 w-32 animate-pulse rounded bg-hairline" />
+        <div className="mt-4 h-32 animate-pulse rounded-xl bg-bg" />
+      </Card>
+    ),
+  },
+);
 import { commissionResolver, type CommissionTable } from '../../lib/provider-data';
 import { postCurrentLocation } from '../../lib/post-location';
 
@@ -89,20 +109,17 @@ export function Dashboard({
     <div className="space-y-4 py-2">
       <header className="flex items-center justify-between">
         <div>
-          <p className="font-mono-utility text-muted">Today</p>
           <h1 className="font-display text-2xl font-bold text-ink">{greet()}</h1>
         </div>
-        <button
-          onClick={toggleOnline}
-          disabled={toggling}
-          role="switch"
-          aria-checked={online}
-          aria-label="Accept job offers"
-          className="tap flex items-center gap-2 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-xs font-medium text-ink transition hover:border-ink"
-        >
-          <span className={`h-2 w-2 rounded-full ${online ? 'bg-success animate-pulse' : 'bg-muted'}`} />
-          Status: {online ? 'ONLINE' : 'OFFLINE'}
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-ink">{online ? 'Online' : 'Offline'}</span>
+          <Switch
+            checked={online}
+            pending={toggling}
+            onCheckedChange={toggleOnline}
+            label="Accept job offers"
+          />
+        </div>
       </header>
 
       {/* Prominent stats */}
@@ -125,7 +142,9 @@ export function Dashboard({
             <span className="font-display text-2xl font-extrabold text-ink">
               {offer ? '1 Pending' : '0 Pending'}
             </span>
-            <span className="text-[11px] text-accent-deep">View all offers →</span>
+            <span className="text-[11px] text-accent-deep flex items-center gap-1 font-semibold">
+              View all offers <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" />
+            </span>
           </Card>
         </Link>
       </div>
@@ -143,50 +162,8 @@ export function Dashboard({
         <Stat label="Accept rate" value={`${Math.round(Number(profile.acceptance_rate ?? 1) * 100)}%`} />
       </div>
 
-      {/* Weekly Earnings Chart - Desktop Only */}
-      <Card className="hidden lg:block border border-hairline bg-white p-5 rounded-xl shadow-card">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display text-xs font-bold text-ink uppercase tracking-wider">Weekly Earnings Chart</h3>
-          <span className="text-xs text-muted">Last 7 Days</span>
-        </div>
-        <div className="flex items-end justify-between h-40 px-4 pt-4 border-b border-hairline">
-          {weeklyEarnings.map((bar) => (
-            <div key={bar.day} className="flex flex-col items-center gap-2 w-10 group relative justify-end h-full">
-              {/* Tooltip */}
-              <span className="absolute -top-8 scale-0 transition-all rounded bg-ink px-2 py-1 text-[11px] text-bg group-hover:scale-100 font-mono-utility">
-                {pence(bar.amountPence)}
-              </span>
-              {/* Bar */}
-              <div
-                className="w-6 rounded-t bg-accent/80 transition group-hover:bg-accent"
-                style={{ height: `${bar.heightPercent}%` }}
-              />
-              {/* Label */}
-              <span className="text-[11px] text-muted font-mono-utility">{bar.day}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* Weekly earnings — compact mobile view */}
-      <Card className="border border-hairline bg-white p-4 shadow-card lg:hidden">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-xs font-bold uppercase tracking-wider text-ink">Weekly earnings</h3>
-          <span className="text-xs text-muted">Last 7 days</span>
-        </div>
-        <div className="flex h-28 items-end justify-between gap-2 border-b border-hairline px-1 pt-2">
-          {weeklyEarnings.map((bar) => (
-            <div key={bar.day} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-              <span className="font-mono-utility text-[11px] text-muted">{pence(bar.amountPence)}</span>
-              <div
-                className="w-full max-w-5 rounded-t bg-accent/80"
-                style={{ height: `${bar.heightPercent}%` }}
-              />
-              <span className="font-mono-utility text-[11px] text-muted">{bar.day.slice(0, 1)}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
+      {/* Weekly Earnings Chart 3D */}
+      <WeeklyEarningsChart3D data={weeklyEarnings} />
 
       {profile.kyc_status !== 'approved' && (
         <Card className="border-accent/50 bg-accent/5">
@@ -216,9 +193,9 @@ export function Dashboard({
 
       <section>
         <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="font-display text-lg">Today&apos;s schedule</h2>
-          <Link href="/jobs" className="tap text-xs text-accent-deep hover:underline">
-            All jobs →
+          <h2 className="font-display text-lg font-bold text-ink">Today&apos;s schedule</h2>
+          <Link href="/jobs" className="tap group inline-flex items-center gap-1 text-xs font-semibold text-accent-deep hover:underline">
+            All jobs <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" />
           </Link>
         </div>
         {!jobsToday.length ? (

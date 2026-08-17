@@ -1,8 +1,8 @@
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, EmptyState, RatingStars } from '@urban-assist/ui';
+import { Card, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
 import { ukDate } from '@urban-assist/lib';
-import { AlertTriangle, TrendingUp } from 'lucide-react';
+import { Alert02Icon, AnalyticsUpIcon } from '@hugeicons/core-free-icons';
 import type { PerformanceStats } from '../../../lib/provider-data';
 
 /**
@@ -78,7 +78,7 @@ export function PerformanceView({
           {alerts.map((a) => (
             <Card key={a.key} className="!p-4 border-danger/40 bg-danger/5">
               <div className="flex gap-3">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
+                <AnimatedIcon icon={Alert02Icon} size={20} variant="wiggle" className="shrink-0 text-danger" />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-ink">{a.title}</p>
                   <p className="text-xs text-charcoal">{a.consequence}</p>
@@ -268,7 +268,7 @@ function UpskillingCard({ stats }: { stats: PerformanceStats }) {
   return (
     <Card className="!p-4 bg-white border-accent/30">
       <div className="flex gap-3">
-        <TrendingUp className="h-5 w-5 shrink-0 text-accent" />
+        <AnimatedIcon icon={AnalyticsUpIcon} size={20} variant="bounce" className="shrink-0 text-accent" />
         <div className="space-y-1.5">
           <p className="text-sm font-semibold text-ink">Suggested training</p>
           <p className="text-xs text-charcoal">

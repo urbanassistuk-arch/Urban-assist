@@ -1,9 +1,15 @@
 import { redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { AppShell, type NavItem } from '@urban-assist/ui';
+import { AppShell, Logo, AnimatedIcon, type NavItem } from '@urban-assist/ui';
 import { NotificationBell } from './notification-bell';
 import { PushRegistrar } from './push-registrar';
-import { Briefcase, CalendarDays, Wallet, UserRound, Settings } from 'lucide-react';
+import {
+  Briefcase01Icon,
+  Calendar03Icon,
+  Wallet01Icon,
+  UserIcon,
+  Settings02Icon,
+} from '@hugeicons/core-free-icons';
 
 // `match` claims the routes that are not themselves tab destinations. Without it
 // 14 of the 20 in-app routes highlighted nothing at all.
@@ -11,18 +17,30 @@ const nav: NavItem[] = [
   {
     href: '/',
     label: 'Requests',
-    icon: <Briefcase className="h-4 w-4" />,
+    icon: <AnimatedIcon icon={Briefcase01Icon} size={18} variant="bounce" />,
     match: ['/offers', '/jobs'],
   },
-  { href: '/schedule', label: 'Schedule', icon: <CalendarDays className="h-4 w-4" /> },
-  { href: '/earnings', label: 'Earnings', icon: <Wallet className="h-4 w-4" /> },
-  { href: '/services', label: 'My Services', icon: <Settings className="h-4 w-4" /> },
+  {
+    href: '/schedule',
+    label: 'Schedule',
+    icon: <AnimatedIcon icon={Calendar03Icon} size={18} variant="bounce" />,
+  },
+  {
+    href: '/earnings',
+    label: 'Earnings',
+    icon: <AnimatedIcon icon={Wallet01Icon} size={18} variant="bounce" />,
+  },
+  {
+    href: '/services',
+    label: 'My Services',
+    icon: <AnimatedIcon icon={Settings02Icon} size={18} variant="spin" />,
+  },
   // Documents lives under Menu, not as a sixth tab: six items at 390px squeezed
   // every target under the 44px minimum, and mobile bottom nav caps at five.
   {
     href: '/account',
     label: 'Menu',
-    icon: <UserRound className="h-4 w-4" />,
+    icon: <AnimatedIcon icon={UserIcon} size={18} variant="pulse" />,
     match: ['/documents', '/notifications', '/performance', '/training', '/settings', '/help', '/profile'],
   },
 ];
@@ -67,7 +85,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       nav={nav}
-      brand="Urban Assist Pro"
+      brand={
+        <span className="flex items-center gap-2">
+          <Logo className="h-7 w-7" />
+          <span className="font-display">Urban Assist</span>
+          <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[10px] uppercase tracking-[0.14em] text-accent-deep">
+            Pro
+          </span>
+        </span>
+      }
+      wideRoutes={['/jobs']}
       headerRight={<NotificationBell initialUnread={count ?? 0} />}
     >
       <PushRegistrar />

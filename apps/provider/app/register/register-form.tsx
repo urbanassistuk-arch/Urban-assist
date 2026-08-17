@@ -5,9 +5,9 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Check } from 'lucide-react';
+import { Tick02Icon } from '@hugeicons/core-free-icons';
 import { UK_POSTCODE_RE } from '@urban-assist/utils';
-import { Button, Field, Input, Textarea } from '@urban-assist/ui';
+import { Button, Field, Input, Textarea, AnimatedIcon } from '@urban-assist/ui';
 
 const NINO_RE = /^[A-CEGHJ-PR-TW-Z]{2}\d{6}[A-D]$/i;
 const RADIUS_OPTIONS = [5, 10, 15, 20, 30, 50];
@@ -136,7 +136,7 @@ export function RegisterForm({
                       : 'border border-hairline bg-white text-muted'
                 }`}
               >
-                {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
+                {done ? <AnimatedIcon icon={Tick02Icon} size={14} variant="pop" /> : i + 1}
               </span>
               <span className={`text-xs font-medium ${active ? 'text-ink' : 'text-muted'}`}>
                 {label}

@@ -1,6 +1,8 @@
 'use client';
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Folder01Icon, Alert02Icon, Loading03Icon } from '@hugeicons/core-free-icons';
 import { cn } from './cn';
 
 const buttonStyles = cva(
@@ -13,6 +15,8 @@ const buttonStyles = cva(
         outline: 'border border-hairline bg-white text-ink hover:bg-bg',
         ghost: 'text-ink hover:bg-hairline/40',
         danger: 'bg-danger text-bg hover:brightness-110',
+        success: 'bg-success text-bg hover:brightness-110 shadow-sm',
+        soft: 'bg-hairline/70 text-ink hover:bg-hairline',
       },
       size: {
         sm: 'px-3 py-2 text-xs',
@@ -35,6 +39,71 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ),
 );
 Button.displayName = 'Button';
+
+// --- Switch ------------------------------------------------------------
+export interface SwitchProps {
+  checked: boolean;
+  onCheckedChange: (next: boolean) => void;
+  label: string;
+  disabled?: boolean;
+  pending?: boolean;
+  className?: string;
+}
+
+export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
+  (
+    {
+      checked,
+      onCheckedChange,
+      label,
+      disabled = false,
+      pending = false,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const displayChecked = pending ? !checked : checked;
+    const isDisabled = disabled || pending;
+
+    return (
+      <button
+        ref={ref}
+        type="button"
+        role="switch"
+        aria-checked={displayChecked}
+        aria-label={label}
+        disabled={isDisabled}
+        onClick={() => {
+          if (!isDisabled) onCheckedChange(!checked);
+        }}
+        className={cn(
+          'tap inline-flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none',
+          className,
+        )}
+        {...props}
+      >
+        <span
+          className={cn(
+            'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-base ease-out-soft',
+            displayChecked ? 'bg-accent' : 'bg-hairline',
+            isDisabled && 'cursor-not-allowed',
+          )}
+        >
+          <span className="sr-only">{label}</span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform duration-base ease-out-soft',
+              displayChecked ? 'translate-x-5' : 'translate-x-0',
+            )}
+          />
+        </span>
+      </button>
+    );
+  },
+);
+Switch.displayName = 'Switch';
 
 // --- Input -------------------------------------------------------------
 export const Input = React.forwardRef<
@@ -175,23 +244,16 @@ export function EmptyState({
   return (
     <div className="card flex flex-col items-center justify-center gap-5 py-12 text-center border border-hairline bg-white rounded-xl shadow-card">
       {/* Floating Box Illustration */}
-      <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-amber/10 border border-amber/25">
+      <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-amber/10 border border-amber/25 transition-transform duration-base hover:-translate-y-1">
         {icon ? (
           icon
         ) : (
-          <svg
-            className="h-12 w-12 text-amber-deep"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-            <path d="m3.3 7 8.7 5 8.7-5" />
-            <path d="M12 22V12" />
-          </svg>
+          <HugeiconsIcon
+            icon={Folder01Icon}
+            size={48}
+            strokeWidth={1.5}
+            className="text-amber-deep transition-transform duration-base group-hover:scale-110"
+          />
         )}
         <span className="absolute bottom-1.5 h-1.5 w-12 rounded-full bg-ink/5 blur-[2px] animate-pulse" />
       </div>
@@ -209,20 +271,13 @@ export function EmptyState({
 export function Spinner({ className, label }: { className?: string; label?: string }) {
   return (
     <>
-      <svg
-        className={cn('h-4 w-4 animate-spin', className)}
-        viewBox="0 0 24 24"
-        fill="none"
+      <HugeiconsIcon
+        icon={Loading03Icon}
+        size={16}
+        strokeWidth={2}
+        className={cn('animate-spin', className)}
         aria-hidden
-      >
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
-        <path
-          d="M21 12a9 9 0 0 0-9-9"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </svg>
+      />
       {label && <span className="sr-only">{label}</span>}
     </>
   );
@@ -249,10 +304,13 @@ export function ErrorState({
       role="alert"
       className="card flex flex-col items-center gap-4 border border-danger/30 bg-white py-10 text-center shadow-card"
     >
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger">
-        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-        </svg>
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger transition-transform duration-fast hover:rotate-12">
+        <HugeiconsIcon
+          icon={Alert02Icon}
+          size={26}
+          strokeWidth={2}
+          className="text-danger"
+        />
       </span>
       <div className="space-y-1">
         <h3 className="font-display text-lg font-bold text-ink">{title}</h3>

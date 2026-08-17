@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Card } from '@urban-assist/ui';
-import { LifeBuoy } from 'lucide-react';
+import { Card, AnimatedIcon } from '@urban-assist/ui';
+import { CustomerSupportIcon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { OFFER_TTL_LABEL } from '@urban-assist/lib';
 
 export const metadata = { title: 'Help & support — Urban Assist Pro' };
@@ -138,21 +138,24 @@ export default function HelpPage() {
   return (
     <div className="space-y-5 py-2">
       <header className="space-y-1">
-        <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
+        <h1 className="font-display text-2xl font-bold text-ink">
           Help &amp; support
         </h1>
         <p className="text-sm text-muted">Common questions, and how to reach a person.</p>
       </header>
 
-      <Link href="/account" className="tap block">
-        <Card className="!p-4 bg-white flex items-center gap-3 transition hover:border-ink">
-          <LifeBuoy className="h-5 w-5 shrink-0 text-accent" />
-          <div>
-            <p className="text-sm font-semibold text-ink">Raise a support ticket</p>
-            <p className="text-xs text-muted">
-              Payment disputes, customer issues, verification or app problems.
-            </p>
+      <Link href="/account" className="tap group block">
+        <Card className="!p-4 bg-white flex items-center justify-between gap-3 transition hover:border-ink">
+          <div className="flex items-center gap-3 min-w-0">
+            <AnimatedIcon icon={CustomerSupportIcon} size={20} variant="wiggle" className="shrink-0 text-accent" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-ink">Raise a support ticket</p>
+              <p className="text-xs text-muted truncate">
+                Payment disputes, customer issues, verification or app problems.
+              </p>
+            </div>
           </div>
+          <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" className="text-ink/60 group-hover:text-ink shrink-0 transition-colors" />
         </Card>
       </Link>
 

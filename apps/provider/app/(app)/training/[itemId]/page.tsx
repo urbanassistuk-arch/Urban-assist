@@ -1,9 +1,9 @@
 import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { Badge, Card } from '@urban-assist/ui';
+import { Badge, Card, AnimatedIcon } from '@urban-assist/ui';
 import { ukDate } from '@urban-assist/lib';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft01Icon, ExternalLinkIcon } from '@hugeicons/core-free-icons';
 import { MarkCompleteButton } from './mark-complete-button';
 import { TrainingQuiz } from './training-quiz';
 
@@ -67,8 +67,8 @@ export default async function TrainingItemPage(props: { params: Promise<{ itemId
 
   return (
     <div className="mx-auto max-w-lg space-y-4 py-2 pb-8">
-      <Link href="/training" className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
-        <ArrowLeft className="h-4 w-4" /> Training
+      <Link href="/training" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-accent-deep transition-colors">
+        <AnimatedIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2.25} variant="slide-left" /> Training
       </Link>
 
       <header className="space-y-2">
@@ -79,7 +79,7 @@ export default async function TrainingItemPage(props: { params: Promise<{ itemId
           {category?.name && <Badge tone="muted">{category.name}</Badge>}
           {done && <Badge tone="success">Completed</Badge>}
         </div>
-        <h1 className="font-display text-xl font-bold text-ink">{item.title}</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">{item.title}</h1>
         {item.description && <p className="text-sm text-muted leading-relaxed">{item.description}</p>}
       </header>
 
@@ -126,9 +126,9 @@ export default async function TrainingItemPage(props: { params: Promise<{ itemId
           href={item.content_url}
           target="_blank"
           rel="noreferrer noopener"
-          className="tap flex min-h-12 items-center justify-center gap-2 rounded-xl border border-hairline bg-white text-sm font-semibold text-accent"
+          className="tap group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-hairline bg-white text-sm font-semibold text-accent"
         >
-          Open material <ExternalLink className="h-4 w-4" />
+          Open material <AnimatedIcon icon={ExternalLinkIcon} size={16} variant="pop" />
         </a>
       ) : null}
 

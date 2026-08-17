@@ -5,7 +5,8 @@
 
 import * as React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, Loader2 } from 'lucide-react';
+import { Tick02Icon, Loading03Icon } from '@hugeicons/core-free-icons';
+import { AnimatedIcon } from './animated-icon';
 import { cn } from './cn';
 
 export type TrackStage =
@@ -71,11 +72,11 @@ export function LiveStatusTrack({
                       : 'border-hairline bg-bg'
                   )}
                 >
-                  {done && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+                  {done && <AnimatedIcon icon={Tick02Icon} size={10} variant="pop" />}
                 </div>
                 <div className={cn("text-sm transition-colors", i <= idx ? "font-bold text-ink" : "text-muted")}>
                   {LABELS[s]}
-                  {active && s === 'finding' && <Loader2 className="ml-2 inline h-3 w-3 animate-spin" />}
+                  {active && s === 'finding' && <AnimatedIcon icon={Loading03Icon} size={12} variant="spin-slow" trigger="loop" className="ml-2 inline text-accent" />}
                 </div>
               </div>
             );
@@ -114,7 +115,7 @@ export function LiveStatusTrack({
                     : 'border-hairline bg-bg',
                 )}
               >
-                {done && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+                {done && <AnimatedIcon icon={Tick02Icon} size={10} variant="pop" />}
               </div>
             </div>
           );
@@ -147,8 +148,8 @@ export function LiveStatusTrack({
       </div>
       {stage === 'finding' && (
         <div className="mt-3 flex items-center gap-2 text-xs text-muted">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Finding your provider…
+          <AnimatedIcon icon={Loading03Icon} size={14} variant="spin-slow" trigger="loop" className="text-accent" />
+          Finding the best local professional for you…
         </div>
       )}
     </div>

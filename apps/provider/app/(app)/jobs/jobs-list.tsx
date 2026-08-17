@@ -2,9 +2,13 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Badge, EmptyState } from '@urban-assist/ui';
+import { Card, Badge, EmptyState, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDate, ukDateTime } from '@urban-assist/lib';
-import { MapPin, ChevronRight, ShieldCheck } from 'lucide-react';
+import {
+  Location01Icon,
+  ArrowRight01Icon,
+  SecurityCheckIcon,
+} from '@hugeicons/core-free-icons';
 import { JOB_FILTERS, type JobFilter } from '../../../lib/provider-data';
 // One status vocabulary across customer, provider and admin — `assigned` used to
 // read "Upcoming/muted" here and "Scheduled/accent" to the customer.
@@ -66,13 +70,10 @@ export function JobsList({ jobs }: { jobs: any[] }) {
     .reduce((s, j) => s + (j.total_pence ?? 0), 0);
 
   return (
-    <div className="space-y-4 py-2">
+    <div className="mx-auto max-w-2xl px-4 py-4 sm:px-6 lg:max-w-3xl lg:px-10 lg:py-8 space-y-4">
       <header className="space-y-3">
         <div>
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-            Work
-          </p>
-          <h1 className="mt-1 font-display text-[24px] font-extrabold tracking-tight text-ink">
+          <h1 className="font-display text-2xl font-bold text-ink">
             My jobs
           </h1>
           <p className="text-xs text-muted mt-0.5">
@@ -100,7 +101,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1">
+          <label className="flex-1 min-w-[130px] flex flex-col gap-1">
             <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
               From
             </span>
@@ -109,10 +110,10 @@ export function JobsList({ jobs }: { jobs: any[] }) {
               value={from}
               max={to || undefined}
               onChange={(e) => setFrom(e.target.value)}
-              className="tap rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
+              className="tap w-full rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex-1 min-w-[130px] flex flex-col gap-1">
             <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
               To
             </span>
@@ -121,7 +122,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
               value={to}
               min={from || undefined}
               onChange={(e) => setTo(e.target.value)}
-              className="tap rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
+              className="tap w-full rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
             />
           </label>
           {(from || to) && (
@@ -155,7 +156,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
             <li key={j.id}>
               <Link
                 href={`/jobs/${j.id}`}
-                className="tap block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                className="tap group block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               >
                 <Card className="!p-4 bg-white transition hover:border-ink">
                   <div className="flex items-start gap-3">
@@ -169,7 +170,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
                         </Badge>
                         {j.admin_assigned && (
                           <Badge tone="muted">
-                            <ShieldCheck className="h-3 w-3" />
+                            <AnimatedIcon icon={SecurityCheckIcon} size={12} variant="pulse" />
                             Assigned by Urban Assist
                           </Badge>
                         )}
@@ -178,7 +179,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
                       <p className="text-xs text-muted">{ukDateTime(j.scheduled_at)}</p>
 
                       <p className="text-xs text-muted flex items-center gap-1 min-w-0">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" />
+                        <AnimatedIcon icon={Location01Icon} size={14} variant="bounce" className="shrink-0" />
                         <span className="truncate">
                           {[j.address?.line1, j.address?.postcode].filter(Boolean).join(', ') || '—'}
                         </span>
@@ -202,7 +203,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
                       >
                         {pence(j.total_pence ?? 0)}
                       </div>
-                      <ChevronRight className="h-4 w-4 text-muted ml-auto" />
+                      <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" className="text-ink/60 group-hover:text-ink ml-auto transition-colors" />
                     </div>
                   </div>
                 </Card>

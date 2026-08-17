@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Field, Input } from '@urban-assist/ui';
+import { Button, Field, Input, Logo } from '@urban-assist/ui';
 
 type MfaState = {
   factorId: string;
@@ -76,10 +76,20 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg px-4">
       <div className="card w-full max-w-sm">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
-          Restricted operations
-        </p>
-        <h1 className="font-display text-xl font-bold text-ink">Urban Assist Admin</h1>
+        <div className="mb-4 flex items-center gap-3">
+          <Logo className="h-10 w-10 shrink-0" />
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-display text-lg font-bold text-ink">Urban Assist</span>
+              <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[10px] font-bold uppercase tracking-widest text-accent-deep">
+                Admin
+              </span>
+            </div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+              Restricted operations
+            </p>
+          </div>
+        </div>
         <p className="mb-6 mt-1 text-sm text-muted">
           {mfa ? 'Complete two-factor authentication.' : 'Sign in with your admin credentials.'}
         </p>

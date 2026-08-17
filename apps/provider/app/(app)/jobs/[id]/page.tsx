@@ -1,22 +1,33 @@
 'use client';
 import * as React from 'react';
-import { Card, Badge, Button, Field, RatingInput, EmptyState, Input, PageSkeleton, ChatThreadSkeleton } from '@urban-assist/ui';
+import {
+  Card,
+  Badge,
+  Button,
+  Field,
+  RatingInput,
+  EmptyState,
+  Input,
+  PageSkeleton,
+  ChatThreadSkeleton,
+  AnimatedIcon,
+} from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import {
-  Phone,
-  MessageSquare,
-  MapPin,
-  Play,
-  CheckCircle2,
-  Clock,
-  Camera,
-  Star,
-  ChevronUp,
-  ChevronDown,
-  ChevronsRight,
-  ReceiptText,
-} from 'lucide-react';
+  Call02Icon,
+  Message01Icon,
+  Location01Icon,
+  PlayIcon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Camera01Icon,
+  StarIcon,
+  ArrowUp01Icon,
+  ArrowDown01Icon,
+  ArrowRightDoubleIcon,
+  Invoice01Icon,
+} from '@hugeicons/core-free-icons';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
@@ -187,7 +198,7 @@ function SwipeToConfirm({
           }
         }}
       >
-        <ChevronsRight className="h-5 w-5" aria-hidden />
+        <AnimatedIcon icon={ArrowRightDoubleIcon} size={20} variant="slide-right" />
       </button>
       <span className="pointer-events-none pl-8 text-xs font-bold text-ink">
         {label}
@@ -618,7 +629,7 @@ export default function JobDetailPage() {
         : null;
 
   return (
-    <div className="h-full flex flex-col lg:flex-row -mx-4 lg:-mx-8 -my-6 overflow-hidden">
+    <div className="flex h-[calc(100dvh-4rem)] flex-col lg:flex-row overflow-hidden">
       {/* LEFT PANEL / TOP VIEW: Live Routing Map */}
       <div className="flex-1 min-h-[35vh] lg:min-h-0 relative border-r border-hairline skeleton-shimmer">
         {mapUrl ? (
@@ -631,7 +642,7 @@ export default function JobDetailPage() {
           />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg p-6 text-center text-muted">
-            <MapPin className="h-10 w-10 text-muted mb-2 motion-safe:animate-pulse" />
+            <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted mb-2 motion-safe:animate-pulse" />
             <p className="text-sm font-semibold text-ink">Routing Map Unavailable</p>
             <p className="text-xs mt-1">Please enable location services or complete setup.</p>
           </div>
@@ -661,9 +672,9 @@ export default function JobDetailPage() {
             <span className="font-mono-utility text-xs text-muted">#{booking.short_code}</span>
           </span>
           {drawerOpen ? (
-            <ChevronDown className="h-4 w-4 text-ink" aria-hidden />
+            <AnimatedIcon icon={ArrowDown01Icon} size={18} strokeWidth={2.25} variant="bounce" className="text-ink" />
           ) : (
-            <ChevronUp className="h-4 w-4 text-ink" aria-hidden />
+            <AnimatedIcon icon={ArrowUp01Icon} size={18} strokeWidth={2.25} variant="bounce" className="text-ink" />
           )}
         </button>
 
@@ -705,7 +716,7 @@ export default function JobDetailPage() {
                     href={`tel:${booking.customer.phone}`}
                     className="tap p-2 border border-hairline rounded-xl hover:bg-bg transition text-ink"
                   >
-                    <Phone className="h-4 w-4" />
+                    <AnimatedIcon icon={Call02Icon} size={16} variant="wiggle" />
                   </a>
                 )}
               </div>
@@ -731,7 +742,7 @@ export default function JobDetailPage() {
               {booking.status === 'in_progress' && (
                 <div className="flex flex-col items-center justify-center py-4 bg-accent/5 rounded-2xl border border-accent/15">
                   <span className="font-mono-utility text-[11px] text-muted flex items-center gap-1">
-                    <Clock className="h-3 w-3 animate-pulse text-accent" /> In Progress Timer
+                    <AnimatedIcon icon={Clock01Icon} size={12} variant="pulse" className="text-accent animate-pulse" /> In Progress Timer
                   </span>
                   <span className="font-display text-2xl font-bold mt-1 text-ink">
                     {formatTimer(elapsed)}
@@ -779,7 +790,7 @@ export default function JobDetailPage() {
                       void updateStatus('in_progress', enteredOtp);
                     }}
                   >
-                    <Play className="mr-1.5 h-4 w-4" /> Verify and Start Job
+                    <AnimatedIcon icon={PlayIcon} size={16} variant="pop" className="mr-1.5" /> Verify and Start Job
                   </Button>
                 </Card>
               )}
@@ -813,7 +824,7 @@ export default function JobDetailPage() {
                         htmlFor="completion-file"
                         className="tap cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 py-2 text-xs font-medium hover:bg-bg transition"
                       >
-                        <Camera className="h-4 w-4 text-muted" />{' '}
+                        <AnimatedIcon icon={Camera01Icon} size={16} variant="pop" className="text-muted" />{' '}
                         {file ? 'Change Photo' : 'Add Photo'}
                       </label>
                       {file && (
@@ -825,7 +836,7 @@ export default function JobDetailPage() {
                   </Field>
                   {uploadProgress && <p className="text-xs text-accent-deep">{uploadProgress}</p>}
                   <Button size="block" type="submit" disabled={busy}>
-                    <CheckCircle2 className="mr-1.5 h-4 w-4" /> Complete and Submit Job
+                    <AnimatedIcon icon={CheckmarkCircle02Icon} size={16} variant="bounce" className="mr-1.5" /> Complete and Submit Job
                   </Button>
                 </form>
               )}
@@ -928,7 +939,7 @@ export default function JobDetailPage() {
                   <div className="text-sm font-semibold text-ink">Job statement</div>
                   <p className="text-xs text-muted">Price breakdown, commission and take-home.</p>
                 </div>
-                <ReceiptText className="h-5 w-5 text-muted" />
+                <AnimatedIcon icon={Invoice01Icon} size={20} variant="slide-up" className="text-muted" />
               </Card>
             </Link>
           )}
@@ -955,7 +966,7 @@ export default function JobDetailPage() {
           {/* Realtime messages chat */}
           <Card className="p-4 border border-hairline space-y-3">
             <div className="text-xs font-mono-utility text-muted flex items-center gap-1">
-              <MessageSquare className="h-3.5 w-3.5 text-muted" /> Chat with Customer
+              <AnimatedIcon icon={Message01Icon} size={14} variant="pulse" className="text-muted" /> Chat with Customer
             </div>
             {shouldShowThreadSkeleton(pending, messages) ? (
               <div className="max-h-48 overflow-y-auto bg-bg/30 p-2 rounded-xl border border-hairline">
@@ -1009,7 +1020,7 @@ export default function JobDetailPage() {
           {booking.status === 'completed' && !reviewed && (
             <Card className="p-4 border border-hairline space-y-3">
               <div className="text-xs font-mono-utility text-muted flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 text-accent" /> Rate Customer
+                <AnimatedIcon icon={StarIcon} size={14} variant="bounce" className="text-accent" /> Rate Customer
               </div>
               <RatingInput value={rating} onChange={setRating} />
               <Field label="Comment (optional)">

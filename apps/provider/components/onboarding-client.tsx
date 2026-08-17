@@ -1,9 +1,9 @@
 'use client';
 import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Card, Button, Badge, useConfirm } from '@urban-assist/ui';
+import { Card, Button, Badge, useConfirm, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { UploadCloud, Camera, X } from 'lucide-react';
+import { CloudUploadIcon, Camera01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 
 interface DocumentRow {
   id: string;
@@ -261,16 +261,16 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                 </div>
                 <button
                   onClick={() => deleteDoc(governmentIdDoc.id, governmentIdDoc.storage_path)}
-                  className="rounded-full p-1.5 text-muted hover:bg-danger/10 hover:text-danger"
+                  className="tap group rounded-full p-1.5 text-muted hover:bg-danger/10 hover:text-danger"
                   aria-label="Remove document"
                 >
-                  <X className="h-4 w-4" />
+                  <AnimatedIcon icon={Cancel01Icon} size={16} variant="spin" />
                 </button>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center border-2 border-dashed border-input-border rounded-xl p-5 bg-white hover:bg-bg/25 cursor-pointer transition">
+              <label className="group flex flex-col items-center justify-center border-2 border-dashed border-input-border rounded-xl p-5 bg-white hover:bg-bg/25 cursor-pointer transition">
                 <div className="flex flex-col items-center text-center space-y-1">
-                  <UploadCloud className="h-8 w-8 text-muted mx-auto" />
+                  <AnimatedIcon icon={CloudUploadIcon} size={32} variant="bounce" className="text-muted mx-auto" />
                   <span className="text-xs font-bold text-ink">Drag and drop file here, or</span>
                   <span className="mt-1 inline-block rounded-lg bg-ink px-3 py-1.5 text-[11px] font-bold text-white">BROWSE FILES</span>
                 </div>
@@ -307,10 +307,10 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                 </div>
                 <button
                   onClick={() => deleteDoc(selfieDoc.id, selfieDoc.storage_path)}
-                  className="rounded-full p-1.5 text-muted hover:bg-danger/10 hover:text-danger"
+                  className="tap group rounded-full p-1.5 text-muted hover:bg-danger/10 hover:text-danger"
                   aria-label="Remove selfie"
                 >
-                  <X className="h-4 w-4" />
+                  <AnimatedIcon icon={Cancel01Icon} size={16} variant="spin" />
                 </button>
               </div>
             ) : webcamOpen ? (
@@ -347,9 +347,9 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                       setLocalSelfieBlob(null);
                       setLocalSelfieUrl(null);
                     }}
-                    className="absolute top-2 right-2 rounded-full bg-white/80 p-1.5 text-muted hover:bg-danger/20 hover:text-danger transition"
+                    className="tap group absolute top-2 right-2 rounded-full bg-white/80 p-1.5 text-muted hover:bg-danger/20 hover:text-danger transition"
                   >
-                    <X className="h-4 w-4" />
+                    <AnimatedIcon icon={Cancel01Icon} size={16} variant="spin" />
                   </button>
                 </div>
                 <div className="text-center">
@@ -361,9 +361,9 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                 <button
                   type="button"
                   onClick={startWebcam}
-                  className="w-full flex flex-col items-center justify-center border border-hairline rounded-xl p-5 bg-white hover:bg-bg/25 transition cursor-pointer"
+                  className="tap group w-full flex flex-col items-center justify-center border border-hairline rounded-xl p-5 bg-white hover:bg-bg/25 transition cursor-pointer"
                 >
-                  <Camera className="h-8 w-8 text-muted mx-auto mb-1" />
+                  <AnimatedIcon icon={Camera01Icon} size={32} variant="pop" className="text-muted mx-auto mb-1" />
                   <span className="text-xs font-bold text-ink">OPEN WEBCAM</span>
                 </button>
                 <div className="text-center text-xs text-muted">or upload from device</div>

@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Bell } from 'lucide-react';
+import { AnimatedIcon } from '@urban-assist/ui';
+import { Notification01Icon } from '@hugeicons/core-free-icons';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 
 export function NotificationBell({ initialUnread }: { initialUnread: number }) {
@@ -74,9 +75,15 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
       aria-label={
         unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'
       }
-      className="relative tap flex items-center justify-center rounded-full p-2 transition hover:bg-hairline/40"
+      className="group relative tap flex items-center justify-center rounded-full p-2 transition hover:bg-hairline/40"
     >
-      <Bell className="h-5 w-5 text-ink" aria-hidden />
+      <AnimatedIcon
+        icon={Notification01Icon}
+        size={20}
+        variant={unread > 0 ? 'bell-ring' : 'bounce'}
+        trigger={unread > 0 ? 'active' : 'hover'}
+        className="text-ink"
+      />
       {unread > 0 && (
         <span className="badge-pop absolute right-1.5 top-1.5 flex h-3 w-3 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white">
           {unread > 9 ? '9+' : unread}

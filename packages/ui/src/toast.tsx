@@ -7,6 +7,8 @@
  * hook through every caller. Mount <Toaster /> once per app layout.
  */
 import * as React from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { cn } from './cn';
 
 export type ToastTone = 'success' | 'error' | 'info';
@@ -93,9 +95,12 @@ export function Toaster() {
             aria-label="Dismiss"
             className="-my-1 -mr-1 shrink-0 rounded-lg p-1 text-muted transition duration-fast hover:text-ink"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
+            <HugeiconsIcon
+              icon={Cancel01Icon}
+              size={16}
+              strokeWidth={2}
+              className="transition-transform duration-fast hover:rotate-90"
+            />
           </button>
         </div>
       ))}

@@ -17,12 +17,14 @@ export default function Page() {
       </div>
       <div className="mx-auto flex w-full max-w-md flex-col justify-center px-6 py-12 pb-28 lg:pb-12">
         <div className="mb-8">
-          <div className="flex items-center gap-2.5">
-            <Logo className="h-[34px] w-[34px]" />
-            <span className="font-extrabold text-ink">Urban Assist</span>
+          <div className="flex items-center gap-2">
+            <Logo className="h-7 w-7" />
+            <span className="font-display font-bold text-ink">Urban Assist</span>
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[10px] uppercase tracking-[0.14em] text-accent-deep">
+              Pro
+            </span>
           </div>
-          <p className="mt-6 font-mono-utility text-muted">For providers</p>
-          <h1 className="font-display text-2xl font-extrabold text-ink">Welcome back</h1>
+          <h1 className="mt-6 font-display text-2xl font-bold text-ink">Welcome back</h1>
           <p className="mt-2 text-sm text-muted">Sign in to manage your jobs and earnings.</p>
         </div>
         <Suspense fallback={<FormSkeleton fields={2} />}>

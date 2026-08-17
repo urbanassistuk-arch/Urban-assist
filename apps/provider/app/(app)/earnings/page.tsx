@@ -1,10 +1,29 @@
 'use client';
 import * as React from 'react';
-import { Card, Button, ErrorState, PageSkeleton } from '@urban-assist/ui';
+import { Card, Button, ErrorState, PageSkeleton, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { pence, ukDate } from '@urban-assist/lib';
-import { Printer } from 'lucide-react';
+import { PrinterIcon } from '@hugeicons/core-free-icons';
+import dynamic from 'next/dynamic';
 import { buildWeeklyEarnings, weeklyWindow } from '../../../lib/weekly-earnings';
+
+// three.js + R3F stay out of the page's initial bundle; the chart chunk only
+// downloads when this mounts client-side.
+const WeeklyEarningsChart3D = dynamic(
+  () =>
+    import('../../../components/weekly-earnings-chart-3d').then(
+      (m) => m.WeeklyEarningsChart3D,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <Card className="!p-6">
+        <div className="h-4 w-32 animate-pulse rounded bg-hairline" />
+        <div className="mt-4 h-48 animate-pulse rounded-xl bg-bg" />
+      </Card>
+    ),
+  },
+);
 
 /** Stripe payout states, in the provider's words. */
 const PAYOUT_STATUS: Record<string, string> = {
@@ -206,19 +225,14 @@ export default function EarningsPage() {
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] pb-20 md:pb-0 printable-container">
       <div className="flex-1 space-y-6 py-2 overflow-y-auto px-4 md:px-0">
-        <header className="flex items-center justify-between no-print">
+        <header className="flex items-center justify-between">
           <div>
-            <div>
-              <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-                Money
-              </p>
-              <h1 className="mt-1 font-display text-[24px] font-extrabold tracking-tight text-ink">
-                Earnings &amp; payouts
-              </h1>
-            </div>
+            <h1 className="font-display text-2xl font-bold text-ink">
+              Earnings &amp; payouts
+            </h1>
           </div>
-          <button onClick={() => window.print()} className="hidden md:flex items-center gap-1 text-xs text-muted hover:text-ink">
-            <Printer className="h-4 w-4" /> Print
+          <button onClick={() => window.print()} className="group tap hidden md:flex items-center gap-1 text-xs text-muted hover:text-ink">
+            <AnimatedIcon icon={PrinterIcon} size={16} variant="slide-up" /> Print
           </button>
         </header>
 
@@ -279,29 +293,14 @@ export default function EarningsPage() {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
             
-            {/* Earnings History Chart */}
-            <section className="space-y-3">
-               <h2 className="text-xs font-bold text-muted uppercase tracking-wider">Earnings History (Last 7 Days)</h2>
-               <Card className="!p-6 flex flex-col justify-end h-48 bg-bg/30">
-                  <div className="flex items-end gap-4 h-full border-b border-hairline pb-2">
-                     <div className="flex flex-col justify-between h-full text-[11px] text-muted font-mono-utility pr-2">
-                       <span>{pence(weekMax)}</span>
-                       <span>{pence(Math.round(weekMax / 2))}</span>
-                       <span>{pence(0)}</span>
-                     </div>
-                     <div className="flex-1 flex items-end justify-around h-full">
-                       {weeklyEarnings.map((entry) => (
-                         <div key={entry.date} className="w-12 bg-accent rounded-t-sm transition-all duration-500 hover:bg-ink" style={{ height: `${entry.heightPercent}%` }}></div>
-                       ))}
-                     </div>
-                  </div>
-                  <div className="flex pl-10 mt-2 justify-around text-[11px] text-muted font-mono-utility">
-                     {weeklyEarnings.map((entry) => (
-                       <span key={entry.date}>{entry.day}</span>
-                     ))}
-                  </div>
-               </Card>
-            </section>
+            {/* Earnings History Chart 3D */}
+            <WeeklyEarningsChart3D
+              data={weeklyEarnings}
+              variant="full"
+              maxPence={weekMax}
+              title="Earnings History"
+              subtitle="Last 7 days"
+            />
 
             {/* Completed Jobs */}
             <section className="space-y-3">

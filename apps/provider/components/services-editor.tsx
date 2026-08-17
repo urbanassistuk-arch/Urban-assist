@@ -1,9 +1,9 @@
 'use client';
 import * as React from 'react';
-import { Button, Card, Field, Input, Badge, ServiceImage, toast, useConfirm } from '@urban-assist/ui';
+import { Button, Card, Field, Input, Badge, ServiceImage, toast, useConfirm, Switch, AnimatedIcon } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { Plus, Trash2, Edit2, Check, X, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Add01Icon, Delete02Icon, PencilEdit01Icon, Tick02Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { useRouter } from 'next/navigation';
 
 interface Category {
@@ -307,10 +307,10 @@ export function ServicesEditor({
                           </Field>
                           <div className="flex items-end gap-2">
                             <Button size="sm" onClick={() => saveEdit(m)}>
-                              <Check className="h-4 w-4" /> Save
+                              <AnimatedIcon icon={Tick02Icon} size={16} variant="pop" className="mr-1" /> Save
                             </Button>
                             <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
-                              <X className="h-4 w-4" /> Cancel
+                              <AnimatedIcon icon={Cancel01Icon} size={16} variant="spin" className="mr-1" /> Cancel
                             </Button>
                           </div>
                         </div>
@@ -334,34 +334,27 @@ export function ServicesEditor({
                         </div>
                         <div className="flex items-center justify-between gap-4 sm:justify-end">
                           <div className="font-display text-lg">{pence(m.price_pence)}</div>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => toggleActive(m)}
-                              className="tap p-1.5 text-muted hover:text-ink"
-                              aria-label={m.is_active ? 'Deactivate' : 'Activate'}
-                            >
-                              {m.is_active ? (
-                                <ToggleRight className="h-5 w-5 text-success" />
-                              ) : (
-                                <ToggleLeft className="h-5 w-5" />
-                              )}
-                            </button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={!!m.is_active}
+                              onCheckedChange={() => toggleActive(m)}
+                              label={m.is_active ? `Deactivate ${m.title}` : `Activate ${m.title}`}
+                            />
                             <button
                               type="button"
                               onClick={() => startEdit(m)}
-                              className="tap p-1.5 text-muted hover:text-ink"
+                              className="tap group p-1.5 text-muted hover:text-ink"
                               aria-label="Edit"
                             >
-                              <Edit2 className="h-4 w-4" />
+                              <AnimatedIcon icon={PencilEdit01Icon} size={16} variant="tilt" />
                             </button>
                             <button
                               type="button"
                               onClick={() => deleteService(m.id)}
-                              className="tap p-1.5 text-danger hover:brightness-90"
+                              className="tap group p-1.5 text-danger hover:brightness-90"
                               aria-label="Remove"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <AnimatedIcon icon={Delete02Icon} size={16} variant="pop" />
                             </button>
                           </div>
                         </div>
@@ -469,7 +462,7 @@ export function ServicesEditor({
         </Card>
       ) : (
         <Button variant="outline" className="w-full flex items-center justify-center gap-2" onClick={() => setAdding(true)}>
-          <Plus className="h-4 w-4" /> Add a service
+          <AnimatedIcon icon={Add01Icon} size={16} variant="pop" /> Add a service
         </Button>
       )}
 

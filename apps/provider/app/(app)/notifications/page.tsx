@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Bell, BellDot, CheckCircle2 } from 'lucide-react';
+import { Notification01Icon, Notification02Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDateTime } from '@urban-assist/lib';
-import { Button, Card, EmptyState, PageSkeleton } from '@urban-assist/ui';
+import { Button, Card, EmptyState, PageSkeleton, AnimatedIcon } from '@urban-assist/ui';
 
 type Notification = {
   id: string;
@@ -173,9 +173,9 @@ export default function NotificationsPage() {
               <div className="flex gap-4">
                 <div className="pt-1">
                   {!notification.read_at ? (
-                    <BellDot className="h-5 w-5 text-accent" />
+                    <AnimatedIcon icon={Notification02Icon} size={20} variant="wiggle" className="text-accent" />
                   ) : (
-                    <Bell className="h-5 w-5 text-muted" />
+                    <AnimatedIcon icon={Notification01Icon} size={20} variant="bounce" className="text-muted" />
                   )}
                 </div>
                 <div className="flex-1 space-y-1">
@@ -205,10 +205,10 @@ export default function NotificationsPage() {
                       aria-label="Mark notification as read"
                       variant="ghost"
                       size="sm"
-                      className="rounded-full px-3"
+                      className="tap group rounded-full px-3"
                       onClick={() => markRead(notification.id)}
                     >
-                      <CheckCircle2 className="h-4 w-4" />
+                      <AnimatedIcon icon={CheckmarkCircle02Icon} size={16} variant="pop" />
                     </Button>
                   </div>
                 )}

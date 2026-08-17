@@ -1,21 +1,22 @@
 'use client';
 import * as React from 'react';
-import { Card, Button, Badge, Field, Input, useConfirm, PageSkeleton } from '@urban-assist/ui';
+import { Card, Button, Badge, Field, Input, useConfirm, PageSkeleton, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate } from '@urban-assist/lib';
 import { normaliseMobile } from '@urban-assist/utils';
 import Link from 'next/link';
 import {
-  Star,
-  AlertTriangle,
-  User,
-  Briefcase,
-  FileText,
-  Inbox,
-  GraduationCap,
-  Settings as SettingsIcon,
-  LifeBuoy,
-} from 'lucide-react';
+  StarIcon,
+  Alert02Icon,
+  UserIcon,
+  Briefcase01Icon,
+  File01Icon,
+  InboxIcon,
+  Mortarboard01Icon,
+  Settings02Icon,
+  CustomerSupportIcon,
+  ArrowRight01Icon,
+} from '@hugeicons/core-free-icons';
 
 interface Review {
   id: string;
@@ -249,28 +250,34 @@ export default function AccountPage() {
     <div className="space-y-5 py-2">
       {confirmDialog}
       <header>
-        <p className="font-mono-utility text-muted">Settings</p>
         <h1 className="font-display text-2xl font-bold text-ink">Account</h1>
       </header>
 
       {/* Entry point for every screen without its own tab — the bottom nav caps
           at five, so Documents and friends route through here. */}
-      <nav className="grid grid-cols-2 gap-2">
+      <nav className="rounded-xl border border-hairline bg-white divide-y divide-hairline shadow-card overflow-hidden">
         {[
-          { href: '/profile', label: 'Public profile', icon: <User className="h-4 w-4" /> },
-          { href: '/performance', label: 'Performance', icon: <Star className="h-4 w-4" /> },
-          { href: '/jobs', label: 'All jobs', icon: <Briefcase className="h-4 w-4" /> },
-          { href: '/offers', label: 'Job offers', icon: <Inbox className="h-4 w-4" /> },
-          { href: '/documents', label: 'Documents', icon: <FileText className="h-4 w-4" /> },
-          { href: '/training', label: 'Training', icon: <GraduationCap className="h-4 w-4" /> },
-          { href: '/settings', label: 'Settings', icon: <SettingsIcon className="h-4 w-4" /> },
-          { href: '/help', label: 'Help & support', icon: <LifeBuoy className="h-4 w-4" /> },
+          { href: '/profile', label: 'Public profile', icon: <AnimatedIcon icon={UserIcon} size={16} variant="bounce" /> },
+          { href: '/performance', label: 'Performance', icon: <AnimatedIcon icon={StarIcon} size={16} variant="pop" /> },
+          { href: '/jobs', label: 'All jobs', icon: <AnimatedIcon icon={Briefcase01Icon} size={16} variant="bounce" /> },
+          { href: '/offers', label: 'Job offers', icon: <AnimatedIcon icon={InboxIcon} size={16} variant="bounce" /> },
+          { href: '/documents', label: 'Documents', icon: <AnimatedIcon icon={File01Icon} size={16} variant="slide-up" /> },
+          { href: '/training', label: 'Training', icon: <AnimatedIcon icon={Mortarboard01Icon} size={16} variant="tilt" /> },
+          { href: '/settings', label: 'Settings', icon: <AnimatedIcon icon={Settings02Icon} size={16} variant="spin" /> },
+          { href: '/help', label: 'Help & support', icon: <AnimatedIcon icon={CustomerSupportIcon} size={16} variant="wiggle" /> },
         ].map((l) => (
-          <Link key={l.href} href={l.href} className="tap">
-            <Card className="!p-3 flex items-center gap-2 h-full transition hover:border-ink">
-              <span className="text-muted">{l.icon}</span>
+          <Link
+            key={l.href}
+            href={l.href}
+            className="tap group flex items-center justify-between px-4 py-3.5 transition hover:bg-hairline/40"
+          >
+            <span className="flex items-center gap-3">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-hairline/50 text-muted">
+                {l.icon}
+              </span>
               <span className="text-sm font-medium text-ink">{l.label}</span>
-            </Card>
+            </span>
+            <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" className="text-ink/60 group-hover:text-ink transition-colors" />
           </Link>
         ))}
       </nav>
@@ -278,8 +285,8 @@ export default function AccountPage() {
       {/* Edit Profile details card */}
       <Card>
         <form onSubmit={updateProfile} className="space-y-3">
-          <h3 className="font-display text-sm font-semibold flex items-center gap-1">
-            <User className="h-4 w-4 text-muted" /> Profile details
+          <h3 className="font-display text-sm font-semibold flex items-center gap-1.5">
+            <AnimatedIcon icon={UserIcon} size={16} variant="bounce" className="text-muted" /> Profile details
           </h3>
           <div className="flex items-center gap-3">
             <div className="h-14 w-14 overflow-hidden rounded-full bg-accent/10 flex items-center justify-center text-lg font-bold text-accent">
@@ -304,7 +311,7 @@ export default function AccountPage() {
               />
             </label>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Full name">
               <Input
                 required
@@ -334,14 +341,14 @@ export default function AccountPage() {
 
       {/* Support / Disputes tickets uploader */}
       <Card className="space-y-3">
-        <h3 className="font-display text-sm font-semibold flex items-center gap-1">
-          <AlertTriangle className="h-4 w-4 text-muted" /> Raise a support ticket
+        <h3 className="font-display text-sm font-semibold flex items-center gap-1.5">
+          <AnimatedIcon icon={Alert02Icon} size={16} variant="wiggle" className="text-muted" /> Raise a support ticket
         </h3>
         <p className="text-xs text-muted">
           Need help with a dispute or payment? Report your issue below and our team will get in touch.
         </p>
         <form onSubmit={submitSupportTicket} className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Category">
               <select
                 value={ticketCat}
@@ -392,8 +399,8 @@ export default function AccountPage() {
 
       {/* Reviews feed */}
       <Card className="space-y-3">
-        <h3 className="font-display text-sm font-semibold flex items-center gap-1">
-          <Star className="h-4 w-4 text-muted" /> Reviews received
+        <h3 className="font-display text-sm font-semibold flex items-center gap-1.5">
+          <AnimatedIcon icon={StarIcon} size={16} variant="pop" className="text-muted" /> Reviews received
         </h3>
         {!reviews.length ? (
           <p className="text-xs text-muted">You haven't received any customer reviews yet.</p>

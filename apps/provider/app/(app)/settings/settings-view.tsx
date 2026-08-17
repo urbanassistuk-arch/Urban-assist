@@ -2,8 +2,15 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Button, Badge } from '@urban-assist/ui';
-import { Bell, MapPin, CreditCard, FileText, LifeBuoy, ChevronRight } from 'lucide-react';
+import { Card, Button, Badge, AnimatedIcon } from '@urban-assist/ui';
+import {
+  Notification01Icon,
+  Location01Icon,
+  CreditCardIcon,
+  File01Icon,
+  CustomerSupportIcon,
+  ArrowRight01Icon,
+} from '@hugeicons/core-free-icons';
 import { OFFER_TTL_LABEL } from '@urban-assist/lib';
 import { postCurrentLocation } from '../../../lib/post-location';
 
@@ -95,7 +102,7 @@ export function SettingsView({
   return (
     <div className="space-y-5 py-2">
       <header>
-        <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
+        <h1 className="font-display text-2xl font-bold text-ink">
           Settings
         </h1>
       </header>
@@ -104,7 +111,7 @@ export function SettingsView({
 
       {/* Notifications */}
       <Card className="!p-4 bg-white space-y-3">
-        <Row icon={<Bell className="h-4 w-4" />} title="Push notifications">
+        <Row icon={<AnimatedIcon icon={Notification01Icon} size={16} variant="bounce" />} title="Push notifications">
           {pushDevices > 0 ? (
             <Badge tone="success">On · {pushDevices} device{pushDevices === 1 ? '' : 's'}</Badge>
           ) : (
@@ -130,7 +137,7 @@ export function SettingsView({
 
       {/* Location */}
       <Card className="!p-4 bg-white space-y-3">
-        <Row icon={<MapPin className="h-4 w-4" />} title="Location">
+        <Row icon={<AnimatedIcon icon={Location01Icon} size={16} variant="bounce" />} title="Location">
           <Badge tone={locPerm === 'granted' ? 'success' : 'muted'}>
             {locPerm === 'granted' ? 'Allowed' : locPerm === 'denied' ? 'Blocked' : 'Not set'}
           </Badge>
@@ -147,7 +154,7 @@ export function SettingsView({
       {/* Work area */}
       <LinkRow
         href="/settings/service-areas"
-        icon={<MapPin className="h-4 w-4" />}
+        icon={<AnimatedIcon icon={Location01Icon} size={16} variant="bounce" />}
         title="Where you work"
         detail={
           travelRadius ? `${travelRadius} mile radius · postcode areas` : 'Set your postcode areas'
@@ -157,7 +164,7 @@ export function SettingsView({
       {/* Payouts */}
       <LinkRow
         href="/earnings"
-        icon={<CreditCard className="h-4 w-4" />}
+        icon={<AnimatedIcon icon={CreditCardIcon} size={16} variant="tilt" />}
         title="Payouts"
         detail={hasStripe ? 'Bank account connected' : 'Not set up yet'}
         tone={hasStripe ? undefined : 'attention'}
@@ -166,14 +173,14 @@ export function SettingsView({
       {/* Help */}
       <LinkRow
         href="/help"
-        icon={<LifeBuoy className="h-4 w-4" />}
+        icon={<AnimatedIcon icon={CustomerSupportIcon} size={16} variant="wiggle" />}
         title="Help & support"
         detail="FAQs and contacting us"
       />
 
       {/* Legal — deliberately not inventing copy. */}
       <Card className="!p-4 bg-white space-y-2">
-        <Row icon={<FileText className="h-4 w-4" />} title="Legal" />
+        <Row icon={<AnimatedIcon icon={File01Icon} size={16} variant="slide-up" />} title="Legal" />
         <p className="text-xs text-muted">
           The partner terms, privacy policy and code of conduct are not published in the app yet.
           Ask support for the current documents and we will send them to you.
@@ -239,7 +246,7 @@ function LinkRow({
             )}
           </div>
         </div>
-        <ChevronRight className="h-4 w-4 text-muted shrink-0" />
+        <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" className="text-ink/60 group-hover:text-ink shrink-0 transition-colors" />
       </Card>
     </Link>
   );

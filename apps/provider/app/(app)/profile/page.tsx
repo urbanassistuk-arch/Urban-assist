@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { Card, Badge, RatingStars, EmptyState } from '@urban-assist/ui';
+import { Card, Badge, RatingStars, EmptyState, AnimatedIcon } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
-import { Eye, ShieldCheck } from 'lucide-react';
+import { EyeIcon, SecurityCheckIcon } from '@hugeicons/core-free-icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,11 +51,11 @@ export default async function PublicProfilePage() {
   return (
     <div className="space-y-4 py-2">
       <header className="space-y-1">
-        <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
+        <h1 className="font-display text-2xl font-bold text-ink">
           Your public profile
         </h1>
         <p className="flex items-center gap-1.5 text-xs text-muted">
-          <Eye className="h-3.5 w-3.5" />
+          <AnimatedIcon icon={EyeIcon} size={14} variant="bounce" />
           This is what customers see when they view you.
         </p>
       </header>
@@ -82,7 +82,7 @@ export default async function PublicProfilePage() {
               </h2>
               {verified && (
                 <Badge tone="success">
-                  <ShieldCheck className="h-3 w-3" />
+                  <AnimatedIcon icon={SecurityCheckIcon} size={12} variant="pop" className="mr-1" />
                   Verified
                 </Badge>
               )}

@@ -8,6 +8,8 @@
  * the sheet-vs-centred presentation.
  */
 import * as React from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { cn } from './cn';
 
 export interface OverlayProps {
@@ -122,16 +124,12 @@ function Shell({
                 aria-label="Close"
                 className="tap -mr-2 -mt-2 grid shrink-0 place-items-center rounded-xl text-muted transition duration-fast hover:bg-hairline/40 hover:text-ink"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
+                <HugeiconsIcon
+                  icon={Cancel01Icon}
+                  size={20}
+                  strokeWidth={2}
+                  className="transition-transform duration-fast hover:rotate-90"
+                />
               </button>
             )}
           </div>

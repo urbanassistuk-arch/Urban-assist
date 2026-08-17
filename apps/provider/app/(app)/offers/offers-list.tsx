@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Badge, EmptyState, RatingStars } from '@urban-assist/ui';
+import { Card, Badge, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
-import { Clock, MapPin, ChevronRight } from 'lucide-react';
+import { Clock01Icon, Location01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { commissionNote, offerEarnings } from '../../../lib/provider-data';
 
 type Filter = 'live' | 'all';
@@ -52,8 +52,8 @@ export function OffersList({
     <div className="space-y-4 py-2">
       <header className="space-y-3">
         <div>
-          <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
-            Job Offers
+          <h1 className="font-display text-2xl font-bold text-ink">
+            Job offers
           </h1>
           <p className="text-xs text-muted mt-0.5">
             {live.length > 0
@@ -145,7 +145,7 @@ function OfferRow({
             <p className="text-xs text-muted">{ukDateTime(b.scheduled_at)}</p>
 
             <p className="text-xs text-muted flex items-center gap-1 min-w-0">
-              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <AnimatedIcon icon={Location01Icon} size={14} variant="bounce" className="shrink-0" />
               <span className="truncate">
                 {[b.address?.line1, b.address?.postcode].filter(Boolean).join(', ') || '—'}
               </span>
@@ -186,11 +186,11 @@ function OfferRow({
                 countdown itself is withheld until there is a real clock. */}
             {isLive && left !== null && (
               <div className="flex items-center justify-end gap-1 text-[11px] font-mono-utility text-accent-deep">
-                <Clock className="h-3 w-3" />
+                <AnimatedIcon icon={Clock01Icon} size={12} variant="pulse" />
                 {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
               </div>
             )}
-            <ChevronRight className="h-4 w-4 text-muted ml-auto" />
+            <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" className="text-ink/60 group-hover:text-ink ml-auto transition-colors" />
           </div>
         </div>
       </Card>

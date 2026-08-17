@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Switch, AnimatedIcon } from '@urban-assist/ui';
+import { ArrowLeft01Icon, ArrowRight01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
 import { ukDate } from '@urban-assist/lib';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -18,11 +19,11 @@ function minuteOptions(current: string): string[] {
 const selectClass =
   'appearance-none bg-transparent text-sm text-ink tabular-nums focus:outline-none disabled:text-muted cursor-pointer disabled:cursor-not-allowed';
 
-/** Readable 24h time control — avoids native spinbutton hour/minute/AM-PM clipping. */
+/** Time dropdown field with distinct hour/minute selectors. */
 export function TimeField({
   value,
   onChange,
-  disabled,
+  disabled = false,
   'aria-label': ariaLabel,
 }: {
   value: string;
@@ -31,22 +32,22 @@ export function TimeField({
   'aria-label'?: string;
 }) {
   const { h, m } = parseTime(value);
-  const mins = minuteOptions(m);
+  const minutes = React.useMemo(() => minuteOptions(m), [m]);
 
   return (
     <div
-      className={`tap flex min-w-[7.5rem] flex-1 items-center justify-center gap-0.5 rounded-xl border border-hairline bg-white px-2 py-2 ${
-        disabled ? 'opacity-50' : 'focus-within:border-ink'
+      className={`tap inline-flex items-center rounded-xl border px-3 py-1.5 transition-colors ${
+        disabled
+          ? 'border-hairline/60 bg-hairline/20 text-muted'
+          : 'border-input-border bg-white text-ink shadow-sm'
       }`}
-      role="group"
-      aria-label={ariaLabel}
     >
       <select
-        className={selectClass}
-        value={h}
+        aria-label={ariaLabel ? `${ariaLabel} hours` : 'Hours'}
         disabled={disabled}
-        aria-label={ariaLabel ? `${ariaLabel} hour` : 'Hour'}
+        value={h}
         onChange={(e) => onChange(`${e.target.value}:${m}`)}
+        className={selectClass}
       >
         {HOURS.map((hour) => (
           <option key={hour} value={hour}>
@@ -54,17 +55,17 @@ export function TimeField({
           </option>
         ))}
       </select>
-      <span className="text-sm text-muted" aria-hidden>
+      <span className="px-0.5 text-xs text-muted" aria-hidden>
         :
       </span>
       <select
-        className={selectClass}
-        value={m}
-        disabled={disabled}
         aria-label={ariaLabel ? `${ariaLabel} minutes` : 'Minutes'}
+        disabled={disabled}
+        value={m}
         onChange={(e) => onChange(`${h}:${e.target.value}`)}
+        className={selectClass}
       >
-        {mins.map((min) => (
+        {minutes.map((min) => (
           <option key={min} value={min}>
             {min}
           </option>
@@ -74,7 +75,7 @@ export function TimeField({
   );
 }
 
-/** Custom checkbox using ink fill — native accent-color falls back to system orange. */
+/** Day availability switch. */
 export function DayCheckbox({
   checked,
   onChange,
@@ -85,24 +86,12 @@ export function DayCheckbox({
   label: string;
 }) {
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={`Available on ${label}`}
-      onClick={() => onChange(!checked)}
-      className="flex w-[7.25rem] shrink-0 items-center gap-2.5 text-left"
-    >
-      <span
-        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-          checked
-            ? 'border-ink bg-ink text-bg'
-            : 'border-[rgb(var(--input-border))] bg-white'
-        }`}
-        aria-hidden
-      >
-        {checked ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
-      </span>
+    <div className="flex shrink-0 items-center gap-2">
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        label={`Available on ${label}`}
+      />
       <span
         className={`text-sm transition-colors ${
           checked ? 'font-semibold text-ink' : 'font-normal text-muted'
@@ -110,7 +99,7 @@ export function DayCheckbox({
       >
         {label}
       </span>
-    </button>
+    </div>
   );
 }
 
@@ -137,11 +126,13 @@ export function DateField({
   value,
   onChange,
   min,
+  align = 'left',
 }: {
   label: string;
   value: string;
   onChange: (next: string) => void;
   min?: string;
+  align?: 'left' | 'right';
 }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
@@ -204,53 +195,56 @@ export function DateField({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`tap flex w-full items-center rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-left text-sm focus:border-ink focus:outline-none ${
-          value ? 'text-ink' : 'text-muted'
+        className={`tap flex w-full items-center justify-between rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-left text-sm transition focus:border-ink focus:outline-none ${
+          value ? 'text-ink font-medium' : 'text-muted'
         }`}
       >
-        {value ? ukDate(value) : 'Select date'}
+        <span>{value ? ukDate(value) : 'Select date'}</span>
+        <AnimatedIcon icon={Calendar03Icon} size={16} variant="bounce" className="text-muted shrink-0" />
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label={`Choose ${label.toLowerCase()}`}
-          className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-hairline bg-white p-3 shadow-[0_8px_24px_rgba(9,38,52,0.12)]"
+          className={`absolute z-40 mt-1.5 w-[290px] sm:w-[310px] rounded-2xl border border-hairline bg-white p-3.5 shadow-2xl ${
+            align === 'right' ? 'right-0' : 'left-0'
+          }`}
         >
-          <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-hairline pb-2.5">
             <button
               type="button"
-              className="tap inline-flex items-center justify-center rounded-lg p-1.5 text-ink hover:bg-bg"
+              className="tap group inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-bg/60 p-1 text-ink hover:bg-bg hover:border-ink/40 shadow-xs transition"
               aria-label="Previous month"
               onClick={() => setViewMonth((m) => addMonths(m, -1))}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <AnimatedIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2.25} variant="slide-left" />
             </button>
-            <p className="text-sm font-medium text-ink">{monthLabel}</p>
+            <p className="text-sm font-bold text-ink">{monthLabel}</p>
             <button
               type="button"
-              className="tap inline-flex items-center justify-center rounded-lg p-1.5 text-ink hover:bg-bg"
+              className="tap group inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-bg/60 p-1 text-ink hover:bg-bg hover:border-ink/40 shadow-xs transition"
               aria-label="Next month"
               onClick={() => setViewMonth((m) => addMonths(m, 1))}
             >
-              <ChevronRight className="h-4 w-4" />
+              <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" />
             </button>
           </div>
 
-          <div className="mb-1 grid grid-cols-7 gap-0.5">
+          <div className="mb-1.5 grid grid-cols-7 gap-1">
             {WEEKDAY_LABELS.map((d) => (
               <span
                 key={d}
-                className="py-1 text-center font-mono-utility text-[11px] text-muted"
+                className="py-0.5 text-center font-mono-utility text-[11px] font-semibold text-muted"
               >
                 {d}
               </span>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-0.5">
+          <div className="grid grid-cols-7 gap-1">
             {cells.map((cell, i) => {
-              if (!cell) return <span key={`e-${i}`} />;
+              if (!cell) return <span key={`e-${i}`} className="h-8 w-8 sm:h-9 sm:w-9" />;
               const disabled = cell.iso < minDate;
               const selected = cell.iso === value;
               const isToday = cell.iso === today;
@@ -265,14 +259,14 @@ export function DateField({
                   }}
                   aria-current={isToday ? 'date' : undefined}
                   aria-pressed={selected}
-                  className={`flex h-11 min-w-11 items-center justify-center rounded-lg text-sm transition-colors ${
+                  className={`flex h-8 w-8 sm:h-9 sm:w-9 mx-auto items-center justify-center rounded-xl text-xs font-mono-utility transition-colors ${
                     selected
-                      ? 'bg-ink text-bg font-semibold'
+                      ? 'bg-ink text-bg font-bold shadow-xs'
                       : disabled
-                        ? 'text-muted/40 cursor-not-allowed'
+                        ? 'text-muted/30 cursor-not-allowed'
                         : isToday
-                          ? 'text-ink font-medium ring-1 ring-ink/25 hover:bg-ink/5'
-                          : 'text-ink hover:bg-ink/5'
+                          ? 'text-accent-deep font-bold ring-1.5 ring-accent/40 bg-accent/5 hover:bg-accent/10'
+                          : 'text-ink font-medium hover:bg-ink/5'
                   }`}
                 >
                   {cell.day}

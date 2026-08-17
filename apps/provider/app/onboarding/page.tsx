@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { Card, Button } from '@urban-assist/ui';
+import { Card, Button, AnimatedIcon } from '@urban-assist/ui';
 import { OnboardingClient } from '../../components/onboarding-client';
 import { loadProviderDocuments, stepLabel, ONBOARDING_STEPS } from '../../lib/provider-data';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +25,7 @@ export default async function Onboarding() {
         <p className="font-mono-utility text-xs font-semibold uppercase tracking-wider text-muted">
           {stepLabel(ONBOARDING_STEPS.identity, 'Identity Verification')}
         </p>
-        <h1 className="font-display text-2xl font-bold text-ink">COMPLETE YOUR PROFILE</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">Complete your profile</h1>
         <p className="text-sm text-muted">
           To ensure platform safety, we require a valid Government ID and a selfie.
         </p>
@@ -44,9 +44,9 @@ export default async function Onboarding() {
             Complete verification first
           </Button>
         ) : (
-          <Link href="/onboarding/services" className="block w-full">
+          <Link href="/onboarding/services" className="tap group block w-full">
             <Button className="w-full flex items-center justify-center gap-2">
-              Set up services <ArrowRight className="h-4 w-4" />
+              Set up services <AnimatedIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.25} variant="slide-right" />
             </Button>
           </Link>
         )}

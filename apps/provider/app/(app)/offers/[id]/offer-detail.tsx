@@ -3,9 +3,9 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Card, Button, Badge, RatingStars } from '@urban-assist/ui';
+import { Card, Button, Badge, RatingStars, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
-import { Clock, MapPin, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Clock01Icon, Location01Icon, ArrowLeft01Icon, AlertCircleIcon } from '@hugeicons/core-free-icons';
 import { offerEarnings } from '../../../../lib/provider-data';
 
 /**
@@ -116,19 +116,19 @@ export function OfferDetail({
     <div className="space-y-4 py-2 pb-28 lg:pb-4">
       <Link
         href="/offers"
-        className="tap inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink"
+        className="group tap inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-accent-deep transition-colors"
       >
-        <ArrowLeft className="h-4 w-4" /> All offers
+        <AnimatedIcon icon={ArrowLeft01Icon} size={18} strokeWidth={2.25} variant="slide-left" /> All offers
       </Link>
 
       <header className="space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="font-display text-xl uppercase font-bold text-ink tracking-tight">
+          <h1 className="font-display text-2xl font-bold text-ink">
             {b.category?.name ?? 'Job offer'}
           </h1>
           {isLive ? (
             <Badge tone="accent">
-              <Clock className="h-3 w-3" />
+              <AnimatedIcon icon={Clock01Icon} size={12} variant="pulse" />
               {secsLeft === null
                 ? 'Awaiting you'
                 : `${Math.floor(secsLeft / 60)}:${String(secsLeft % 60).padStart(2, '0')} left`}
@@ -186,7 +186,7 @@ export function OfferDetail({
           Where
         </h2>
         <p className="text-sm text-ink flex items-start gap-1.5">
-          <MapPin className="h-4 w-4 shrink-0 text-muted mt-0.5" />
+          <AnimatedIcon icon={Location01Icon} size={16} variant="bounce" className="shrink-0 text-muted mt-0.5" />
           <span>
             {[b.address?.line1, b.address?.line2, b.address?.city, b.address?.postcode]
               .filter(Boolean)
@@ -245,7 +245,7 @@ export function OfferDetail({
 
       {err && (
         <p className="flex items-center gap-1.5 text-sm text-danger">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+          <AnimatedIcon icon={AlertCircleIcon} size={16} variant="wiggle" className="shrink-0" />
           {err}
         </p>
       )}
