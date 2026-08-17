@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { BookingDetail } from '../app/(dashboard)/bookings/[id]/booking-detail';
 
 // The firebase mock captures the onMessages callback so a test can deliver the
@@ -72,10 +72,7 @@ const snapshot = [
   },
 ];
 
-// vitest runs without global afterEach, so @testing-library/react's auto-cleanup
-// never registers. Without this, components from earlier tests stay mounted and
-// their stale skeletons (or empty states) pollute the queries of later tests.
-afterEach(() => cleanup());
+// RTL cleanup between tests is registered centrally in vitest.setup.ts.
 
 beforeEach(() => {
   vi.unstubAllGlobals();
