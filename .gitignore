@@ -95,3 +95,10 @@ __pycache__/
 
 # vitest JSON report (CI artefact)
 vitest-report.json
+
+# Personal agent-tool configs (carry per-developer API keys)
+.cursor/mcp.json
+.codex/config.toml
+.antigravity/mcp_config.json
+.gemini/settings.json
+opencode.json
