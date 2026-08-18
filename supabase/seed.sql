@@ -159,7 +159,7 @@ on conflict do nothing;
 -- ── Provider profile flags (trigger already inserted the rows) ──────────────
 -- Seed runs as postgres with no JWT; guard_profile_protected_columns would block
 -- kyc_status / registration_completed. Flip the trigger off for these trusted writes.
-alter table public.profiles disable trigger guard_profile_protected_columns;
+alter table public.profiles disable trigger trg_guard_profile_protected_columns;
 
 update public.profiles set
   kyc_status = 'approved',
@@ -186,7 +186,7 @@ where id in (
   'a0000000-0000-4000-8000-000000000004'
 );
 
-alter table public.profiles enable trigger guard_profile_protected_columns;
+alter table public.profiles enable trigger trg_guard_profile_protected_columns;
 
 -- ── Addresses (real London lat/lng) ─────────────────────────────────────────
 insert into public.addresses (id, profile_id, label, line1, city, postcode, lat, lng, is_default) values

@@ -7,7 +7,7 @@
 // sheet behavior on mobile and centered modal on desktop with smooth animations.
 
 import * as React from 'react';
-import { Button, BottomSheet, Skeleton, Spinner, AnimatedIcon } from '@urban-assist/ui';
+import { Button, BottomSheet, Spinner, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
 import { OFFER_TTL_SECONDS } from '@urban-assist/utils/constants';
 import { Clock01Icon, Location01Icon, SecurityWarningIcon } from '@hugeicons/core-free-icons';
