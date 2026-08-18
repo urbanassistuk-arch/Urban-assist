@@ -207,12 +207,12 @@ category, named for the category it actually depicts.
 
 | # | Filename | Dimensions | Format | Status |
 | ---: | --- | ---: | --- | --- |
-| 1 | `images/services/cleaning-before.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 2 | `images/services/cleaning-after.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 3 | `images/services/gardening-before.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 4 | `images/services/gardening-after.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 5 | `images/services/painting-before.webp` | 800 × 600 | WebP | ⬜ Not started |
-| 6 | `images/services/painting-after.webp` | 800 × 600 | WebP | ⬜ Not started |
+| 1 | `images/services/cleaning-before.webp` | 800 × 600 | WebP | ✅ Already done |
+| 2 | `images/services/cleaning-after.webp` | 800 × 600 | WebP | ✅ Already done |
+| 3 | `images/services/gardening-before.webp` | 800 × 600 | WebP | ✅ Already done |
+| 4 | `images/services/gardening-after.webp` | 800 × 600 | WebP | ✅ Already done |
+| 5 | `images/services/painting-before.webp` | 800 × 600 | WebP | ✅ Already done |
+| 6 | `images/services/painting-after.webp` | 800 × 600 | WebP | ✅ Already done |
 
 ## How-it-works illustrations
 
