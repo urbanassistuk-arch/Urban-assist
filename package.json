@@ -24,7 +24,7 @@
     "images:webp": "python scripts/export-webp.py"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.112.2"
+    "@supabase/supabase-js": "^2.112.3"
   },
   "pnpm": {
     "overrides": {

@@ -28,10 +28,10 @@
     "@urban-assist/utils": "workspace:*",
     "firebase": "^12.17.1",
     "firebase-admin": "^14.2.0",
-    "stripe": "^22.4.0"
+    "stripe": "^22.5.0"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.112.2",
+    "@supabase/supabase-js": "^2.112.3",
     "typescript": "^5.4.5"
   }
 }

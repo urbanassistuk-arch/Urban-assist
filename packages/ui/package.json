@@ -21,7 +21,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "framer-motion": "^13.1.0",
-    "lucide-react": "^1.30.0",
+    "lucide-react": "^1.31.0",
     "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {
@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
-    "next": "15.5.21",
+    "next": "15.5.23",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.3.3",

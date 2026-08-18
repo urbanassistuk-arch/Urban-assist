@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.7.1",
+    "@hookform/resolvers": "^5.9.0",
     "@sentry/nextjs": "^10",
     "@supabase/ssr": "^0.12.4",
-    "@supabase/supabase-js": "^2.112.2",
+    "@supabase/supabase-js": "^2.112.3",
     "@tanstack/react-query": "^5.101.4",
     "@urban-assist/db": "workspace:*",
     "@urban-assist/domain": "workspace:*",
@@ -25,11 +25,11 @@
     "@urban-assist/utils": "workspace:^",
     "@vercel/speed-insights": "^2.0.0",
     "framer-motion": "^13.1.0",
-    "lucide-react": "^1.30.0",
-    "next": "15.5.21",
+    "lucide-react": "^1.31.0",
+    "next": "15.5.23",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-hook-form": "^7.84.0",
+    "react-hook-form": "^7.85.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -37,7 +37,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^8.57.0",
-    "eslint-config-next": "15.5.21",
+    "eslint-config-next": "15.5.23",
     "postcss": "^8.5.25",
     "@tailwindcss/postcss": "^4.3.3",
     "tailwindcss": "^4.3.3",
