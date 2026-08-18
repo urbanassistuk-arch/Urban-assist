@@ -194,12 +194,12 @@ category, named for the category it actually depicts.
 
 | # | Filename | Dimensions | Format | Status |
 | ---: | --- | ---: | --- | --- |
-| 1 | `media/loops/cleaning-loop-poster.webp` | 1280 × 720 | WebP | ⬜ Not started |
-| 2 | `media/loops/cleaning-loop.mp4` | 1280 × 720 | H.264 MP4 | ⬜ Not started |
-| 3 | `media/loops/plumbing-loop-poster.webp` | 1280 × 720 | WebP | ⬜ Not started |
-| 4 | `media/loops/plumbing-loop.mp4` | 1280 × 720 | H.264 MP4 | ⬜ Not started |
-| 5 | `media/loops/electrical-loop-poster.webp` | 1280 × 720 | WebP | ⬜ Not started |
-| 6 | `media/loops/electrical-loop.mp4` | 1280 × 720 | H.264 MP4 | ⬜ Not started |
+| 1 | `media/loops/cleaning-loop-poster.webp` | 1280 × 720 | WebP | ✅ Already done |
+| 2 | `media/loops/cleaning-loop.mp4` | 1280 × 720 | H.264 MP4 | ✅ Already done |
+| 3 | `media/loops/plumbing-loop-poster.webp` | 1280 × 720 | WebP | ✅ Already done |
+| 4 | `media/loops/plumbing-loop.mp4` | 1280 × 720 | H.264 MP4 | ✅ Already done |
+| 5 | `media/loops/electrical-loop-poster.webp` | 1280 × 720 | WebP | ✅ Already done |
+| 6 | `media/loops/electrical-loop.mp4` | 1280 × 720 | H.264 MP4 | ✅ Already done |
 
 ## Before/after pairs
 
