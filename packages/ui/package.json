@@ -22,7 +22,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^11.2.10",
     "lucide-react": "^1.30.0",
-    "tailwind-merge": "^2.3.0"
+    "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {
     "next": ">=13",
