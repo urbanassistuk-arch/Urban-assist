@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getCategoryIcon } from '../lib/homepage-data';
 import type { HomepageService } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
@@ -11,8 +12,31 @@ interface FeaturedServicesProps {
 export function FeaturedServices({ trending }: FeaturedServicesProps) {
   const displayed = trending.slice(0, 4);
 
+  // ItemList of real bookable services — honest structured data (names and
+  // prices come straight from the catalog), plus crawlable internal links.
+  const itemListJson =
+    displayed.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Trending services',
+          itemListElement: displayed.map((s, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: s.title,
+            url: `/services/${s.categorySlug}`,
+          })),
+        }
+      : null;
+
   return (
-    <section className="bg-white py-16">
+    <section className="bg-white py-12">
+      {itemListJson && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJson) }}
+        />
+      )}
       <div className="mx-auto max-w-page px-6">
         <div className="rounded-2xl border border-input-border bg-amber/[0.07] p-6 sm:p-8">
           <div className="mb-5 flex items-end justify-between gap-4">
@@ -36,19 +60,28 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                 const Icon = getCategoryIcon(s.icon);
                 return (
                   <Reveal key={s.id} index={i}>
-                    <li className="flex items-center gap-4 rounded-lg py-3.5 transition hover:bg-white/60 -mx-2 px-2">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent/10">
-                        <Icon className="h-5 w-5 text-accent-deep" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-bold text-ink">
-                          {s.title}
+                    <li>
+                      <Link
+                        href={`/services/${s.categorySlug}`}
+                        className="group -mx-2 flex items-center gap-4 rounded-lg px-2 py-3.5 transition hover:bg-white/60"
+                      >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent/10 transition-colors group-hover:bg-accent/20">
+                          <Icon className="h-5 w-5 text-accent-deep" aria-hidden="true" />
                         </span>
-                        <p className="text-[11px] text-muted">{s.categoryName}</p>
-                      </div>
-                      <span className="font-mono-utility text-[14px] font-extrabold text-ink">
-                        {pence(s.pricePence)}
-                      </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block truncate text-[14px] font-bold text-ink">
+                            {s.title}
+                          </span>
+                          <p className="text-[11px] text-muted">{s.categoryName}</p>
+                        </div>
+                        <span className="font-mono-utility text-[14px] font-extrabold text-ink">
+                          {pence(s.pricePence)}
+                        </span>
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 -translate-x-1 text-accent-deep opacity-0 transition-all duration-fast group-hover:translate-x-0 group-hover:opacity-100"
+                          aria-hidden="true"
+                        />
+                      </Link>
                     </li>
                   </Reveal>
                 );

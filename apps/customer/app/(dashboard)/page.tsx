@@ -20,12 +20,44 @@ export default async function LandingPage() {
   const ua = (await headers()).get('user-agent') ?? '';
   const data = await getHomepageData();
 
+  // Review structured data — real DB reviews only, never demo fallbacks
+  // (fabricated schema.org markup is both a Google-penalty and an
+  // Honest-V1 violation). Emitted for both trees.
+  const reviewsJson =
+    data.reviewsAreReal && data.reviews.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'LocalBusiness',
+          name: 'Urban Assist',
+          url: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
+          review: data.reviews.slice(0, 6).map((r) => ({
+            '@type': 'Review',
+            reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
+            author: { '@type': 'Person', name: r.authorName },
+            reviewBody: r.comment,
+          })),
+        }
+      : null;
+
+  const jsonLdScript = reviewsJson && (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJson) }}
+    />
+  );
+
   if (isMobileUA(ua)) {
-    return <MobileHome data={data} />;
+    return (
+      <>
+        {jsonLdScript}
+        <MobileHome data={data} />
+      </>
+    );
   }
 
   return (
     <>
+      {jsonLdScript}
       <main>
         <Hero promoCode={data.promoCode} />
         <CategoryGrid categories={data.categories} />

@@ -31,7 +31,7 @@ export function Testimonials({ reviews }: TestimonialsProps) {
   const hasSide = rest.length > 0;
 
   return (
-    <section className="bg-white py-16">
+    <section className="bg-white py-12">
       <div className="mx-auto max-w-page px-6">
         <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
           Reviews

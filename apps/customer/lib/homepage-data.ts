@@ -52,6 +52,9 @@ export interface HomepagePro {
 export interface HomepageData {
   categories: HomepageCategory[];
   reviews: HomepageReview[];
+  /** True when reviews came from the live DB — structured data (JSON-LD) is
+      only emitted for real reviews, never for the demo fallbacks. */
+  reviewsAreReal: boolean;
   trending: HomepageService[];
   mostBooked: HomepageService[];
   topPros: HomepagePro[];
@@ -266,7 +269,15 @@ export const getHomepageData = unstable_cache(
       fetchPromoCode(),
     ]);
 
-    return { categories, reviews, trending, mostBooked, topPros, promoCode };
+    return {
+      categories,
+      reviews,
+      reviewsAreReal: reviews !== FALLBACK_REVIEWS,
+      trending,
+      mostBooked,
+      topPros,
+      promoCode,
+    };
   },
   ['homepage-data'],
   { revalidate: 300 },

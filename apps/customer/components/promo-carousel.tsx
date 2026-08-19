@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import type { HomepageData } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
 import { cn } from '@urban-assist/ui';
@@ -13,6 +13,38 @@ interface PromoCarouselProps {
 // Real carousel, zero deps: CSS scroll-snap + JS that only observes
 // (chevrons/dots). Scroll listeners attach after the section is visible.
 const TINTS = ['#FFE3D9', '#D6E7F0', '#F1F4F5'];
+
+/** Tap-to-copy code chip (magicui copy-button pattern): the code is the
+    button, a tick confirms for 2s. Real engagement beats a read-only code. */
+function CopyCode({ code }: { code: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard.writeText(code).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        });
+      }}
+      aria-live="polite"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 bg-white/60 px-2.5 py-1 font-mono-utility text-[13px] font-bold text-accent-deep transition hover:border-accent active:scale-[0.97]"
+    >
+      {code}
+      {copied ? (
+        <>
+          <Check className="h-3.5 w-3.5 text-success-deep" aria-hidden="true" />
+          <span className="sr-only">Copied</span>
+        </>
+      ) : (
+        <>
+          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="sr-only">Copy code</span>
+        </>
+      )}
+    </button>
+  );
+}
 
 export function PromoCarousel({ promoCode }: PromoCarouselProps) {
   // No live promo_codes row → no offer slide. A fabricated fallback code
@@ -33,8 +65,8 @@ export function PromoCarousel({ promoCode }: PromoCarouselProps) {
               headline: `${discountLabel} on your first booking`,
               body: (
                 <>
-                  Use code <strong className="text-accent-deep">{code}</strong> at checkout. Valid
-                  for new customers only. Terms apply.
+                  Use code <CopyCode code={code} /> at checkout. Valid for new customers only.
+                  Terms apply.
                 </>
               ),
               cta: { label: 'Book now', href: '/services' },
@@ -97,7 +129,7 @@ export function PromoCarousel({ promoCode }: PromoCarouselProps) {
   };
 
   return (
-    <section className="bg-white py-10">
+    <section className="bg-white py-8">
       <div className="mx-auto max-w-page px-6">
         <div
           ref={trackRef}

@@ -26,7 +26,7 @@ const reasons = [
 
 export function WhyUs() {
   return (
-    <section className="bg-bg py-16">
+    <section className="bg-bg py-12">
       <div className="mx-auto max-w-page px-6">
         <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink">
           The boring stuff, guaranteed
@@ -36,9 +36,12 @@ export function WhyUs() {
             const Icon = r.icon;
             return (
               <Reveal key={r.title} index={i}>
-                <div className="flex gap-4 border-t border-hairline py-6">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber/10">
-                    <Icon className="h-5 w-5 text-amber-deep" aria-hidden="true" />
+                <div className="group flex gap-4 border-t border-hairline py-6">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber/10 transition-colors duration-fast group-hover:bg-amber/25">
+                    <Icon
+                      className="h-5 w-5 text-amber-deep transition-transform duration-fast ease-out-soft group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                   </span>
                   <div>
                     <h3 className="text-[15px] font-bold text-ink">{r.title}</h3>

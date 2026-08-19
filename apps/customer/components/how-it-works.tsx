@@ -12,7 +12,7 @@ const STEPS = [
 // Shared desktop band — used by the home page and service detail.
 export function HowItWorks() {
   return (
-    <section className="bg-bg py-16">
+    <section className="bg-bg py-12">
       <div className="mx-auto max-w-page px-6">
         <div className="grid gap-12 lg:grid-cols-[2fr,3fr]">
           <div className="lg:sticky lg:top-24 lg:self-start">
@@ -36,12 +36,12 @@ export function HowItWorks() {
           <ol className="divide-y divide-hairline">
             {STEPS.map((step, i) => (
               <Reveal key={step.title} index={i}>
-                <li className="flex items-center gap-6 py-6 first:pt-0">
+                <li className="group flex items-center gap-6 py-6 first:pt-0">
                   {/* ink/[0.08] measured 1.15:1 — the numeral carries the step
                       order, so it is not "pure decoration" and needs contrast.
                       Measured against --ink over --bg, /60 is the first step that
                       clears the 3:1 large-text floor (3.46:1). */}
-                  <span className="w-16 shrink-0 select-none text-[64px] font-extrabold leading-none text-ink/60">
+                  <span className="w-16 shrink-0 select-none text-[64px] font-extrabold leading-none text-ink/60 transition-colors duration-base group-hover:text-accent-deep">
                     0{i + 1}
                   </span>
                   <div className="min-w-0">
@@ -49,7 +49,10 @@ export function HowItWorks() {
                     <p className="mt-1 text-[13px] leading-relaxed text-muted">{step.detail}</p>
                   </div>
                   <span className="ml-auto hidden h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-bg sm:block">
-                    <StepArt index={i + 1} className="h-full w-full object-cover" />
+                    <StepArt
+                      index={i + 1}
+                      className="h-full w-full object-cover transition-transform duration-base ease-out-soft group-hover:scale-105"
+                    />
                   </span>
                 </li>
               </Reveal>
