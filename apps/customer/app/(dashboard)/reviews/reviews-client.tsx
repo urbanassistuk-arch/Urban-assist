@@ -89,7 +89,7 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
             <div className={`${showBreakdown ? 'block' : 'hidden'} mt-2 space-y-2 lg:block`}>
               {breakdown.map((row) => (
                 <div key={row.stars} className="flex items-center gap-3 text-xs font-medium text-ink">
-                  <span className="w-4 text-right text-amber">{row.stars}★</span>
+                  <span className="w-4 text-right text-amber-deep">{row.stars}★</span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-hairline">
                     <div className="h-full rounded-full bg-amber" style={{ width: `${row.pct}%` }} />
                   </div>

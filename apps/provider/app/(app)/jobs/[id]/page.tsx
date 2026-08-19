@@ -908,7 +908,7 @@ export default function JobDetailPage() {
               {booking.payment_method === 'card' ? 'Pay now (card)' : 'Pay after service (cash)'} ·{' '}
               <span
                 className={
-                  payment?.status === 'succeeded' ? 'text-success font-semibold' : 'text-accent'
+                  payment?.status === 'succeeded' ? 'text-success-deep font-semibold' : 'text-accent-deep'
                 }
               >
                 {(payment?.status ?? 'pending').toUpperCase()}

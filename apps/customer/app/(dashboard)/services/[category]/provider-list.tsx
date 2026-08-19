@@ -305,7 +305,7 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
                             <h3 className="font-bold text-ink text-sm truncate">
                               {s.profiles.full_name ?? 'Professional'}
                             </h3>
-                            <div className="flex items-center gap-1 text-xs text-amber-500 font-semibold mt-0.5">
+                            <div className="flex items-center gap-1 text-xs text-amber-deep font-semibold mt-0.5">
                               <Star className="h-3.5 w-3.5 fill-current" />
                               <span>{rating.toFixed(1)}</span>
                               <span className="text-muted font-medium font-mono-utility">({count})</span>

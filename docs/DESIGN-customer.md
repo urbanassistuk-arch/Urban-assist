@@ -121,6 +121,9 @@ Every shade the UI may use. Nothing outside these ramps except the semantic colo
 **Hard rules**
 - Primary CTA = Ember-500 fill + **Ink text**, never white text. Hover = Ember-400 (lighter; text stays Ink). Pressed = Ember-600.
 - Orange **text** on light backgrounds is always Ember-700 `#C84518` (`accent-deep`), never 500.
+- Badge fills carry an explicit foreground, not a blanket `text-white`. Marine-600, `accent-deep` and `success-deep` take white; **Amber `#D9A441` takes Ink** (6.98:1) — white on amber is 2.25:1 and is banned for the same reason as white on Ember. Raw Sage `#6B8F6B` behind white is 3.64:1; badges use `success-deep` `#4E7050` instead.
+- `--success` and `--amber` are **fill and icon colours**. Any text below 18px bold uses `--success-deep` / `--amber-deep`.
+- A two-hue gradient cannot carry text. Ember→Marine has no foreground that works along its length: light text fails the Ember end and Ink fails the Marine end. Gradients behind text run between two colours on the **same** side of the light/dark line.
 - Never pure black. Ink `#092634` is the darkest value in the system.
 - Max 2 accent hues visible per screen besides Marine/Ink/Ember cores.
 - Promo cards may use solid fills from: Marine-600 (white text), Ember-100 (Ink text), Ink-900 (white/Neutral text). No other one-off promo colors.

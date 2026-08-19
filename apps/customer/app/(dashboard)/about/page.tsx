@@ -3,22 +3,33 @@ import Link from 'next/link';
 import { Card, Button } from '@urban-assist/ui';
 import { ArrowLeft, Users, Star, MapPin, Briefcase } from 'lucide-react';
 
+/*
+  Marine → Ink, not Ember → Marine. The old gradient ran across two hues whose
+  text requirements are opposites, so no single foreground worked along its
+  length: the light heading measured 2.48:1 at the Ember end against a 3:1
+  large-text floor, and Ink would have failed the Marine end at 1.74:1. The 12px
+  subline on footer-muted measured 1.00:1 at the Ember end — invisible.
+
+  Both ends are dark now, so one light foreground holds the whole run: the
+  heading clears 9.00–15.69:1 and the subline at white/80 clears 6.18:1. Ember
+  stays as the decorative bloom, which is a fill and carries no text.
+*/
 const AboutHero = () => (
-  <div className="relative w-full h-48 md:h-60 rounded-2xl bg-gradient-to-br from-accent/90 to-[#004E72] overflow-hidden flex items-center justify-center p-6 text-center border border-hairline/30 shadow-lg">
+  <div className="relative w-full h-48 md:h-60 rounded-2xl bg-gradient-to-br from-brand to-ink overflow-hidden flex items-center justify-center p-6 text-center border border-hairline/30 shadow-hero">
     <div className="space-y-2.5 z-10">
       <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-[#F9F9F9] px-3 py-1 rounded-full uppercase tracking-wider">
         About Us
       </span>
-      <h2 className="font-display text-2xl md:text-3xl font-extrabold text-[#F9F9F9] drop-shadow-sm">
+      <h2 className="font-display text-2xl md:text-3xl font-extrabold text-white">
         We make home care effortless.
       </h2>
-      <p className="text-xs text-[#8CA6B5] max-w-sm mx-auto leading-relaxed">
+      <p className="text-xs text-white/80 max-w-sm mx-auto leading-relaxed">
         Connecting millions of households with vetted, reliable local professionals.
       </p>
     </div>
     {/* Decorative blur rings */}
-    <div className="absolute -top-10 -left-10 h-32 w-32 rounded-full bg-accent/20 blur-2xl" />
-    <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-[#8CA6B5]/10 blur-2xl" />
+    <div className="absolute -top-10 -left-10 h-32 w-32 rounded-full bg-accent/30 blur-2xl" />
+    <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-accent/15 blur-2xl" />
   </div>
 );
 

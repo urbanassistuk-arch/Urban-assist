@@ -75,7 +75,7 @@ export function SupportForm() {
   if (sent) {
     return (
       <Card className="space-y-2 border border-hairline bg-white rounded-xl shadow-card p-6">
-        <p className="text-sm font-medium text-success">Ticket submitted — we'll get back to you by email shortly.</p>
+        <p className="text-sm font-medium text-success-deep">Ticket submitted — we'll get back to you by email shortly.</p>
         <Button variant="outline" size="sm" onClick={() => setSent(false)}>Raise another</Button>
       </Card>
     );

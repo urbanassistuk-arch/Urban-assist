@@ -168,7 +168,7 @@ export function ReferralClient({
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold ${
                             row.status === 'Booked'
-                              ? 'bg-success/10 text-success'
+                              ? 'bg-success/10 text-success-deep'
                               : 'bg-accent/10 text-accent'
                           }`}
                         >

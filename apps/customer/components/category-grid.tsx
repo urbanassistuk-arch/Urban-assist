@@ -7,15 +7,24 @@ interface CategoryGridProps {
   categories: HomepageCategory[];
 }
 
-const badgeColors: Record<string, { bg: string; label: string }> = {
-  sparkles: { bg: '#6B8F6B', label: 'Top rated' },
-  wrench: { bg: '#C84518', label: 'Popular' },
-  zap: { bg: '#D9A441', label: 'Popular' },
-  settings: { bg: '#C84518', label: 'Trending' },
-  leaf: { bg: '#6B8F6B', label: 'Trending' },
-  hammer: { bg: '#004E72', label: 'Popular' },
-  paintbrush: { bg: '#004E72', label: 'Popular' },
-  lock: { bg: '#004E72', label: 'New' },
+/*
+  Each fill carries its own foreground. A blanket `text-white` failed AA on two
+  of the four fills at 11px: Sage #6B8F6B measured 3.64:1 and Amber #D9A441
+  measured 2.25:1. Sage moves to success-deep #4E7050 (white, 6.20:1); Amber
+  keeps its fill and takes Ink instead (6.98:1) — the same inversion the Ember
+  CTA already applies.
+*/
+const INK = '#092634';
+const WHITE = '#FFFFFF';
+const badgeColors: Record<string, { bg: string; fg: string; label: string }> = {
+  sparkles: { bg: '#4E7050', fg: WHITE, label: 'Top rated' },
+  wrench: { bg: '#C84518', fg: WHITE, label: 'Popular' },
+  zap: { bg: '#D9A441', fg: INK, label: 'Popular' },
+  settings: { bg: '#C84518', fg: WHITE, label: 'Trending' },
+  leaf: { bg: '#4E7050', fg: WHITE, label: 'Trending' },
+  hammer: { bg: '#004E72', fg: WHITE, label: 'Popular' },
+  paintbrush: { bg: '#004E72', fg: WHITE, label: 'Popular' },
+  lock: { bg: '#004E72', fg: WHITE, label: 'New' },
 };
 
 export function CategoryGrid({ categories }: CategoryGridProps) {
@@ -51,7 +60,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'B' as const,
       caption: 'Cleaning service',
       spanClass: 'col-span-2 row-span-1 sm:row-span-2',
-      badge: badgeColors[cleaning.icon] || { bg: '#6B8F6B', label: 'Top rated' },
+      badge: badgeColors[cleaning.icon] ?? { bg: '#4E7050', fg: WHITE, label: 'Top rated' },
     },
     {
       id: plumbing.id,
@@ -128,7 +137,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Browse catalog',
       spanClass: 'col-span-1 row-span-1',
-      badge: { bg: '#004E72', label: 'Browse' },
+      badge: { bg: '#004E72', fg: WHITE, label: 'Browse' },
     },
     {
       id: gardening.id,
@@ -194,8 +203,8 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                     {tile.badge && (
                       <span
-                        className="absolute top-4 left-4 rounded px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em] text-white"
-                        style={{ background: tile.badge.bg }}
+                        className="absolute top-4 left-4 rounded px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em]"
+                        style={{ background: tile.badge.bg, color: tile.badge.fg }}
                       >
                         {tile.badge.label}
                       </span>
@@ -246,8 +255,8 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                       <div className="flex items-center gap-2 mb-1.5">
                         {tile.badge && (
                           <span
-                            className="rounded px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-white"
-                            style={{ background: tile.badge.bg }}
+                            className="rounded px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
+                            style={{ background: tile.badge.bg, color: tile.badge.fg }}
                           >
                             {tile.badge.label}
                           </span>
@@ -297,8 +306,8 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                     <span
-                      className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-white"
-                      style={{ background: tile.badge.bg }}
+                      className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
+                      style={{ background: tile.badge.bg, color: tile.badge.fg }}
                     >
                       {tile.badge.label}
                     </span>
@@ -330,8 +339,8 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                   {tile.badge && (
                     <span
-                      className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-white"
-                      style={{ background: tile.badge.bg }}
+                      className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
+                      style={{ background: tile.badge.bg, color: tile.badge.fg }}
                     >
                       {tile.badge.label}
                     </span>

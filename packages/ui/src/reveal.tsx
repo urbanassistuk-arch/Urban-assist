@@ -27,13 +27,31 @@ export function Reveal({ children, className, index = 0 }: RevealProps) {
   const [phase, setPhase] = React.useState<'initial' | 'hidden' | 'shown'>('initial');
 
   React.useEffect(() => {
-    // Post-mount only: enables the transition classes and marks the element
-    // hidden in the SAME commit — the browser sees the transition property
-    // appear alongside the hidden state, so nothing animates away.
-    setPhase('hidden');
-
     const el = ref.current;
     if (!el) return;
+
+    // Only content that is genuinely below the fold gets hidden. Anything
+    // already on screen at mount stays painted and never animates — there is
+    // nothing to "reveal" about a section the user is already looking at, and
+    // hiding it first produces a flash on every load.
+    //
+    // The same check is what keeps full-page renderers honest. A fullPage
+    // screenshot, a print, or a headless crawl expands the viewport to the
+    // document height, so everything reads as on-screen and everything paints.
+    // Previously every section below the first viewport went opacity-0 at
+    // mount and waited on an IntersectionObserver callback that such a render
+    // never scrolls to trigger, so the page captured with most of its content
+    // blank.
+    const belowFold = el.getBoundingClientRect().top > window.innerHeight;
+    if (!belowFold || !('IntersectionObserver' in window)) {
+      setPhase('shown');
+      return;
+    }
+
+    // Enables the transition classes and marks the element hidden in the SAME
+    // commit — the browser sees the transition property appear alongside the
+    // hidden state, so nothing animates away.
+    setPhase('hidden');
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -45,7 +63,17 @@ export function Reveal({ children, className, index = 0 }: RevealProps) {
       { threshold: 0.1, rootMargin: '0px 0px -8% 0px' },
     );
     io.observe(el);
-    return () => io.disconnect();
+
+    // Backstop: if the observer never fires (a container that scrolls without
+    // resizing, a tab restored from bfcache, a viewport the entry never
+    // intersects), the content appears anyway rather than staying invisible.
+    // Content visibility must not depend on an animation completing.
+    const failsafe = window.setTimeout(() => setPhase('shown'), 3000);
+
+    return () => {
+      io.disconnect();
+      window.clearTimeout(failsafe);
+    };
   }, []);
 
   const delay = Math.min(60 * index, 300);

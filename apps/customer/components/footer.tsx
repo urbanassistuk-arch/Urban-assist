@@ -33,8 +33,14 @@ const footerLinks = {
   ],
 };
 
+// A drawing of a phone, not an interface. The 6–7px labels inside it are part
+// of the illustration and are not readable at that size by anyone, so the whole
+// thing is hidden from assistive tech rather than left as unlabelled 6px text.
 const PhoneMockup = () => (
-  <div className="relative flex h-48 w-28 shrink-0 items-center justify-center rounded-3xl border-[3.5px] border-white/15 bg-ink p-1.5 shadow-2xl">
+  <div
+    aria-hidden="true"
+    className="relative flex h-48 w-28 shrink-0 items-center justify-center rounded-3xl border-[3.5px] border-white/15 bg-ink p-1.5 shadow-2xl"
+  >
     {/* Screen Content */}
     <div className="h-full w-full rounded-2xl bg-accent/15 flex flex-col justify-between p-2.5 border border-brand/40">
       {/* Notch */}

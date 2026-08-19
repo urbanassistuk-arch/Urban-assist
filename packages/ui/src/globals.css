@@ -206,7 +206,18 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    /* Delays were not clamped, so a sequenced entrance still waited out its
+       full lead-in with nothing on screen. The booking-success check was the
+       worst case: draw-circle/draw-check are `forwards` off a 150ms and 520ms
+       delay, so the confirmation screen held an empty circle for half a second
+       before snapping to the drawn state. Reduced motion should reach the end
+       state immediately, not sit through the timing of an animation it is
+       refusing to play. Reveal's per-index stagger collapses here too. */
+    animation-delay: 0.001ms !important;
+    transition-delay: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

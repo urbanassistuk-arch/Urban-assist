@@ -203,7 +203,7 @@ function Row({
       </dt>
       <dd
         className={
-          strong ? 'font-display font-bold text-success' : 'font-mono-utility text-ink'
+          strong ? 'font-display font-bold text-success-deep' : 'font-mono-utility text-ink'
         }
       >
         {value}
