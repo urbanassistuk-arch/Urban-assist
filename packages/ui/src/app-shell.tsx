@@ -5,6 +5,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from './cn';
 
 export interface NavItem {
@@ -162,6 +163,7 @@ function SidebarNav({ items }: { items: NavItem[] }) {
 function TabLink({ item }: { item: NavItem }) {
   const pathname = usePathname();
   const active = isActive(item, pathname);
+  const reduceMotion = useReducedMotion();
   return (
     <li className="flex-1">
       <Link
@@ -175,10 +177,24 @@ function TabLink({ item }: { item: NavItem }) {
       >
         <span
           className={cn(
-            'grid h-6 w-6 place-items-center rounded-lg',
+            'relative grid h-6 w-6 place-items-center rounded-lg',
             active && 'bg-accent/10',
           )}
         >
+          {/* Ember dot glides between tabs (DESIGN §7 "active item + Ember dot").
+              layoutId FLIP animates via transform only; instant under reduced motion. */}
+          {active && (
+            <motion.span
+              layoutId="tabbar-active-dot"
+              aria-hidden
+              className="absolute -top-[7px] h-1 w-1 rounded-full bg-accent"
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 400, damping: 32 }
+              }
+            />
+          )}
           {item.icon}
         </span>
         {item.label}

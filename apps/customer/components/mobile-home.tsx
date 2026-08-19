@@ -210,11 +210,11 @@ function Spotlight() {
           <Link
             key={item.href}
             href={item.href}
-            className="tap w-[280px] shrink-0 snap-start transition active:scale-[0.98]"
+            className="tap group w-[280px] shrink-0 snap-start transition active:scale-[0.98]"
           >
             <Reveal index={i} className="h-full">
               <div className={`flex h-full flex-col overflow-hidden rounded-2xl ${item.card}`}>
-                <div className="relative aspect-[16/9]">
+                <div className="relative aspect-[16/9] overflow-hidden [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
                   <ServiceImage slug={item.artSlug} caption="" variant="card" />
                   <span
                     className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
@@ -328,7 +328,7 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                 href={`/services/${category.slug}`}
                 className="tap group flex min-w-0 flex-col items-center gap-1.5 text-center transition active:scale-[0.98]"
               >
-                <span className="relative grid h-16 w-16 place-items-center rounded-2xl bg-bg">
+                <span className="relative grid h-16 w-16 place-items-center rounded-2xl bg-bg transition-colors duration-fast group-active:bg-accent/10">
                   <span className="relative h-14 w-14">
                     <ServiceImage slug={category.slug} caption="" />
                   </span>
@@ -395,13 +395,13 @@ function ServiceRail({
           <Link
             key={item.id}
             href={`/services/${item.categorySlug}`}
-            className="tap w-[220px] shrink-0 snap-start transition active:scale-[0.98]"
+            className="tap group w-[220px] shrink-0 snap-start transition active:scale-[0.98]"
           >
             <Reveal index={i}>
               {/* Card art (scene photography), not the small badge icon stretched to
                   4:3 — ServiceImage falls back to icon-on-tile when a category has
                   no -card art yet. */}
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-bg">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
                 <ServiceImage slug={item.categorySlug} caption="" variant="card" />
               </div>
               <p className="mt-2 line-clamp-2 text-[14px] font-bold leading-5 text-charcoal">
