@@ -70,16 +70,16 @@ const FALLBACK_REVIEWS: HomepageReview[] = [
 ];
 
 const FALLBACK_TRENDING: HomepageService[] = [
-  { id: 't1', title: 'Full Home Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 8000, rating: 4.9, reviewCount: 240 },
-  { id: 't2', title: 'Washing Machine Repair', categorySlug: 'appliance-repair', categoryName: 'Appliance repair', icon: 'settings', pricePence: 5500, rating: 4.8, reviewCount: 120 },
-  { id: 't3', title: 'AC Service & Repair', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 6500, rating: 4.7, reviewCount: 98 },
-  { id: 't4', title: 'Bathroom Waterproofing', categorySlug: 'painting', categoryName: 'Painting & decor', icon: 'paintbrush', pricePence: 12000, rating: 4.6, reviewCount: 72 },
+  { id: 't1', title: 'Full Home Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 8000 },
+  { id: 't2', title: 'Washing Machine Repair', categorySlug: 'appliance-repair', categoryName: 'Appliance repair', icon: 'settings', pricePence: 5500 },
+  { id: 't3', title: 'AC Service & Repair', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 6500 },
+  { id: 't4', title: 'Bathroom Waterproofing', categorySlug: 'painting', categoryName: 'Painting & decor', icon: 'paintbrush', pricePence: 12000 },
 ];
 
 const FALLBACK_MOST_BOOKED: HomepageService[] = [
-  { id: 'm1', title: 'Bathroom Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 39900, rating: 4.9, reviewCount: 240 },
-  { id: 'm2', title: 'AC Jet Max Service', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 49900, rating: 4.8, reviewCount: 120 },
-  { id: 'm3', title: 'Full Home Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 59900, rating: 4.9, reviewCount: 180 },
+  { id: 'm1', title: 'Bathroom Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 39900 },
+  { id: 'm2', title: 'AC Jet Max Service', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 49900 },
+  { id: 'm3', title: 'Full Home Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 59900 },
 ];
 
 /* ── Fetch functions ────────────────────────────────────── */

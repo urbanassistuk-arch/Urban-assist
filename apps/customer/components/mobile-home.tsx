@@ -1,9 +1,10 @@
 'use client';
 
-// Mobile home, structured after Urban Company's app home (category icon card,
-// horizontal most-booked cards, promo banner, big section headings + "See all"
-// pills) but skinned entirely in Urban Assist tokens. Dark intro stays: it is
-// the brand's signature moment; UC's utility-first rhythm takes over below it.
+// Mobile home, structured after Urban Company's app home: utility-first — the
+// sticky header (location + search) leads straight into the category grid, the
+// old full-height intro is demoted to an editorial hero card in the feed, and
+// photo-led service rails alternate with promo cards. Skinned entirely in
+// Urban Assist tokens. Rendered only for mobile user agents (see lib/device.ts).
 
 import {
   ArrowRight,
@@ -66,10 +67,11 @@ function SectionHeading({
   );
 }
 
-/** One input, one CTA. Search lives in the AppShell header — repeating it here
-    made the hero read as a form. Service art + gradient carries the premium
-    feel; no video asset exists and autoplay loops are against the design system. */
-function MobileIntro() {
+/** UC-style editorial hero card: the brand moment demoted from a 62dvh cover
+    to a rounded card in the feed, so categories lead the page. PostcodeGate
+    stays — it is the guest-first funnel; the header chip alone is too quiet
+    for a first visit. No video asset exists and autoplay loops are banned. */
+function HeroCard() {
   const promos = [
     {
       label: 'Fix a leaking tap',
@@ -92,31 +94,31 @@ function MobileIntro() {
   ];
 
   return (
-    <section className="relative flex min-h-[62dvh] flex-col justify-end overflow-hidden bg-ink text-white lg:hidden">
-      <Image
-        src="/images/services/cleaning-card.webp"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-top"
-      />
-      {/* Legibility gradient: art shows through up top, content sits on near-solid ink */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/75 to-ink"
-      />
-      <div className="relative px-4 pb-5">
-        <Reveal>
-          <div className="max-w-md">
+    <section className="bg-bg px-4 pb-2 pt-1" aria-label="Book a home service">
+      <Reveal>
+        <div className="relative overflow-hidden rounded-2xl bg-ink text-white">
+          <Image
+            src="/images/services/cleaning-card.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-top"
+          />
+          {/* Legibility gradient: art shows through up top, content sits on near-solid ink */}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/70 to-ink"
+          />
+          <div className="relative px-4 pb-5 pt-16">
             <p className="flex items-center gap-1.5 font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               London &amp; the South East
             </p>
-            <h1 className="mt-3 max-w-[18rem] text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white text-balance">
+            <p className="mt-2 max-w-[18rem] text-[24px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white text-balance">
               What needs sorting at home?
-            </h1>
-            <PostcodeGate variant="compact" className="mt-4" placeholder="e.g. SW1A 1AA" />
+            </p>
+            <PostcodeGate variant="compact" className="mt-3.5" placeholder="e.g. SW1A 1AA" />
             <p className="mt-2 text-[12px] leading-5 text-footer-muted">
               Enter your postcode to see services and availability nearby.
             </p>
@@ -127,60 +129,79 @@ function MobileIntro() {
               Browse services near you <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-        </Reveal>
-
-        {/* Promo strip: the quick-action deep links, compact, swipeable. Manual
-            scroll, not auto — the design system bans auto-playing carousels. */}
-        <div className="-mx-4 mt-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 scrollbar-none">
-          {promos.map(({ label, meta, href, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="tap flex w-[200px] shrink-0 snap-start items-center gap-3 rounded-xl bg-white px-3.5 py-3 transition active:scale-[0.98]"
-            >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-bg text-ink">
-                <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-[13px] font-bold leading-4 text-charcoal">
-                  {label}
-                </span>
-                <span className="block text-[11px] leading-4 text-muted">{meta}</span>
-              </span>
-            </Link>
-          ))}
         </div>
+      </Reveal>
+
+      {/* Promo strip: the quick-action deep links, compact, swipeable. Manual
+          scroll, not auto — the design system bans auto-playing carousels. */}
+      <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 scrollbar-none">
+        {promos.map(({ label, meta, href, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="tap flex w-[200px] shrink-0 snap-start items-center gap-3 rounded-xl border border-hairline bg-white px-3.5 py-3 transition active:scale-[0.98]"
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-bg text-ink">
+              <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-bold leading-4 text-charcoal">
+                {label}
+              </span>
+              <span className="block text-[11px] leading-4 text-muted">{meta}</span>
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );
 }
 
-/** Editorial layer: wide cards spotlighting real catalog paths with card art.
+/** Editorial layer, UC promo-card pattern: solid brand fill, badge chip, art,
+    pill CTA. Fills come from the three legal promo fills only (DESIGN §2.4).
     Curated in code, not invented — every card is a bookable destination. */
 function Spotlight() {
   const items = [
     {
       title: 'End-of-tenancy essentials',
       copy: 'Deposit-ready cleaning, guaranteed thorough.',
+      badge: 'Deposit-ready',
       href: '/services/cleaning/home-cleaning/end-of-tenancy-cleaning',
       artSlug: 'cleaning',
+      // Marine-600 fill, white text (9.0:1)
+      card: 'bg-brand text-white',
+      badgeCls: 'bg-ink/70 text-white',
+      copyCls: 'text-white/80',
+      cta: 'bg-white text-ink',
     },
     {
       title: 'Emergency plumbing',
       copy: 'Burst pipe or blocked drain? Book an urgent visit.',
+      badge: 'Urgent visits',
       href: '/services/plumbing/emergency-plumbing',
       artSlug: 'plumbing',
+      // Ink-900 fill, white text (15.3:1)
+      card: 'bg-ink text-white',
+      badgeCls: 'bg-ink/70 text-white',
+      copyCls: 'text-footer-muted',
+      cta: 'bg-white text-ink',
     },
     {
       title: 'Summer garden tidy',
       copy: 'Lawn, hedges and clearance while the sun lasts.',
+      badge: 'Seasonal',
       href: '/services/gardening/garden-maintenance',
       artSlug: 'gardening',
+      // Ember-100 fill, Ink text
+      card: 'bg-accent/15 text-ink',
+      badgeCls: 'bg-ink text-white',
+      copyCls: 'text-muted',
+      cta: 'bg-ink text-white',
     },
   ];
 
   return (
-    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="spotlight-title">
+    <section className="bg-bg px-4 py-6" aria-labelledby="spotlight-title">
       <div id="spotlight-title" className="contents">
         <SectionHeading title="In the spotlight" />
       </div>
@@ -191,17 +212,24 @@ function Spotlight() {
             href={item.href}
             className="tap w-[280px] shrink-0 snap-start transition active:scale-[0.98]"
           >
-            <Reveal index={i}>
-              <div className="overflow-hidden rounded-2xl border border-hairline bg-white">
-                <div className="relative aspect-[16/10] bg-bg">
+            <Reveal index={i} className="h-full">
+              <div className={`flex h-full flex-col overflow-hidden rounded-2xl ${item.card}`}>
+                <div className="relative aspect-[16/9]">
                   <ServiceImage slug={item.artSlug} caption="" variant="card" />
+                  <span
+                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
+                  >
+                    {item.badge}
+                  </span>
                 </div>
-                <div className="px-4 py-3.5">
-                  <p className="text-[15px] font-extrabold leading-5 text-ink">{item.title}</p>
-                  <p className="mt-1 text-[12px] leading-4 text-muted">{item.copy}</p>
-                  <p className="mt-2 flex items-center gap-1 text-[12px] font-bold text-accent-deep">
+                <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
+                  <p className="text-[15px] font-extrabold leading-5">{item.title}</p>
+                  <p className={`mt-1 flex-1 text-[12px] leading-4 ${item.copyCls}`}>{item.copy}</p>
+                  <span
+                    className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold ${item.cta}`}
+                  >
                     Book now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </p>
+                  </span>
                 </div>
               </div>
             </Reveal>
@@ -224,7 +252,7 @@ function TopPros({ pros }: { pros: HomepagePro[] }) {
   };
 
   return (
-    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="top-pros-title">
+    <section className="bg-bg px-4 py-6" aria-labelledby="top-pros-title">
       <div id="top-pros-title" className="contents">
         <SectionHeading title="Top-rated pros near you" />
       </div>
@@ -267,7 +295,7 @@ function TrustStrip() {
   ];
 
   return (
-    <section className="border-b border-hairline bg-white px-4 py-3 lg:hidden" aria-label="Urban Assist promise">
+    <section className="border-b border-hairline bg-white px-4 py-3" aria-label="Urban Assist promise">
       <ul className="grid grid-cols-3 gap-2">
         {promises.map(({ label, icon: Icon }) => (
           <li key={label} className="flex min-w-0 items-center justify-center gap-1.5 text-center">
@@ -287,7 +315,7 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
   if (visibleCategories.length === 0) return null;
 
   return (
-    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="mobile-categories-title">
+    <section className="bg-bg px-4 py-6" aria-labelledby="mobile-categories-title">
       <h2 id="mobile-categories-title" className="sr-only">
         Services for your home
       </h2>
@@ -331,8 +359,19 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
   );
 }
 
-/** UC-style horizontal card row: image top, title, rating, price. */
-function MostBooked({ items }: { items: HomepageService[] }) {
+/** UC-style horizontal card row: image top, title, rating, price. One generic
+    rail — the home stacks several themed instances like UC does. */
+function ServiceRail({
+  title,
+  href = '/services',
+  items,
+  tone = 'white',
+}: {
+  title: string;
+  href?: string;
+  items: HomepageService[];
+  tone?: 'white' | 'bg';
+}) {
   // One card per category: with a small marketplace the raw list repeats the
   // same service art back to back, which reads as a rendering bug.
   const unique = items.filter(
@@ -340,10 +379,15 @@ function MostBooked({ items }: { items: HomepageService[] }) {
   );
   if (unique.length === 0) return null;
 
+  const headingId = `rail-${title.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+
   return (
-    <section className="bg-white px-4 py-6 lg:hidden" aria-labelledby="most-booked-title">
-      <div id="most-booked-title" className="contents">
-        <SectionHeading title="Most booked services" href="/services" />
+    <section
+      className={`${tone === 'white' ? 'bg-white' : 'bg-bg'} px-4 py-6`}
+      aria-labelledby={headingId}
+    >
+      <div id={headingId} className="contents">
+        <SectionHeading title={title} href={href} />
       </div>
 
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
@@ -391,7 +435,7 @@ function HowItWorks() {
   ];
 
   return (
-    <section className="bg-bg px-4 py-7 lg:hidden" aria-labelledby="how-it-works-title">
+    <section className="bg-bg px-4 py-7" aria-labelledby="how-it-works-title">
       <h2 id="how-it-works-title" className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">
         Book without the phone-tag
       </h2>
@@ -457,7 +501,7 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
   const shown = reviews.slice(0, 6);
 
   return (
-    <section className="bg-white px-4 py-7 lg:hidden" aria-labelledby="customer-proof-title">
+    <section className="bg-white px-4 py-7" aria-labelledby="customer-proof-title">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id="customer-proof-title" className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
           Trusted in real homes
@@ -511,7 +555,7 @@ function HelpPreview() {
   ];
 
   return (
-    <section className="bg-bg px-4 py-6 lg:hidden" aria-labelledby="help-preview-title">
+    <section className="bg-bg px-4 py-6" aria-labelledby="help-preview-title">
       <h2
         id="help-preview-title"
         className="mb-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
@@ -563,7 +607,7 @@ function MobileFooter() {
 
   return (
     // bottom padding = tab-bar clearance + 1.75rem breathing room, derived not hardcoded
-    <footer className="bg-ink pb-[calc(var(--tabbar-clearance)+1.75rem+env(safe-area-inset-bottom))] text-white lg:hidden">
+    <footer className="bg-ink pb-[calc(var(--tabbar-clearance)+1.75rem+env(safe-area-inset-bottom))] text-white">
       <div className="px-4 py-7">
         <div className="mb-5 flex items-center gap-2.5">
           <Logo inverted />
@@ -614,20 +658,26 @@ function MobileFooter() {
 
 export function MobileHome({ data }: MobileHomeProps) {
   const { categories, reviews, mostBooked, trending, topPros, promoCode } = data;
-  const popular = mostBooked.length > 0 ? mostBooked : trending;
+  // Two themed rails, UC-style; the second drops anything the first already shows.
+  const booked = mostBooked.length > 0 ? mostBooked : trending;
+  const bookedIds = new Set(booked.map((s) => s.id));
+  const popular = mostBooked.length > 0 ? trending.filter((s) => !bookedIds.has(s.id)) : [];
 
   return (
-    <div className="min-h-dvh bg-bg lg:hidden">
+    <div className="min-h-dvh bg-bg">
       <main>
-        <MobileIntro />
-        <TrustStrip />
+        {/* The visible headline moved into HeroCard (section 2); the page h1
+            stays first in document order for assistive tech. */}
+        <h1 className="sr-only">Urban Assist — trusted home services</h1>
         <ServiceCategories categories={categories} />
-        <MostBooked items={popular} />
+        <HeroCard />
+        <ServiceRail title="Most booked services" items={booked} />
+        <ServiceRail title="Popular right now" items={popular} tone="bg" />
         <Spotlight />
         {/* Promo slot (DESIGN §7): real code only; section owns its top gap
             because it follows the white MostBooked band. */}
         {promoCode && (
-          <section className="bg-bg px-4 py-6 lg:hidden" aria-label="First booking offer">
+          <section className="bg-bg px-4 py-6" aria-label="First booking offer">
             <Reveal>
               <PromoBanner
                 title={`${
@@ -644,6 +694,7 @@ export function MobileHome({ data }: MobileHomeProps) {
             </Reveal>
           </section>
         )}
+        <TrustStrip />
         <TopPros pros={topPros} />
         <HowItWorks />
         <CustomerProof reviews={reviews} />

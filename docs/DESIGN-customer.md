@@ -215,7 +215,13 @@ Sticky, White, 1px Hairline bottom border, `z-header`. Logo · location chip · 
 White, 1px Hairline border (or `shadow-card` borderless for rails), `--card-radius` 14px. Image top (4:3 rails, square tiles), 12–14px padding: title 700 Ink → rating row (amber star + count, Muted) → price (mono-utility, Ink). Badge top-left: success fill, white text ("Popular", "Verified").
 
 ### Rails (Most booked / trending)
-Horizontal snap row: `snap-x snap-mandatory`, `scrollbar-none`, 220px cards, `-mx-4 px-4` bleed on mobile. Hide rail below 3 unique items.
+Horizontal snap row: `snap-x snap-mandatory`, `scrollbar-none`, 220px cards, `-mx-4 px-4` bleed on mobile. Hide rail below 3 unique items. The mobile home renders these through one generic `ServiceRail` (title + See-all pill + card row); rating line appears **only** when real data exists — fallback/demo entries carry no ratings, cards degrade to the category-name line.
+
+### Mobile home delivery & IA (2026-08-20)
+- **One tree per request.** `isMobileUA()` (`apps/customer/lib/device.ts`) reads the user agent in the landing page (`force-dynamic`) and renders either `MobileHome` or the desktop tree — never both hidden by CSS. No `lg:hidden` gating inside the mobile tree (it would blank mobile-UA tablets ≥1024px).
+- **Section order** (UC utility-first): sticky header (location + search) → category grid card → editorial HeroCard (Ink fill, art, PostcodeGate, Ember CTA) + quick-action strip → "Most booked services" rail (white band) → "Popular right now" rail (Neutral band) → Spotlight editorial cards → promo slot → trust strip → top pros → how-it-works → reviews → help → footer.
+- **Search placeholder** rotates 4 real taxonomy service names every 3.5s while the field is empty; static under `prefers-reduced-motion` (checked in JS — a placeholder swap escapes the CSS reduced-motion clamp). The input's `aria-label` is the stable accessible name.
+- **Header location chip** shows the saved postcode at every breakpoint (truncated ~5.5rem below `sm`).
 
 ### Category "select a service" sheet
 One White card per category: 3–6-col grid of image tiles (64px rounded-2xl) + 11px bold label + service count. Hover: tile bg → Ember-50.

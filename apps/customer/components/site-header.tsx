@@ -56,7 +56,9 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
     // The only header on every customer screen — the mobile home used to stack a
     // second one under it. Pads for the notch so it is not clipped when installed.
     <header className="sticky top-0 z-header border-b border-hairline bg-white pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex max-w-page items-center gap-4 px-4 py-3 lg:px-6">
+      {/* Mobile wraps to two rows (logo/location/actions, then full-width
+          search) — UC's mobile header; ≥sm it stays a single row. */}
+      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3 sm:flex-nowrap lg:px-6">
         {/* Logo */}
         <Link href="/" aria-label="Urban Assist home" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5">
           <Logo />
@@ -65,9 +67,9 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
           </span>
         </Link>
 
-        {/* Location. The label is display:none below sm, which drops it from the
-            accessibility tree too — so the control is unlabelled on exactly the
-            screens where it is icon-only. aria-label covers both breakpoints. */}
+        {/* Location. UC keeps the area name visible on mobile — a postcode is
+            short, so the label now shows at every breakpoint (truncated).
+            aria-label still carries the full accessible name. */}
         <div ref={locRef} className="relative shrink-0">
           <button
             aria-label={`Change location, currently ${locationLabel}`}
@@ -77,7 +79,9 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
             className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-[13px] font-medium text-ink sm:justify-start"
           >
             <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-            <span className="hidden uppercase tracking-[0.02em] sm:inline">{locationLabel}</span>
+            <span className="max-w-[5.5rem] truncate uppercase tracking-[0.02em] sm:max-w-none">
+              {locationLabel}
+            </span>
             <ChevronDown
               className={cn('h-3 w-3 text-muted transition-transform duration-fast', locOpen && 'rotate-180')}
               aria-hidden="true"
@@ -102,8 +106,8 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
           )}
         </div>
 
-        {/* Search */}
-        <div className="flex-1" style={{ minWidth: 0 }}>
+        {/* Search — full-width second row on mobile, inline flex-1 from sm up */}
+        <div className="order-last basis-full sm:order-none sm:basis-auto sm:flex-1" style={{ minWidth: 0 }}>
           <ServiceSearch inputClassName="bg-bg" />
         </div>
 
@@ -132,7 +136,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
         </nav>
 
         {/* Actions (cart, notifications, account) */}
-        {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+        {right && <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">{right}</div>}
       </div>
     </header>
   );

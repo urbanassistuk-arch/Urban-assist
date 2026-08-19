@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, ArrowRight } from 'lucide-react';
@@ -8,9 +8,29 @@ import { getAllServicesFlat } from '../../lib/services-data';
 // Flat list is static taxonomy data — build it once at module load.
 const ALL_SERVICES = getAllServicesFlat();
 
+// UC-style rotating hint. Real taxonomy names only, so every hint is bookable.
+const HINTS = [
+  'End-of-tenancy cleaning',
+  'Tap repair',
+  'Flat-pack assembly',
+  'Garden maintenance',
+];
+
 export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?: string }) {
   const router = useRouter();
   const [q, setQ] = useState('');
+  const [hint, setHint] = useState(0);
+
+  // Cycle the placeholder while the field is empty. A placeholder swap is not
+  // a CSS animation, so the global reduced-motion clamp can't catch it —
+  // check the preference directly and hold the first hint.
+  useEffect(() => {
+    if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const t = setInterval(() => setHint((h) => (h + 1) % HINTS.length), 3500);
+    return () => clearInterval(t);
+  }, []);
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -37,7 +57,7 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
         // keyboard and its clear affordance.
         type="search"
         aria-label="Search services and providers"
-        placeholder="Search services, providers..."
+        placeholder={`Search for '${HINTS[hint]}'`}
         // 16px below lg: any smaller and iOS Safari auto-zooms the page on focus
         className={`w-full rounded-xl border border-hairline bg-white py-3 pl-11 pr-4 text-[16px] lg:text-[13px] text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
         style={{ minHeight: 44 }}
