@@ -51,7 +51,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: light;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     width: 100%;
   }
@@ -60,7 +60,7 @@
     background: rgb(var(--bg));
     color: rgb(var(--charcoal));
     font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     width: 100%;
   }
