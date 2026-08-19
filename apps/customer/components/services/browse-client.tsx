@@ -152,7 +152,7 @@ export function BrowseClient({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[240px,1fr] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
         {/* DESKTOP: Sidebar Filters */}
         <aside className="hidden lg:block space-y-6 rounded-xl border border-hairline bg-white p-5 h-fit shadow-card">
           <div className="font-display font-bold text-ink border-b border-hairline pb-2 mb-4">

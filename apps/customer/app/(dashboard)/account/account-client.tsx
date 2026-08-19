@@ -723,7 +723,7 @@ export function AccountClient({
       </header>
 
       {/* DESKTOP SPLIT-PANE VIEW */}
-      <div className="hidden lg:grid grid-cols-[280px,1fr] gap-6 items-start">
+      <div className="hidden lg:grid grid-cols-[280px_1fr] gap-6 items-start">
         {/* Sidebar Nav */}
         <aside className="border border-hairline bg-white rounded-xl shadow-card overflow-hidden">
           {/* User profile summary */}

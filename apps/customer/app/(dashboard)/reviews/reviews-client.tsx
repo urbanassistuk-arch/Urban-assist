@@ -67,7 +67,7 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px,1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-4 rounded-xl border border-hairline bg-white p-5 shadow-card">
           <div className="space-y-1 text-center lg:text-left">
             <div className="text-xs font-bold uppercase tracking-wider text-muted">Your average</div>

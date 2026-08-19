@@ -12,7 +12,7 @@ export function Hero({ promoCode }: HeroProps) {
   return (
     <section className="bg-bg pt-14 pb-16">
       <div className="mx-auto max-w-page px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-[7fr,5fr] lg:gap-16">
+        <div className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
           <Reveal>
             <div>
               <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">

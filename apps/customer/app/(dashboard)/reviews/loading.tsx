@@ -10,7 +10,7 @@ export default function Loading() {
         <Skeleton className="h-7 w-48" />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px,1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
         {/* Sidebar: average + distribution */}
         <aside className="card space-y-4 p-5 shadow-card">
           <div className="space-y-1 text-center lg:text-left">

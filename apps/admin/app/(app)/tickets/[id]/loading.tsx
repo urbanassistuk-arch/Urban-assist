@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <div className="space-y-6">
       <PageHeaderSkeleton titleWidth="w-56" subtitleWidth="w-40" action />
-      <div className="grid gap-6 lg:grid-cols-[1fr,320px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
         <div className="min-w-0 space-y-4">
           <div className="rounded-2xl border border-hairline bg-white p-5 shadow-card">
             <Skeleton className="h-5 w-48" />

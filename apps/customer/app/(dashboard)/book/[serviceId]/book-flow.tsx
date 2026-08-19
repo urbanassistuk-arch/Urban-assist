@@ -547,7 +547,7 @@ export function BookFlow({
         })}
       </ol>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr,320px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
         {/* min-w-0: grid items default to min-width:auto, so the 14-day date strip's
             max-content width was stretching the whole page to 826px on mobile */}
         <div className="min-w-0 space-y-4">

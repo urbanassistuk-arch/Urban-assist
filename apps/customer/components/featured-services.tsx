@@ -1,16 +1,19 @@
 import Link from 'next/link';
-import { getCategoryIcon } from '../lib/homepage-data';
 import type { HomepageService } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
 import { ArrowRight } from 'lucide-react';
-import { Reveal } from '@urban-assist/ui';
+import { Reveal, ServiceImage } from '@urban-assist/ui';
 
 interface FeaturedServicesProps {
   trending: HomepageService[];
 }
 
 export function FeaturedServices({ trending }: FeaturedServicesProps) {
-  const displayed = trending.slice(0, 4);
+  // One row per category — with a small marketplace the raw list repeats the
+  // same category (and so the same art) back to back, which reads as a bug.
+  const displayed = trending
+    .filter((s, i) => trending.findIndex((o) => o.categorySlug === s.categorySlug) === i)
+    .slice(0, 4);
 
   // ItemList of real bookable services — honest structured data (names and
   // prices come straight from the catalog), plus crawlable internal links.
@@ -57,7 +60,6 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
           ) : (
             <ul className="divide-y divide-hairline">
               {displayed.map((s, i) => {
-                const Icon = getCategoryIcon(s.icon);
                 return (
                   <Reveal key={s.id} index={i}>
                     <li>
@@ -65,8 +67,11 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                         href={`/services/${s.categorySlug}`}
                         className="group -mx-2 flex items-center gap-4 rounded-lg px-2 py-3.5 transition hover:bg-white/60"
                       >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent/10 transition-colors group-hover:bg-accent/20">
-                          <Icon className="h-5 w-5 text-accent-deep" aria-hidden="true" />
+                        {/* Photo thumbnail (21st product-list pattern) — the scene art
+                            differs per category, so rows stop reading as duplicates.
+                            ServiceImage falls back to icon-on-tile when art is missing. */}
+                        <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-hover:[&_img]:scale-110">
+                          <ServiceImage slug={s.categorySlug} caption="" variant="card" />
                         </span>
                         <div className="min-w-0 flex-1">
                           <span className="block truncate text-[14px] font-bold text-ink">

@@ -19,7 +19,7 @@ export default function Loading() {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr,320px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
         {/* Main column */}
         <div className="min-w-0 space-y-4">
           {/* Provider summary card */}

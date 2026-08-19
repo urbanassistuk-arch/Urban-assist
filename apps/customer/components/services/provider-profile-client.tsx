@@ -80,7 +80,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
       </nav>
 
       {/* DESKTOP SPLIT VIEW */}
-      <div className="hidden lg:grid grid-cols-[280px,1fr] gap-8 items-start">
+      <div className="hidden lg:grid grid-cols-[280px_1fr] gap-8 items-start">
         {/* Left Side: Stats and Bio */}
         <aside className="space-y-6">
           <Card className="border border-hairline bg-white p-0 rounded-xl shadow-card text-center space-y-4 overflow-hidden">

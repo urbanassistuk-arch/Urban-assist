@@ -43,7 +43,7 @@ export function Testimonials({ reviews }: TestimonialsProps) {
           Trusted by thousands of UK households
         </p>
 
-        <div className={`mt-10 grid gap-10 ${hasSide ? 'lg:grid-cols-[3fr,2fr]' : ''}`}>
+        <div className={`mt-10 grid gap-10 ${hasSide ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
           <Reveal>
             <figure className={`rounded-2xl bg-ink p-8 text-white ${hasSide ? '' : 'max-w-2xl'}`}>
               <Stars rating={featured.rating} size="h-4 w-4" />

@@ -14,7 +14,7 @@ export function HowItWorks() {
   return (
     <section className="bg-bg py-12">
       <div className="mx-auto max-w-page px-6">
-        <div className="grid gap-12 lg:grid-cols-[2fr,3fr]">
+        <div className="grid gap-12 lg:grid-cols-[2fr_3fr]">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
               How it works
