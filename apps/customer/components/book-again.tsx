@@ -35,8 +35,10 @@ export function BookAgain({ services }: { services: HomepageService[] }) {
         </div>
 
         <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-3 lg:px-0 xl:grid-cols-4">
+          {/* Card width: wide enough that a real service title fits at 390px;
+              the 85% stop leaves the next card peeking as the swipe cue. */}
           {services.map((s) => (
-            <li key={s.id} className="w-[240px] shrink-0 snap-start lg:w-auto">
+            <li key={s.id} className="w-[min(85%,340px)] shrink-0 snap-start lg:w-auto">
               <Link
                 href={`/book/${s.id}`}
                 className="group flex h-full items-center gap-3 rounded-2xl border border-hairline bg-white p-2.5 transition hover:border-accent hover:shadow-card active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
