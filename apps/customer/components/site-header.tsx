@@ -53,12 +53,15 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
   const locationLabel = postcode ?? 'London';
 
   return (
-    // The only header on every customer screen — the mobile home used to stack a
-    // second one under it. Pads for the notch so it is not clipped when installed.
-    <header className="sticky top-0 z-header border-b border-hairline bg-white pt-[env(safe-area-inset-top)]">
-      {/* Mobile wraps to two rows (logo/location/actions, then full-width
-          search) — UC's mobile header; ≥sm it stays a single row. */}
-      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:py-3 lg:px-6">
+    // The only header on every customer screen. UC's measured mobile behaviour:
+    // the logo/location row scrolls away with the page and ONLY the search band
+    // stays pinned (56px), giving the viewport back. ≥sm the whole single-row
+    // header is sticky, as before. Pads for the notch when installed.
+    // The mobile band is a SIBLING of <header> — sticky inside it would only
+    // stick within the header's own height.
+    <>
+    <header className="z-header bg-white pt-[env(safe-area-inset-top)] sm:sticky sm:top-0 sm:border-b sm:border-hairline">
+      <div className="mx-auto flex max-w-page items-center gap-x-4 px-4 py-2.5 sm:py-3 lg:px-6">
         {/* Logo */}
         <Link href="/" aria-label="Urban Assist home" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5">
           <Logo />
@@ -106,8 +109,8 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
           )}
         </div>
 
-        {/* Search — full-width second row on mobile, inline flex-1 from sm up */}
-        <div className="order-last basis-full sm:order-none sm:basis-auto sm:flex-1" style={{ minWidth: 0 }}>
+        {/* Search inline from sm up; the mobile instance is the sticky band below */}
+        <div className="hidden flex-1 sm:block" style={{ minWidth: 0 }}>
           <ServiceSearch inputClassName="bg-bg" />
         </div>
 
@@ -139,5 +142,13 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
         {right && <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">{right}</div>}
       </div>
     </header>
+
+    {/* Mobile sticky search band — UC pattern: the one element that stays
+        pinned while the row above scrolls away. display:none from sm up, so
+        the hidden duplicate never reaches the accessibility tree. */}
+    <div className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden">
+      <ServiceSearch inputClassName="bg-bg" />
+    </div>
+    </>
   );
 }
