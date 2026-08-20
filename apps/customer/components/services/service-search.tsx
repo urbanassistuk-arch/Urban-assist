@@ -45,7 +45,7 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
 
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -58,8 +58,9 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
         type="search"
         aria-label="Search services and providers"
         placeholder={`Search for '${HINTS[hint]}'`}
-        // 16px below lg: any smaller and iOS Safari auto-zooms the page on focus
-        className={`w-full rounded-xl border border-hairline bg-white py-3 pl-11 pr-4 text-[16px] lg:text-[13px] text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
+        // 16px below lg: any smaller and iOS Safari auto-zooms the page on focus.
+        // Slim pill: visual padding shrinks, but minHeight holds the 44px tap floor.
+        className={`w-full rounded-full border border-hairline bg-white py-2 pl-10 pr-4 text-[16px] lg:text-[13px] text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
         style={{ minHeight: 44 }}
       />
       {q.trim().length >= 2 && results.length === 0 && (
