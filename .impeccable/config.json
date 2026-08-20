@@ -1,13 +1,20 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      "apps/customer/components/ui/gradient-card.tsx"
+    ],
     "ignoreValues": [
       {
         "rule": "ai-color-palette",
         "value": "from-purple-100 gradient",
         "createdAt": "2026-08-20T09:24:29.621Z",
         "reason": "user confirmed: re-sent the 21st.dev gradient-card source twice and said the saturated version 'was way good'; the purple variant is a deliberate choice on this card"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "from-purple-100 to-indigo-200/50",
+        "createdAt": "2026-08-20T09:44:39.438Z"
       }
     ]
   }

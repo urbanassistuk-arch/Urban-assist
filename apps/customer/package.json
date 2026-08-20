@@ -26,6 +26,7 @@
     "@urban-assist/utils": "workspace:*",
     "@vercel/speed-insights": "^2.0.0",
     "boneyard-js": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
     "framer-motion": "^13.1.0",
     "lucide-react": "^1.31.0",
     "next": "15.5.23",
