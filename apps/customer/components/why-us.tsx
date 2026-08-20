@@ -7,10 +7,7 @@ export function WhyUs() {
     <section className="bg-bg py-16 lg:py-24 border-t border-hairline">
       <div className="mx-auto max-w-page px-6">
         <div className="max-w-2xl">
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-            Why Urban Assist
-          </p>
-          <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
+          <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
             The boring stuff, guaranteed
           </h2>
           <p className="mt-3 text-[15px] text-muted leading-relaxed">

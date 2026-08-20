@@ -205,7 +205,7 @@ function Spotlight() {
   ];
 
   return (
-    <section className="bg-[#F1F3F4] px-4 py-6" aria-labelledby="spotlight-title">
+    <section className="bg-surface-sunk px-4 py-6" aria-labelledby="spotlight-title">
       <div id="spotlight-title" className="contents">
         <SectionHeading title="In the spotlight" />
       </div>

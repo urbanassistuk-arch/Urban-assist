@@ -73,9 +73,9 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
     <div className="space-y-6">
       {/* DESKTOP BREADCRUMB */}
       <nav className="hidden lg:flex items-center gap-1.5 text-xs text-muted">
-        <Link href="/" className="hover:text-ink">Home</Link>
+        <Link href="/" className="inline-block py-1 hover:text-ink">Home</Link>
         <span>&gt;</span>
-        <Link href="/browse" className="hover:text-ink">Browse</Link>
+        <Link href="/browse" className="inline-block py-1 hover:text-ink">Browse</Link>
         <span>&gt;</span>
         <span className="font-semibold text-ink">{provider.full_name}</span>
       </nav>

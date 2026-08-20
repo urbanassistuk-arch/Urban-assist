@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, CheckCircle2, XCircle, ShieldCheck, BadgePoundSterlin
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { pence } from '@urban-assist/lib';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
+import { hasLoop } from '../../../../../../lib/media-manifest';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
 import { Footer } from '@/components/footer';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -107,13 +108,13 @@ export default async function ServiceDetailPage(
       <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-muted mb-3 font-medium flex-wrap">
-          <Link href="/" className="hover:text-ink transition">Home</Link>
+          <Link href="/" className="inline-block py-1 hover:text-ink transition">Home</Link>
           <span>{'>'}</span>
-          <Link href="/services" className="hover:text-ink transition">Services</Link>
+          <Link href="/services" className="inline-block py-1 hover:text-ink transition">Services</Link>
           <span>{'>'}</span>
-          <Link href={`/services/${params.category}`} className="hover:text-ink transition">{category.name}</Link>
+          <Link href={`/services/${params.category}`} className="inline-block py-1 hover:text-ink transition">{category.name}</Link>
           <span>{'>'}</span>
-          <Link href={`/services/${params.category}/${params.subcategory}`} className="hover:text-ink transition">{subcategory.name}</Link>
+          <Link href={`/services/${params.category}/${params.subcategory}`} className="inline-block py-1 hover:text-ink transition">{subcategory.name}</Link>
           <span>{'>'}</span>
           <span className="text-ink font-bold">{service.name}</span>
         </div>
@@ -169,10 +170,12 @@ export default async function ServiceDetailPage(
                     priority
                     stripeType="B"
                   />
-                  <VideoLoop
-                    src={`/media/loops/${category.slug}-loop`}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
+                  {hasLoop(category.slug) && (
+                    <VideoLoop
+                      src={`/media/loops/${category.slug}-loop`}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  )}
                 </div>
               </div>
             </div>

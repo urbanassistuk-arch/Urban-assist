@@ -52,10 +52,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
       <div className="mx-auto max-w-page px-6">
         <div className="mb-8 flex items-end justify-between gap-6">
           <div>
-            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-              What people book
-            </p>
-            <h3 className="mt-3 text-[26px] font-extrabold tracking-tight text-ink lg:text-[30px]">
+            <h3 className="text-[26px] font-extrabold tracking-tight text-ink lg:text-[30px]">
               Trending Services
             </h3>
           </div>

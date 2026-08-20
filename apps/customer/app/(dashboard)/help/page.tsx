@@ -5,7 +5,7 @@ import { Card, Badge, Button, PageSkeleton } from '@urban-assist/ui';
 import { ukDateTime } from '@urban-assist/lib';
 import { SupportForm } from './support-form';
 import Link from 'next/link';
-import { Search, CalendarClock, CreditCard, ShieldAlert, Mail, Phone, ArrowLeft, ThumbsUp, Settings } from 'lucide-react';
+import { Search, CalendarClock, CreditCard, ShieldAlert, Mail, ArrowLeft, ThumbsUp, Settings } from 'lucide-react';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
 
 interface Ticket {
@@ -217,27 +217,18 @@ export default function HelpPage() {
       {/* Still Stuck? Contact Support */}
       <section className="space-y-3">
         <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Still Need Help?</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Live chat is not built. The card claimed a two-minute wait and its
-              button did nothing — the two options below are the ones that work. */}
+        <div className="grid grid-cols-1 gap-4">
+          {/* Live chat is not built, and the old Call Support card listed a
+              dummy 0800 number a customer could actually dial. Email is the
+              one contact route that works; the call card returns with a real
+              number. */}
           <Card className="border border-hairline p-4 rounded-xl bg-white shadow-card text-center space-y-2">
-            <Mail className="h-5 w-5 text-accent mx-auto" />
+            <Mail className="h-5 w-5 text-accent-deep mx-auto" />
             <h4 className="font-bold text-sm text-ink">Email Us</h4>
             <p className="text-xs text-muted">support@urbanassist.co.uk</p>
-            <a href="mailto:support@urbanassist.co.uk" className="block w-full mt-2">
+            <a href="mailto:support@urbanassist.co.uk" className="block w-full mt-2 md:mx-auto md:max-w-xs">
               <Button size="sm" variant="outline" className="w-full">
                 Send Email
-              </Button>
-            </a>
-          </Card>
-
-          <Card className="border border-hairline p-4 rounded-xl bg-white shadow-card text-center space-y-2">
-            <Phone className="h-5 w-5 text-accent mx-auto" />
-            <h4 className="font-bold text-sm text-ink">Call Support</h4>
-            <p className="text-xs text-muted">0800 123 456 (24/7 UK Freephone)</p>
-            <a href="tel:0800123456" className="block w-full mt-2">
-              <Button size="sm" variant="outline" className="w-full">
-                Call Now
               </Button>
             </a>
           </Card>

@@ -34,10 +34,7 @@ export function Testimonials({ reviews, reviewsAreReal }: TestimonialsProps) {
   return (
     <section className="bg-white py-16 lg:py-24">
       <div className="mx-auto max-w-page px-6">
-        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-          Reviews
-        </p>
-        <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
+          <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
           Trusted in real homes
         </h2>
         {/* Provable claim only: reviews are created exclusively by customers

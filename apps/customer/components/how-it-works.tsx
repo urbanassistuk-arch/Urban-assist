@@ -16,10 +16,7 @@ export function HowItWorks() {
       <div className="mx-auto max-w-page px-6">
         <div className="grid gap-12 lg:grid-cols-[2fr_3fr]">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-              How it works
-            </p>
-            <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink">
+          <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink">
               Book without the phone-tag
             </h2>
             <p className="mt-2 max-w-[36ch] text-[14px] leading-relaxed text-muted">

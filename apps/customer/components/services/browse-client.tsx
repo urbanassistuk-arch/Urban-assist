@@ -111,7 +111,7 @@ export function BrowseClient({
             {filteredServices.length} {filteredServices.length === 1 ? 'provider' : 'providers'} found{customerLocation ? ' near you' : ''}
           </p>
         </div>
-        <Link href="/" className="text-xs text-muted hover:text-ink font-semibold shrink-0">
+        <Link href="/" className="inline-flex min-h-11 items-center px-1 text-xs text-muted hover:text-ink font-semibold shrink-0">
           All categories
         </Link>
       </header>
@@ -120,14 +120,14 @@ export function BrowseClient({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden">
         <button
           onClick={() => setShowFiltersMobile(true)}
-          className="flex items-center gap-1.5 shrink-0 rounded-full border border-hairline bg-white px-3 py-1 text-xs font-medium text-ink transition hover:border-ink"
+          className="flex min-h-11 items-center gap-1.5 shrink-0 rounded-full border border-hairline bg-white px-3.5 py-1 text-xs font-medium text-ink transition hover:border-ink"
         >
           <SlidersHorizontal className="h-3 w-3" /> Filters
         </button>
 
         <button
           onClick={() => setMinRating(minRating === 4 ? 0 : 4)}
-          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
+          className={`min-h-11 shrink-0 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
             minRating >= 4 ? 'border-accent bg-accent/10 text-accent-deep-hover' : 'border-hairline bg-white text-muted'
           }`}
         >
@@ -137,7 +137,7 @@ export function BrowseClient({
         {customerLocation && (
           <button
             onClick={() => setMaxDistance(maxDistance === 5 ? 20 : 5)}
-            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
+            className={`min-h-11 shrink-0 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
               maxDistance <= 5 ? 'border-accent bg-accent/10 text-accent-deep-hover' : 'border-hairline bg-white text-muted'
             }`}
           >
@@ -147,7 +147,7 @@ export function BrowseClient({
 
         <button
           onClick={() => setMaxPrice(maxPrice === 30 ? 100 : 30)}
-          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
+          className={`min-h-11 shrink-0 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
             maxPrice <= 30 ? 'border-accent bg-accent/10 text-accent-deep-hover' : 'border-hairline bg-white text-muted'
           }`}
         >

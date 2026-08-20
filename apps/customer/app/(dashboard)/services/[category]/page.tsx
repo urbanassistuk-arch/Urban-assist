@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { ServiceImage, VideoLoop, ListItemSkeleton } from '@urban-assist/ui';
+import { hasLoop } from '../../../../lib/media-manifest';
 import { Footer } from '@/components/footer';
 import { ProviderList } from './provider-list';
 import { Suspense } from 'react';
@@ -58,11 +59,11 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
             single, thumb-sized back control iOS expects instead. */}
         <nav aria-label="Breadcrumb" className="mb-4 hidden sm:block">
           <ol className="flex items-center gap-2 text-xs font-medium text-muted">
-            <li><Link href="/" className="transition hover:text-ink">Home</Link></li>
+            <li><Link href="/" className="inline-block py-1 transition hover:text-ink">Home</Link></li>
             <li className="flex items-center" aria-hidden="true">
               <ChevronRight className="h-3.5 w-3.5" />
             </li>
-            <li><Link href="/services" className="transition hover:text-ink">Services</Link></li>
+            <li><Link href="/services" className="inline-block py-1 transition hover:text-ink">Services</Link></li>
             <li className="flex items-center" aria-hidden="true">
               <ChevronRight className="h-3.5 w-3.5" />
             </li>
@@ -103,10 +104,14 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                   wider crop would cut the worker and tools out of frame. */}
               <div className="relative aspect-[16/10]">
                 <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="card" priority stripeType="B" />
-                <VideoLoop
-                  src={`/media/loops/${category.slug}-loop`}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
+                {/* media-manifest gate: categories without a shipped loop
+                    404'd on the poster on every view. */}
+                {hasLoop(category.slug) && (
+                  <VideoLoop
+                    src={`/media/loops/${category.slug}-loop`}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
               </div>
             </div>
           </div>

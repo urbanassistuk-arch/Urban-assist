@@ -168,10 +168,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       <div className="mx-auto max-w-page px-6">
         <div className="mb-10 flex items-end justify-between gap-6">
           <div>
-            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-              Browse the catalog
-            </p>
-            <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
+          <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
               Explore our services
             </h2>
           </div>

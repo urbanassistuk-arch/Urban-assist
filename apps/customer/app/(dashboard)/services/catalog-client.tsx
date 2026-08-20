@@ -137,7 +137,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
               <button
                 key={cat.id}
                 onClick={() => scrollToSection(cat.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm border transition ${
+                className={`flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-sm border transition ${
                   isActive
                     ? 'bg-accent border-accent text-on-accent'
                     : 'bg-white border-hairline text-muted hover:text-ink'

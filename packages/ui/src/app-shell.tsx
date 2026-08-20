@@ -5,8 +5,12 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from './cn';
+
+// No framer-motion here on purpose. AppShell wraps every authenticated route,
+// so importing it put ~38KB gz of motion runtime into the first load of pages
+// with no animation at all (bookings, messages, notifications, help...). The
+// tab-bar dot's glide is a one-property transform tween — CSS does it.
 
 export interface NavItem {
   href: string;
@@ -122,11 +126,7 @@ export function AppShell({
           className="fixed inset-x-0 bottom-0 z-50 border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
           aria-label="Primary"
         >
-          <ul className="mx-auto flex max-w-xl items-stretch justify-around">
-            {nav.map((it) => (
-              <TabLink key={it.href} item={it} />
-            ))}
-          </ul>
+          <TabBar nav={nav} />
         </nav>
       )}
     </div>
@@ -160,10 +160,37 @@ function SidebarNav({ items }: { items: NavItem[] }) {
   );
 }
 
-function TabLink({ item }: { item: NavItem }) {
+function TabBar({ nav }: { nav: NavItem[] }) {
   const pathname = usePathname();
-  const active = isActive(item, pathname);
-  const reduceMotion = useReducedMotion();
+  const activeIndex = nav.findIndex((it) => isActive(it, pathname));
+  return (
+    <ul className="relative mx-auto flex max-w-xl items-stretch justify-around">
+      {/* Ember dot glides between tabs (DESIGN §7 "active item + Ember dot").
+          One dot positioned by the active tab's index: each tab is an equal
+          flex-1 cell, so translateX(activeIndex * 100%) of a cell-wide track
+          centres it — a pure-transform CSS tween, no motion runtime. The
+          global reduced-motion clamp collapses the transition to instant. */}
+      {activeIndex >= 0 && (
+        /* An <li>, not a <span>: ul accepts only li children. */
+        <li
+          aria-hidden
+          className="pointer-events-none absolute top-[1px] left-0 flex list-none justify-center transition-transform duration-base ease-out-soft"
+          style={{
+            width: `${100 / nav.length}%`,
+            transform: `translateX(${activeIndex * 100}%)`,
+          }}
+        >
+          <span className="h-1 w-1 rounded-full bg-accent" />
+        </li>
+      )}
+      {nav.map((it, i) => (
+        <TabLink key={it.href} item={it} active={i === activeIndex} />
+      ))}
+    </ul>
+  );
+}
+
+function TabLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <li className="flex-1">
       <Link
@@ -181,20 +208,6 @@ function TabLink({ item }: { item: NavItem }) {
             active && 'bg-accent/10',
           )}
         >
-          {/* Ember dot glides between tabs (DESIGN §7 "active item + Ember dot").
-              layoutId FLIP animates via transform only; instant under reduced motion. */}
-          {active && (
-            <motion.span
-              layoutId="tabbar-active-dot"
-              aria-hidden
-              className="absolute -top-[7px] h-1 w-1 rounded-full bg-accent"
-              transition={
-                reduceMotion
-                  ? { duration: 0 }
-                  : { type: 'spring', stiffness: 400, damping: 32 }
-              }
-            />
-          )}
           {item.icon}
         </span>
         {item.label}

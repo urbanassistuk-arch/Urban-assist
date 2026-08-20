@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import { Reveal, BeforeAfter, ServiceImage, VideoLoop } from '@urban-assist/ui';
+import { hasBanner, hasLoop } from '../../../../../lib/media-manifest';
 import type { Subcategory } from '@/lib/services-data';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
 import { CategoryCartSidebar } from '@/components/services/category-cart-sidebar';
@@ -192,11 +193,11 @@ export function SubcategoryClient({
       <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6">
         {/* ── BREADCRUMB & BACK LINK ────────────────────────────── */}
         <div className="flex items-center gap-2 text-xs text-muted mb-3 font-medium flex-wrap">
-          <Link href="/" className="hover:text-ink transition">Home</Link>
+          <Link href="/" className="inline-block py-1 hover:text-ink transition">Home</Link>
           <span>›</span>
-          <Link href="/services" className="hover:text-ink transition">Services</Link>
+          <Link href="/services" className="inline-block py-1 hover:text-ink transition">Services</Link>
           <span>›</span>
-          <Link href={`/services/${category.slug}`} className="hover:text-ink transition">
+          <Link href={`/services/${category.slug}`} className="inline-block py-1 hover:text-ink transition">
             {category.name}
           </Link>
           <span>›</span>
@@ -219,21 +220,24 @@ export function SubcategoryClient({
                 and this slot becomes a real loop with zero code change. */}
             <div className="order-first w-full shrink-0 overflow-hidden rounded-2xl bg-bg lg:order-last lg:w-[42%] lg:self-center lg:rounded-3xl">
               <div className="relative aspect-[21/9] lg:aspect-[16/10]">
+                {/* media-manifest gates both requests: no shipped banner art
+                    means the banner variant only 404'd twice per view before
+                    falling back to card anyway, and categories without a loop
+                    404'd on the poster. Add the files, add the slug to the
+                    manifest, and the slot upgrades with no other change. */}
                 <ServiceImage
                   slug={category.slug}
                   caption={`${category.name} services`}
-                  variant="banner"
+                  variant={hasBanner(category.slug) ? 'banner' : 'card'}
                   priority
                   stripeType="B"
                 />
-                {/* Video-ready: ServiceImage renders the designed fallback
-                    beneath a transparent <video>; drop
-                    `media/loops/<slug>-loop-poster.webp` (+ later
-                    `<slug>-loop.mp4`) and this slot becomes a real loop. */}
-                <VideoLoop
-                  src={`/media/loops/${category.slug}-loop`}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
+                {hasLoop(category.slug) && (
+                  <VideoLoop
+                    src={`/media/loops/${category.slug}-loop`}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
               </div>
             </div>
 
@@ -529,14 +533,14 @@ export function SubcategoryClient({
                       <div className="grid grid-cols-2 gap-2">
                         <Link
                           href={detailUrl}
-                          className="rounded-xl border border-hairline bg-bg px-3 py-2 text-center text-[12px] font-bold text-ink transition hover:border-muted/30 hover:bg-hairline"
+                          className="flex min-h-11 items-center justify-center rounded-xl border border-hairline bg-bg px-3 py-2 text-center text-[12px] font-bold text-ink transition hover:border-muted/30 hover:bg-hairline"
                         >
                           View details
                         </Link>
                         {isItemInCart ? (
                           <Link
                             href="/cart"
-                            className="flex items-center justify-center gap-1 rounded-xl bg-success-deep px-3 py-2 text-center text-[12px] font-bold text-white shadow-sm transition hover:brightness-110"
+                            className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-success-deep px-3 py-2 text-center text-[12px] font-bold text-white shadow-sm transition hover:brightness-110"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" /> In Cart
                           </Link>
@@ -544,7 +548,7 @@ export function SubcategoryClient({
                           <button
                             type="button"
                             onClick={handleQuickAdd}
-                            className="rounded-xl bg-accent px-3 py-2 text-center text-[12px] font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:scale-[0.98]"
+                            className="flex min-h-11 items-center justify-center rounded-xl bg-accent px-3 py-2 text-center text-[12px] font-bold text-on-accent shadow-sm transition hover:bg-accent-hover active:scale-[0.98]"
                           >
                             + Add
                           </button>

@@ -46,6 +46,16 @@ module.exports = withSentryConfig(nextConfig, {
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true },
 
+  // Session Replay is deliberately off (see sentry.client.config.ts), but the
+  // SDK still ships its replay machinery unless told to strip it. This tree-
+  // shakes replay + debug logging out of the client bundle.
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+
   // tunnelRoute is deliberately NOT used. It generates a rewrite whose org and project come
   // from the request's own query params, making the origin a free relay into any Sentry
   // tenant and an unmetered sink for our quota. app/api/monitoring/route.ts does the same job

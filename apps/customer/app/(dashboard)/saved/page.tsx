@@ -57,7 +57,7 @@ export default async function SavedPage(
       <div className="flex rounded-xl bg-hairline/30 p-1">
         <Link
           href="/saved?tab=providers"
-          className={`flex-1 rounded-lg py-2 text-center text-sm transition-colors ${
+          className={`flex-1 rounded-lg py-2 min-h-11 inline-flex items-center justify-center text-center text-sm transition-colors ${
             currentTab === 'providers' ? 'bg-white shadow-sm font-medium text-ink' : 'text-muted hover:text-ink'
           }`}
         >
@@ -65,7 +65,7 @@ export default async function SavedPage(
         </Link>
         <Link
           href="/saved?tab=promos"
-          className={`flex-1 rounded-lg py-2 text-center text-sm transition-colors ${
+          className={`flex-1 rounded-lg py-2 min-h-11 inline-flex items-center justify-center text-center text-sm transition-colors ${
             currentTab === 'promos' ? 'bg-white shadow-sm font-medium text-ink' : 'text-muted hover:text-ink'
           }`}
         >

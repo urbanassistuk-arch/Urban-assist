@@ -7,7 +7,7 @@ export const metadata = { title: 'Sign in', robots: { index: false } };
 export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-[#F9F9F9]">
+      <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/login-bg.png"
