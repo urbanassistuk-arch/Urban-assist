@@ -4,6 +4,7 @@ import { CategoryGrid } from '@/components/category-grid';
 import { PromoCarousel } from '@/components/promo-carousel';
 import { FeaturedServices } from '@/components/featured-services';
 import { WhyUs } from '@/components/why-us';
+import { BecomeProviderSection } from '@/components/become-provider-section';
 import { Testimonials } from '@/components/testimonials';
 import { HowItWorks } from '@/components/how-it-works';
 import { Footer } from '@/components/footer';
@@ -78,6 +79,7 @@ export default async function LandingPage() {
         <HowItWorks />
         <FeaturedServices trending={data.trending} />
         <WhyUs />
+        <BecomeProviderSection />
         <Testimonials reviews={data.reviews} reviewsAreReal={data.reviewsAreReal} />
       </main>
       <Footer />

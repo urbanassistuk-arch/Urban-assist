@@ -37,6 +37,7 @@ import type {
 import { PostcodeGate } from './postcode-gate';
 import { ARCTICON_BY_CATEGORY } from './subcategory-icon';
 import { ReviewAvatar } from './review-avatar';
+import { BecomeProviderSection } from './become-provider-section';
 
 interface MobileHomeProps {
   data: HomepageData;
@@ -708,6 +709,7 @@ export function MobileHome({ data }: MobileHomeProps) {
         <TopPros pros={topPros} />
         <HowItWorks />
         <CustomerProof reviews={reviews} />
+        <BecomeProviderSection />
         <HelpPreview />
       </main>
       <MobileFooter />
