@@ -556,11 +556,11 @@ export function BookingDetail({
         <form onSubmit={sendMessage} className="flex gap-2">
           <input
             className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-sm"
-            placeholder="Message your provider"
+            aria-label="Message your provider" placeholder="Message your provider"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <Button type="submit" disabled={!draft.trim()}>
+          <Button type="submit" aria-label="Send message" disabled={!draft.trim()}>
             <MessageSquare className="h-4 w-4" />
           </Button>
         </form>

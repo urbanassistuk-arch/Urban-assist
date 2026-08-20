@@ -22,7 +22,10 @@ const nav: NavItem[] = [
 // Discovery is anonymous: home, the marketing catalogue, search results and
 // provider profiles. Must stay in step with middleware's PROTECTED_PREFIXES —
 // a route missing here still bounces guests to the login card.
-const WIDE_ROUTES = ['/', '/services'];
+// /browse is here because the narrow (max-w-3xl) shell left its sidebar+grid
+// ~460px of content width at 1440: provider names truncated to one letter and
+// the VIEW PROFILE button sat on top of the rate.
+const WIDE_ROUTES = ['/', '/services', '/browse'];
 const PUBLIC_PREFIXES = ['/services', '/browse', '/providers'];
 const isPublicPath = (pathname: string) =>
   pathname === '/' ||

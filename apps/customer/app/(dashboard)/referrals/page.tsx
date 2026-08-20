@@ -20,7 +20,16 @@ export default async function ReferralDashboardPage() {
   const appBase = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
   let referralCode = '';
   try {
-    const res = await fetch(`${appBase}/api/referrals/code`, { method: 'POST', cache: 'no-store' });
+    // Server-to-self fetch carries no cookies by itself, so without this the
+    // API route saw an anonymous request, returned nothing, and the code box
+    // rendered empty with a working-looking Copy button next to it.
+    const { cookies } = await import('next/headers');
+    const cookieHeader = (await cookies()).toString();
+    const res = await fetch(`${appBase}/api/referrals/code`, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { cookie: cookieHeader },
+    });
     if (res.ok) {
       const j = await res.json().catch(() => ({}));
       if (typeof j.code === 'string') referralCode = j.code;

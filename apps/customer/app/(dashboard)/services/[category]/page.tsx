@@ -113,7 +113,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
         {subcategories.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-[18px] font-extrabold text-ink mb-4">Browse by type</h2>
+            <h2 id="browse-by-type" className="scroll-mt-24 text-[18px] font-extrabold text-ink mb-4">Browse by type</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {subcategories.map((sub) => {
                 return (

@@ -109,7 +109,7 @@ export function SubcategoryJumpMenu({
                       onClick={() => setIsOpen(false)}
                       className={`flex items-center justify-between gap-3 rounded-2xl p-3 transition ${
                         isActive
-                          ? 'bg-accent/10 border border-accent/30 font-bold text-accent-deep'
+                          ? 'bg-accent/10 border border-accent/30 font-bold text-accent-deep-hover'
                           : 'bg-bg/60 border border-hairline text-ink hover:bg-bg'
                       }`}
                     >

@@ -91,7 +91,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
         <input
           type="text"
           className="tap w-full rounded-2xl border border-hairline bg-white py-3 pl-12 pr-4 text-base shadow-sm focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent placeholder:text-muted transition"
-          placeholder="Search services or categories..."
+          aria-label="Search services or categories" placeholder="Search services or categories..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -114,7 +114,7 @@ export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClient
                       onClick={() => scrollToSection(cat.id)}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition ${
                         isActive
-                          ? 'bg-accent/10 font-bold text-accent-deep shadow-sm'
+                          ? 'bg-accent/10 font-bold text-accent-deep-hover shadow-sm'
                           : 'text-muted hover:text-ink hover:bg-bg/40 font-medium'
                       }`}
                     >

@@ -87,6 +87,7 @@ export function ReferralClient({
               <button
                 onClick={handleCopy}
                 className="tap text-bg/75 hover:text-bg transition p-1"
+                aria-label="Copy referral code"
                 title="Copy Code"
               >
                 {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}

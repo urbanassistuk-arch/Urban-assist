@@ -5,12 +5,39 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '../../../components/cart-context';
 import { Card, Button, EmptyState, Skeleton } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
+import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Clock, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { vatLabel } from '@urban-assist/ui';
 
 export default function CartPage() {
-  const { cart, hydrated, removeFromCart } = useCart();
+  const { cart, hydrated, removeFromCart, addToCart } = useCart();
   const router = useRouter();
+  const [priceUpdatedFrom, setPriceUpdatedFrom] = React.useState<number | null>(null);
+
+  // The cart is a localStorage snapshot taken at add time; checkout re-reads
+  // the live price. If they ever disagreed, the customer saw one total here
+  // and a different one on the next screen. Reconcile on view: refresh the
+  // snapshot to the live price and say so, instead of silently disagreeing
+  // with the checkout page.
+  React.useEffect(() => {
+    if (!hydrated || !cart) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase()
+        .from('provider_services')
+        .select('price_pence')
+        .eq('id', cart.id)
+        .single();
+      if (cancelled || !data || data.price_pence === cart.pricePence) return;
+      setPriceUpdatedFrom(cart.pricePence);
+      addToCart({ ...cart, pricePence: data.price_pence });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Intentionally keyed on cart identity only: re-running on every cart
+    // object identity change would loop after addToCart writes the refresh.
+  }, [hydrated, cart?.id]);
 
   if (!hydrated) {
     return (
@@ -85,6 +112,16 @@ export default function CartPage() {
         </div>
 
         <hr className="border-hairline" />
+
+        {priceUpdatedFrom != null && (
+          <p className="rounded-xl bg-bg px-3 py-2 text-xs text-muted">
+            The price of this service changed since you added it:{' '}
+            <span className="font-mono-utility font-semibold text-ink">
+              {pence(priceUpdatedFrom)} → {pence(cart.pricePence)}
+            </span>
+            . The total below is current.
+          </p>
+        )}
 
         {/* Same VAT breakdown the checkout shows — the cart used to present the
             net figure as "Total Price". */}

@@ -183,10 +183,18 @@ export function Field({
   error?: string;
   children: React.ReactNode;
 }) {
+  // Associate the label with the control it describes. Every Field in the
+  // product rendered a visible label that assistive tech could not connect
+  // to its input; when the child is a single element we give it a generated
+  // id (unless it brought its own) and point the label at it.
+  const autoId = React.useId();
+  const child = React.isValidElement(children) ? (children as React.ReactElement<{ id?: string }>) : null;
+  const controlId = child ? (child.props.id ?? autoId) : undefined;
+  const content = child && child.props.id == null ? React.cloneElement(child, { id: controlId }) : children;
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
-      {children}
+      <Label htmlFor={controlId}>{label}</Label>
+      {content}
       {hint && !error && <p className="text-xs text-muted">{hint}</p>}
       {error && <p className="text-xs text-danger">{error}</p>}
     </div>

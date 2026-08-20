@@ -115,7 +115,7 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
                 <option value="lowest">Lowest Rating</option>
               </select>
             </div>
-            <span className="text-xs text-muted">Showing {processedReviews.length} reviews</span>
+            <span className="text-xs text-muted">Showing {processedReviews.length} {processedReviews.length === 1 ? 'review' : 'reviews'}</span>
           </div>
 
           {processedReviews.length === 0 ? (

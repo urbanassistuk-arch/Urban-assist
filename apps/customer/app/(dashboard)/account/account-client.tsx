@@ -342,7 +342,7 @@ export function AccountClient({
           <User className="h-5 w-5 text-muted" /> Profile Settings
         </h3>
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 overflow-hidden rounded-full bg-accent/10 flex items-center justify-center text-xl font-bold text-accent">
+          <div className="h-16 w-16 overflow-hidden rounded-full bg-accent/10 flex items-center justify-center text-xl font-bold text-accent-deep-hover">
             {profile?.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -535,7 +535,7 @@ export function AccountClient({
         {promos.map((promo) => (
           <li key={promo.code} className="border border-dashed border-accent/40 bg-accent/5 p-4 rounded-xl">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono-utility text-sm font-bold text-accent">{promo.code}</span>
+              <span className="font-mono-utility text-sm font-bold text-accent-deep">{promo.code}</span>
               <Badge tone={promo.status === 'available' ? 'accent' : 'muted'}>
                 {promo.status}
               </Badge>
@@ -764,7 +764,7 @@ export function AccountClient({
                 onClick={() => setActiveTab(link.id)}
                 className={`tap w-full flex items-center gap-3 px-3 py-2 text-sm rounded-xl font-medium transition ${
                   activeTab === link.id
-                    ? 'bg-accent/10 text-accent font-bold'
+                    ? 'bg-accent/10 text-accent-deep-hover font-bold'
                     : 'text-ink hover:bg-bg/40'
                 }`}
               >
@@ -824,7 +824,8 @@ export function AccountClient({
               </div>
               <button
                 onClick={() => setActiveMobileView('profile')}
-                className="text-xs font-bold text-accent-deep hover:text-accent-deep-hover"
+                aria-label="Edit profile"
+                className="tap -m-2 flex min-h-11 min-w-11 items-center justify-center p-2 text-xs font-bold text-accent-deep hover:text-accent-deep-hover"
               >
                 Edit
               </button>

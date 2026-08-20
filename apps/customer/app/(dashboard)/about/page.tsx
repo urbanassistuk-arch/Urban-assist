@@ -1,30 +1,29 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button } from '@urban-assist/ui';
-import { ArrowLeft, Users, Star, MapPin, Briefcase } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, BadgePoundSterling, MapPin, Briefcase } from 'lucide-react';
 
 /*
   Marine → Ink, not Ember → Marine. The old gradient ran across two hues whose
   text requirements are opposites, so no single foreground worked along its
-  length: the light heading measured 2.48:1 at the Ember end against a 3:1
-  large-text floor, and Ink would have failed the Marine end at 1.74:1. The 12px
-  subline on footer-muted measured 1.00:1 at the Ember end — invisible.
+  length. Both ends are dark now, so one light foreground holds the whole run.
 
-  Both ends are dark now, so one light foreground holds the whole run: the
-  heading clears 9.00–15.69:1 and the subline at white/80 clears 6.18:1. Ember
-  stays as the decorative bloom, which is a fill and carries no text.
+  Honest-V1 rewrite: the previous version claimed 50,000+ jobs, a 4.8 average,
+  10+ cities, 5k+ providers and "millions of households" — none of which is
+  true, on the page every trust CTA on the site links to. What we can promise
+  is the model itself: vetting, fixed prices, and where we actually operate.
 */
 const AboutHero = () => (
   <div className="relative w-full h-48 md:h-60 rounded-2xl bg-gradient-to-br from-brand to-ink overflow-hidden flex items-center justify-center p-6 text-center border border-hairline/30 shadow-hero">
     <div className="space-y-2.5 z-10">
-      <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-[#F9F9F9] px-3 py-1 rounded-full uppercase tracking-wider">
+      <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-bg px-3 py-1 rounded-full uppercase tracking-wider">
         About Us
       </span>
       <h2 className="font-display text-2xl md:text-3xl font-extrabold text-white">
         We make home care effortless.
       </h2>
       <p className="text-xs text-white/80 max-w-sm mx-auto leading-relaxed">
-        Connecting millions of households with vetted, reliable local professionals.
+        Vetted, reliable local professionals for homes across London and the South East.
       </p>
     </div>
     {/* Decorative blur rings */}
@@ -53,60 +52,47 @@ export default function AboutPage() {
         <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Mission</h3>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card">
           <p className="font-display text-base font-bold text-ink leading-snug">
-            To empower local professionals and bring reliable, vetted home services to every doorstep in the UK.
+            To bring reliable, vetted home services to every doorstep in the UK.
           </p>
           <p className="text-xs text-muted mt-2 leading-relaxed">
-            By building a secure, easy-to-use digital framework, we cut out the middlemen and match clients
-            instantly with rated cleaners, plumbers, electricians, and handymen in their local areas.
+            You book a fixed-price time window; we match you with an ID-checked, background-verified
+            professional. No phone-tag, no callout surprises, and a real person accountable for every job.
           </p>
         </Card>
       </section>
 
-      {/* Stats Section */}
+      {/* The promise: verifiable commitments, not invented metrics. */}
       <section className="space-y-3">
-        <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">By The Numbers</h3>
-        
-        {/* DESKTOP STATS GRID (3 Columns) */}
-        <div className="hidden lg:grid grid-cols-3 gap-4">
-          <Card className="border border-hairline bg-white p-5 rounded-xl text-center space-y-1 shadow-card">
-            <Users className="h-5 w-5 text-accent mx-auto" />
-            <div className="font-display text-2xl font-extrabold text-ink">50,000+</div>
-            <div className="text-xs text-muted font-medium">Jobs Completed</div>
-          </Card>
-          
-          <Card className="border border-hairline bg-white p-5 rounded-xl text-center space-y-1 shadow-card">
-            <Star className="h-5 w-5 text-amber fill-amber/10 mx-auto" />
-            <div className="font-display text-2xl font-extrabold text-ink">4.8 / 5.0</div>
-            <div className="text-xs text-muted font-medium">Average Rating</div>
-          </Card>
-          
-          <Card className="border border-hairline bg-white p-5 rounded-xl text-center space-y-1 shadow-card">
-            <MapPin className="h-5 w-5 text-accent mx-auto" />
-            <div className="font-display text-2xl font-extrabold text-ink">10+</div>
-            <div className="text-xs text-muted font-medium">UK Cities</div>
-          </Card>
-        </div>
-
-        {/* MOBILE STATS GRID (2x2 Grid) */}
-        <div className="grid lg:hidden grid-cols-2 gap-3">
-          <Card className="border border-hairline bg-white p-4 rounded-xl text-center space-y-1 shadow-card">
-            <div className="font-display text-lg font-extrabold text-ink">50k+ Jobs</div>
-            <div className="text-[11px] text-muted">Completed</div>
-          </Card>
-          
-          <Card className="border border-hairline bg-white p-4 rounded-xl text-center space-y-1 shadow-card">
-            <div className="font-display text-lg font-extrabold text-ink">4.8 Rating</div>
-            <div className="text-[11px] text-muted">Average Score</div>
-          </Card>
-          
-          <Card className="border border-hairline bg-white p-4 rounded-xl text-center space-y-1 shadow-card">
-            <div className="font-display text-lg font-extrabold text-ink">10+ Cities</div>
-            <div className="text-[11px] text-muted">Service Areas</div>
+        <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Promise</h3>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
+          <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex items-start gap-3">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-accent-deep" aria-hidden="true" />
+            <div>
+              <div className="font-display text-sm font-extrabold text-ink">Every pro is vetted</div>
+              <p className="text-xs text-muted mt-1 leading-relaxed">
+                ID-verified and background-checked before their first job — no exceptions.
+              </p>
+            </div>
           </Card>
 
-          <Card className="border border-hairline bg-white p-4 rounded-xl text-center space-y-1 shadow-card">
-            <div className="font-display text-lg font-extrabold text-ink">5k+</div>
-            <div className="text-[11px] text-muted">Providers</div>
+          <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex items-start gap-3">
+            <BadgePoundSterling className="h-5 w-5 shrink-0 text-accent-deep" aria-hidden="true" />
+            <div>
+              <div className="font-display text-sm font-extrabold text-ink">The price is the price</div>
+              <p className="text-xs text-muted mt-1 leading-relaxed">
+                Fixed upfront pricing with VAT shown before you book. No callout fees, ever.
+              </p>
+            </div>
+          </Card>
+
+          <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex items-start gap-3">
+            <MapPin className="h-5 w-5 shrink-0 text-accent-deep" aria-hidden="true" />
+            <div>
+              <div className="font-display text-sm font-extrabold text-ink">London &amp; the South East</div>
+              <p className="text-xs text-muted mt-1 leading-relaxed">
+                That&rsquo;s where we operate today. We&rsquo;d rather do one region properly than promise the map.
+              </p>
+            </div>
           </Card>
         </div>
       </section>
@@ -116,7 +102,7 @@ export default function AboutPage() {
         <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Join Our Mission</h3>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent shrink-0">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent-deep-hover shrink-0">
               <Briefcase className="h-5 w-5" />
             </span>
             <div>

@@ -152,7 +152,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
             <h1 className="font-display text-2xl font-bold text-ink">Messages</h1>
             <input
               className="tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm focus:border-ink focus:outline-none"
-              placeholder="Search chats..."
+              aria-label="Search chats" placeholder="Search chats..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -275,7 +275,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
           <h1 className="font-display text-2xl font-bold text-ink">Messages</h1>
           <input
             className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none"
-            placeholder="Search chats..."
+            aria-label="Search chats" placeholder="Search chats..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

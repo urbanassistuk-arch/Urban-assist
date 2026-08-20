@@ -35,7 +35,7 @@ export function CategoryCartSidebar({ categoryName }: CategoryCartSidebarProps) 
               <h2 className="text-[15px] font-extrabold text-ink">Your Cart</h2>
             </div>
             {cart && (
-              <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono-utility text-[11px] font-bold text-accent-deep">
+              <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono-utility text-[11px] font-bold text-accent-deep-hover">
                 1 item
               </span>
             )}

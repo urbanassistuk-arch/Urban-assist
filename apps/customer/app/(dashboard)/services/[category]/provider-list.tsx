@@ -160,6 +160,7 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
               Price Range (Max: £{maxPrice})
             </h4>
             <input
+              aria-label="Maximum price"
               type="range"
               min={10}
               max={150}
@@ -198,6 +199,7 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
             <div className="relative">
               <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-muted pointer-events-none" />
               <input
+                aria-label="Availability date"
                 type="date"
                 value={dateVal}
                 onChange={handleDateChange}
@@ -239,6 +241,7 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold text-ink font-mono-utility uppercase">Max Price: £{maxPrice}</h4>
                   <input
+                    aria-label="Maximum price"
                     type="range"
                     min={10}
                     max={150}
@@ -276,8 +279,26 @@ export function ProviderList({ initialServices, categorySlug }: ProviderListProp
         {/* RIGHT PROVIDERS GRID */}
         <div className="space-y-6">
           {filteredServices.length === 0 ? (
-            <div className="text-center py-16 bg-white border border-hairline rounded-3xl p-6">
-              <p className="text-muted text-sm">No professionals matched your current filter criteria.</p>
+            /* This is most people's first landing on a category, and the old
+               state was one grey line in a 700px void. Say what it means, and
+               point at the path that actually works: booking a service and
+               letting matching assign the pro — nobody has to pick one here. */
+            <div className="rounded-3xl border border-hairline bg-white px-6 py-10 text-center">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-bg">
+                <User className="h-6 w-6 text-muted" aria-hidden="true" />
+              </span>
+              <p className="mt-4 text-sm font-bold text-ink">No professionals to show here yet</p>
+              <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
+                You don&rsquo;t need to pick a pro to book. Choose a service above and
+                we&rsquo;ll match you with a vetted professional for your time window.
+              </p>
+              <Button
+                variant="secondary"
+                className="mt-5"
+                onClick={() => document.getElementById('browse-by-type')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                Browse services above
+              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

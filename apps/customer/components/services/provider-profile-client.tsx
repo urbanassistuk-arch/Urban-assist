@@ -6,6 +6,7 @@ import { pence } from '@urban-assist/lib';
 import { Button, Card } from '@urban-assist/ui';
 import { useCart } from '../../components/cart-context';
 import { StickyActionBar, StickyActionMeta } from '../sticky-action-bar';
+import { splitReviewTraits } from '../../lib/homepage-data';
 
 interface ServiceItem {
   id: string;
@@ -58,9 +59,9 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                 ))}
               </div>
               {r.comment ? (
-                <p className="text-sm text-ink leading-relaxed italic">"{r.comment}"</p>
+                <p className="text-sm text-ink leading-relaxed italic">"{splitReviewTraits(r.comment)}"</p>
               ) : null}
-              <p className="text-xs text-muted font-bold">— {r.author?.full_name ?? 'Customer'}</p>
+              <p className="text-xs text-muted font-bold">- {r.author?.full_name?.trim() || 'Customer'}</p>
             </li>
           ))}
         </ul>
@@ -101,7 +102,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             </div>
 
             <div>
-              <h2 className="font-display text-xl font-bold text-ink">{provider.full_name}</h2>
+              <h1 className="font-display text-xl font-bold text-ink">{provider.full_name}</h1>
               <div className="mt-2 flex items-center justify-center gap-1.5 text-sm">
                 <Star className="h-4 w-4 fill-amber text-amber" />
                 <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
@@ -131,7 +132,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card space-y-2">
             <h4 className="text-xs font-bold text-muted uppercase tracking-wider">About Me</h4>
             <p className="text-xs text-muted leading-relaxed">
-              Hi! I have over 5 years of experience in professional home cleaning and property maintenance. Fully vetted, insured, and committed to doing a spotless job.
+              An Urban Assist professional: identity-verified and background-checked before their first job. Bookings are fixed-price and covered by the Urban Assist guarantee.
             </p>
           </Card>
         </aside>
@@ -159,7 +160,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                         {pence(s.price_pence)}
                       </span>
                       {isAdded ? (
-                        <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-3 py-1.5 text-accent-deep font-bold text-sm">
+                        <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-3 py-1.5 text-accent-deep-hover font-bold text-sm">
                           <span>Added</span>
                           <button aria-label={`Remove ${s.title} from cart`} onClick={removeFromCart} className="tap rounded px-2 hover:bg-accent/10">
                             <Minus className="h-3.5 w-3.5" aria-hidden />
@@ -210,7 +211,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             ) : null}
           </div>
           <div>
-            <h2 className="font-display text-base font-bold text-ink">{provider.full_name}</h2>
+            <h1 className="font-display text-base font-bold text-ink">{provider.full_name}</h1>
             <div className="mt-1 flex items-center gap-1.5 text-xs">
               <Star className="h-3.5 w-3.5 fill-amber text-amber" />
               <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
@@ -228,7 +229,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         <Card className="border border-hairline bg-white p-4 rounded-xl shadow-card space-y-1">
           <h4 className="text-xs font-bold text-muted uppercase tracking-wider">About Me</h4>
           <p className="text-xs text-muted leading-relaxed">
-            Hi! I have over 5 years of experience in professional home cleaning and property maintenance. Fully vetted, insured, and committed to doing a spotless job.
+            An Urban Assist professional: identity-verified and background-checked before their first job. Bookings are fixed-price and covered by the Urban Assist guarantee.
           </p>
         </Card>
 
@@ -251,7 +252,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                       {pence(s.price_pence)}
                     </span>
                     {isAdded ? (
-                      <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2 py-1 text-accent-deep font-bold text-sm">
+                      <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2 py-1 text-accent-deep-hover font-bold text-sm">
                         <span>Added</span>
                         <button aria-label={`Remove ${s.title} from cart`} onClick={removeFromCart} className="tap px-2">
                           <Minus className="h-3.5 w-3.5" aria-hidden />

@@ -165,12 +165,13 @@ export function LoginForm() {
               <Field label="Mobile phone number">
                 <div className="flex gap-2">
                   <select
+                    aria-label="Country code"
                     value={selectedCountry.code}
                     onChange={(e) => {
                       const found = COUNTRIES.find((c) => c.code === e.target.value);
                       if (found) setSelectedCountry(found);
                     }}
-                    className="rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent font-semibold"
+                    className="rounded-xl border border-hairline bg-white px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-accent font-semibold lg:text-sm"
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -182,10 +183,14 @@ export function LoginForm() {
                     autoFocus
                     required
                     type="tel"
+                    aria-label="Mobile phone number"
                     placeholder={selectedCountry.placeholder}
                     value={phoneVal}
                     onChange={handlePhoneChange}
-                    className="flex-1"
+                    // 16px below lg or iOS Safari zooms the page on focus —
+                    // the documented house rule, violated on the one input
+                    // every customer has to type in.
+                    className="flex-1 text-base lg:text-sm"
                   />
                 </div>
               </Field>
@@ -194,7 +199,7 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowReferralCode((shown) => !shown)}
-                  className="text-xs font-semibold text-accent-deep hover:underline"
+                  className="tap -m-2 inline-flex min-h-11 items-center p-2 text-xs font-semibold text-accent-deep hover:underline"
                   aria-expanded={showReferralCode}
                 >
                   Have a referral code?
@@ -266,7 +271,7 @@ export function LoginForm() {
       {/* Professional Apply Footer (Only Customer login) */}
       <div className="text-center text-xs text-muted">
         Are you a professional?{' '}
-        <a href={`${PROVIDER_APP_URL}/register`} className="text-accent-deep font-bold hover:underline">
+        <a href={`${PROVIDER_APP_URL}/register`} className="inline-flex min-h-11 items-center px-1 text-accent-deep font-bold hover:underline">
           Apply Here
         </a>
       </div>

@@ -15,6 +15,28 @@ type Notification = {
   created_at: string;
 };
 
+/* Older rows carry no payload.title, and the raw event key was reaching the
+   screen ("booking.status_changed" as a notification headline). Known events
+   get a written title; anything unmapped gets its key humanised rather than
+   printed verbatim. */
+const NOTIFICATION_TITLES: Record<string, string> = {
+  'booking.created': 'Booking confirmed',
+  'booking.completed': 'Booking completed',
+  'booking.cancelled': 'Booking cancelled',
+  'booking.status_changed': 'Booking update',
+  'booking.assigned': 'Professional assigned',
+  'payment.captured': 'Payment received',
+  'payment.failed': 'Payment failed',
+  'review.received': 'Your review was received',
+  'message.received': 'New message',
+};
+
+function notificationTitle(type: string): string {
+  if (NOTIFICATION_TITLES[type]) return NOTIFICATION_TITLES[type];
+  const words = type.replace(/[._-]+/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Update';
+}
+
 export default function NotificationsPage() {
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -129,7 +151,7 @@ export default function NotificationsPage() {
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between">
                     <p className={`text-sm ${!n.read_at ? 'font-medium' : ''}`}>
-                      {n.payload?.title || n.type}
+                      {n.payload?.title || notificationTitle(n.type)}
                     </p>
                     <span className="text-[11px] text-muted whitespace-nowrap ml-2">
                       {ukDateTime(n.created_at)}

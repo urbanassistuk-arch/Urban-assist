@@ -7,3 +7,15 @@
 
 @import '@urban-assist/ui/globals.css';
 
+/* Placeholders are hints, but they still have to be readable: the browser/
+   utility default (#849299-ish) measures 3.2:1 on white. Muted is the darkest
+   step that still reads as a hint rather than a value — 6.2:1 on white and
+   ≥4.5:1 on every input surface in the app. */
+@layer base {
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--muted));
+    opacity: 1;
+  }
+}
+

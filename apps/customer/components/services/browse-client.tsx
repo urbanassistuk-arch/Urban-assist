@@ -94,7 +94,10 @@ export function BrowseClient({
   };
 
   return (
-    <div className="space-y-5 py-2">
+    // /browse runs as a wide (bare) route, so this component owns its own
+    // container. max-w-6xl gives the 240px filter rail + 2-up provider grid
+    // ~420px per card instead of the 220px that broke the card at 1440.
+    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-4 sm:px-6 lg:px-10 lg:py-8">
       {/* Title / Info Header */}
       <header className="flex items-end justify-between gap-4">
         <div>
@@ -105,7 +108,7 @@ export function BrowseClient({
             {categoryName ? categoryName : 'All services'}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {filteredServices.length} Providers Found{customerLocation ? ' near you' : ''}
+            {filteredServices.length} {filteredServices.length === 1 ? 'provider' : 'providers'} found{customerLocation ? ' near you' : ''}
           </p>
         </div>
         <Link href="/" className="text-xs text-muted hover:text-ink font-semibold shrink-0">
@@ -125,7 +128,7 @@ export function BrowseClient({
         <button
           onClick={() => setMinRating(minRating === 4 ? 0 : 4)}
           className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
-            minRating >= 4 ? 'border-accent bg-accent/10 text-accent-deep' : 'border-hairline bg-white text-muted'
+            minRating >= 4 ? 'border-accent bg-accent/10 text-accent-deep-hover' : 'border-hairline bg-white text-muted'
           }`}
         >
           4★+
@@ -135,7 +138,7 @@ export function BrowseClient({
           <button
             onClick={() => setMaxDistance(maxDistance === 5 ? 20 : 5)}
             className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
-              maxDistance <= 5 ? 'border-accent bg-accent/10 text-accent-deep' : 'border-hairline bg-white text-muted'
+              maxDistance <= 5 ? 'border-accent bg-accent/10 text-accent-deep-hover' : 'border-hairline bg-white text-muted'
             }`}
           >
             &lt; 5 Miles
@@ -145,7 +148,7 @@ export function BrowseClient({
         <button
           onClick={() => setMaxPrice(maxPrice === 30 ? 100 : 30)}
           className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition ${
-            maxPrice <= 30 ? 'border-accent bg-accent/10 text-accent-deep' : 'border-hairline bg-white text-muted'
+            maxPrice <= 30 ? 'border-accent bg-accent/10 text-accent-deep-hover' : 'border-hairline bg-white text-muted'
           }`}
         >
           &lt; £30
@@ -184,6 +187,7 @@ export function BrowseClient({
               <span className="text-sm font-extrabold text-ink">£{maxPrice}</span>
             </div>
             <input
+              aria-label="Maximum price"
               type="range"
               min="10"
               max="100"
@@ -297,7 +301,7 @@ export function BrowseClient({
 
                       <hr className="my-3 border-hairline" />
 
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="text-[11px] text-muted uppercase font-mono-utility">
                             {s.distanceKm != null ? 'Rate / Distance' : 'Rate'}
@@ -308,7 +312,7 @@ export function BrowseClient({
                           </div>
                         </div>
                         <Link href={`/providers/${s.provider.id}`}>
-                          <Button size="sm">VIEW PROFILE</Button>
+                          <Button size="sm">View profile</Button>
                         </Link>
                       </div>
                     </Card>
@@ -407,7 +411,7 @@ export function BrowseClient({
                       onClick={() => toggleCategory(cat.id)}
                       className={`tap rounded-xl border py-2 px-3 text-left text-xs transition ${
                         isSelected
-                          ? 'border-accent bg-accent/10 text-accent-deep font-bold'
+                          ? 'border-accent bg-accent/10 text-accent-deep-hover font-bold'
                           : 'border-hairline bg-white text-ink font-medium'
                       }`}
                     >
@@ -425,6 +429,7 @@ export function BrowseClient({
                 <span className="text-sm font-extrabold text-ink">£{maxPrice}</span>
               </div>
               <input
+                aria-label="Maximum price"
                 type="range"
                 min="10"
                 max="100"

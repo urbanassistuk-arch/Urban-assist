@@ -106,13 +106,14 @@ export function PostcodeGate({
   // Hero variant (desktop)
   return (
     <form onSubmit={handleSubmit} className={`w-full max-w-md ${className}`}>
-      <label className="mb-2 block text-[13px] font-semibold text-ink">
+      <label htmlFor="hero-postcode" className="mb-2 block text-[13px] font-semibold text-ink">
         Check if we serve your area
       </label>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
+            id="hero-postcode"
             type="text"
             value={postcode}
             onChange={(e) => { setPostcode(e.target.value.toUpperCase()); setError(null); }}

@@ -80,7 +80,7 @@ export default async function SavedPage(
               <Card className="flex flex-col items-center justify-center py-12 text-muted">
                 <Heart className="mb-4 h-12 w-12 opacity-20" />
                 <p>No saved providers yet.</p>
-                <Link href="/browse" className="mt-2 text-sm text-accent hover:underline">
+                <Link href="/browse" className="tap mt-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-accent-deep hover:underline">
                   Browse services
                 </Link>
               </Card>

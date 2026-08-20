@@ -708,12 +708,12 @@ export function BookFlow({
                         >
                           {/* Unavailable windows carried strike-through at ~2:1 — a
                               state signalled by colour alone, below any legible
-                              contrast. Say "Passed" as well. */}
+                              contrast. Say "Past" as well. */}
                           <span className={slot.disabled ? 'line-through' : undefined}>
                             {slot.rangeLabel}
                           </span>
                           {slot.disabled && (
-                            <span className="text-[11px] font-medium leading-none">Passed</span>
+                            <span className="text-[11px] font-medium leading-none">Past</span>
                           )}
                         </button>
                       );

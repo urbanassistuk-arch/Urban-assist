@@ -313,7 +313,7 @@ export function SubcategoryClient({
                       aria-current={isActive ? 'page' : undefined}
                       className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition ${
                         isActive
-                          ? 'bg-accent/10 font-bold text-accent-deep shadow-sm'
+                          ? 'bg-accent/10 font-bold text-accent-deep-hover shadow-sm'
                           : 'font-medium text-muted hover:bg-bg/40 hover:text-ink'
                       }`}
                     >
@@ -720,7 +720,7 @@ export function SubcategoryClient({
         {/* ── SECTION 6: TRUST PILLARS ──────────────────────────── */}
         <section className="mb-14 rounded-3xl border border-input-border bg-white p-6 shadow-sm lg:p-8">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <span className="inline-block rounded-full bg-accent/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-accent-deep">
+            <span className="inline-block rounded-full bg-accent/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-accent-deep-hover">
               Urban Assist Guarantee
             </span>
             <h2 className="mt-2 text-[22px] font-extrabold text-ink lg:text-[26px]">

@@ -124,7 +124,7 @@ export default function HelpPage() {
         </span>
         <input
           type="text"
-          placeholder="Search help articles (e.g. 'Cancel booking', 'Refund')..."
+          aria-label="Search help articles" placeholder="Search help articles (e.g. 'Cancel booking', 'Refund')..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="tap w-full rounded-xl border border-hairline bg-white pl-10 pr-4 py-3 text-sm text-ink focus:border-ink focus:outline-none shadow-card"
