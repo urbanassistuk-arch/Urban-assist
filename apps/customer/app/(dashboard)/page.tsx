@@ -60,6 +60,9 @@ export default async function LandingPage() {
     return (
       <>
         {jsonLdScript}
+        {/* Page h1 first in document order — BookAgain opens with an h2, and
+            the visible headline lives further down inside MobileHome. */}
+        <h1 className="sr-only">Urban Assist — trusted home services</h1>
         {/* Returners first: the same-again job outranks browsing. Renders
             nothing for guests and for anyone with no completed bookings. */}
         <BookAgain services={rebook} />
@@ -71,7 +74,7 @@ export default async function LandingPage() {
   return (
     <>
       {jsonLdScript}
-      <main>
+      <div>
         <Hero promoCode={data.promoCode} fromPence={cheapestPence} />
         <BookAgain services={rebook} />
         <CategoryGrid categories={data.categories} />
@@ -81,7 +84,7 @@ export default async function LandingPage() {
         <WhyUs />
         <BecomeProviderSection />
         <Testimonials reviews={data.reviews} reviewsAreReal={data.reviewsAreReal} />
-      </main>
+      </div>
       <Footer />
     </>
   );

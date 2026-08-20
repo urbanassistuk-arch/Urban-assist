@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArcticonIcon, Logo, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import type {
@@ -38,6 +38,8 @@ import { PostcodeGate } from './postcode-gate';
 import { ARCTICON_BY_CATEGORY } from './subcategory-icon';
 import { ReviewAvatar } from './review-avatar';
 import { BecomeProviderSection } from './become-provider-section';
+import { GradientCard } from './ui/gradient-card';
+import { WHY_US_REASONS } from './why-us-reasons';
 
 interface MobileHomeProps {
   data: HomepageData;
@@ -667,6 +669,148 @@ function MobileFooter() {
   );
 }
 
+/** The desktop "Why Urban Assist" grid had no mobile counterpart, so the four
+    promises never reached a phone at all. Same four cards, one rail.
+
+    This is the only auto-advancing carousel in the app; everything else here
+    is hand-scrolled on purpose. It earns the exception by yielding: the timer
+    never starts under reduced-motion, stops for good on the first touch or
+    focus, only runs while the section is on screen, and the dots are the real
+    control whether or not it is running. */
+function WhyUsCarousel() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  // The interval must not close over `active` — it would advance from a stale
+  // index forever and stick on card 2.
+  const activeRef = useRef(0);
+  activeRef.current = active;
+
+  const goTo = useCallback((i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const first = el.children[0] as HTMLElement | undefined;
+    const card = el.children[i] as HTMLElement | undefined;
+    if (!first || !card) return;
+    const reduce =
+      typeof matchMedia !== 'undefined' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({
+      left: card.offsetLeft - first.offsetLeft,
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+    setActive(i);
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => setVisible(entries[0]?.isIntersecting ?? false), {
+      threshold: 0.25,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const first = el.children[0] as HTMLElement | undefined;
+      const second = el.children[1] as HTMLElement | undefined;
+      if (!first) return;
+      const step = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
+      const i = step > 0 ? Math.round(el.scrollLeft / step) : 0;
+      setActive((prev) => (prev === i ? prev : Math.min(i, WHY_US_REASONS.length - 1)));
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!visible || stopped) return;
+    // A JS timer is invisible to the global reduced-motion CSS blanket, so it
+    // has to check for itself (same reason service-search.tsx does).
+    if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const id = setInterval(
+      () => goTo((activeRef.current + 1) % WHY_US_REASONS.length),
+      4500,
+    );
+    return () => clearInterval(id);
+  }, [visible, stopped, goTo]);
+
+  const stop = () => setStopped(true);
+
+  return (
+    <section className="bg-white px-4 py-6" aria-labelledby="why-us-title">
+      <div id="why-us-title" className="contents">
+        <SectionHeading title="Why Urban Assist" />
+      </div>
+
+      <div
+        ref={trackRef}
+        onPointerDown={stop}
+        onTouchStart={stop}
+        onMouseDown={stop}
+        onFocusCapture={stop}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Why Urban Assist"
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none"
+      >
+        {WHY_US_REASONS.map((r, i) => (
+          <article
+            key={r.title}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${WHY_US_REASONS.length}`}
+            className="w-[280px] shrink-0 snap-start"
+          >
+            <GradientCard
+              size="compact"
+              badgeText={r.badgeText}
+              badgeColor={r.badgeColor}
+              title={r.title}
+              description={r.description}
+              ctaText={r.ctaText}
+              ctaHref={r.ctaHref}
+              imageUrl={r.imageUrl}
+              gradient={r.gradient}
+            />
+          </article>
+        ))}
+      </div>
+
+      {/* Always rendered: under reduced-motion, and after the timer has been
+          stopped, these are the only control there is. */}
+      <div className="mt-3 flex justify-center gap-2">
+        {WHY_US_REASONS.map((r, i) => (
+          <button
+            key={r.title}
+            type="button"
+            onClick={() => {
+              stop();
+              goTo(i);
+            }}
+            aria-label={`Show ${r.title}`}
+            aria-current={i === active}
+            className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          >
+            {/* 24px hit area, 8px dot: the bar alone would be a 2mm target. */}
+            <span
+              className={`h-2 rounded-full transition-all duration-fast ease-out-soft ${
+                i === active ? 'w-5 bg-accent' : 'w-2 bg-ink/20'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function MobileHome({ data }: MobileHomeProps) {
   const { categories, reviews, mostBooked, trending, topPros, promoCode } = data;
   // Two themed rails, UC-style; the second drops anything the first already shows.
@@ -676,10 +820,11 @@ export function MobileHome({ data }: MobileHomeProps) {
 
   return (
     <div className="min-h-dvh bg-bg">
-      <main>
-        {/* The visible headline moved into HeroCard (section 2); the page h1
-            stays first in document order for assistive tech. */}
-        <h1 className="sr-only">Urban Assist — trusted home services</h1>
+      {/* AppShell already renders the page's <main id="main-content">; a
+          second main here left every route with two main landmarks. */}
+      <div>
+        {/* The page h1 renders in page.tsx, ahead of BookAgain, so heading
+            order survives the returners-first section. */}
         <ServiceCategories categories={categories} />
         <HeroCard />
         <ServiceRail title="Most booked services" items={booked} />
@@ -708,10 +853,11 @@ export function MobileHome({ data }: MobileHomeProps) {
         <TrustStrip />
         <TopPros pros={topPros} />
         <HowItWorks />
+        <WhyUsCarousel />
         <CustomerProof reviews={reviews} />
         <BecomeProviderSection />
         <HelpPreview />
-      </main>
+      </div>
       <MobileFooter />
     </div>
   );

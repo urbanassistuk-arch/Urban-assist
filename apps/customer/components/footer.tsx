@@ -4,6 +4,12 @@ import Link from 'next/link';
 import { Logo } from '@urban-assist/ui';
 import { Plus, Minus } from 'lucide-react';
 
+// The provider app is live on its own origin and is already the destination
+// of the login page's "sign up as a pro" link; sending the footer's headline
+// provider CTA to /coming-soon instead was the only dead end on the path.
+const PROVIDER_APP_URL =
+  process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
+
 // UC-style taxonomy: legal lives inside Company (UC has no separate legal
 // column); Services + For customers give the footer real navigation value.
 const footerLinks = {
@@ -27,7 +33,7 @@ const footerLinks = {
     { label: 'Help Centre', href: '/help' },
   ],
   'FOR PROVIDERS': [
-    { label: 'Join as a Pro', href: '/coming-soon' },
+    { label: 'Join as a Pro', href: `${PROVIDER_APP_URL}/register` },
     { label: 'Partner Login', href: '/coming-soon' },
     { label: 'Resource Centre', href: '/coming-soon' },
   ],
