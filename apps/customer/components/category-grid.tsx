@@ -8,23 +8,23 @@ interface CategoryGridProps {
 }
 
 /*
-  Each fill carries its own foreground. A blanket `text-white` failed AA on two
-  of the four fills at 11px: Sage #6B8F6B measured 3.64:1 and Amber #D9A441
-  measured 2.25:1. Sage moves to success-deep #4E7050 (white, 6.20:1); Amber
-  keeps its fill and takes Ink instead (6.98:1) — the same inversion the Ember
-  CTA already applies.
+  All badges share one neutral ink pill. The earlier fill-per-category palette
+  (Sage/Amber/Ember/Marine) made "trending" read as a data attribute, which it
+  is not — the labels are editorial signals, so the fill must not look like a
+  metric. Ink/white clears AA on every art crop at 11px.
 */
 const INK = '#092634';
 const WHITE = '#FFFFFF';
+const BADGE_STYLE = { bg: INK, fg: WHITE };
 const badgeColors: Record<string, { bg: string; fg: string; label: string }> = {
-  sparkles: { bg: '#4E7050', fg: WHITE, label: 'Top rated' },
-  wrench: { bg: '#C84518', fg: WHITE, label: 'Popular' },
-  zap: { bg: '#D9A441', fg: INK, label: 'Popular' },
-  settings: { bg: '#C84518', fg: WHITE, label: 'Trending' },
-  leaf: { bg: '#4E7050', fg: WHITE, label: 'Trending' },
-  hammer: { bg: '#004E72', fg: WHITE, label: 'Popular' },
-  paintbrush: { bg: '#004E72', fg: WHITE, label: 'Popular' },
-  lock: { bg: '#004E72', fg: WHITE, label: 'New' },
+  sparkles: { ...BADGE_STYLE, label: 'Top rated' },
+  wrench: { ...BADGE_STYLE, label: 'Popular' },
+  zap: { ...BADGE_STYLE, label: 'Popular' },
+  settings: { ...BADGE_STYLE, label: 'Trending' },
+  leaf: { ...BADGE_STYLE, label: 'Trending' },
+  hammer: { ...BADGE_STYLE, label: 'Popular' },
+  paintbrush: { ...BADGE_STYLE, label: 'Popular' },
+  lock: { ...BADGE_STYLE, label: 'New' },
 };
 
 export function CategoryGrid({ categories }: CategoryGridProps) {
@@ -60,7 +60,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'B' as const,
       caption: 'Cleaning service',
       spanClass: 'col-span-2 row-span-1 sm:row-span-2',
-      badge: badgeColors[cleaning.icon] ?? { bg: '#4E7050', fg: WHITE, label: 'Top rated' },
+      badge: badgeColors[cleaning.icon] ?? { ...BADGE_STYLE, label: 'Top rated' },
     },
     {
       id: plumbing.id,
@@ -137,7 +137,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Browse catalog',
       spanClass: 'col-span-1 row-span-1',
-      badge: { bg: '#004E72', fg: WHITE, label: 'Browse' },
+      badge: { ...BADGE_STYLE, label: 'Browse' },
     },
     {
       id: gardening.id,
@@ -186,7 +186,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           </div>
           <a
             href="/services"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98]"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             View all
             <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
@@ -204,7 +204,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <a
                   key={tile.id}
                   href={`/services/${tile.slug}`}
-                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col h-full justify-between active:scale-[0.98]"
+                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col h-full justify-between active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[2/1] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -235,14 +235,14 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
                       {tile.category && (
                         <div>
-                          <span className="text-[11px] uppercase tracking-wider text-muted block">Starting at</span>
+                          <span className="text-[11px] uppercase tracking-wider text-muted block">From</span>
                           <span className="text-[16px] font-extrabold text-ink">
                             {pence(tile.category.minPricePence)}
                           </span>
                         </div>
                       )}
                       <span className="rounded-lg border border-accent text-accent-deep px-4 py-1.5 text-xs font-bold transition group-hover:bg-accent group-hover:text-on-accent">
-                        Book now
+                        Browse {tile.name}
                       </span>
                     </div>
                   </div>
@@ -257,7 +257,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <a
                   key={tile.id}
                   href={`/services/${tile.slug}`}
-                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col sm:flex-row h-full active:scale-[0.98]"
+                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col sm:flex-row h-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="p-4 flex-1 flex flex-col justify-between min-w-0">
                     <div>
@@ -290,7 +290,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                         </span>
                       )}
                       <span className="text-xs font-bold text-accent-deep group-hover:text-accent-deep-hover flex items-center gap-1">
-                        View details <ArrowRight className="h-3 w-3" />
+                        Browse {tile.name} <ArrowRight className="h-3 w-3" />
                       </span>
                     </div>
                   </div>
@@ -312,7 +312,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <a
                   key={tile.id}
                   href="/services"
-                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98]"
+                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -346,7 +346,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
               <a
                 key={tile.id}
                 href={`/services/${tile.slug}`}
-                className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98]"
+                className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />

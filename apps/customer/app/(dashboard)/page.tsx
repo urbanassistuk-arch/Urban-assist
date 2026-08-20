@@ -61,11 +61,11 @@ export default async function LandingPage() {
       <main>
         <Hero promoCode={data.promoCode} />
         <CategoryGrid categories={data.categories} />
-        <PromoCarousel promoCode={data.promoCode} />
+        <PromoCarousel />
         <HowItWorks />
         <FeaturedServices trending={data.trending} />
         <WhyUs />
-        <Testimonials reviews={data.reviews} />
+        <Testimonials reviews={data.reviews} reviewsAreReal={data.reviewsAreReal} />
       </main>
       <Footer />
     </>

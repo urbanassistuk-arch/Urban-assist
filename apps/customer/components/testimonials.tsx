@@ -5,6 +5,7 @@ import { Star } from 'lucide-react';
 
 interface TestimonialsProps {
   reviews: HomepageReview[];
+  reviewsAreReal: boolean;
 }
 
 function Stars({ rating, size }: { rating: number; size: string }) {
@@ -22,7 +23,7 @@ function Stars({ rating, size }: { rating: number; size: string }) {
   );
 }
 
-export function Testimonials({ reviews }: TestimonialsProps) {
+export function Testimonials({ reviews, reviewsAreReal }: TestimonialsProps) {
   if (reviews.length === 0) return null;
 
   const [featured, ...rest] = reviews;
@@ -40,9 +41,13 @@ export function Testimonials({ reviews }: TestimonialsProps) {
           Trusted in real homes
         </h2>
         {/* Provable claim only: reviews are created exclusively by customers
-            after a completed booking — never a volume boast (honest-V1). */}
+            after a completed booking — never a volume boast (honest-V1). The
+            visible claim is gated on reviewsAreReal, exactly like the JSON-LD:
+            fabricated fallbacks must not be presented as genuine. */}
         <p className="mt-2 max-w-[42ch] text-[14px] leading-relaxed text-muted">
-          Every review here is from a completed booking.
+          {reviewsAreReal
+            ? 'Every review here is from a completed booking.'
+            : 'Reviews appear after completed bookings.'}
         </p>
 
         <div className={`mt-10 grid gap-10 ${hasSide ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>

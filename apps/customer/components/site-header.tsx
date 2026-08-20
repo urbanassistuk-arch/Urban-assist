@@ -126,7 +126,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'border-b-2 pb-0.5 transition-colors',
+                  'border-b-2 pb-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
                   active
                     ? 'border-accent font-bold text-ink'
                     : 'border-transparent font-medium text-muted hover:text-ink',

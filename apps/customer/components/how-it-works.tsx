@@ -27,7 +27,7 @@ export function HowItWorks() {
             </p>
             <Link
               href="/services"
-              className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent py-2 pl-6 pr-2 text-[14px] font-bold text-on-accent transition-all duration-base ease-out-soft hover:bg-accent-hover active:scale-[0.98]"
+              className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent py-2 pl-6 pr-2 text-[14px] font-bold text-on-accent transition-all duration-base ease-out-soft hover:bg-accent-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               Browse services
               <span className="grid h-8 w-8 place-items-center rounded-full bg-on-accent/10 text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
