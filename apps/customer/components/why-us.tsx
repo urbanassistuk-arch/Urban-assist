@@ -1,42 +1,55 @@
 import { GradientCard } from '@/components/ui/gradient-card';
 import { Reveal } from '@urban-assist/ui';
 
-/* Four promises, four palette-v2 washes. Deliberately no per-card link: these
-   are guarantees, not destinations, and four "#" hrefs on the trust section
-   would be four dead ends. Badges name the promise; they do not claim a
-   metric no record backs. */
+/* Four guarantees as gradient cards. CTAs point at pages that exist — the
+   card design wants a link, so each one goes somewhere real rather than "#". */
 const reasons = [
   {
-    badgeText: 'ID checked',
+    badgeText: '100% Vetted',
+    badgeColor: '#F59E0B', // Amber
     title: 'Background Verified Pros',
-    description: 'Every professional is ID-verified and background-checked before they take a job.',
-    icon: 'shield-check',
-    tone: 'marine' as const,
-    span: 'md:col-span-3',
+    description:
+      'Every professional is ID-verified, background-checked, and rigorously vetted before joining.',
+    ctaText: 'Meet our pros',
+    ctaHref: '/browse',
+    imageUrl:
+      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-CVv0qK2DYZbOAQP2LboVFgQGt0UMfB.png&w=320&q=75',
+    gradient: 'orange' as const,
   },
   {
-    badgeText: 'Price upfront',
+    badgeText: 'Upfront Pricing',
+    badgeColor: '#4B5563', // Slate
     title: 'Transparent Pricing',
-    description: 'See the full price before you book. No hidden callout charges, no surprise fees.',
-    icon: 'banknote',
-    tone: 'ember' as const,
-    span: 'md:col-span-2',
+    description:
+      'See the full price upfront before you book. No hidden callout charges, no surprise fees.',
+    ctaText: 'Browse services',
+    ctaHref: '/services',
+    imageUrl:
+      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-5i9EDsbgEZk9k7NBeKt3ImNXkx0F66.png&w=320&q=75',
+    gradient: 'gray' as const,
   },
   {
-    badgeText: 'Covered',
+    badgeText: 'Comprehensive Protection',
+    badgeColor: '#8B5CF6', // Violet
     title: 'Insurance Coverage',
-    description: 'All services are covered by public liability insurance.',
-    icon: 'shield',
-    tone: 'ink' as const,
-    span: 'md:col-span-2',
+    description: 'All services are covered by comprehensive public liability insurance.',
+    ctaText: 'Read the terms',
+    ctaHref: '/terms',
+    imageUrl:
+      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-5WJZLkaCfLUnCYpgNz89tPx5C4KYgJ.png&w=320&q=75',
+    gradient: 'purple' as const,
   },
   {
-    badgeText: 'No fees',
+    badgeText: 'Zero-Fee Flexibility',
+    badgeColor: '#10B981', // Emerald
     title: 'Flexible Rescheduling',
-    description: 'Plans change. Move or cancel your booking any time, with zero cancellation fees.',
-    icon: 'calendar',
-    tone: 'sage' as const,
-    span: 'md:col-span-3',
+    description:
+      'Plans change. Easily adjust or reschedule your appointment with zero cancellation fees.',
+    ctaText: 'Your bookings',
+    ctaHref: '/bookings',
+    imageUrl:
+      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-Q24CTBwBqnBrGujxuykBW9GfOYTdeE.png&w=320&q=75',
+    gradient: 'green' as const,
   },
 ];
 
@@ -57,17 +70,18 @@ export function WhyUs() {
           </p>
         </div>
 
-        {/* 3+2 / 2+3 rhythm rather than four equal tiles — the same card
-            anatomy repeated in a perfect square is what reads as filler. */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-5 lg:gap-8">
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
           {reasons.map((r, i) => (
-            <Reveal key={r.title} index={i} className={`h-full ${r.span}`}>
+            <Reveal key={r.title} index={i} className="h-full">
               <GradientCard
                 badgeText={r.badgeText}
+                badgeColor={r.badgeColor}
                 title={r.title}
                 description={r.description}
-                icon={r.icon}
-                tone={r.tone}
+                ctaText={r.ctaText}
+                ctaHref={r.ctaHref}
+                imageUrl={r.imageUrl}
+                gradient={r.gradient}
               />
             </Reveal>
           ))}

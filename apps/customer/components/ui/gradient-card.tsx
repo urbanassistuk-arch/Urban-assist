@@ -5,27 +5,24 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
-import { cn, ArcticonIcon } from '@urban-assist/ui';
+import { cn } from '@/lib/utils';
 
-/* Tinted tile card, adapted from the 21st.dev gradient-card pattern.
-
-   Reskinned to palette v2: the upstream variants (orange-100/amber, slate,
-   purple/indigo, emerald/teal) are not this brand's colours, and purple in
-   particular is the identity we explicitly do not use. Each variant below is
-   a two-stop wash of ONE palette family, light enough that Ink body copy
-   clears AA on every stop. */
+// 21st.dev gradient-card, kept as designed: saturated two-stop wash, colored
+// badge dot, decorative graphic bleeding off the corner, lift on hover.
 const cardVariants = cva(
-  'relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline p-7 transition-shadow duration-base ease-out-soft hover:shadow-hero lg:p-8',
+  'relative flex flex-col justify-between h-full w-full overflow-hidden rounded-2xl p-8 shadow-sm transition-shadow duration-300 hover:shadow-lg',
   {
     variants: {
-      tone: {
-        ember: 'bg-gradient-to-br from-accent/15 to-accent/5',
-        marine: 'bg-gradient-to-br from-brand/12 to-brand/4',
-        ink: 'bg-gradient-to-br from-surface-sunk to-white',
-        sage: 'bg-gradient-to-br from-success/15 to-success/5',
+      gradient: {
+        orange: 'bg-gradient-to-br from-orange-100 to-amber-200/50',
+        gray: 'bg-gradient-to-br from-slate-100 to-slate-200/50',
+        purple: 'bg-gradient-to-br from-purple-100 to-indigo-200/50',
+        green: 'bg-gradient-to-br from-emerald-100 to-teal-200/50',
       },
     },
-    defaultVariants: { tone: 'ink' },
+    defaultVariants: {
+      gradient: 'gray',
+    },
   },
 );
 
@@ -33,66 +30,98 @@ export interface GradientCardProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof cardVariants> {
   badgeText: string;
+  /** Hex colour for the badge dot, e.g. "#FF5733" */
+  badgeColor: string;
   title: string;
   description: string;
-  /** Arcticon glyph name, drawn large and faint as the card's watermark. */
-  icon: string;
-  /** Optional — omit for value props that have no destination. A card with a
-      link to "#" is a dead end on a page whose job is trust. */
-  ctaText?: string;
-  ctaHref?: string;
+  ctaText: string;
+  ctaHref: string;
+  imageUrl: string;
 }
 
 const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
-  ({ className, tone, badgeText, title, description, icon, ctaText, ctaHref, ...props }, ref) => {
+  (
+    {
+      className,
+      gradient,
+      badgeText,
+      badgeColor,
+      title,
+      description,
+      ctaText,
+      ctaHref,
+      imageUrl,
+      ...props
+    },
+    ref,
+  ) => {
+    // Motion is opt-out, not removed: the lift and the graphic's drift are the
+    // character of this card, but they collapse to static when the OS asks.
     const reduceMotion = useReducedMotion();
+
+    const cardAnimation = {
+      rest: { scale: 1, y: 0 },
+      hover: reduceMotion ? { scale: 1, y: 0 } : { scale: 1.03, y: -4 },
+    };
+
+    const imageAnimation = {
+      rest: { scale: 1, rotate: 0 },
+      hover: reduceMotion ? { scale: 1, rotate: 0 } : { scale: 1.1, rotate: 3 },
+    };
 
     return (
       <motion.div
-        ref={ref}
+        variants={cardAnimation}
+        initial="rest"
+        whileHover="hover"
+        animate="rest"
         className="h-full"
-        initial={false}
-        whileHover={reduceMotion ? undefined : { y: -4 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+        ref={ref}
       >
-        <div className={cn(cardVariants({ tone }), 'group', className)} {...props}>
-          {/* Watermark: the same flat Arcticon family the category tiles use, so
-              the card belongs to this product. No external image host. */}
-          <ArcticonIcon
-            name={icon}
-            aria-hidden
-            className={cn(
-              'pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 text-ink/[0.07] transition-transform duration-base ease-out-soft',
-              !reduceMotion && 'group-hover:scale-105',
-            )}
+        <div className={cn(cardVariants({ gradient }), className)} {...props}>
+          {/* Decorative graphic, bleeding off the bottom-right corner */}
+          <motion.img
+            src={imageUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            variants={imageAnimation}
+            transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+            className="pointer-events-none absolute -bottom-1/4 -right-1/4 w-3/4 select-none object-contain opacity-80"
           />
 
-          <div className="relative flex h-full flex-col">
-            <span className="mb-4 w-fit rounded-full bg-white/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink backdrop-blur-sm">
+          <div className="relative z-10 flex h-full flex-col">
+            {/* Badge */}
+            <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-[13px] font-semibold text-ink backdrop-blur-sm">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: badgeColor }}
+              />
               {badgeText}
-            </span>
+            </div>
 
+            {/* Title and description. text-foreground/text-muted-foreground are
+                not tokens in this project — using the real ink/muted pair keeps
+                the intended look and actually resolves. */}
             <div className="flex-grow">
-              <h3 className="mb-2 text-[20px] font-extrabold tracking-tight text-ink text-balance lg:text-[22px]">
+              <h3 className="mb-2 text-2xl font-bold tracking-tight text-ink text-balance">
                 {title}
               </h3>
-              <p className="max-w-[38ch] text-[14px] leading-relaxed text-muted text-pretty">
+              <p className="max-w-xs text-[14px] leading-relaxed text-muted text-pretty">
                 {description}
               </p>
             </div>
 
-            {ctaText && ctaHref && (
-              <a
-                href={ctaHref}
-                className="mt-6 inline-flex w-fit items-center gap-2 text-[13px] font-bold text-accent-deep transition hover:text-accent-deep-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-              >
-                {ctaText}
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-fast group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-            )}
+            <a
+              href={ctaHref}
+              className="group mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-ink transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            >
+              {ctaText}
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </a>
           </div>
         </div>
       </motion.div>
