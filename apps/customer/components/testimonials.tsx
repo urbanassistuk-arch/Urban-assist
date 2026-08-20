@@ -39,8 +39,10 @@ export function Testimonials({ reviews }: TestimonialsProps) {
         <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink">
           Trusted in real homes
         </h2>
-        <p className="mt-2 max-w-[36ch] text-[14px] leading-relaxed text-muted">
-          Trusted by thousands of UK households
+        {/* Provable claim only: reviews are created exclusively by customers
+            after a completed booking — never a volume boast (honest-V1). */}
+        <p className="mt-2 max-w-[42ch] text-[14px] leading-relaxed text-muted">
+          Every review here is from a completed booking.
         </p>
 
         <div className={`mt-10 grid gap-10 ${hasSide ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
@@ -50,6 +52,18 @@ export function Testimonials({ reviews }: TestimonialsProps) {
               <blockquote className="mt-4 text-[17px] leading-relaxed">
                 {featured.comment}
               </blockquote>
+              {featured.traits.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {featured.traits.map((t) => (
+                    <li
+                      key={t}
+                      className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <figcaption className="mt-6 flex items-center gap-3">
                 <ReviewAvatar name={featured.authorName} src={featured.avatarUrl} />
                 <div>

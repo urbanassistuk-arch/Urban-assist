@@ -481,6 +481,15 @@ function ReviewCardItem({ review }: { review: HomepageReview }) {
       <blockquote className="mt-2.5 line-clamp-4 flex-1 text-[13px] leading-5 text-white text-pretty">
         “{review.comment}”
       </blockquote>
+      {review.traits.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1">
+          {review.traits.slice(0, 3).map((t) => (
+            <li key={t} className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
       <figcaption className="mt-3 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
         <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-[10px]" />
         <span className="truncate">
