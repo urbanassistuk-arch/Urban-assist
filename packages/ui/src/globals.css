@@ -128,6 +128,27 @@
   &:focus-within {
     animation-play-state: paused;
   }
+  /* Touch has no hover and no focus-within to pause with, so a slow reader on
+     a phone could never hold a card still. Give pointer-coarse devices the
+     manual version instead of the loop: same cards, swipe at your own pace. */
+  @media (hover: none) {
+    animation: none;
+    width: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    & > * {
+      scroll-snap-align: start;
+    }
+    /* The second half exists only to make the loop seamless; with no loop it
+       would just repeat every review to anyone who kept swiping. */
+    & > [aria-hidden='true'] {
+      display: none;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

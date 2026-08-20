@@ -9,6 +9,8 @@ import { HowItWorks } from '@/components/how-it-works';
 import { Footer } from '@/components/footer';
 import { MobileHome } from '@/components/mobile-home';
 import { getHomepageData } from '@/lib/homepage-data';
+import { getRebookServices } from '@/lib/rebook';
+import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +20,14 @@ export default async function LandingPage() {
   // instead of both hidden by CSS. The page is already force-dynamic, so the
   // per-request header read costs nothing extra.
   const ua = (await headers()).get('user-agent') ?? '';
-  const data = await getHomepageData();
+  const [data, rebook] = await Promise.all([getHomepageData(), getRebookServices()]);
+
+  // One "from" price for the whole page: the cheapest category entry, which is
+  // exactly what the category tiles advertise. The hero used to hardcode £15
+  // while the grid said £10+ — two different promises on one screen.
+  const cheapestPence = data.categories.length
+    ? Math.min(...data.categories.map((c) => c.minPricePence))
+    : 0;
 
   // Review structured data — real DB reviews only, never demo fallbacks
   // (fabricated schema.org markup is both a Google-penalty and an
@@ -50,6 +59,9 @@ export default async function LandingPage() {
     return (
       <>
         {jsonLdScript}
+        {/* Returners first: the same-again job outranks browsing. Renders
+            nothing for guests and for anyone with no completed bookings. */}
+        <BookAgain services={rebook} />
         <MobileHome data={data} />
       </>
     );
@@ -59,7 +71,8 @@ export default async function LandingPage() {
     <>
       {jsonLdScript}
       <main>
-        <Hero promoCode={data.promoCode} />
+        <Hero promoCode={data.promoCode} fromPence={cheapestPence} />
+        <BookAgain services={rebook} />
         <CategoryGrid categories={data.categories} />
         <PromoCarousel />
         <HowItWorks />

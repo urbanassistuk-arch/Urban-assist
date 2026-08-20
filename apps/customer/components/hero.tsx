@@ -6,9 +6,12 @@ import { BadgePercent, ShieldCheck, BadgePoundSterling, CalendarCheck, Star } fr
 
 interface HeroProps {
   promoCode: HomepageData['promoCode'];
+  /** Cheapest category entry price — the same number the grid shows, so the
+      page never quotes two different "from" prices. */
+  fromPence: number;
 }
 
-export function Hero({ promoCode }: HeroProps) {
+export function Hero({ promoCode, fromPence }: HeroProps) {
   return (
     <section className="bg-bg pt-16 pb-20 lg:pt-24 lg:pb-28">
       <div className="mx-auto max-w-page px-6">
@@ -104,7 +107,7 @@ export function Hero({ promoCode }: HeroProps) {
               <div className="absolute bottom-24 right-0 animate-float-late rounded-xl bg-ink px-4 py-2.5 shadow-card">
                 <p className="text-[10px] uppercase tracking-wider text-footer-muted">From</p>
                 <p className="flex items-center gap-1.5 font-mono-utility text-[18px] font-extrabold text-white">
-                  {pence(1500)}
+                  {pence(fromPence)}
                   <Star className="h-4 w-4 fill-amber text-amber" aria-hidden="true" />
                 </p>
               </div>
