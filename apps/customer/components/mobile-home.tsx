@@ -51,7 +51,7 @@ function SectionHeading({
   hrefLabel?: string;
 }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-4">
+    <div className="mb-3 flex items-center justify-between gap-4">
       <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
         {title}
       </h2>
@@ -110,7 +110,7 @@ function HeroCard() {
             aria-hidden
             className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/70 to-ink"
           />
-          <div className="relative px-4 pb-5 pt-16">
+          <div className="relative px-4 pb-5 pt-14">
             <p className="flex items-center gap-1.5 font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               London &amp; the South East
@@ -201,7 +201,7 @@ function Spotlight() {
   ];
 
   return (
-    <section className="bg-bg px-4 py-6" aria-labelledby="spotlight-title">
+    <section className="bg-[#F1F3F4] px-4 py-6" aria-labelledby="spotlight-title">
       <div id="spotlight-title" className="contents">
         <SectionHeading title="In the spotlight" />
       </div>
@@ -315,13 +315,13 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
   if (visibleCategories.length === 0) return null;
 
   return (
-    <section className="bg-bg px-4 py-6" aria-labelledby="mobile-categories-title">
+    <section className="bg-bg px-4 pb-6 pt-4" aria-labelledby="mobile-categories-title">
       <h2 id="mobile-categories-title" className="sr-only">
         Services for your home
       </h2>
       <Reveal>
         <div className="rounded-2xl border border-hairline bg-white p-4">
-          <div className="grid grid-cols-3 gap-x-2 gap-y-5">
+          <div className="grid grid-cols-3 gap-x-2 gap-y-4">
             {visibleCategories.map((category) => (
               <Link
                 key={category.id}
@@ -435,11 +435,11 @@ function HowItWorks() {
   ];
 
   return (
-    <section className="bg-bg px-4 py-7" aria-labelledby="how-it-works-title">
+    <section className="bg-bg px-4 pb-7 pt-3" aria-labelledby="how-it-works-title">
       <h2 id="how-it-works-title" className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">
         Book without the phone-tag
       </h2>
-      <ol className="mt-5 space-y-4">
+      <ol className="mt-4 space-y-3.5">
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3">
             {/* ink/15 measured 1.41:1. These numerals carry the step order, so
@@ -458,7 +458,7 @@ function HowItWorks() {
       </ol>
       <Link
         href="/services"
-        className="tap mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
+        className="tap mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
       >
         Browse services <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
@@ -501,8 +501,8 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
   const shown = reviews.slice(0, 6);
 
   return (
-    <section className="bg-white px-4 py-7" aria-labelledby="customer-proof-title">
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <section className="bg-white px-4 py-6" aria-labelledby="customer-proof-title">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="customer-proof-title" className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
           Trusted in real homes
         </h2>
@@ -558,7 +558,7 @@ function HelpPreview() {
     <section className="bg-bg px-4 py-6" aria-labelledby="help-preview-title">
       <h2
         id="help-preview-title"
-        className="mb-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
+        className="mb-3 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
       >
         Need a hand?
       </h2>
@@ -608,7 +608,7 @@ function MobileFooter() {
   return (
     // bottom padding = tab-bar clearance + 1.75rem breathing room, derived not hardcoded
     <footer className="bg-ink pb-[calc(var(--tabbar-clearance)+1.75rem+env(safe-area-inset-bottom))] text-white">
-      <div className="px-4 py-7">
+      <div className="px-4 py-6">
         <div className="mb-5 flex items-center gap-2.5">
           <Logo inverted />
           <div>
