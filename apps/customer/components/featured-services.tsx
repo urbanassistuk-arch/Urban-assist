@@ -9,11 +9,20 @@ interface FeaturedServicesProps {
 }
 
 export function FeaturedServices({ trending }: FeaturedServicesProps) {
-  // One row per category — with a small marketplace the raw list repeats the
-  // same category (and so the same art) back to back, which reads as a bug.
-  const displayed = trending
-    .filter((s, i) => trending.findIndex((o) => o.categorySlug === s.categorySlug) === i)
-    .slice(0, 4);
+  // Up to 8 cards, category variety first, then distinct-titled extras.
+  // Never repeat a title — two identical cards read as a rendering bug, and
+  // an honest 2-card row beats a padded grid of duplicates.
+  const seen = new Set<string>();
+  const unique = trending.filter((s) => {
+    const key = `${s.categorySlug}:${s.title.trim().toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const byCategory = unique.filter(
+    (s, i) => unique.findIndex((o) => o.categorySlug === s.categorySlug) === i,
+  );
+  const displayed = [...byCategory, ...unique.filter((s) => !byCategory.includes(s))].slice(0, 8);
 
   // ItemList of real bookable services — honest structured data (names and
   // prices come straight from the catalog), plus crawlable internal links.
@@ -41,59 +50,54 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
         />
       )}
       <div className="mx-auto max-w-page px-6">
-        <div className="rounded-2xl border border-input-border bg-amber/[0.07] p-6 sm:p-8">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <h3 className="text-[22px] font-extrabold tracking-tight text-ink">
-                Trending Services
-              </h3>
-            </div>
-            <a
-              href="/services"
-              className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-deep transition hover:text-accent"
-            >
-              View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-          {displayed.length === 0 ? (
-            <p className="text-[13px] text-muted">No services available yet.</p>
-          ) : (
-            <ul className="divide-y divide-hairline">
-              {displayed.map((s, i) => {
-                return (
-                  <Reveal key={s.id} index={i}>
-                    <li>
-                      <Link
-                        href={`/services/${s.categorySlug}`}
-                        className="group -mx-2 flex items-center gap-4 rounded-lg px-2 py-3.5 transition hover:bg-white/60"
-                      >
-                        {/* Photo thumbnail (21st product-list pattern) — the scene art
-                            differs per category, so rows stop reading as duplicates.
-                            ServiceImage falls back to icon-on-tile when art is missing. */}
-                        <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-hover:[&_img]:scale-110">
-                          <ServiceImage slug={s.categorySlug} caption="" variant="card" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <span className="block truncate text-[14px] font-bold text-ink">
-                            {s.title}
-                          </span>
-                          <p className="text-[11px] text-muted">{s.categoryName}</p>
-                        </div>
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <h3 className="text-[22px] font-extrabold tracking-tight text-ink">
+            Trending Services
+          </h3>
+          <a
+            href="/services"
+            className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-deep transition hover:text-accent"
+          >
+            View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+        {displayed.length === 0 ? (
+          <p className="text-[13px] text-muted">No services available yet.</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {displayed.map((s, i) => (
+              <Reveal key={s.id} index={i}>
+                <li className="h-full">
+                  {/* Card anatomy per DESIGN §7 Cards — same as the mobile rail:
+                      4:3 scene art, title, category line, mono price. */}
+                  <Link
+                    href={`/services/${s.categorySlug}`}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white transition hover:shadow-card active:scale-[0.99]"
+                  >
+                    <span className="relative block aspect-[4/3] overflow-hidden bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-hover:[&_img]:scale-105">
+                      <ServiceImage slug={s.categorySlug} caption="" variant="card" />
+                    </span>
+                    <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
+                      <span className="line-clamp-2 text-[14px] font-bold leading-5 text-ink">
+                        {s.title}
+                      </span>
+                      <span className="mt-0.5 text-[11px] text-muted">{s.categoryName}</span>
+                      <span className="mt-auto flex items-center justify-between pt-2">
                         <span className="font-mono-utility text-[14px] font-extrabold text-ink">
                           {pence(s.pricePence)}
                         </span>
                         <ArrowRight
-                          className="h-4 w-4 shrink-0 -translate-x-1 text-accent-deep opacity-0 transition-all duration-fast group-hover:translate-x-0 group-hover:opacity-100"
+                          className="h-4 w-4 -translate-x-1 text-accent-deep opacity-0 transition-all duration-fast group-hover:translate-x-0 group-hover:opacity-100"
                           aria-hidden="true"
                         />
-                      </Link>
-                    </li>
-                  </Reveal>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
