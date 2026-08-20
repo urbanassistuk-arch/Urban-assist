@@ -87,7 +87,7 @@ export function PostcodeGate({
           />
           <button
             type="submit"
-            disabled={busy || !postcode.trim()}
+            disabled={busy}
             className="absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[10px] bg-accent text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
             aria-label={busy ? 'Checking postcode' : 'Check postcode'}
           >
@@ -122,7 +122,7 @@ export function PostcodeGate({
         </div>
         <button
           type="submit"
-          disabled={busy || !postcode.trim()}
+          disabled={busy}
           className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy ? (

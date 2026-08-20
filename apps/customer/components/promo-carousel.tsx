@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { cn } from '@urban-assist/ui';
+import { cn, ServiceImage } from '@urban-assist/ui';
 
 // Real carousel, zero deps: CSS scroll-snap + JS that only observes
 // (chevrons/dots). Scroll listeners attach after the section is visible.
@@ -19,12 +19,14 @@ const SLIDES = [
     headline: 'Vetted, rated, reviewed',
     body: 'Every professional is ID & DBS checked and rated by real customers after each job.',
     cta: { label: 'Find a pro', href: '/browse' },
+    artSlug: 'handyman',
   },
   {
     badge: 'Refer a friend',
     headline: 'Both of you get rewarded',
     body: 'Share Urban Assist with a neighbour and earn credit towards your next booking.',
     cta: { label: 'Refer now', href: '/referrals' },
+    artSlug: 'gardening',
   },
 ];
 
@@ -100,19 +102,24 @@ export function PromoCarousel() {
                   {slide.cta.label}
                 </a>
               </div>
+              {/* Right art slot — the band was a text island in a ⅔-empty slab
+                  at 1440 (critique P2); scene art balances the composition. */}
+              <div className="relative hidden aspect-[16/10] w-[320px] shrink-0 overflow-hidden rounded-xl lg:block xl:w-[380px]">
+                <ServiceImage slug={slide.artSlug} caption="" variant="card" />
+              </div>
             </article>
           ))}
 
           <button
             onClick={() => goTo(active - 1)}
-            className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/60 text-ink backdrop-blur transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             aria-label="Previous offer"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={() => goTo(active + 1)}
-            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/60 text-ink backdrop-blur transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             aria-label="Next offer"
           >
             <ChevronRight className="h-5 w-5" />

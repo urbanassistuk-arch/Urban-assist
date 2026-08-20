@@ -25,7 +25,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
-import { Logo, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
+import { ArcticonIcon, Logo, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import type {
   HomepageCategory,
@@ -35,6 +35,7 @@ import type {
   HomepageService,
 } from '../lib/homepage-data';
 import { PostcodeGate } from './postcode-gate';
+import { ARCTICON_BY_CATEGORY } from './subcategory-icon';
 import { ReviewAvatar } from './review-avatar';
 
 interface MobileHomeProps {
@@ -329,10 +330,19 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                 href={`/services/${category.slug}`}
                 className="tap group flex min-w-0 flex-col items-center gap-1.5 text-center transition active:scale-[0.98]"
               >
-                <span className="relative grid h-16 w-16 place-items-center rounded-2xl bg-bg transition-colors duration-fast group-active:bg-accent/10">
-                  <span className="relative h-14 w-14">
-                    <ServiceImage slug={category.slug} caption="" />
-                  </span>
+                {/* Flat Arcticon on a token tile — one icon language with the
+                    rest of the system; the 3D render pack was off-brand at the
+                    first screen. Optional per-category tint from DB color
+                    (palette-v2-constrained 6-digit hex) at 8% alpha. */}
+                <span
+                  className="grid h-16 w-16 place-items-center rounded-2xl bg-bg text-ink transition-colors duration-fast group-active:bg-accent/10"
+                  style={category.color ? { backgroundColor: `${category.color}14` } : undefined}
+                >
+                  <ArcticonIcon
+                    name={ARCTICON_BY_CATEGORY[category.slug] ?? 'home'}
+                    className="h-8 w-8"
+                    aria-hidden
+                  />
                 </span>
                 <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal">
                   {category.name}

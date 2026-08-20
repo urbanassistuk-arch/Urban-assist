@@ -4,6 +4,25 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArcticonIcon } from '@urban-assist/ui';
 import { getCategoryIcon } from '../lib/services-data';
 
+/** Top-level category slug → Arcticon. The mobile home grid renders these flat
+    line icons on token tiles — the 3D render pack broke the design system at
+    the first screen (critique P2); Arcticons are the sanctioned category tier. */
+export const ARCTICON_BY_CATEGORY: Record<string, string> = {
+  cleaning: 'broom',
+  plumbing: 'pipe',
+  electrical: 'plug',
+  gardening: 'plant',
+  'appliance-repair': 'gear',
+  handyman: 'toolbox',
+  carpentry: 'saw',
+  painting: 'palette',
+  heating: 'radiator',
+  'pest-control': 'bug',
+  locksmith: 'key',
+  moving: 'truck',
+  roofing: 'ladder',
+};
+
 // Subcategory slugs with no webp art yet that have a good Arcticons line-icon
 // match (packages/ui/src/arcticons.tsx, CC BY-SA 4.0). Chain: webp art →
 // Arcticon → fallbackNode → lucide. Extend per-slug as gaps appear.

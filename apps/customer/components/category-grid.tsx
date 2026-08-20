@@ -16,16 +16,7 @@ interface CategoryGridProps {
 const INK = '#092634';
 const WHITE = '#FFFFFF';
 const BADGE_STYLE = { bg: INK, fg: WHITE };
-const badgeColors: Record<string, { bg: string; fg: string; label: string }> = {
-  sparkles: { ...BADGE_STYLE, label: 'Top rated' },
-  wrench: { ...BADGE_STYLE, label: 'Popular' },
-  zap: { ...BADGE_STYLE, label: 'Popular' },
-  settings: { ...BADGE_STYLE, label: 'Trending' },
-  leaf: { ...BADGE_STYLE, label: 'Trending' },
-  hammer: { ...BADGE_STYLE, label: 'Popular' },
-  paintbrush: { ...BADGE_STYLE, label: 'Popular' },
-  lock: { ...BADGE_STYLE, label: 'New' },
-};
+type TileBadge = { bg: string; fg: string; label: string } | undefined;
 
 export function CategoryGrid({ categories }: CategoryGridProps) {
   // Find specific categories to arrange them in a Bento Grid structure
@@ -60,7 +51,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'B' as const,
       caption: 'Cleaning service',
       spanClass: 'col-span-2 row-span-1 sm:row-span-2',
-      badge: badgeColors[cleaning.icon] ?? { ...BADGE_STYLE, label: 'Top rated' },
+      badge: undefined as TileBadge,
     },
     {
       id: plumbing.id,
@@ -73,7 +64,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Plumbing service',
       spanClass: 'col-span-1 row-span-1',
-      badge: badgeColors[plumbing.icon],
+      badge: undefined as TileBadge,
     },
     {
       id: electrical.id,
@@ -86,7 +77,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Electrical service',
       spanClass: 'col-span-1 row-span-1',
-      badge: badgeColors[electrical.icon],
+      badge: undefined as TileBadge,
     },
     {
       id: heating.id,
@@ -99,7 +90,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Heating & boiler',
       spanClass: 'col-span-1 row-span-1',
-      badge: badgeColors[heating.icon],
+      badge: undefined as TileBadge,
     },
     {
       id: handyman.id,
@@ -112,7 +103,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Handyman service',
       spanClass: 'col-span-1 row-span-1',
-      badge: badgeColors[handyman.icon],
+      badge: undefined as TileBadge,
     },
     {
       id: painting.id,
@@ -125,7 +116,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Painting & decor',
       spanClass: 'col-span-1 row-span-1',
-      badge: badgeColors[painting.icon],
+      badge: undefined as TileBadge,
     },
     {
       id: 'all-services',
@@ -150,7 +141,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'B' as const,
       caption: 'Gardening & outdoor',
       spanClass: 'col-span-2 row-span-1',
-      badge: badgeColors[gardening.icon],
+      badge: undefined as TileBadge,
     },
   ];
 
@@ -166,7 +157,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: c.name,
       spanClass: 'col-span-1 row-span-1',
-      badge: badgeColors[c.icon],
+      badge: undefined as TileBadge,
   }));
 
   tiles.push(...extraCategories);
