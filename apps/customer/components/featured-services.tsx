@@ -42,7 +42,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
       : null;
 
   return (
-    <section className="bg-white py-12">
+    <section className="bg-white py-16 lg:py-24">
       {itemListJson && (
         <script
           type="application/ld+json"
@@ -50,15 +50,23 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
         />
       )}
       <div className="mx-auto max-w-page px-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h3 className="text-[22px] font-extrabold tracking-tight text-ink">
-            Trending Services
-          </h3>
+        <div className="mb-8 flex items-end justify-between gap-6">
+          <div>
+            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+              What people book
+            </p>
+            <h3 className="mt-3 text-[26px] font-extrabold tracking-tight text-ink lg:text-[30px]">
+              Trending Services
+            </h3>
+          </div>
           <a
             href="/services"
-            className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-deep transition hover:text-accent"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98]"
           >
-            View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            View all
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </a>
         </div>
         {displayed.length === 0 ? (
@@ -72,7 +80,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                       4:3 scene art, title, category line, mono price. */}
                   <Link
                     href={`/services/${s.categorySlug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white transition hover:shadow-card active:scale-[0.99]"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white transition-all duration-base ease-out-soft hover:-translate-y-1 hover:shadow-hero active:scale-[0.99]"
                   >
                     <span className="relative block aspect-[4/3] overflow-hidden bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-hover:[&_img]:scale-105">
                       <ServiceImage slug={s.categorySlug} caption="" variant="card" />

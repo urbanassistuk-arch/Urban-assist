@@ -10,7 +10,7 @@ interface HeroProps {
 
 export function Hero({ promoCode }: HeroProps) {
   return (
-    <section className="bg-bg pt-14 pb-16">
+    <section className="bg-bg pt-16 pb-20 lg:pt-24 lg:pb-28">
       <div className="mx-auto max-w-page px-6">
         <div className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
           <Reveal>
@@ -81,7 +81,7 @@ export function Hero({ promoCode }: HeroProps) {
 
           <Reveal index={2}>
             <div className="relative hidden h-[460px] lg:block" aria-hidden="true">
-              <div className="absolute right-8 top-0 w-[340px] rotate-[-1.5deg] rounded-2xl border border-hairline bg-white p-2 shadow-card">
+              <div className="absolute right-8 top-0 w-[340px] rotate-[-1.5deg] rounded-3xl border border-hairline bg-white p-2 shadow-hero">
                 <div className="aspect-[4/5] overflow-hidden rounded-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -91,7 +91,7 @@ export function Hero({ promoCode }: HeroProps) {
                   />
                 </div>
               </div>
-              <div className="absolute bottom-2 left-0 w-[220px] rotate-[2deg] rounded-2xl border border-hairline bg-white p-2 shadow-card animate-float">
+              <div className="absolute bottom-2 left-0 w-[220px] rotate-[2deg] rounded-3xl border border-hairline bg-white p-2 shadow-card animate-float">
                 <div className="aspect-square overflow-hidden rounded-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img

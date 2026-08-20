@@ -12,7 +12,7 @@ const STEPS = [
 // Shared desktop band — used by the home page and service detail.
 export function HowItWorks() {
   return (
-    <section className="bg-bg py-12">
+    <section className="bg-bg py-16 lg:py-24">
       <div className="mx-auto max-w-page px-6">
         <div className="grid gap-12 lg:grid-cols-[2fr_3fr]">
           <div className="lg:sticky lg:top-24 lg:self-start">
@@ -27,9 +27,12 @@ export function HowItWorks() {
             </p>
             <Link
               href="/services"
-              className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover active:scale-[0.98]"
+              className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent py-2 pl-6 pr-2 text-[14px] font-bold text-on-accent transition-all duration-base ease-out-soft hover:bg-accent-hover active:scale-[0.98]"
             >
-              Browse services <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Browse services
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-on-accent/10 text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
             </Link>
           </div>
 

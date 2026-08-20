@@ -31,12 +31,12 @@ export function Testimonials({ reviews }: TestimonialsProps) {
   const hasSide = rest.length > 0;
 
   return (
-    <section className="bg-white py-12">
+    <section className="bg-white py-16 lg:py-24">
       <div className="mx-auto max-w-page px-6">
         <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
           Reviews
         </p>
-        <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink">
+        <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
           Trusted in real homes
         </h2>
         {/* Provable claim only: reviews are created exclusively by customers
@@ -47,8 +47,11 @@ export function Testimonials({ reviews }: TestimonialsProps) {
 
         <div className={`mt-10 grid gap-10 ${hasSide ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
           <Reveal>
-            <figure className={`rounded-2xl bg-ink p-8 text-white ${hasSide ? '' : 'max-w-2xl'}`}>
-              <Stars rating={featured.rating} size="h-4 w-4" />
+            <figure
+              className={`rounded-3xl bg-surface-sunk p-2 text-white shadow-card ${hasSide ? '' : 'max-w-2xl'}`}
+            >
+              <div className="rounded-2xl bg-ink p-8">
+                <Stars rating={featured.rating} size="h-4 w-4" />
               <blockquote className="mt-4 text-[17px] leading-relaxed">
                 {featured.comment}
               </blockquote>
@@ -61,6 +64,7 @@ export function Testimonials({ reviews }: TestimonialsProps) {
                   <span className="text-[12px] text-footer-muted">{featured.location}</span>
                 </div>
               </figcaption>
+              </div>
             </figure>
           </Reveal>
 

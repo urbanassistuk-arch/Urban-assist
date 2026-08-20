@@ -26,9 +26,12 @@ const reasons = [
 
 export function WhyUs() {
   return (
-    <section className="bg-bg py-12">
+    <section className="bg-bg py-16 lg:py-24">
       <div className="mx-auto max-w-page px-6">
-        <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink">
+        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          Why Urban Assist
+        </p>
+        <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
           The boring stuff, guaranteed
         </h2>
         <div className="mt-10 grid gap-x-12 gap-y-0 md:grid-cols-2">

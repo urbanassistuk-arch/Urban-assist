@@ -1,5 +1,5 @@
 import { Grid3X3, ArrowRight } from 'lucide-react';
-import { ServiceImage } from '@urban-assist/ui';
+import { Reveal, ServiceImage } from '@urban-assist/ui';
 import type { HomepageCategory } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
 
@@ -173,31 +173,38 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
 
 
   return (
-    <section className="bg-white py-12">
+    <section className="bg-white py-16 lg:py-24">
       <div className="mx-auto max-w-page px-6">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-10 flex items-end justify-between gap-6">
           <div>
-            <h2 className="text-[26px] font-extrabold tracking-tight text-ink">
+            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+              Browse the catalog
+            </p>
+            <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
               Explore our services
             </h2>
           </div>
           <a
             href="/services"
-            className="flex items-center gap-1 text-[14px] font-bold text-accent-deep hover:text-accent-deep-hover"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98]"
           >
-            View all <ArrowRight className="h-4 w-4" />
+            View all
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </a>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {tiles.map((tile) => {
 
             if (tile.type === 'feature') {
               return (
+                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
                 <a
                   key={tile.id}
                   href={`/services/${tile.slug}`}
-                  className={`group card-shadow card overflow-hidden rounded-xl border-hairline transition hover:border-accent flex flex-col h-full justify-between ${tile.spanClass} active:scale-[0.98]`}
+                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col h-full justify-between active:scale-[0.98]"
                 >
                   <div className="relative aspect-[2/1] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -240,15 +247,17 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </div>
                   </div>
                 </a>
+                </Reveal>
               );
             }
 
             if (tile.type === 'wide') {
               return (
+                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
                 <a
                   key={tile.id}
                   href={`/services/${tile.slug}`}
-                  className={`group card-shadow card overflow-hidden rounded-xl border-hairline transition hover:border-accent flex flex-col sm:flex-row ${tile.spanClass} active:scale-[0.98]`}
+                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col sm:flex-row h-full active:scale-[0.98]"
                 >
                   <div className="p-4 flex-1 flex flex-col justify-between min-w-0">
                     <div>
@@ -293,15 +302,17 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </span>
                   </div>
                 </a>
+                </Reveal>
               );
             }
 
             if (tile.type === 'all-services') {
               return (
+                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
                 <a
                   key={tile.id}
                   href="/services"
-                  className={`group card-shadow card overflow-hidden rounded-xl border-hairline transition hover:border-accent flex flex-col justify-between ${tile.spanClass} active:scale-[0.98]`}
+                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98]"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -326,14 +337,16 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </p>
                   </div>
                 </a>
+                </Reveal>
               );
             }
 
             return (
+              <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
               <a
                 key={tile.id}
                 href={`/services/${tile.slug}`}
-                className={`group card-shadow card overflow-hidden rounded-xl border-hairline transition hover:border-accent flex flex-col justify-between ${tile.spanClass} active:scale-[0.98]`}
+                className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -363,6 +376,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   )}
                 </div>
               </a>
+              </Reveal>
             );
           })}
         </div>
