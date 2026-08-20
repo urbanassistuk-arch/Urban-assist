@@ -22,14 +22,11 @@ export interface HomepageCategory {
 
 /** Review bodies from the booking flow may end with a "[Stood out: A, B]"
     trait suffix. Raw, it reads as leaked markup inside a customer quote —
-    split it out so the UI can render traits as chips. */
-export function splitReviewTraits(raw: string): { comment: string; traits: string[] } {
-  const m = raw.match(/^(.*?)\s*\[Stood out:\s*([^\]]+)\]\s*$/s);
-  if (!m) return { comment: raw, traits: [] };
-  return {
-    comment: m[1].trim(),
-    traits: m[2].split(',').map((t) => t.trim()).filter(Boolean),
-  };
+    strip it so quotes read naturally (UC-style card, no chip pills). */
+export function splitReviewTraits(raw: string): string {
+  const m = raw.match(/^(.*?)\s*\[Stood out:\s*[^\]]+\]\s*$/s);
+  if (!m) return raw;
+  return m[1].trim();
 }
 
 export interface HomepageReview {
@@ -38,8 +35,6 @@ export interface HomepageReview {
   location: string;
   rating: number;
   comment: string;
-  /** Trait chips parsed from the review body's "[Stood out: …]" suffix */
-  traits: string[];
   avatarUrl?: string;
 }
 
@@ -81,9 +76,9 @@ export interface HomepageData {
 // degrades to the initials circle via ReviewAvatar's mount probe.
 
 const FALLBACK_REVIEWS: HomepageReview[] = [
-  { id: 'r1', authorName: 'Sarah M.', location: 'London', rating: 5, comment: 'The cleaning service was outstanding. Professional, punctual, and they left my flat spotless.', traits: [], avatarUrl: '/images/people/avatar-01.webp' },
-  { id: 'r2', authorName: 'James K.', location: 'Manchester', rating: 5, comment: 'Had my washing machine repaired within 2 hours of booking. Fair price too.', traits: [], avatarUrl: '/images/people/avatar-02.webp' },
-  { id: 'r3', authorName: 'Priya R.', location: 'Birmingham', rating: 4, comment: 'Great service for AC installation. Slight delay but they communicated well.', traits: [], avatarUrl: '/images/people/avatar-03.webp' },
+  { id: 'r1', authorName: 'Sarah M.', location: 'London', rating: 5, comment: 'The cleaning service was outstanding. Professional, punctual, and they left my flat spotless.', avatarUrl: '/images/people/avatar-01.webp' },
+  { id: 'r2', authorName: 'James K.', location: 'Manchester', rating: 5, comment: 'Had my washing machine repaired within 2 hours of booking. Fair price too.', avatarUrl: '/images/people/avatar-02.webp' },
+  { id: 'r3', authorName: 'Priya R.', location: 'Birmingham', rating: 4, comment: 'Great service for AC installation. Slight delay but they communicated well.', avatarUrl: '/images/people/avatar-03.webp' },
 ];
 
 const FALLBACK_TRENDING: HomepageService[] = [
@@ -139,14 +134,12 @@ async function fetchReviews(): Promise<HomepageReview[]> {
 
       return data.map((r) => {
         const author = profileMap.get(r.author_id);
-        const { comment, traits } = splitReviewTraits(r.comment ?? '');
         return {
           id: r.id,
           authorName: author?.name ?? 'Verified Customer',
           location: author?.city ?? 'UK',
           rating: r.rating,
-          comment,
-          traits,
+          comment: splitReviewTraits(r.comment ?? ''),
           avatarUrl: author?.avatarUrl,
         };
       });

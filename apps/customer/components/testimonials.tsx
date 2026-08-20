@@ -52,18 +52,6 @@ export function Testimonials({ reviews }: TestimonialsProps) {
               <blockquote className="mt-4 text-[17px] leading-relaxed">
                 {featured.comment}
               </blockquote>
-              {featured.traits.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {featured.traits.map((t) => (
-                    <li
-                      key={t}
-                      className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white"
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              )}
               <figcaption className="mt-6 flex items-center gap-3">
                 <ReviewAvatar name={featured.authorName} src={featured.avatarUrl} />
                 <div>
