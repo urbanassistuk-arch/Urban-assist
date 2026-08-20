@@ -1,59 +1,76 @@
-import { BadgeCheck, PoundSterling, ShieldCheck, CalendarCheck } from 'lucide-react';
+import { GradientCard } from '@/components/ui/gradient-card';
 import { Reveal } from '@urban-assist/ui';
 
+/* Four promises, four palette-v2 washes. Deliberately no per-card link: these
+   are guarantees, not destinations, and four "#" hrefs on the trust section
+   would be four dead ends. Badges name the promise; they do not claim a
+   metric no record backs. */
 const reasons = [
   {
-    icon: BadgeCheck,
+    badgeText: 'ID checked',
     title: 'Background Verified Pros',
-    desc: 'Every professional is ID-verified and background-checked.',
+    description: 'Every professional is ID-verified and background-checked before they take a job.',
+    icon: 'shield-check',
+    tone: 'marine' as const,
+    span: 'md:col-span-3',
   },
   {
-    icon: PoundSterling,
+    badgeText: 'Price upfront',
     title: 'Transparent Pricing',
-    desc: 'See the full price upfront. No hidden fees, no surprises.',
+    description: 'See the full price before you book. No hidden callout charges, no surprise fees.',
+    icon: 'banknote',
+    tone: 'ember' as const,
+    span: 'md:col-span-2',
   },
   {
-    icon: ShieldCheck,
+    badgeText: 'Covered',
     title: 'Insurance Coverage',
-    desc: 'All services are covered by public liability insurance.',
+    description: 'All services are covered by public liability insurance.',
+    icon: 'shield',
+    tone: 'ink' as const,
+    span: 'md:col-span-2',
   },
   {
-    icon: CalendarCheck,
+    badgeText: 'No fees',
     title: 'Flexible Rescheduling',
-    desc: 'Change your booking anytime with zero cancellation fees.',
+    description: 'Plans change. Move or cancel your booking any time, with zero cancellation fees.',
+    icon: 'calendar',
+    tone: 'sage' as const,
+    span: 'md:col-span-3',
   },
 ];
 
 export function WhyUs() {
   return (
-    <section className="bg-bg py-16 lg:py-24">
+    <section className="border-t border-hairline bg-bg py-16 lg:py-24">
       <div className="mx-auto max-w-page px-6">
-        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
-          Why Urban Assist
-        </p>
-        <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
-          The boring stuff, guaranteed
-        </h2>
-        <div className="mt-10 grid gap-x-12 gap-y-0 md:grid-cols-2">
-          {reasons.map((r, i) => {
-            const Icon = r.icon;
-            return (
-              <Reveal key={r.title} index={i}>
-                <div className="group flex gap-4 border-t border-hairline py-6">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber/10 transition-colors duration-fast group-hover:bg-amber/25">
-                    <Icon
-                      className="h-5 w-5 text-amber-deep transition-transform duration-fast ease-out-soft group-hover:scale-110"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <div>
-                    <h3 className="text-[15px] font-bold text-ink">{r.title}</h3>
-                    <p className="mt-1 text-[13px] leading-relaxed text-muted">{r.desc}</p>
-                  </div>
-                </div>
-              </Reveal>
-            );
-          })}
+        <div className="max-w-2xl">
+          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+            Why Urban Assist
+          </p>
+          <h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-tight text-ink text-balance lg:text-[36px]">
+            The boring stuff, guaranteed
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">
+            High quality services delivered by trusted professionals with full accountability and
+            peace of mind.
+          </p>
+        </div>
+
+        {/* 3+2 / 2+3 rhythm rather than four equal tiles — the same card
+            anatomy repeated in a perfect square is what reads as filler. */}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-5 lg:gap-8">
+          {reasons.map((r, i) => (
+            <Reveal key={r.title} index={i} className={`h-full ${r.span}`}>
+              <GradientCard
+                badgeText={r.badgeText}
+                title={r.title}
+                description={r.description}
+                icon={r.icon}
+                tone={r.tone}
+              />
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
