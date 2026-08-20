@@ -315,13 +315,14 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
   if (visibleCategories.length === 0) return null;
 
   return (
-    <section className="bg-bg px-4 pb-6 pt-4" aria-labelledby="mobile-categories-title">
+    // UC mobile: tiles sit directly on the white band that continues from the
+    // header — no card box around the grid.
+    <section className="bg-white px-4 pb-5 pt-3" aria-labelledby="mobile-categories-title">
       <h2 id="mobile-categories-title" className="sr-only">
         Services for your home
       </h2>
       <Reveal>
-        <div className="rounded-2xl border border-hairline bg-white p-4">
-          <div className="grid grid-cols-3 gap-x-2 gap-y-4">
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4">
             {visibleCategories.map((category) => (
               <Link
                 key={category.id}
@@ -352,7 +353,6 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                 All services
               </span>
             </Link>
-          </div>
         </div>
       </Reveal>
     </section>
