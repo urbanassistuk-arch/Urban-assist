@@ -16,6 +16,7 @@ export function Logo({ className = 'h-9 w-9' }: LogoProps) {
     <img
       src={src}
       alt="Urban Assist"
+      loading="lazy"
       className={`${className} rounded-xl object-contain`}
     />
   );

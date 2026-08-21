@@ -17,6 +17,8 @@ interface SubcategoryJumpMenuProps {
 export function SubcategoryJumpMenu({
   categorySlug,
   categoryName,
+  // 6-digit hex REQUIRED (not a token): consumers append hex-alpha suffixes
+  // (`${categoryColor}14` below), which breaks on rgb()/var() values.
   categoryColor = '#004E72',
   currentSubSlug,
   subcategories,

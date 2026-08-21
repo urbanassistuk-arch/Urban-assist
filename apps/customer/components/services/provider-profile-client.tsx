@@ -94,7 +94,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                 lands. Avatar overlaps the seam. */}
             <div
               className="h-20 w-full"
-              style={{ background: 'repeating-linear-gradient(135deg, #EEF5F9 0 10px, #D6E7F0 10px 20px)' }}
+              style={{ background: 'repeating-linear-gradient(135deg, rgb(var(--brand) / 0.07) 0 10px, rgb(var(--brand) / 0.16) 10px 20px)' }}
               aria-hidden="true"
             />
             <div className="px-5 pb-5 space-y-4 -mt-8">
