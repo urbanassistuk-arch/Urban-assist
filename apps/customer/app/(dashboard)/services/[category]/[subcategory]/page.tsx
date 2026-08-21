@@ -27,35 +27,6 @@ export async function generateMetadata(
   };
 }
 
-async function fetchProviders(categorySlug: string) {
-  try {
-    const db = await getSupabaseServer();
-    const { data: cat } = await db
-      .from('service_categories')
-      .select('id')
-      .eq('slug', categorySlug)
-      .single();
-    if (!cat) return [];
-    const { data } = await db
-      .from('provider_services')
-      .select(
-        'id, title, price_pence, duration_mins, description, provider:profiles!inner(id, full_name, avatar_url, rating_avg, rating_count, kyc_status)'
-      )
-      .eq('category_id', cat.id)
-      .eq('is_active', true)
-      .eq('profiles.kyc_status', 'approved')
-      .order('price_pence', { ascending: true })
-      .limit(8);
-
-    return (data ?? []).map((s: any) => ({
-      ...s,
-      provider: Array.isArray(s.provider) ? s.provider[0] : s.provider,
-    }));
-  } catch {
-    return [];
-  }
-}
-
 // Real per-category rating distribution for the UC-style histogram.
 // Returns null when the category has no reviews yet, and the block hides.
 // Service-role: RLS scopes `bookings` to their owners, which would blank the
@@ -107,7 +78,7 @@ function getDefaultFaqs(subcategoryName: string) {
     },
     {
       question: `What if I am not completely satisfied with the result?`,
-      answer: `All services are backed by the Urban Assist Satisfaction Guarantee. If any detail falls short, let our customer care team know and we will arrange a complimentary fix.`,
+      answer: `Let our support team know from the booking screen. We will review what happened with you and the professional and explain the available next step.`,
     },
   ];
 }
@@ -127,10 +98,7 @@ export default async function SubcategoryPage(
     notFound();
   }
 
-  const [providers, ratings] = await Promise.all([
-    fetchProviders(params.category),
-    fetchRatings(params.category),
-  ]);
+  const ratings = await fetchRatings(params.category);
   const siblingSubcategories = category.subcategories.filter((s) => s.slug !== subcategory.slug);
   const faqs = getDefaultFaqs(subcategory.name);
 
@@ -147,7 +115,6 @@ export default async function SubcategoryPage(
         }}
         subcategory={subcategory}
         siblingSubcategories={siblingSubcategories}
-        providers={providers}
         faqs={faqs}
         ratings={ratings}
       />

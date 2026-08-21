@@ -4,6 +4,7 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { Card, Badge } from '@urban-assist/ui';
 import { Heart, Tag, ArrowRight } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
+import { personInitials } from '../../../lib/customer-display';
 
 export default async function SavedPage(
   props: {
@@ -80,7 +81,7 @@ export default async function SavedPage(
               <Card className="flex flex-col items-center justify-center py-12 text-muted">
                 <Heart className="mb-4 h-12 w-12 opacity-20" />
                 <p>No saved providers yet.</p>
-                <Link href="/browse" className="tap mt-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-accent-deep hover:underline">
+                <Link href="/browse" className="tap mt-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-accent-deep-hover hover:underline">
                   Browse services
                 </Link>
               </Card>
@@ -91,7 +92,11 @@ export default async function SavedPage(
                     {p.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : null}
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-xs font-bold text-ink">
+                        {personInitials(p.full_name)}
+                      </span>
+                    )}
                   </div>
                   <div className="flex-1">
                     <h3 className="font-medium text-ink">{p.full_name}</h3>

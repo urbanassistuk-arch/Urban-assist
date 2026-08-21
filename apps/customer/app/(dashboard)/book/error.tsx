@@ -5,7 +5,7 @@ import { ErrorState } from '@urban-assist/ui';
 
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="grid min-h-[60vh] place-items-center px-4 py-8">
+    <div className="grid min-h-[60vh] place-items-center px-4 py-8">
       <div className="w-full max-w-md">
         <ErrorState
           title="Something went wrong"
@@ -13,6 +13,6 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
           onRetry={reset}
         />
       </div>
-    </main>
+    </div>
   );
 }

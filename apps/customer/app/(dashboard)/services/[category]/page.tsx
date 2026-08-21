@@ -1,12 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
-import { getSupabaseServer } from '@urban-assist/db/server';
-import { ServiceImage, VideoLoop, ListItemSkeleton } from '@urban-assist/ui';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../lib/media-manifest';
 import { Footer } from '@/components/footer';
-import { ProviderList } from './provider-list';
-import { Suspense } from 'react';
 import { getCategoryBySlug } from '@/lib/catalog';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
 
@@ -24,8 +21,6 @@ export async function generateMetadata(props: { params: Promise<{ category: stri
 
 export default async function CategoryPage(props: { params: Promise<{ category: string }> }) {
   const params = await props.params;
-  const db = await getSupabaseServer();
-
   const taxonomyCategory = await getCategoryBySlug(params.category);
 
   if (!taxonomyCategory) {
@@ -34,26 +29,11 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
   const category = taxonomyCategory;
 
-  const { data: services } = category.id
-    ? await db
-        .from('provider_services')
-        .select(`id, title, price_pence, duration_mins, description, profiles!inner (id, full_name, avatar_url, rating_avg, rating_count, kyc_status)`)
-        .eq('category_id', category.id)
-        .eq('is_active', true)
-        .eq('profiles.kyc_status', 'approved')
-        .order('price_pence', { ascending: true })
-    : { data: [] };
-
-  const activeServices = (services ?? []).map((s: any) => ({
-    ...s,
-    profiles: Array.isArray(s.profiles) ? s.profiles[0] : s.profiles,
-  })) as any[];
-
   const subcategories = taxonomyCategory?.subcategories ?? [];
 
   return (
     <>
-      <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6">
+      <div className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6">
         {/* A breadcrumb trail is a pointer-era affordance and duplicated the back
             link below it. It stays from sm up for orientation; mobile gets the
             single, thumb-sized back control iOS expects instead. */}
@@ -76,7 +56,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
         {/* Negative margin keeps the 44pt hit area from visually indenting the row. */}
         <Link
           href="/services"
-          className="-ml-2 inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-muted transition hover:text-ink sm:min-h-0 sm:text-xs"
+          className="tap -ml-2 inline-flex min-h-12 items-center gap-1.5 px-2 text-sm font-semibold text-muted transition hover:text-ink sm:text-xs"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All services
         </Link>
@@ -87,7 +67,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
               beneath a transparent <video>; drop
               `media/loops/<slug>-loop-poster.webp` (+ later the
               `<slug>-loop.mp4`) and it becomes a real loop. */}
-          <div className="mt-3 mb-8 flex flex-col gap-6 lg:flex-row lg:items-center">
+          <div className="mt-3 mb-6 flex flex-col gap-5 lg:flex-row lg:items-start lg:pt-1">
             <div className="flex min-w-0 flex-1 items-center gap-4">
               <span className="h-14 w-14 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,24 +99,30 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
         {subcategories.length > 0 && (
           <section className="mb-12">
             <h2 id="browse-by-type" className="scroll-mt-24 text-[18px] font-extrabold text-ink mb-4">Browse by type</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {subcategories.map((sub) => {
                 return (
-                  <Link key={sub.id} href={`/services/${params.category}/${sub.slug}`} className="group flex flex-col items-center gap-3 rounded-2xl border border-input-border bg-white p-5 text-center shadow-sm transition hover:border-accent hover:shadow-md hover:-translate-y-0.5">
-                    <span className="grid h-12 w-12 place-items-center rounded-xl transition-colors group-hover:bg-accent/10" style={{ background: `${taxonomyCategory?.color ?? '#004E72'}12` }}>
+                  <Link
+                    key={sub.id}
+                    href={`/services/${params.category}/${sub.slug}`}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
+                  >
+                    <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-surface-sunk">
                       <SubcategoryIcon
                         subSlug={sub.slug}
                         fallbackIcon={sub.icon}
-                        imgClassName="h-full w-full rounded-[inherit] object-cover"
-                        iconClassName="h-5 w-5 transition-colors group-hover:text-accent"
-                        iconStyle={{ color: taxonomyCategory?.color ?? '#004E72' }}
+                        imgClassName="h-full w-full object-cover"
+                        iconClassName="h-9 w-9 text-accent-deep"
                       />
-                    </span>
-                    <div>
-                      <p className="text-[13px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">{sub.name}</p>
-                      <p className="mt-0.5 text-xs text-muted">{sub.services.length} service{sub.services.length !== 1 ? 's' : ''}</p>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-muted opacity-0 group-hover:opacity-100 group-hover:text-accent transition" />
+                    <div className="p-4">
+                      <p className="text-[13px] font-extrabold leading-tight text-ink group-hover:text-accent-deep transition-colors">
+                        {sub.name}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {sub.services.length} service{sub.services.length !== 1 ? 's' : ''}
+                      </p>
+                    </div>
                   </Link>
                 );
               })}
@@ -144,21 +130,13 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
           </section>
         )}
 
-        <section>
-          <h2 className="text-[18px] font-extrabold text-ink mb-4">Available professionals</h2>
-          <Suspense
-            fallback={
-              <div className="space-y-3" role="status" aria-busy="true">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <ListItemSkeleton key={i} variant="list" />
-                ))}
-              </div>
-            }
-          >
-            <ProviderList initialServices={activeServices} categorySlug={params.category} />
-          </Suspense>
+        <section className="rounded-2xl border border-hairline bg-white px-5 py-4 shadow-card">
+          <p className="text-[13px] font-bold text-ink">Choose a service to get started</p>
+          <p className="mt-1 text-[12px] leading-5 text-muted">
+            Select a package above and we&apos;ll match a vetted professional to your chosen time window.
+          </p>
         </section>
-      </main>
+      </div>
       <Footer />
     </>
   );

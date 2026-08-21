@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Clock, CheckCircle2, XCircle, ShieldCheck, BadgePoundSterling, CalendarCheck } from 'lucide-react';
-import { getSupabaseServer } from '@urban-assist/db/server';
 import { pence } from '@urban-assist/lib';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../../../lib/media-manifest';
@@ -9,46 +8,9 @@ import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
 import { Footer } from '@/components/footer';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
 import { ServiceCard } from '@/components/services/service-card';
-import { ProviderList } from '@/components/services/provider-list';
 import { HowItWorks } from '@/components/how-it-works';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-async function fetchProviders(categorySlug: string, serviceName: string, serviceId: string) {
-  try {
-    const db = await getSupabaseServer();
-    const { data: cat } = await db.from('service_categories').select('id').eq('slug', categorySlug).single();
-    let query = db
-      .from('provider_services')
-      .select('id, title, price_pence, duration_mins, sku_id, provider:profiles!inner(id, full_name, avatar_url, rating_avg, rating_count, kyc_status)')
-      .eq('is_active', true)
-      .limit(10);
-    if (cat) query = query.eq('category_id', cat.id);
-
-    const mapProviders = (rows: any[]) =>
-      rows
-        .map((s) => ({
-          ...s,
-          provider: Array.isArray(s.provider) ? s.provider[0] : s.provider,
-        }))
-        .filter((s) => Boolean(s.provider));
-
-    // A UUID serviceId is a real service_skus.id — filter on the FK directly
-    // instead of fuzzy title tokens ("Deep Cleaning" matching any title).
-    if (UUID_RE.test(serviceId)) {
-      const { data } = await query.eq('sku_id', serviceId);
-      return mapProviders(data ?? []);
-    }
-
-    const { data } = await query;
-    const tokens = serviceName.toLowerCase().split(/\s+/).filter((t) => t.length > 3);
-    return mapProviders((data ?? []).filter((s) => tokens.some((t) => s.title.toLowerCase().includes(t))));
-  } catch {
-    return [];
-  }
-}
 
 export async function generateMetadata(
   props: { params: Promise<{ category: string; subcategory: string; service: string }> }
@@ -80,7 +42,6 @@ export default async function ServiceDetailPage(
 
   if (!service || !category || !subcategory) notFound();
 
-  const providers = await fetchProviders(params.category, service.name, service.id);
   const related = subcategory.services.filter((s) => s.slug !== service.slug).slice(0, 3);
   const catColor = category.color ?? '#004E72';
 
@@ -105,7 +66,7 @@ export default async function ServiceDetailPage(
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
+      <div className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-muted mb-3 font-medium flex-wrap">
           <Link href="/" className="inline-block py-1 hover:text-ink transition">Home</Link>
@@ -211,21 +172,6 @@ export default async function ServiceDetailPage(
               </section>
             ) : null}
 
-            {/* Providers */}
-            <section className="mt-10">
-              <h2 className="text-[18px] font-extrabold text-ink">Available professionals</h2>
-              {providers.length === 0 ? (
-                <div className="mt-3 rounded-xl border border-hairline bg-white p-5">
-                  <p className="text-[14px] text-ink">No professionals have listed this exact service yet.</p>
-                  <Link href={`/browse?category=${category.slug}`} className="mt-1 inline-block text-[13px] font-bold text-accent-deep hover:text-accent-deep-hover">
-                    Browse all {category.name} providers
-                  </Link>
-                </div>
-              ) : (
-                <ProviderList providers={providers} />
-              )}
-            </section>
-
             {/* Related */}
             {related.length > 0 && (
               <section className="mt-10">
@@ -246,9 +192,9 @@ export default async function ServiceDetailPage(
               <div className="text-[22px] font-extrabold text-ink">
                 {pence(service.minPricePence)} - {pence(service.maxPricePence)}
               </div>
-              <p className="mt-1 text-[12px] text-muted">Final price depends on the professional and job size.</p>
+              <p className="mt-1 text-[12px] text-muted">Your price is confirmed before you book. We&apos;ll match a vetted professional for your time window.</p>
               <Link
-                href={`/browse?category=${category.slug}&q=${encodeURIComponent(service.name)}`}
+                href={`/book/${service.id}`}
                 className="mt-4 block rounded-xl bg-accent px-5 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
               >
                 Book now
@@ -258,7 +204,7 @@ export default async function ServiceDetailPage(
               <ul className="mt-4 space-y-2 border-t border-hairline pt-4">
                 <li className="flex items-center gap-2.5 text-[12px] font-semibold text-ink">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                  ID & DBS verified professionals
+                  Identity-verified professionals
                 </li>
                 <li className="flex items-center gap-2.5 text-[12px] font-semibold text-ink">
                   <BadgePoundSterling className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -272,7 +218,7 @@ export default async function ServiceDetailPage(
             </div>
           </aside>
         </div>
-      </main>
+      </div>
 
       <HowItWorks />
 

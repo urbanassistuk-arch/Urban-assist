@@ -7,7 +7,8 @@ import { createBooking } from '@urban-assist/domain';
 import { bookingCreateRateLimit } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
-  provider_service_id: z.string().uuid(),
+  provider_service_id: z.string().uuid().optional(),
+  service_sku_id: z.string().uuid().optional(),
   address_id: z.string().uuid(),
   scheduled_at: z.string().datetime(),
   payment_method: z.enum(['card', 'cash']),
@@ -30,11 +31,15 @@ export async function POST(req: NextRequest) {
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const body = parsed.data;
+  if (!body.provider_service_id && !body.service_sku_id) {
+    return NextResponse.json({ error: 'service_required' }, { status: 400 });
+  }
 
   try {
     const result = await createBooking(await getSupabaseServer(), createServiceRole(), {
       customerId: user.data.user.id,
       providerServiceId: body.provider_service_id,
+      serviceSkuId: body.service_sku_id,
       addressId: body.address_id,
       scheduledAt: body.scheduled_at,
       paymentMethod: body.payment_method,

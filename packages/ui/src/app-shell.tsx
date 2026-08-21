@@ -198,7 +198,7 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
         className={cn(
           'tap flex min-h-12 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold leading-tight tracking-tight',
           // accent is 4.16:1 — below AA at this size; accent-deep clears it.
-          active ? 'text-accent-deep' : 'text-muted',
+          active ? 'text-accent-deep-hover' : 'text-muted',
         )}
         aria-current={active ? 'page' : undefined}
       >

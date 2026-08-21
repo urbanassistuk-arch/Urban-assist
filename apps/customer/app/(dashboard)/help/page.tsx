@@ -100,22 +100,19 @@ export default function HelpPage() {
   return (
     <div className="space-y-6 py-2">
       {/* Mobile back header */}
-      <header className="flex lg:hidden items-center justify-between">
-        <Link href="/" className="tap flex items-center gap-1 text-sm font-bold text-muted hover:text-ink">
+      <header className="flex items-center justify-between lg:block">
+        <Link href="/" className="tap flex items-center gap-1 text-sm font-bold text-muted hover:text-ink lg:hidden">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="font-display text-base font-bold text-ink">Help & Support</h1>
-        <div className="w-10" />
-      </header>
-
-      {/* Header */}
-      <div className="hidden lg:block">
-        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+        <h1 className="font-display text-base font-bold text-ink lg:mt-2 lg:text-[26px] lg:font-extrabold lg:tracking-tight">
+          Help &amp; Support
+        </h1>
+        <div className="w-10 lg:hidden" />
+        <p className="hidden font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep lg:block">
           Support
         </p>
-        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Help &amp; Support</h1>
-        <p className="mt-1 text-sm text-muted">Find answers to common questions or reach our support team.</p>
-      </div>
+        <p className="mt-1 hidden text-sm text-muted lg:block">Find answers to common questions or reach our support team.</p>
+      </header>
 
       {/* Search Help Articles */}
       <div className="relative">
@@ -141,7 +138,7 @@ export default function HelpPage() {
           >
             <CalendarClock className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-bold text-sm text-ink">Booking Issues</h4>
+              <h3 className="font-bold text-sm text-ink">Booking Issues</h3>
               <p className="text-xs text-muted mt-1 leading-normal">Reschedule, Cancel, & manage booking flows.</p>
             </div>
           </Card>
@@ -152,7 +149,7 @@ export default function HelpPage() {
           >
             <CreditCard className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-bold text-sm text-ink">Payment & Refunds</h4>
+              <h3 className="font-bold text-sm text-ink">Payment &amp; Refunds</h3>
               <p className="text-xs text-muted mt-1 leading-normal">Invoices, refund timing, & billing help.</p>
             </div>
           </Card>
@@ -163,7 +160,7 @@ export default function HelpPage() {
           >
             <ShieldAlert className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-bold text-sm text-ink">Trust & Safety</h4>
+              <h3 className="font-bold text-sm text-ink">Trust &amp; Safety</h3>
               <p className="text-xs text-muted mt-1 leading-normal">Vetting processes, coverage, & secure codes.</p>
             </div>
           </Card>
@@ -174,7 +171,7 @@ export default function HelpPage() {
           >
             <ThumbsUp className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-bold text-sm text-ink">Provider Feedback</h4>
+              <h3 className="font-bold text-sm text-ink">Provider Feedback</h3>
               <p className="text-xs text-muted mt-1 leading-normal">Leave reviews & rate your professionals.</p>
             </div>
           </Card>
@@ -185,7 +182,7 @@ export default function HelpPage() {
           >
             <Settings className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-bold text-sm text-ink">Account Settings</h4>
+              <h3 className="font-bold text-sm text-ink">Account Settings</h3>
               <p className="text-xs text-muted mt-1 leading-normal">Profile, addresses, payments, & privacy.</p>
             </div>
           </Card>
@@ -224,7 +221,7 @@ export default function HelpPage() {
               number. */}
           <Card className="border border-hairline p-4 rounded-xl bg-white shadow-card text-center space-y-2">
             <Mail className="h-5 w-5 text-accent-deep mx-auto" />
-            <h4 className="font-bold text-sm text-ink">Email Us</h4>
+            <h3 className="font-bold text-sm text-ink">Email Us</h3>
             <p className="text-xs text-muted">support@urbanassist.co.uk</p>
             <a href="mailto:support@urbanassist.co.uk" className="block w-full mt-2 md:mx-auto md:max-w-xs">
               <Button size="sm" variant="outline" className="w-full">

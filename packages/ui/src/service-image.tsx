@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { cn } from './cn';
+import { hasServiceBanner, hasServiceCard, hasServiceIcon } from './service-media';
 
 // Drop-a-file image convention: put art in the app's public/images/services/
 // and it renders automatically; anything missing falls back down the chain to
@@ -29,14 +30,17 @@ interface Candidate {
 }
 
 function candidatesFor(slug: string, variant: Variant): Candidate[] {
-  const pair = (name: string, asIconOnTile = false) => [
-    { file: `${name}.webp`, asIconOnTile },
-    { file: `${name}.svg`, asIconOnTile },
-  ];
-  if (variant === 'banner')
-    return [...pair(`${slug}-banner`), ...pair(`${slug}-card`), ...pair(slug, true)];
-  if (variant === 'card') return [...pair(`${slug}-card`), ...pair(slug, true)];
-  return pair(slug);
+  const sources: Candidate[] = [];
+  if (variant === 'banner' && hasServiceBanner(slug)) {
+    sources.push({ file: `${slug}-banner.webp`, asIconOnTile: false });
+  }
+  if (variant !== 'icon' && hasServiceCard(slug)) {
+    sources.push({ file: `${slug}-card.webp`, asIconOnTile: false });
+  }
+  if (hasServiceIcon(slug)) {
+    sources.push({ file: `${slug}.webp`, asIconOnTile: variant !== 'icon' });
+  }
+  return sources;
 }
 
 export function ServiceImage({

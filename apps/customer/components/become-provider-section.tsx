@@ -6,8 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import createGlobe, { type COBEOptions } from 'cobe';
 import { cn } from '@/lib/utils';
 
-const DEFAULT_PROVIDER_URL =
-  process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
+const DEFAULT_PROVIDER_URL = process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
 
 export interface GlobeFeatureSectionProps {
   providerUrl?: string;
@@ -53,7 +52,7 @@ export function Globe({
   className?: string;
   config?: COBEOptions;
 }) {
-  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const hostRef = React.useRef<HTMLDivElement>(null);
   const pointerInteracting = React.useRef<number | null>(null);
   const pointerInteractionMovement = React.useRef(0);
   const [r, setR] = React.useState(0);
@@ -68,11 +67,13 @@ export function Globe({
   // Context loss is routine (GPU reset, too many live contexts, a backgrounded
   // tab), so the dead canvas has to take itself out of the layout.
   const [dead, setDead] = React.useState(false);
+  const [canvasGeneration, setCanvasGeneration] = React.useState(0);
 
   const updatePointerInteraction = (value: number | null) => {
     pointerInteracting.current = value;
-    if (canvasRef.current) {
-      canvasRef.current.style.cursor = value !== null ? 'grabbing' : 'grab';
+    const canvas = hostRef.current?.querySelector('canvas');
+    if (canvas) {
+      canvas.style.cursor = value !== null ? 'grabbing' : 'grab';
     }
   };
 
@@ -85,32 +86,46 @@ export function Globe({
   };
 
   React.useEffect(() => {
+    // Effects are mounted, cleaned up, and mounted again in React Strict
+    // Mode. Reset transient failure state for the new lifecycle so a stale
+    // first pass cannot hide the second canvas.
+    setDead(false);
+
+    const host = hostRef.current;
+    if (!host) return;
+
+    // COBE reparents the canvas internally. Keep the canvas out of React's
+    // ownership so React never tries to remove a node COBE has moved.
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.className = 'size-full opacity-0 transition-opacity duration-700 [contain:layout_paint_size] cursor-grab select-none touch-none';
+    host.replaceChildren(canvas);
+
     // The globe spins forever, so it is exactly the kind of motion someone
     // with vestibular sensitivity turns off. Under reduced-motion it renders
     // once, still, and stays draggable - the content is never withheld.
     const reduceMotion =
-      typeof matchMedia !== 'undefined' &&
-      matchMedia('(prefers-reduced-motion: reduce)').matches;
+      typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const onResize = () => {
-      if (canvasRef.current) {
-        widthRef.current = canvasRef.current.offsetWidth;
-      }
+      widthRef.current = canvas.offsetWidth;
     };
 
     window.addEventListener('resize', onResize);
     onResize();
 
-    if (!canvasRef.current) return;
-
     let animationFrameId: number;
     let globe: ReturnType<typeof createGlobe> | null = null;
+    let disposed = false;
 
-    const canvas = canvasRef.current;
     const onContextLost = (e: Event) => {
+      if (disposed) return;
       e.preventDefault();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      setDead(true);
+      // A lost WebGL context cannot be reused reliably. Re-run the effect with
+      // a fresh imperative canvas.
+      setDead(false);
+      setCanvasGeneration((generation) => generation + 1);
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
 
@@ -123,7 +138,7 @@ export function Globe({
       : config;
 
     try {
-      globe = createGlobe(canvasRef.current, {
+      globe = createGlobe(canvas, {
         ...tuned,
         width: (widthRef.current || 400) * 2,
         height: (widthRef.current || 400) * 2,
@@ -146,14 +161,15 @@ export function Globe({
       animationFrameId = requestAnimationFrame(animate);
     } catch {
       // No WebGL at all: same outcome as a lost context, nothing to show.
-      setDead(true);
+      if (!disposed) setDead(true);
     }
 
     const timer = setTimeout(() => {
-      if (canvasRef.current) canvasRef.current.style.opacity = '1';
+      canvas.style.opacity = '1';
     }, 80);
 
     return () => {
+      disposed = true;
       clearTimeout(timer);
       window.removeEventListener('resize', onResize);
       canvas.removeEventListener('webglcontextlost', onContextLost);
@@ -166,24 +182,23 @@ export function Globe({
       } catch {
         /* already gone */
       }
+      // COBE reparents the canvas into its own wrapper. The canvas may no
+      // longer be a direct child of `host` by the time cleanup runs, so a
+      // targeted removeChild can throw NotFoundError. The host contains no
+      // React-owned children; clear its current imperative subtree instead.
+      host.replaceChildren();
     };
-  }, [config]);
+  }, [canvasGeneration, config]);
 
   // Nothing to render and nothing to grab. The panel keeps its layout because
   // the height lives on the parent column, not here.
   if (dead) return null;
 
   return (
-    <div
-      className={cn(
-        'absolute inset-0 mx-auto aspect-square w-full max-w-[540px]',
-        className,
-      )}
-    >
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="size-full opacity-0 transition-opacity duration-700 [contain:layout_paint_size] cursor-grab select-none touch-none"
+    <div className={cn('absolute inset-0 mx-auto aspect-square w-full max-w-[540px]', className)}>
+      <div
+        ref={hostRef}
+        className="size-full"
         onPointerDown={(e) =>
           updatePointerInteraction(e.clientX - pointerInteractionMovement.current)
         }

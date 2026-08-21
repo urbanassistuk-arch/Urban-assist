@@ -1,212 +1,328 @@
 'use client';
 
 import * as React from 'react';
-import { SERVICE_CATEGORIES, categoryIcons, type Category } from '@/lib/services-data';
-import { ServiceImage } from '@urban-assist/ui';
-import { SubcategoryIcon } from '@/components/subcategory-icon';
-import { Search } from 'lucide-react';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  BadgeCheck,
+  CalendarClock,
+  Search,
+  ShieldCheck,
+  Star,
+  WalletCards,
+} from 'lucide-react';
+import { ServiceImage } from '@urban-assist/ui';
+import { pence } from '@urban-assist/lib';
+import type { Category, HomepageService } from '@/lib/services-data';
 
 interface CatalogClientProps {
-  categories?: Category[];
+  categories: Category[];
+  mostBooked: HomepageService[];
+  trending: HomepageService[];
 }
 
-export function CatalogClient({ categories = SERVICE_CATEGORIES }: CatalogClientProps) {
-  const serviceCategories = categories.length > 0 ? categories : SERVICE_CATEGORIES;
-  const [search, setSearch] = React.useState('');
-  const [activeCategory, setActiveCategory] = React.useState<string>(serviceCategories[0]?.id ?? '');
-  const sectionRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
+type DiscoveryFilter = 'all' | 'popular' | 'price' | 'choice';
 
-  // Fuzzy search filtering
-  const query = search.trim().toLowerCase();
+const FILTERS: { id: DiscoveryFilter; label: string }[] = [
+  { id: 'all', label: 'All categories' },
+  { id: 'popular', label: 'Popular' },
+  { id: 'price', label: 'Lowest price' },
+  { id: 'choice', label: 'Most choice' },
+];
 
-  const filteredCategories = React.useMemo(() => {
-    return serviceCategories.map((cat) => {
-      // Filter subcategories matching search query
-      const matchingSubs = cat.subcategories.filter((sub) => {
-        const matchesSubName = sub.name.toLowerCase().includes(query);
-        const matchesSubDesc = sub.description.toLowerCase().includes(query);
-        const matchesServices = sub.services.some(
-          (s) => s.name.toLowerCase().includes(query) || s.description.toLowerCase().includes(query)
-        );
-        return matchesSubName || matchesSubDesc || matchesServices;
-      });
+const TRUST_ITEMS = [
+  { icon: BadgeCheck, label: 'Identity-verified professionals' },
+  { icon: WalletCards, label: 'Upfront pricing' },
+  { icon: CalendarClock, label: 'Flexible booking' },
+  { icon: ShieldCheck, label: 'Free cancellation before travel' },
+];
 
-      return {
-        ...cat,
-        subcategories: matchingSubs,
-      };
-    }).filter((cat) => cat.subcategories.length > 0 || cat.name.toLowerCase().includes(query));
-  }, [query, serviceCategories]);
+function totalServices(category: Category) {
+  return category.subcategories.reduce(
+    (total, subcategory) => total + subcategory.services.length,
+    0,
+  );
+}
 
-  // Scroll spy implementation using IntersectionObserver
-  React.useEffect(() => {
-    const elements = Object.values(sectionRefs.current).filter(Boolean) as HTMLDivElement[];
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveCategory(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: '-20% 0px -60% 0px', // Trigger when section is in upper-middle viewport
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-
-    return () => {
-      elements.forEach((el) => observer.unobserve(el));
-    };
-  }, [filteredCategories]);
-
-  // Smooth scroll helper
-  const scrollToSection = (id: string) => {
-    setActiveCategory(id);
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 120; // account for headers
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-    }
-  };
+function FeaturedRail({ title, items }: { title: string; items: HomepageService[] }) {
+  if (items.length === 0) return null;
 
   return (
-    <div className="space-y-6">
-      {/* Search services input header */}
-      <div className="relative max-w-2xl">
-        <Search className="absolute left-4 top-3.5 h-5 w-5 text-muted" />
-        <input
-          type="text"
-          className="tap w-full rounded-2xl border border-hairline bg-white py-3 pl-12 pr-4 text-base shadow-sm focus:border-ink focus:outline-none focus:ring-1 focus:ring-accent placeholder:text-muted transition"
-          aria-label="Search services or categories" placeholder="Search services or categories..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+    <section aria-labelledby="featured-services-title">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h2
+          id="featured-services-title"
+          className="text-[22px] font-extrabold text-ink sm:text-[26px]"
+        >
+          {title}
+        </h2>
+        <Link
+          href="/browse"
+          className="tap hidden min-h-11 items-center gap-1 text-sm font-bold text-accent-deep sm:inline-flex"
+        >
+          Browse professionals <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </div>
 
-      {/* Main content grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8">
-        
-        {/* LEFT SIDEBAR (Desktop) */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 space-y-4">
-            <h3 className="text-xs font-bold text-muted font-mono-utility tracking-wider uppercase">Categories</h3>
-            <ul className="space-y-1">
-              {filteredCategories.map((cat) => {
-                const isActive = activeCategory === cat.id;
-                const IconComponent = categoryIcons[cat.icon];
-                return (
-                  <li key={cat.id}>
-                    <button
-                      onClick={() => scrollToSection(cat.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sm transition ${
-                        isActive
-                          ? 'bg-accent/10 font-bold text-accent-deep-hover shadow-sm'
-                          : 'text-muted hover:text-ink hover:bg-bg/40 font-medium'
-                      }`}
-                    >
-                      {IconComponent && <IconComponent className="h-4 w-4 shrink-0" />}
-                      <span className="truncate">{cat.name}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </aside>
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
+        {items.slice(0, 4).map((item) => (
+          <Link
+            key={item.id}
+            href={`/services/${item.categorySlug}`}
+            className="tap group flex w-[86vw] max-w-[390px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero sm:w-auto sm:max-w-none"
+          >
+            <span className="relative ml-3 aspect-[4/3] w-[38%] shrink-0 self-center overflow-hidden rounded-xl bg-surface-sunk">
+              <ServiceImage
+                slug={item.categorySlug}
+                caption={`${item.categoryName} service`}
+                variant="card"
+              />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3.5">
+              <span className="text-[11px] font-semibold text-accent-deep">
+                {item.categoryName}
+              </span>
+              <span className="mt-1 line-clamp-2 text-[15px] font-extrabold leading-5 text-ink group-hover:text-accent-deep">
+                {item.title}
+              </span>
+              <span className="mt-3 flex items-end justify-between gap-2">
+                <span className="font-mono-utility text-[14px] font-extrabold text-ink">
+                  From {pence(item.pricePence)}
+                </span>
+                {item.rating ? (
+                  <span className="inline-flex items-center gap-1 text-[12px] font-bold text-ink">
+                    <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
+                    {item.rating.toFixed(1)}
+                  </span>
+                ) : null}
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+      <Link
+        href="/browse"
+        className="tap mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-accent-deep sm:hidden"
+      >
+        Browse professionals <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
 
-        {/* STICKY HORIZONTAL PILL MENU (Mobile) */}
-        <div className="lg:hidden sticky top-[56px] z-20 bg-bg/95 backdrop-blur-md border-b border-hairline py-3 -mx-4 px-4 overflow-x-auto whitespace-nowrap scrollbar-none flex gap-2">
-          {filteredCategories.map((cat) => {
-            const isActive = activeCategory === cat.id;
-            const IconComponent = categoryIcons[cat.icon];
-            return (
-              <button
-                key={cat.id}
-                onClick={() => scrollToSection(cat.id)}
-                className={`flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-sm border transition ${
-                  isActive
-                    ? 'bg-accent border-accent text-on-accent'
-                    : 'bg-white border-hairline text-muted hover:text-ink'
-                }`}
-              >
-                {IconComponent && <IconComponent className="h-3.5 w-3.5" />}
-                <span>{cat.name}</span>
-              </button>
-            );
-          })}
+export function CatalogClient({ categories, mostBooked, trending }: CatalogClientProps) {
+  const [query, setQuery] = React.useState('');
+  const [filter, setFilter] = React.useState<DiscoveryFilter>('all');
+
+  const ratingByCategory = React.useMemo(() => {
+    const buckets = new Map<string, number[]>();
+    for (const item of [...mostBooked, ...trending]) {
+      if (!item.rating) continue;
+      const ratings = buckets.get(item.categorySlug) ?? [];
+      ratings.push(item.rating);
+      buckets.set(item.categorySlug, ratings);
+    }
+    return new Map(
+      [...buckets.entries()].map(([slug, ratings]) => [
+        slug,
+        ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length,
+      ]),
+    );
+  }, [mostBooked, trending]);
+
+  const visibleCategories = React.useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    let result = categories.filter((category) => {
+      if (!normalizedQuery) return true;
+      return (
+        category.name.toLowerCase().includes(normalizedQuery) ||
+        category.description.toLowerCase().includes(normalizedQuery) ||
+        category.subcategories.some(
+          (subcategory) =>
+            subcategory.name.toLowerCase().includes(normalizedQuery) ||
+            subcategory.services.some(
+              (service) =>
+                service.name.toLowerCase().includes(normalizedQuery) ||
+                service.description.toLowerCase().includes(normalizedQuery),
+            ),
+        )
+      );
+    });
+
+    if (filter === 'popular') {
+      result = result.filter((category) =>
+        category.subcategories.some((subcategory) =>
+          subcategory.services.some((service) => service.isPopular),
+        ),
+      );
+    } else if (filter === 'price') {
+      result = [...result].sort((a, b) => a.minPricePence - b.minPricePence);
+    } else if (filter === 'choice') {
+      result = [...result].sort((a, b) => totalServices(b) - totalServices(a));
+    }
+
+    return result;
+  }, [categories, filter, query]);
+
+  return (
+    <div className="space-y-12">
+      <section className="rounded-3xl border border-hairline bg-white px-5 py-8 shadow-card sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+        <div className="max-w-3xl">
+          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+            London &amp; the South East
+          </p>
+          <h1 className="mt-3 max-w-2xl text-balance text-[34px] font-extrabold leading-[1.04] text-ink sm:text-[44px] lg:text-[52px]">
+            Book trusted home services in minutes
+          </h1>
+          <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted sm:text-base">
+            Search by room, issue or service. Compare clear prices, choose one service and book a
+            time that works.
+          </p>
+
+          <div className="mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Search by service, issue or room</span>
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by service, issue or room"
+                className="h-12 w-full rounded-2xl border border-input-border bg-bg pl-12 pr-4 text-[15px] text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                document.getElementById('category-grid')?.scrollIntoView({ behavior: 'smooth' })
+              }
+              className="tap inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98]"
+            >
+              Browse all <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="category-grid" aria-labelledby="categories-title" className="scroll-mt-28">
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+              Find the right starting point
+            </p>
+            <h2
+              id="categories-title"
+              className="mt-1 text-[24px] font-extrabold text-ink sm:text-[28px]"
+            >
+              Services for every part of your home
+            </h2>
+          </div>
+          <p className="text-[13px] font-medium text-muted">
+            {visibleCategories.length} categor{visibleCategories.length === 1 ? 'y' : 'ies'}
+          </p>
         </div>
 
-        {/* RIGHT CSS-GRID ITEMS DISPLAY */}
-        <div className="space-y-12">
-          {filteredCategories.length === 0 ? (
-            <div className="text-center py-20 bg-white border border-hairline rounded-3xl p-6">
-              <p className="text-muted text-sm">No services or categories matched &ldquo;{search}&rdquo;.</p>
-            </div>
-          ) : (
-            filteredCategories.map((cat) => {
-              return (
-                <div
-                  key={cat.id}
-                  id={cat.id}
-                  ref={(el) => {
-                    sectionRefs.current[cat.id] = el;
-                  }}
-                  className="space-y-4 scroll-mt-28"
-                >
-                  <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
-                    {cat.name}
-                  </h2>
+        <div className="-mx-4 mb-5 flex snap-x gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
+          {FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setFilter(item.id)}
+              aria-pressed={filter === item.id}
+              className={`tap min-h-11 shrink-0 snap-start rounded-full border px-4 text-[13px] font-bold transition ${
+                filter === item.id
+                  ? 'border-accent bg-accent text-on-accent shadow-card'
+                  : 'border-hairline bg-white text-charcoal hover:border-accent/40'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
-                  {/* UC-style "select a service" sheet: one white card per
-                      category, plain image tiles with the label below. */}
-                  <div className="rounded-2xl border border-hairline bg-white p-4">
-                    <div className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
-                      {cat.subcategories.map((sub) => {
-                        return (
-                          <Link
-                            key={sub.id}
-                            href={`/services/${cat.slug}/${sub.slug}`}
-                            className="tap group flex min-w-0 flex-col items-center gap-1.5 text-center transition active:scale-[0.98]"
-                          >
-                            <span className="relative grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-bg transition-colors group-hover:bg-accent/10">
-                              <SubcategoryIcon
-                                subSlug={sub.slug}
-                                imgClassName="absolute inset-0 h-full w-full rounded-[inherit] object-cover"
-                                fallbackNode={<ServiceImage slug={cat.slug} caption="" />}
-                              />
-                            </span>
-                            <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal transition-colors group-hover:text-accent-deep">
-                              {sub.name}
-                            </span>
-                            <span className="text-[10px] font-medium text-muted">
-                              {sub.services.length} service{sub.services.length !== 1 ? 's' : ''}
-                            </span>
-                          </Link>
-                        );
-                      })}
+        {visibleCategories.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-hairline bg-white px-6 py-14 text-center">
+            <Search className="mx-auto h-7 w-7 text-muted" aria-hidden="true" />
+            <p className="mt-3 text-[16px] font-extrabold text-ink">No services match “{query}”</p>
+            <p className="mt-1 text-sm text-muted">
+              Try a room name such as bathroom, or an issue such as leak.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {visibleCategories.map((category) => {
+              const serviceCount = totalServices(category);
+              const rating = ratingByCategory.get(category.slug);
+              return (
+                <Link
+                  key={category.id}
+                  href={`/services/${category.slug}`}
+                  className="tap group self-start overflow-hidden rounded-2xl bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunk">
+                    <ServiceImage
+                      slug={category.slug}
+                      caption={`${category.name} services`}
+                      variant="card"
+                    />
+                  </div>
+                  <div className="p-3.5 sm:p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-[15px] font-extrabold leading-5 text-ink group-hover:text-accent-deep sm:text-[17px]">
+                        {category.name}
+                      </h3>
+                      <ArrowRight
+                        className="mt-0.5 h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-deep"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-muted sm:text-[13px] sm:leading-5">
+                      {category.description}
+                    </p>
+                    <div className="mt-3 flex flex-col gap-1 border-t border-hairline pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
+                      <div>
+                        <p className="text-[10px] font-medium text-muted sm:text-[11px]">
+                          {serviceCount} services
+                        </p>
+                        <p className="mt-0.5 font-mono-utility text-[12px] font-extrabold text-ink sm:text-[14px]">
+                          From {pence(category.minPricePence)}
+                        </p>
+                      </div>
+                      {rating ? (
+                        <span className="inline-flex items-center gap-1 text-[12px] font-bold text-ink">
+                          <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
+                          {rating.toFixed(1)}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
-                </div>
+                </Link>
               );
-            })
-          )}
-        </div>
+            })}
+          </div>
+        )}
+      </section>
 
-      </div>
+      <FeaturedRail title="Most booked near you" items={mostBooked} />
+
+      <section
+        aria-label="Why book with Urban Assist"
+        className="rounded-3xl bg-ink px-5 py-6 text-bg sm:px-7"
+      >
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST_ITEMS.map(({ icon: Icon, label }) => (
+            <div key={label} className="flex items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-amber">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="text-[13px] font-semibold leading-5 text-bg">{label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

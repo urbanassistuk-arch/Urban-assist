@@ -24,7 +24,7 @@ export default async function ProviderPublicProfilePage(props: { params: Promise
   // Fetch provider's active services
   const { data: services } = await db
     .from('provider_services')
-    .select('id, title, price_pence, duration_mins')
+    .select('id, sku_id, title, price_pence, duration_mins')
     .eq('provider_id', params.id)
     .eq('is_active', true)
     .order('price_pence', { ascending: true });

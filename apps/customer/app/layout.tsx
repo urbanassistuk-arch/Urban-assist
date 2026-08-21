@@ -59,7 +59,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${outfit.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en-GB" suppressHydrationWarning className={`${outfit.variable} ${jetbrainsMono.variable}`}>
       <body>
         <Providers>{children}</Providers>
         <SpeedInsights />

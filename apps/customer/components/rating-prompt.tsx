@@ -208,7 +208,7 @@ export function RatingPrompt({
                   }}
                   className={`min-h-10 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                     isSelected
-                      ? 'border-accent bg-accent/10 text-accent'
+                      ? 'border-accent bg-accent/10 text-accent-deep-hover'
                       : 'border-hairline bg-white text-ink'
                   }`}
                 >

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { ReviewsClient, type CustomerReview } from './reviews-client';
+import { reviewBody } from '../../../lib/review-display';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,7 @@ export default async function ReviewsPage() {
   const normalized: CustomerReview[] = ((reviews ?? []) as unknown as ReviewQueryRow[]).map((review) => ({
     id: review.id,
     rating: review.rating,
-    comment: review.comment,
+    comment: review.comment ? reviewBody(review.comment) : null,
     createdAt: review.created_at,
     providerName: review.target?.full_name ?? 'Your professional',
     serviceName: review.booking?.category?.name ?? 'Home service',

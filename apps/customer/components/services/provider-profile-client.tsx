@@ -2,14 +2,19 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Star, ShieldCheck, CheckCircle2, Clock, Minus } from 'lucide-react';
-import { pence } from '@urban-assist/lib';
+import { pence, quote } from '@urban-assist/lib';
 import { Button, Card } from '@urban-assist/ui';
 import { useCart } from '../../components/cart-context';
 import { StickyActionBar, StickyActionMeta } from '../sticky-action-bar';
-import { splitReviewTraits } from '../../lib/homepage-data';
+import { reviewAuthorName, reviewBody } from '../../lib/review-display';
+import { personInitials } from '../../lib/customer-display';
 
 interface ServiceItem {
   id: string;
+  // Customers book the platform service (SKU), never this provider directly —
+  // matching/admin assigns the professional. Rows without a sku_id are legacy
+  // listings and render without a booking action.
+  sku_id: string | null;
   title: string;
   price_pence: number;
   duration_mins: number;
@@ -59,9 +64,9 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                 ))}
               </div>
               {r.comment ? (
-                <p className="text-sm text-ink leading-relaxed italic">"{splitReviewTraits(r.comment)}"</p>
+                <p className="text-sm text-ink leading-relaxed italic">"{reviewBody(r.comment)}"</p>
               ) : null}
-              <p className="text-xs text-muted font-bold">- {r.author?.full_name?.trim() || 'Customer'}</p>
+              <p className="text-xs text-muted font-bold">— {reviewAuthorName(r.author?.full_name)}</p>
             </li>
           ))}
         </ul>
@@ -108,15 +113,12 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                 <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
                 <span className="text-muted">({provider.rating_count ?? 0} Reviews)</span>
               </div>
-              <p className="text-xs mt-1 font-semibold text-success-deep">
-                {Math.round(Number(provider.acceptance_rate ?? 0.98) * 100)}% Acceptance Rate
-              </p>
             </div>
 
             <hr className="border-hairline" />
 
             <div className="text-left space-y-2">
-              <h4 className="text-xs font-bold text-muted uppercase tracking-wider">Verification</h4>
+              <h2 className="text-xs font-bold text-muted uppercase tracking-wider">Verification</h2>
               <div className="flex items-center gap-2 text-xs text-charcoal">
                 <CheckCircle2 className="h-4 w-4 text-success" />
                 <span>Identity Verified</span>
@@ -130,9 +132,9 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           </Card>
 
           <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card space-y-2">
-            <h4 className="text-xs font-bold text-muted uppercase tracking-wider">About Me</h4>
+            <h2 className="text-xs font-bold text-muted uppercase tracking-wider">About me</h2>
             <p className="text-xs text-muted leading-relaxed">
-              An Urban Assist professional: identity-verified and background-checked before their first job. Bookings are fixed-price and covered by the Urban Assist guarantee.
+              An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.
             </p>
           </Card>
         </aside>
@@ -146,11 +148,11 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
 
             <ul className="divide-y divide-hairline">
               {services.map((s) => {
-                const isAdded = cart?.id === s.id;
+                const isAdded = cart?.id === (s.sku_id ?? s.id);
                 return (
                   <li key={s.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                     <div>
-                      <h4 className="font-bold text-sm text-ink">{s.title}</h4>
+                      <h3 className="font-bold text-sm text-ink">{s.title}</h3>
                       <p className="text-xs text-muted mt-1 flex items-center gap-1">
                         <Clock className="h-3 w-3" /> {s.duration_mins} mins duration
                       </p>
@@ -166,23 +168,22 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                             <Minus className="h-3.5 w-3.5" aria-hidden />
                           </button>
                         </div>
-                      ) : (
+                      ) : s.sku_id ? (
                         <Button
                           size="sm"
                           onClick={() =>
                             addToCart({
-                              id: s.id,
+                              id: s.sku_id!,
+                              selectionType: 'service_sku',
                               title: s.title,
                               pricePence: s.price_pence,
                               durationMins: s.duration_mins,
-                              providerName: provider.full_name,
-                              providerAvatar: provider.avatar_url,
                             })
                           }
                         >
                           ADD TO CART
                         </Button>
-                      )}
+                      ) : null}
                     </div>
                   </li>
                 );
@@ -208,10 +209,14 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             {provider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={provider.avatar_url} alt="" className="h-full w-full object-cover" />
-            ) : null}
+            ) : (
+              <span className="grid h-full w-full place-items-center text-sm font-bold text-ink">
+                {personInitials(provider.full_name)}
+              </span>
+            )}
           </div>
           <div>
-            <h1 className="font-display text-base font-bold text-ink">{provider.full_name}</h1>
+            <h2 className="font-display text-base font-bold text-ink">{provider.full_name}</h2>
             <div className="mt-1 flex items-center gap-1.5 text-xs">
               <Star className="h-3.5 w-3.5 fill-amber text-amber" />
               <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
@@ -227,9 +232,9 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
 
         {/* Bio */}
         <Card className="border border-hairline bg-white p-4 rounded-xl shadow-card space-y-1">
-          <h4 className="text-xs font-bold text-muted uppercase tracking-wider">About Me</h4>
+          <h2 className="text-xs font-bold text-muted uppercase tracking-wider">About me</h2>
           <p className="text-xs text-muted leading-relaxed">
-            An Urban Assist professional: identity-verified and background-checked before their first job. Bookings are fixed-price and covered by the Urban Assist guarantee.
+            An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.
           </p>
         </Card>
 
@@ -240,11 +245,11 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           </h3>
           <ul className="divide-y divide-hairline">
             {services.map((s) => {
-              const isAdded = cart?.id === s.id;
+              const isAdded = cart?.id === (s.sku_id ?? s.id);
               return (
                 <li key={s.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                   <div>
-                    <h4 className="font-bold text-sm text-ink">{s.title}</h4>
+                    <h3 className="font-bold text-sm text-ink">{s.title}</h3>
                     <p className="text-xs text-muted mt-0.5">{s.duration_mins} mins duration</p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -258,24 +263,23 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                           <Minus className="h-3.5 w-3.5" aria-hidden />
                         </button>
                       </div>
-                    ) : (
+                    ) : s.sku_id ? (
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() =>
                           addToCart({
-                            id: s.id,
+                            id: s.sku_id!,
+                            selectionType: 'service_sku',
                             title: s.title,
                             pricePence: s.price_pence,
                             durationMins: s.duration_mins,
-                            providerName: provider.full_name,
-                            providerAvatar: provider.avatar_url,
                           })
                         }
                       >
                         ADD +
                       </Button>
-                    )}
+                    ) : null}
                   </div>
                 </li>
               );
@@ -291,7 +295,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           {/* In-flow clearance so the cart bar never covers the reviews card. */}
           <div aria-hidden className="h-20 lg:hidden" />
           <StickyActionBar bottomClassName="above-tabbar">
-            <StickyActionMeta label="1 item" value={pence(cart.pricePence)} />
+            <StickyActionMeta label="1 item" value={pence(quote(cart.pricePence).total_pence)} />
             <Link
               href="/cart"
               className="min-h-12 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"

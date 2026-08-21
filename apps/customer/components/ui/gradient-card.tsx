@@ -157,7 +157,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
                   // Vertical padding + a compensating negative bottom margin
                   // buy a 44px touch target without moving the visual baseline
                   // or growing the card — the bare text row measured 20px.
-                  'group inline-flex items-center gap-2 py-3 -mb-3 font-semibold text-ink hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded',
+                  'group inline-flex min-h-12 items-center gap-2 py-4 -mb-4 font-semibold text-ink hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded',
                   compact ? 'mt-1 text-[13px]' : 'mt-3 text-sm',
                 )}
               >

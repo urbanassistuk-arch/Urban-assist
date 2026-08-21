@@ -8,7 +8,7 @@ export function WhyUs() {
       <div className="mx-auto max-w-page px-6">
         <div className="max-w-2xl">
           <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
-            The boring stuff, guaranteed
+            The details that build trust
           </h2>
           <p className="mt-3 text-[15px] text-muted leading-relaxed">
             High quality services delivered by trusted professionals with full accountability and

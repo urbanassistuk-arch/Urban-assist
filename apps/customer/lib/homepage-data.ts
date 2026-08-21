@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { createAnonServer } from '@urban-assist/db/server';
 import { getCatalogTree } from './catalog';
+import { reviewBody } from './review-display';
 
 /* Icon resolution lives in the central taxonomy (services-data.ts) so the
    homepage and the /services pages share one source of truth. */
@@ -24,9 +25,7 @@ export interface HomepageCategory {
     trait suffix. Raw, it reads as leaked markup inside a customer quote —
     strip it so quotes read naturally (UC-style card, no chip pills). */
 export function splitReviewTraits(raw: string): string {
-  const m = raw.match(/^(.*?)\s*\[Stood out:\s*[^\]]+\]\s*$/s);
-  if (!m) return raw;
-  return m[1].trim();
+  return reviewBody(raw);
 }
 
 export interface HomepageReview {

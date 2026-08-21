@@ -144,12 +144,12 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
 
   return (
     <div className="py-2 h-[calc(100vh-8rem)] relative">
+      <h1 className="mb-3 font-display text-2xl font-bold text-ink">Messages</h1>
       {/* Mobile view logic */}
-      <div className="lg:hidden h-full flex flex-col">
+      <div className="lg:hidden h-[calc(100%-2.75rem)] flex flex-col">
         {!selected ? (
           /* Mobile List View */
           <div className="flex flex-col h-full space-y-3">
-            <h1 className="font-display text-2xl font-bold text-ink">Messages</h1>
             <input
               className="tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm focus:border-ink focus:outline-none"
               aria-label="Search chats" placeholder="Search chats..."
@@ -212,7 +212,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                 <a
                   href={`tel:${selected.provider.phone}`}
                   aria-label={`Call ${selected.provider.full_name ?? 'provider'}`}
-                  className="rounded-full bg-accent/10 p-2 text-accent hover:bg-accent/20"
+                  className="rounded-full bg-accent/10 p-2 text-accent-deep-hover hover:bg-accent/20"
                 >
                   <Phone className="h-4 w-4" />
                 </a>
@@ -256,6 +256,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
             <form onSubmit={send} className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur flex gap-2">
               <input
                 className="tap flex-1 rounded-xl border border-hairline bg-white px-3.5 py-2 text-sm focus:border-ink focus:outline-none"
+                aria-label="Message"
                 placeholder="Type a message..."
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -269,10 +270,9 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
       </div>
 
       {/* Desktop side-by-side view (lg+) */}
-      <div className="hidden lg:grid lg:h-full lg:grid-cols-[320px_1fr] lg:gap-4">
+      <div className="hidden lg:grid lg:h-[calc(100%-2.75rem)] lg:grid-cols-[320px_1fr] lg:gap-4">
         {/* Left: conversation list */}
         <div className="flex min-h-0 flex-col space-y-3">
-          <h1 className="font-display text-2xl font-bold text-ink">Messages</h1>
           <input
             className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none"
             aria-label="Search chats" placeholder="Search chats..."

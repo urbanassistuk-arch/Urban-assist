@@ -13,9 +13,8 @@ export const metadata = {
  * the processors in packages/integrations, and the deletion path in
  * account-service.ts. Nothing here describes processing the platform does not do.
  *
- * The bracketed identifiers are the only facts this file cannot derive: the
- * registered entity, its address, and its ICO registration number. Those must be
- * filled in before launch; everything else is accurate today.
+ * Company details below match the registered facts shown across the product.
+ * This notice still requires legal review before launch.
  */
 export default function Privacy() {
   return (
@@ -26,10 +25,9 @@ export default function Privacy() {
     >
       <Section title="Who we are">
         <p>
-          Urban Assist is operated by [registered company name], [registered address], company
-          number [company number]. We are the data controller for the personal data described here
-          and are registered with the Information Commissioner&rsquo;s Office under registration
-          [ICO registration number].
+          Urban Assist is operated by Urban Assist Services Ltd, registered in England and Wales
+          under company number 14892337, with its registered office at 128 City Road, London EC1V
+          2NX. We are the data controller for the personal data described here.
         </p>
       </Section>
 

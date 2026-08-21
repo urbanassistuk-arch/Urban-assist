@@ -13,7 +13,8 @@ import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 
 export interface CreateBookingInput {
   customerId: string;
-  providerServiceId: string;
+  providerServiceId?: string | null;
+  serviceSkuId?: string | null;
   addressId: string;
   scheduledAt: string;
   paymentMethod: 'card' | 'cash';
@@ -40,19 +41,56 @@ export async function computeNetServicePrice(
   // service-role client, so without it a caller could pass any address_id and read
   // the postcode-derived price for a stranger's address. bookings' RLS insert policy
   // only checks customer_id, so it does not backstop this.
-  input: { providerServiceId: string; addressId: string; scheduledAt: string; ownerId: string },
+  input: {
+    providerServiceId?: string | null;
+    serviceSkuId?: string | null;
+    addressId: string;
+    scheduledAt: string;
+    ownerId: string;
+  },
 ): Promise<{
-  svc: { id: string; provider_id: string; category_id: string | null; sku_id: string | null; price_pence: number };
+  svc: { id: string | null; provider_id: string | null; category_id: string | null; sku_id: string | null; price_pence: number };
   basePence: number;
   netPence: number;
 }> {
-  const { data: svc, error: svcErr } = await admin
-    .from('provider_services')
-    .select('id, provider_id, category_id, sku_id, price_pence')
-    .eq('id', input.providerServiceId)
-    .eq('is_active', true)
-    .single();
-  if (svcErr || !svc) throw new Error('service_not_found');
+  let svc: {
+    id: string | null;
+    provider_id: string | null;
+    category_id: string | null;
+    sku_id: string | null;
+    price_pence: number;
+  } | null = null;
+
+  if (input.serviceSkuId) {
+    const { data: sku, error } = await admin
+      .from('service_skus')
+      .select('id, min_price_pence, subcategory:service_subcategories!inner(category_id)')
+      .eq('id', input.serviceSkuId)
+      .eq('is_active', true)
+      .single();
+    const subcategory = Array.isArray((sku as any)?.subcategory)
+      ? (sku as any).subcategory[0]
+      : (sku as any)?.subcategory;
+    if (error || !sku || !subcategory) throw new Error('service_not_found');
+    svc = {
+      id: null,
+      provider_id: null,
+      category_id: subcategory.category_id ?? null,
+      sku_id: sku.id,
+      price_pence: sku.min_price_pence ?? 0,
+    };
+  } else if (input.providerServiceId) {
+    const { data, error } = await admin
+      .from('provider_services')
+      .select('id, provider_id, category_id, sku_id, price_pence')
+      .eq('id', input.providerServiceId)
+      .eq('is_active', true)
+      .single();
+    if (error || !data) throw new Error('service_not_found');
+    svc = data;
+  } else {
+    throw new Error('service_not_found');
+  }
 
   // Pricing is platform-managed: the rate comes from the SKU, not from whatever the
   // provider stored on their own row. Legacy provider_services rows have no sku_id
@@ -130,7 +168,8 @@ export async function createBooking(
   if (customerProfile.is_blocked) throw new Error('account_suspended');
 
   const { svc, netPence } = await computeNetServicePrice(admin, {
-    providerServiceId: input.providerServiceId,
+      providerServiceId: input.providerServiceId,
+      serviceSkuId: input.serviceSkuId,
     addressId: input.addressId,
     scheduledAt: input.scheduledAt,
     ownerId: input.customerId,

@@ -57,7 +57,7 @@ export function SubcategoryJumpMenu({
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           aria-label="Open subcategory jump menu"
-          className="tap flex items-center gap-2 rounded-full border border-hairline bg-ink/90 px-4 py-2.5 text-white shadow-hero backdrop-blur transition hover:bg-ink active:scale-95"
+          className="tap flex min-h-12 items-center gap-2 rounded-full border border-hairline bg-ink/90 px-4 py-2.5 text-white shadow-hero backdrop-blur transition hover:bg-ink active:scale-95"
         >
           <Menu className="h-4 w-4 text-accent" aria-hidden="true" />
           <span className="text-[12px] font-extrabold tracking-wide">
@@ -92,7 +92,7 @@ export function SubcategoryJumpMenu({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close menu"
-                className="grid h-8 w-8 place-items-center rounded-full bg-bg text-muted transition hover:text-ink"
+                className="grid h-12 w-12 place-items-center rounded-full bg-bg text-muted transition hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>

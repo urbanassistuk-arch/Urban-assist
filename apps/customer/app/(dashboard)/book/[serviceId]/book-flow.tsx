@@ -10,7 +10,6 @@ import {
   Input,
   Textarea,
   Badge,
-  RatingStars,
   BottomSheet,
   PriceSummary,
 } from '@urban-assist/ui';
@@ -54,7 +53,8 @@ interface Service {
   title: string;
   price_pence: number;
   duration_mins: number;
-  provider: { id: string; full_name: string; avatar_url: string | null; rating_avg: number; kyc_status: string };
+  bookingMode: 'provider_service' | 'service_sku';
+  provider?: { id: string; full_name: string; avatar_url: string | null; rating_avg: number; kyc_status: string } | null;
   category: { name: string; slug: string };
 }
 
@@ -219,7 +219,9 @@ export function BookFlow({
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        provider_service_id: service.id,
+        ...(service.bookingMode === 'provider_service'
+          ? { provider_service_id: service.id }
+          : { service_sku_id: service.id }),
         address_id: selectedAddressId,
         scheduled_at: scheduledIso,
       }),
@@ -305,13 +307,19 @@ export function BookFlow({
     setSubmitting(true);
     try {
       const preferredProviderId =
-        values.preferPrevious && previousProvider ? previousProvider.id : service.provider.id;
+        values.preferPrevious && previousProvider
+          ? previousProvider.id
+          : service.bookingMode === 'provider_service'
+            ? service.provider?.id ?? null
+            : null;
 
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          provider_service_id: service.id,
+          ...(service.bookingMode === 'provider_service'
+            ? { provider_service_id: service.id }
+            : { service_sku_id: service.id }),
           address_id: values.addressId,
           scheduled_at: slotToIso(values.scheduledAt),
           payment_method: values.paymentMethod,
@@ -552,24 +560,12 @@ export function BookFlow({
             max-content width was stretching the whole page to 826px on mobile */}
         <div className="min-w-0 space-y-4">
           <Card className="flex items-center justify-between gap-4 border border-hairline bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-hairline">
-                {service.provider.avatar_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={service.provider.avatar_url} alt="" className="h-full w-full object-cover" />
-                )}
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-ink">{service.title}</span>
+                <Badge tone="success">Vetted pro matched after booking</Badge>
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-ink">{service.provider.full_name}</span>
-                  {service.provider.kyc_status === 'approved' && <Badge tone="success">Verified</Badge>}
-                </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
-                  <RatingStars value={Number(service.provider.rating_avg ?? 0)} />
-                  <span>·</span>
-                  <span>{service.duration_mins} mins</span>
-                </div>
-              </div>
+              <div className="mt-1 text-xs text-muted">{service.duration_mins} mins · Choose your preferred time window below</div>
             </div>
             <div className="text-right">
               <div className="text-[11px] uppercase tracking-wide text-muted">From</div>
@@ -729,8 +725,9 @@ export function BookFlow({
                     control={control}
                     name="notes"
                     render={({ field }) => (
-                      <Field label="Notes for the professional (optional)">
+                      <Field label="Notes for the professional (optional)" htmlFor="booking-notes">
                         <Textarea
+                          id="booking-notes"
                           placeholder="e.g. key box code, gate entry, parking"
                           value={field.value || ''}
                           onChange={(e) => field.onChange(e.target.value.slice(0, 500))}

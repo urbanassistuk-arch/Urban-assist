@@ -3,7 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { normaliseMobile, pence, ukDate } from '@urban-assist/utils';
+import { formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
   Gift,
@@ -535,7 +535,7 @@ export function AccountClient({
         {promos.map((promo) => (
           <li key={promo.code} className="border border-dashed border-accent/40 bg-accent/5 p-4 rounded-xl">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono-utility text-sm font-bold text-accent-deep">{promo.code}</span>
+              <span className="font-mono-utility text-sm font-bold text-accent-deep-hover">{promo.code}</span>
               <Badge tone={promo.status === 'available' ? 'accent' : 'muted'}>
                 {promo.status}
               </Badge>
@@ -560,7 +560,7 @@ export function AccountClient({
   const renderReferrals = () => (
     <Card className="space-y-4 border border-hairline bg-white p-5 rounded-xl shadow-card text-center">
       <h3 className="font-display text-base font-bold text-ink flex items-center justify-center gap-2 mb-2">
-        <Gift className="h-5 w-5 text-accent animate-spin" style={{ animationDuration: '6s' }} /> Refer a Friend
+        <Gift className="h-5 w-5 text-accent-deep-hover animate-spin" style={{ animationDuration: '6s' }} /> Refer a Friend
       </h3>
       <GiftIllustration />
       <div className="space-y-2 mt-4 max-w-sm mx-auto">
@@ -819,7 +819,9 @@ export function AccountClient({
                   <div className="font-display text-base font-bold text-ink">
                     {profile?.full_name ?? 'User'}
                   </div>
-                  <div className="text-xs text-muted mt-0.5">{profile?.phone}</div>
+                  <div className="text-xs text-muted mt-0.5">
+                    {profile?.phone ? formatUkPhone(profile.phone) : 'No phone number'}
+                  </div>
                 </div>
               </div>
               <button

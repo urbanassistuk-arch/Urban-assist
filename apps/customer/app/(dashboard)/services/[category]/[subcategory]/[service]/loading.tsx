@@ -2,7 +2,7 @@ import { Skeleton, ListItemSkeleton, ServiceCardSkeleton } from '@urban-assist/u
 
 export default function Loading() {
   return (
-    <main className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
+    <div className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
       {/* Breadcrumb */}
       <div className="mb-3 flex items-center gap-2 text-xs">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -84,6 +84,6 @@ export default function Loading() {
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

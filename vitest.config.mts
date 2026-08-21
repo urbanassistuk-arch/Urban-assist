@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath, URL } from 'node:url';
 
 // ponytail: one root config for the whole workspace. No per-package configs, no
 // coverage thresholds. Scope is deliberately narrow: pure domain logic with real
@@ -10,6 +11,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   // Component tests render JSX; plugin-react applies the automatic runtime.
   plugins: [react()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./apps/customer', import.meta.url)),
+    },
+  },
   test: {
     include: ['packages/**/*.test.ts', 'apps/**/lib/*.test.ts', 'apps/**/lib/*.test.tsx'],
     setupFiles: ['vitest.setup.ts'],

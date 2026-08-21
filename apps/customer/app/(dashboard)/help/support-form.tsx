@@ -85,8 +85,9 @@ export function SupportForm() {
     <Card className="border border-hairline bg-white shadow-card rounded-xl">
       <form onSubmit={submit} className="space-y-4">
         
-        <Field label="What is this regarding?">
+        <Field label="What is this regarding?" htmlFor="support-category">
           <select
+            id="support-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
@@ -95,8 +96,9 @@ export function SupportForm() {
           </select>
         </Field>
 
-        <Field label="Related Booking (Optional)">
+        <Field label="Related Booking (Optional)" htmlFor="support-booking">
           <select
+            id="support-booking"
             value={bookingId}
             onChange={(e) => setBookingId(e.target.value)}
             className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
@@ -110,8 +112,9 @@ export function SupportForm() {
           </select>
         </Field>
 
-        <Field label="Describe the problem">
+        <Field label="Describe the problem" htmlFor="support-description">
           <Textarea
+            id="support-description"
             rows={5}
             required
             minLength={10}

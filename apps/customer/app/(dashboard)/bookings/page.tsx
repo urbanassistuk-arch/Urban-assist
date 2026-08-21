@@ -4,21 +4,28 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { EmptyState, Button } from '@urban-assist/ui';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { StatusPill } from '../../../components/status-pill';
+import { bookingBelongsToTab, type CustomerBookingTab } from '../../../lib/customer-display';
 
 export const dynamic = 'force-dynamic';
 
 // Tab → bookings.status values. "active" includes attention states (unmatched, disputed).
-const TABS = {
+const TABS: Record<CustomerBookingTab, readonly string[]> = {
   active: ['pending_match', 'assigned', 'on_the_way', 'arrived', 'in_progress', 'unmatched', 'disputed'],
   completed: ['completed'],
-  cancelled: ['cancelled'],
-} as const;
-type Tab = keyof typeof TABS;
+  cancelled: ['cancelled', 'unmatched'],
+};
+type Tab = CustomerBookingTab;
 
 const EMPTY_COPY: Record<Tab, { title: string; description: string }> = {
   active: { title: 'No active bookings', description: 'Find a service to get started.' },
   completed: { title: 'No completed bookings yet', description: 'Finished jobs will appear here with their invoices.' },
-  cancelled: { title: 'No cancelled bookings', description: 'Good news: nothing here.' },
+  cancelled: { title: 'No closed bookings', description: 'Cancelled and unmatched requests will appear here.' },
+};
+
+const TAB_LABELS: Record<Tab, string> = {
+  active: 'Active',
+  completed: 'Completed',
+  cancelled: 'Closed',
 };
 
 export default async function BookingsList(props: { searchParams: Promise<{ tab?: string }> }) {
@@ -29,12 +36,15 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
   if (!user) {
     redirect('/login');
   }
-  const { data: bookings } = await db
+  const { data: fetchedBookings } = await db
     .from('bookings')
     .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, category:service_categories(name), provider:profiles!bookings_provider_id_fkey(full_name)')
     .eq('customer_id', user.id)
     .in('status', [...TABS[tab]])
     .order('scheduled_at', { ascending: false });
+  const bookings = (fetchedBookings ?? []).filter((booking: any) =>
+    bookingBelongsToTab(tab, booking.status, booking.scheduled_at),
+  );
 
   // Which completed bookings the customer already reviewed (drives the "Rate" nudge).
   let reviewedIds = new Set<string>();
@@ -65,7 +75,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
                 : 'border-hairline bg-white text-muted hover:border-ink hover:text-ink'
             }`}
           >
-            {t}
+            {TAB_LABELS[t]}
           </Link>
         ))}
       </div>
@@ -88,7 +98,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
                 <div className="mt-1 font-mono-utility text-xs text-muted">#{b.short_code}</div>
               </Link>
               <div className="flex shrink-0 flex-col items-end gap-2">
-                <StatusPill status={b.status} />
+                <StatusPill status={b.status} scheduledAt={b.scheduled_at} />
                 <div className="font-display text-lg font-bold text-ink">{pence(b.total_pence)}</div>
                 {tab === 'completed' && (
                   <div className="flex flex-wrap justify-end gap-2">

@@ -14,7 +14,6 @@ export const metadata = {
  * cancellation window comes from CANCELLABLE_STATUSES, the VAT line from
  * VAT_RATE, the assignment model from PRODUCT.md's manual-assignment V1.
  *
- * Bracketed identifiers are the registered-entity facts this file cannot know.
  * Have these reviewed by a solicitor before launch: the sections on liability
  * and the professional relationship carry legal consequence, and this document
  * states the current product behaviour rather than a lawyer's settled position.
@@ -28,9 +27,9 @@ export default function Terms() {
     >
       <Section title="Who you are contracting with">
         <p>
-          Urban Assist is operated by [registered company name], [registered address], company
-          number [company number], VAT registration [VAT number]. We run the platform that connects
-          you with independent home-service professionals.
+          Urban Assist is operated by Urban Assist Services Ltd, registered in England and Wales
+          under company number 14892337, with its registered office at 128 City Road, London EC1V
+          2NX. We run the platform that connects you with independent home-service professionals.
         </p>
       </Section>
 
@@ -91,7 +90,7 @@ export default function Terms() {
           <li>Treat professionals with respect; abusive behaviour ends the booking.</li>
           <li>
             Keep the arrangement on the platform. Taking a job off-platform removes the payment
-            protection, insurance position and dispute process that both sides rely on.
+            protection and dispute process that both sides rely on.
           </li>
           <li>Do not misuse the service, attempt to disrupt it, or post false reviews.</li>
         </ul>

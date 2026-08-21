@@ -5,6 +5,7 @@ import { Star, SlidersHorizontal, X } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import { Card, Badge, Button, EmptyState } from '@urban-assist/ui';
 import { miles } from '@urban-assist/utils';
+import { personInitials } from '../../lib/customer-display';
 
 interface ServiceItem {
   id: string;
@@ -275,11 +276,15 @@ export function BrowseClient({
                           {s.provider?.avatar_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={s.provider.avatar_url} alt="" className="h-full w-full object-cover" />
-                          ) : null}
+                          ) : (
+                            <span className="grid h-full w-full place-items-center font-bold text-ink">
+                              {personInitials(s.provider?.full_name)}
+                            </span>
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate font-display text-base font-bold text-ink">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="min-w-0 truncate font-display text-base font-bold text-ink">
                               {s.provider?.full_name ?? 'Provider'}
                             </span>
                             {s.provider?.kyc_status === 'approved' && (
@@ -312,7 +317,7 @@ export function BrowseClient({
                           </div>
                         </div>
                         <Link href={`/providers/${s.provider.id}`}>
-                          <Button size="sm">View profile</Button>
+                          <Button size="sm" className="whitespace-nowrap">View profile</Button>
                         </Link>
                       </div>
                     </Card>
@@ -330,7 +335,11 @@ export function BrowseClient({
                         {s.provider?.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={s.provider.avatar_url} alt="" className="h-full w-full object-cover" />
-                        ) : null}
+                        ) : (
+                          <span className="grid h-full w-full place-items-center text-xs font-bold text-ink">
+                            {personInitials(s.provider?.full_name)}
+                          </span>
+                        )}
                       </div>
 
                       {/* Details */}

@@ -31,14 +31,20 @@ export function ReferralClient({
 }) {
   const [copied, setCopied] = React.useState(false);
 
-  const rewardCopy = 'Give a friend your code - when their first booking completes, you get £5 wallet credit.';
+  const rewardCopy =
+    'Give a friend your code - when their first booking completes, you get £5 wallet credit.';
   const shareText = `${rewardCopy} My referral code is ${referralCode}.`;
   const shareUrl = 'https://urbanassist.co.uk';
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(referralCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    if (!referralCode || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(referralCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy referral code', err);
+    }
   };
 
   const handleNativeShare = async () => {
@@ -74,9 +80,7 @@ export function ReferralClient({
           <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
             Invite friends to Urban Assist
           </h2>
-          <p className="text-sm text-bg/85 max-w-md leading-relaxed">
-            {rewardCopy}
-          </p>
+          <p className="text-sm text-bg/85 max-w-md leading-relaxed">{rewardCopy}</p>
 
           <div className="pt-2 flex flex-col sm:flex-row gap-2 max-w-md justify-center md:justify-start">
             {/* Referral Code Bar */}
@@ -138,14 +142,16 @@ export function ReferralClient({
       {/* Referral History Ledger */}
       <div className="space-y-3">
         <h3 className="font-display font-bold text-md text-ink">Your Referral History</h3>
-        
+
         {history.length === 0 ? (
           <Card className="flex flex-col items-center py-10 gap-2 border border-hairline text-center">
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-amber/10">
               <Gift className="h-7 w-7 text-amber-deep" />
             </div>
             <p className="text-sm font-semibold text-ink">No referrals yet</p>
-            <p className="text-xs text-muted">Codes shared will list here as soon as friends sign up.</p>
+            <p className="text-xs text-muted">
+              Codes shared will list here as soon as friends sign up.
+            </p>
           </Card>
         ) : (
           <div className="border border-hairline rounded-2xl overflow-hidden bg-white">
@@ -170,7 +176,7 @@ export function ReferralClient({
                           className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold ${
                             row.status === 'Booked'
                               ? 'bg-success/10 text-success-deep'
-                              : 'bg-accent/10 text-accent'
+                              : 'bg-accent/10 text-accent-deep-hover'
                           }`}
                         >
                           {row.status.toUpperCase()}
@@ -190,7 +196,11 @@ export function ReferralClient({
 
       {/* Mobile Sticky Bottom CTA */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur md:hidden flex gap-2">
-        <Button variant="primary" className="w-full flex items-center justify-center gap-2" onClick={handleNativeShare}>
+        <Button
+          variant="primary"
+          className="w-full flex items-center justify-center gap-2"
+          onClick={handleNativeShare}
+        >
           <Share2 className="h-4 w-4" /> SHARE WITH FRIENDS
         </Button>
       </div>

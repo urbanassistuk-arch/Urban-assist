@@ -17,7 +17,7 @@ const SLIDES = [
   {
     badge: 'Handpicked pros',
     headline: 'Vetted, rated, reviewed',
-    body: 'Every professional is ID & DBS checked and rated by real customers after each job.',
+    body: 'Every professional completes identity checks and is rated by real customers after each job.',
     cta: { label: 'Find a pro', href: '/browse' },
     artSlug: 'handyman',
   },
@@ -112,14 +112,14 @@ export function PromoCarousel() {
 
           <button
             onClick={() => goTo(active - 1)}
-            className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             aria-label="Previous offer"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={() => goTo(active + 1)}
-            className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-white/90 text-ink shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             aria-label="Next offer"
           >
             <ChevronRight className="h-5 w-5" />
@@ -131,11 +131,10 @@ export function PromoCarousel() {
                 key={slide.headline}
                 onClick={() => goTo(i)}
                 aria-label={`Go to offer ${i + 1}`}
-                className={cn(
-                  'h-2 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-                  i === active ? 'w-5 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
-                )}
-              />
+                className="grid h-12 w-12 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                <span className={cn('h-2 rounded-full transition', i === active ? 'w-5 bg-accent' : 'w-2 bg-ink/20')} />
+              </button>
             ))}
           </div>
         </div>

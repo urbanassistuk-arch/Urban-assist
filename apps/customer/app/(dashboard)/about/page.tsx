@@ -52,7 +52,7 @@ export default function AboutPage() {
         <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Mission</h3>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card">
           <p className="font-display text-base font-bold text-ink leading-snug">
-            To bring reliable, vetted home services to every doorstep in the UK.
+            To bring reliable, vetted home services to homes across London and the South East.
           </p>
           <p className="text-xs text-muted mt-2 leading-relaxed">
             You book a fixed-price time window; we match you with an ID-checked, background-verified
@@ -111,7 +111,7 @@ export default function AboutPage() {
                 <span className="hidden lg:inline">Join our mission</span>
               </div>
               <p className="text-xs text-muted mt-0.5">
-                <span className="lg:hidden">Join a fast-growing team based in the heart of London.</span>
+                <span className="lg:hidden">Join our small team based in London.</span>
                 <span className="hidden lg:inline">We are always looking for top talent.</span>
               </p>
             </div>

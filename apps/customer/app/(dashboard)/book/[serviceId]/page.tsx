@@ -1,19 +1,48 @@
 import { notFound } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { resolveServicePrice } from '@urban-assist/domain/pricing';
 import { BookFlow } from './book-flow';
 
 export const dynamic = 'force-dynamic';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export default async function BookPage(props: { params: Promise<{ serviceId: string }> }) {
   const params = await props.params;
   const db = await getSupabaseServer();
-  const { data: service } = await db
+  const { data: legacyService } = await db
     .from('provider_services')
     .select(
-      'id, title, price_pence, duration_mins, category_id, provider:profiles!inner(id, full_name, avatar_url, rating_avg, kyc_status), category:service_categories!inner(name, slug)',
+      'id, title, sku_id, price_pence, duration_mins, category_id, sku:service_skus(min_price_pence), provider:profiles!inner(id, full_name, avatar_url, rating_avg, kyc_status), category:service_categories!inner(name, slug)',
     )
     .eq('id', params.serviceId)
     .single();
+
+  let service: any = legacyService;
+  const bookingMode: 'provider_service' | 'service_sku' = legacyService ? 'provider_service' : 'service_sku';
+  if (!service && UUID_RE.test(params.serviceId)) {
+    const { data: sku } = await db
+      .from('service_skus')
+      .select('id, name, description, min_price_pence, duration_mins, subcategory:service_subcategories!inner(category:service_categories!inner(name, slug))')
+      .eq('id', params.serviceId)
+      .eq('is_active', true)
+      .single();
+    const subcategory = Array.isArray((sku as any)?.subcategory) ? (sku as any).subcategory[0] : (sku as any)?.subcategory;
+    const category = Array.isArray(subcategory?.category) ? subcategory.category[0] : subcategory?.category;
+    if (sku && category) {
+      service = {
+        id: sku.id,
+        title: sku.name,
+        description: sku.description,
+        sku_id: sku.id,
+        price_pence: sku.min_price_pence,
+        duration_mins: sku.duration_mins ?? 60,
+        category_id: null,
+        provider: null,
+        category,
+      };
+    }
+  }
   if (!service) return notFound();
 
   const {
@@ -59,7 +88,9 @@ export default async function BookPage(props: { params: Promise<{ serviceId: str
 
   const bookService = {
     ...service,
-    provider: listedProvider,
+    bookingMode,
+    price_pence: resolveServicePrice(service, Array.isArray(service.sku) ? service.sku[0] : service.sku),
+    provider: listedProvider ?? null,
     category: Array.isArray(service.category) ? service.category[0] : service.category,
   };
 

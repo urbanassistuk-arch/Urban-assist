@@ -34,7 +34,7 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
       <div className="flex flex-col flex-1 justify-between p-3">
         {/* Title and Description */}
         <div>
-          <h4 className="text-[13px] font-bold leading-tight text-ink group-hover:text-accent transition line-clamp-1">{service.name}</h4>
+          <h3 className="text-[13px] font-bold leading-tight text-ink group-hover:text-accent transition line-clamp-1">{service.name}</h3>
           <p className="mt-1 line-clamp-1 text-[11px] leading-snug text-muted">{service.description}</p>
         </div>
         

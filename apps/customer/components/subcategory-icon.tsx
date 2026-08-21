@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 import { ArcticonIcon } from '@urban-assist/ui';
 import { getCategoryIcon } from '../lib/services-data';
 
@@ -26,7 +26,7 @@ export const ARCTICON_BY_CATEGORY: Record<string, string> = {
 // Subcategory slugs with no webp art yet that have a good Arcticons line-icon
 // match (packages/ui/src/arcticons.tsx, CC BY-SA 4.0). Chain: webp art →
 // Arcticon → fallbackNode → lucide. Extend per-slug as gaps appear.
-const ARCTICON_BY_SUB: Record<string, string> = {
+export const ARCTICON_BY_SUB: Record<string, string> = {
   // Cleaning
   'home-cleaning': 'cleaner',
   'kitchen-cleaning': 'sponge',
@@ -60,24 +60,24 @@ const ARCTICON_BY_SUB: Record<string, string> = {
 
   // Gardening
   'garden-maintenance': 'plant',
-  'landscaping': 'shovel',
-  'trees': 'tree',
+  landscaping: 'shovel',
+  trees: 'tree',
 
   // Pest Control
   'rats-mice': 'rat',
-  'wasps': 'bee',
-  'ants': 'ant',
-  'cockroaches': 'cockroach',
+  wasps: 'bee',
+  ants: 'ant',
+  cockroaches: 'cockroach',
   'bed-bugs': 'bed',
-  'fleas': 'bug',
-  'birds': 'bird',
+  fleas: 'bug',
+  birds: 'bird',
 
   // Appliance Repair
   'appliance-repair': 'gear',
   'appliance-installation': 'plug',
 
   // Heating & Gas
-  'boiler': 'fire',
+  boiler: 'fire',
   'heating-services': 'radiator',
   'gas-services': 'fire',
 
@@ -104,12 +104,61 @@ const ARCTICON_BY_SUB: Record<string, string> = {
   'man-van': 'truck',
 };
 
-// Subcategory icon slot with a drop-a-file convention:
-// drop `public/images/services/subs/<sub-slug>.webp` and every slot shows the
-// art automatically. Until the file exists the app renders the current lucide
-// glyph — identical to today, never a broken image. The art is preloaded
-// before swapping in (instead of a mount probe) so the fallback is the SSR
-// default and a missing file can never flash.
+const SHIPPED_SUB_ART = new Set([
+  'ac-gas-recharge',
+  'ac-installation',
+  'ac-repair',
+  'ac-servicing',
+  'ants',
+  'appliance-installation',
+  'appliance-repair',
+  'bathroom-cleaning',
+  'bed-bugs',
+  'birds',
+  'boiler',
+  'carpentry-doors',
+  'carpentry-flooring',
+  'carpentry-furniture',
+  'carpet-upholstery',
+  'chimney-gutter',
+  'cockroaches',
+  'door-repair-locksmith',
+  'electrical-installations',
+  'electrical-repairs',
+  'electrical-testing',
+  'emergency-plumbing',
+  'exterior-painting',
+  'fleas',
+  'furniture-assembly',
+  'garden-maintenance',
+  'gas-services',
+  'general-handyman',
+  'heating-services',
+  'home-cleaning',
+  'house-move',
+  'interior-painting',
+  'kitchen-cleaning',
+  'landscaping',
+  'lock-replacement',
+  'lockout-service',
+  'man-van',
+  'packing-services',
+  'plumbing-installations',
+  'plumbing-repairs',
+  'rats-mice',
+  'roof-repair',
+  'roof-replacement',
+  'security-upgrade',
+  'trees',
+  'wall-mounting',
+  'wasps',
+  'window-cleaning',
+]);
+
+// Subcategory icon slot with a build-time manifest. When adding
+// `public/images/services/subs/<sub-slug>.webp`, add its slug to
+// SHIPPED_SUB_ART so SSR selects the photo on the first render. Unknown slugs
+// keep the line-icon fallback and never request a broken image.
 interface SubcategoryIconProps {
   /** Kebab-case subcategory slug → `/images/services/subs/<slug>.webp`. */
   subSlug?: string;
@@ -130,21 +179,11 @@ export function SubcategoryIcon({
   iconClassName,
   iconStyle,
 }: SubcategoryIconProps) {
-  const [artUrl, setArtUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!subSlug) return;
-    let alive = true;
-    const src = `/images/services/subs/${subSlug}.webp`;
-    const probe = new Image();
-    probe.onload = () => {
-      if (alive) setArtUrl(src);
-    };
-    probe.src = src;
-    return () => {
-      alive = false;
-    };
-  }, [subSlug]);
+  // The shipped-art manifest is known at build time, so choose the visual on
+  // the first render. A client-side Image probe would SSR the line icon and
+  // swap to the photo after hydration, which creates a visible flash.
+  const artUrl =
+    subSlug && SHIPPED_SUB_ART.has(subSlug) ? `/images/services/subs/${subSlug}.webp` : null;
 
   if (artUrl) {
     return (

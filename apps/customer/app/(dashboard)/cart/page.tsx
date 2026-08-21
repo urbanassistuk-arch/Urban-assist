@@ -23,14 +23,18 @@ export default function CartPage() {
     if (!hydrated || !cart) return;
     let cancelled = false;
     (async () => {
-      const { data } = await supabase()
-        .from('provider_services')
-        .select('price_pence')
-        .eq('id', cart.id)
-        .single();
-      if (cancelled || !data || data.price_pence === cart.pricePence) return;
+      const db = supabase();
+      const currentPricePence = cart.selectionType !== 'provider_service'
+        ? (
+            await db.from('service_skus').select('min_price_pence').eq('id', cart.id).single()
+          ).data?.min_price_pence
+        : (
+            await db.from('provider_services').select('price_pence').eq('id', cart.id).single()
+          ).data?.price_pence;
+      if (cancelled || typeof currentPricePence !== 'number') return;
+      if (currentPricePence === cart.pricePence) return;
       setPriceUpdatedFrom(cart.pricePence);
-      addToCart({ ...cart, pricePence: data.price_pence });
+      await addToCart({ ...cart, pricePence: currentPricePence });
     })();
     return () => {
       cancelled = true;
@@ -99,7 +103,7 @@ export default function CartPage() {
                 <Clock className="h-3.5 w-3.5" /> {cart.durationMins} min
               </span>
               <span>·</span>
-              <span>Provider: {cart.providerName}</span>
+              <span>We&apos;ll match a vetted professional for your time window</span>
             </div>
           </div>
           <button

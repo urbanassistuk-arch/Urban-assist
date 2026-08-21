@@ -1,5 +1,6 @@
 export interface CreateBookingRequest {
-  provider_service_id: string;
+  provider_service_id?: string;
+  service_sku_id?: string;
   address_id: string;
   scheduled_at: string;
   payment_method: 'card' | 'cash';

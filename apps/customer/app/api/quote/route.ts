@@ -6,7 +6,8 @@ import { computeNetServicePrice } from '@urban-assist/domain';
 export const dynamic = 'force-dynamic';
 
 const Schema = z.object({
-  provider_service_id: z.string().uuid(),
+  provider_service_id: z.string().uuid().optional(),
+  service_sku_id: z.string().uuid().optional(),
   address_id: z.string().uuid(),
   scheduled_at: z.string().datetime(),
 });
@@ -22,10 +23,14 @@ export async function POST(req: Request) {
 
   const parsed = Schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  if (!parsed.data.provider_service_id && !parsed.data.service_sku_id) {
+    return NextResponse.json({ error: 'service_required' }, { status: 400 });
+  }
 
   try {
     const { basePence, netPence } = await computeNetServicePrice(createServiceRole(), {
       providerServiceId: parsed.data.provider_service_id,
+      serviceSkuId: parsed.data.service_sku_id,
       addressId: parsed.data.address_id,
       scheduledAt: parsed.data.scheduled_at,
       ownerId: user.id,

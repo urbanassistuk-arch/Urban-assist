@@ -31,11 +31,11 @@ export const WHY_US_REASONS = [
     gradient: 'gray' as const,
   },
   {
-    badgeText: 'Insured',
-    badgeColor: '#8B5CF6', // Purple
-    title: 'Covered work',
-    description: 'Every booking is backed by public liability insurance.',
-    ctaText: 'What is covered',
+    badgeText: 'Support',
+    badgeColor: '#004E72',
+    title: 'Help when needed',
+    description: 'Raise a booking issue directly with our support team.',
+    ctaText: 'Get support',
     ctaHref: '/help',
     imageUrl:
       'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-5WJZLkaCfLUnCYpgNz89tPx5C4KYgJ.png&w=320&q=75',

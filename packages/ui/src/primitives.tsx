@@ -6,7 +6,7 @@ import { Folder01Icon, Alert02Icon, Loading03Icon } from '@hugeicons/core-free-i
 import { cn } from './cn';
 
 const buttonStyles = cva(
-  'tap inline-flex items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none',
+  'tap inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none',
   {
     variants: {
       variant: {
@@ -176,11 +176,13 @@ export function Field({
   label,
   hint,
   error,
+  htmlFor,
   children,
 }: {
   label: string;
   hint?: string;
   error?: string;
+  htmlFor?: string;
   children: React.ReactNode;
 }) {
   // Associate the label with the control it describes. Every Field in the
@@ -188,15 +190,32 @@ export function Field({
   // to its input; when the child is a single element we give it a generated
   // id (unless it brought its own) and point the label at it.
   const autoId = React.useId();
-  const child = React.isValidElement(children) ? (children as React.ReactElement<{ id?: string }>) : null;
-  const controlId = child ? (child.props.id ?? autoId) : undefined;
-  const content = child && child.props.id == null ? React.cloneElement(child, { id: controlId }) : children;
+  const child = React.isValidElement(children)
+    ? (children as React.ReactElement<{
+        id?: string;
+        'aria-describedby'?: string;
+        'aria-invalid'?: boolean;
+      }>)
+    : null;
+  const controlId = htmlFor ?? child?.props.id ?? (child ? autoId : undefined);
+  const hintId = hint && controlId ? `${controlId}-hint` : undefined;
+  const errorId = error && controlId ? `${controlId}-error` : undefined;
+  const describedBy = [child?.props['aria-describedby'], errorId ?? hintId]
+    .filter(Boolean)
+    .join(' ') || undefined;
+  const content = child
+    ? React.cloneElement(child, {
+        id: child.props.id ?? controlId,
+        'aria-describedby': describedBy,
+        'aria-invalid': error ? true : child.props['aria-invalid'],
+      })
+    : children;
   return (
     <div className="space-y-1.5">
       <Label htmlFor={controlId}>{label}</Label>
       {content}
-      {hint && !error && <p className="text-xs text-muted">{hint}</p>}
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {hint && !error && <p id={hintId} className="text-xs text-muted">{hint}</p>}
+      {error && <p id={errorId} className="text-xs text-danger">{error}</p>}
     </div>
   );
 }
@@ -216,7 +235,7 @@ const badgeStyles = cva(
       tone: {
         // -deep text variants: accent/success/amber pass AA only as fills or
         // large bold text, and badge text is 11px.
-        accent: 'bg-accent/15 text-accent-deep',
+        accent: 'bg-accent/15 text-accent-deep-hover',
         success: 'bg-success/15 text-success-deep',
         danger: 'bg-danger/15 text-[color:rgb(var(--danger))]',
         muted: 'bg-hairline/60 text-muted',
