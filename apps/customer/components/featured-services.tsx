@@ -77,9 +77,9 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                       4:3 scene art, title, category line, mono price. */}
                   <Link
                     href={`/services/${s.categorySlug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white transition-all duration-base ease-out-soft hover:-translate-y-1 hover:shadow-hero active:scale-[0.99]"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
                   >
-                    <span className="relative block aspect-[4/3] overflow-hidden bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-hover:[&_img]:scale-105">
+                    <span className="relative block aspect-[4/3] overflow-hidden bg-surface-sunk">
                       <ServiceImage slug={s.categorySlug} caption="" variant="card" />
                     </span>
                     <span className="flex flex-1 flex-col px-4 pb-4 pt-3">

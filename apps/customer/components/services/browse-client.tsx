@@ -269,7 +269,7 @@ export function BrowseClient({
               <ul className="hidden lg:grid grid-cols-2 gap-4">
                 {filteredServices.map((s) => (
                   <li key={s.id}>
-                    <Card className="flex flex-col justify-between h-full border border-hairline bg-white p-4 rounded-xl shadow-card transition hover:border-accent">
+                    <Card className="flex flex-col justify-between h-full border border-hairline bg-white p-4 rounded-2xl shadow-card transition hover:border-accent">
                       <div className="flex gap-4">
                         {/* Profile Photo */}
                         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-hairline">
@@ -329,7 +329,7 @@ export function BrowseClient({
               <ul className="lg:hidden space-y-3">
                 {filteredServices.map((s) => (
                   <li key={s.id}>
-                    <Card className="flex items-center gap-4 border border-hairline bg-white p-3 rounded-xl shadow-card transition hover:border-accent">
+                    <Card className="flex items-center gap-4 border border-hairline bg-white p-3 rounded-2xl shadow-card transition hover:border-accent">
                       {/* Photo */}
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-hairline">
                         {s.provider?.avatar_url ? (

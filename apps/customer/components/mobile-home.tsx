@@ -408,13 +408,13 @@ function ServiceRail({
           <Link
             key={item.id}
             href={`/services/${item.categorySlug}`}
-            className="tap group w-[220px] shrink-0 snap-start transition active:scale-[0.98]"
+            className="tap group w-[220px] shrink-0 snap-start transition"
           >
             <Reveal index={i}>
               {/* Card art (scene photography), not the small badge icon stretched to
                   4:3 — ServiceImage falls back to icon-on-tile when a category has
                   no -card art yet. */}
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-bg [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-surface-sunk">
                 <ServiceImage slug={item.categorySlug} caption="" variant="card" />
               </div>
               <p className="mt-2 line-clamp-2 text-[14px] font-bold leading-5 text-charcoal">

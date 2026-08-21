@@ -338,6 +338,8 @@ export function SubcategoryClient({
                   return (
                     <article
                       key={service.id}
+                      // Row variant: border hover only — no lift/shadow-hero
+                      // because these cards contain primary action buttons.
                       className={`rounded-2xl border bg-white p-4 shadow-card transition duration-base sm:p-5 ${
                         selected
                           ? 'border-accent ring-2 ring-accent/10'

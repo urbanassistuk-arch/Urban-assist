@@ -45,7 +45,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
   const { cart, addToCart, removeFromCart } = useCart();
 
   const reviewsCard = (
-    <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card space-y-4">
+    <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
       <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
         Reviews ({reviews.length})
       </h3>
@@ -89,7 +89,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
       <div className="hidden lg:grid grid-cols-[280px_1fr] gap-8 items-start">
         {/* Left Side: Stats and Bio */}
         <aside className="space-y-6">
-          <Card className="border border-hairline bg-white p-0 rounded-xl shadow-card text-center space-y-4 overflow-hidden">
+          <Card className="border border-hairline bg-white p-0 rounded-2xl shadow-card text-center space-y-4 overflow-hidden">
             {/* Cover band — photo-style slot; stripes stand in until cover art
                 lands. Avatar overlaps the seam. */}
             <div
@@ -131,7 +131,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             </div>
           </Card>
 
-          <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card space-y-2">
+          <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-2">
             <h2 className="text-xs font-bold text-muted uppercase tracking-wider">About me</h2>
             <p className="text-xs text-muted leading-relaxed">
               An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.
@@ -141,7 +141,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
 
         {/* Right Side: Services & Reviews */}
         <div className="space-y-6">
-          <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card space-y-4">
+          <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
             <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
               Available Services
             </h3>
@@ -198,7 +198,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
       {/* MOBILE STACKED VIEW */}
       <div className="lg:hidden space-y-5">
         {/* Header Profile card */}
-        <Card className="border border-hairline bg-white rounded-xl shadow-card overflow-hidden">
+        <Card className="border border-hairline bg-white rounded-2xl shadow-card overflow-hidden">
           <div
             className="h-14 w-full"
             style={{ background: 'repeating-linear-gradient(135deg, #EEF5F9 0 10px, #D6E7F0 10px 20px)' }}
@@ -231,7 +231,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         </Card>
 
         {/* Bio */}
-        <Card className="border border-hairline bg-white p-4 rounded-xl shadow-card space-y-1">
+        <Card className="border border-hairline bg-white p-4 rounded-2xl shadow-card space-y-1">
           <h2 className="text-xs font-bold text-muted uppercase tracking-wider">About me</h2>
           <p className="text-xs text-muted leading-relaxed">
             An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.
@@ -239,7 +239,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         </Card>
 
         {/* Services */}
-        <Card className="border border-hairline bg-white p-4 rounded-xl shadow-card space-y-3">
+        <Card className="border border-hairline bg-white p-4 rounded-2xl shadow-card space-y-3">
           <h3 className="font-display text-sm font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
             Services Offered
           </h3>

@@ -192,7 +192,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <a
                   key={tile.id}
                   href={`/services/${tile.slug}`}
-                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col h-full justify-between active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[2/1] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -224,7 +224,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                       {tile.category && (
                         <div>
                           <span className="text-[11px] uppercase tracking-wider text-muted block">From</span>
-                          <span className="text-[16px] font-extrabold text-ink">
+                          <span className="font-mono-utility text-[16px] font-extrabold text-ink">
                             {pence(tile.category.minPricePence)}
                           </span>
                         </div>
@@ -245,7 +245,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <a
                   key={tile.id}
                   href={`/services/${tile.slug}`}
-                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col sm:flex-row h-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:flex-row"
                 >
                   <div className="p-4 flex-1 flex flex-col justify-between min-w-0">
                     <div>
@@ -273,7 +273,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       {tile.category && (
-                        <span className="text-[14px] font-extrabold text-ink">
+                        <span className="font-mono-utility text-[14px] font-extrabold text-ink">
                           From {pence(tile.category.minPricePence)}
                         </span>
                       )}
@@ -300,7 +300,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <a
                   key={tile.id}
                   href="/services"
-                  className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -334,7 +334,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
               <a
                 key={tile.id}
                 href={`/services/${tile.slug}`}
-                className="group card-shadow card overflow-hidden rounded-xl border-hairline transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero hover:-translate-y-1 flex flex-col justify-between h-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
@@ -358,7 +358,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </span>
                   </div>
                   {tile.category && (
-                    <p className="mt-1 text-[11px] font-medium text-success-deep">
+                    <p className="mt-1 font-mono-utility text-[11px] font-extrabold text-ink">
                       From {pence(tile.category.minPricePence)}
                     </p>
                   )}

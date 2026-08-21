@@ -69,7 +69,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
           <Link
             key={item.id}
             href={`/services/${item.categorySlug}`}
-            className="tap group flex w-[86vw] max-w-[390px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero sm:w-auto sm:max-w-none"
+            className="tap group flex w-[86vw] max-w-[390px] shrink-0 snap-start overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero sm:w-auto sm:max-w-none"
           >
             <span className="relative ml-3 aspect-[4/3] w-[38%] shrink-0 self-center overflow-hidden rounded-xl bg-surface-sunk">
               <ServiceImage
@@ -260,7 +260,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                 <Link
                   key={category.id}
                   href={`/services/${category.slug}`}
-                  className="tap group self-start overflow-hidden rounded-2xl bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero"
+                  className="tap group self-start overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunk">
                     <ServiceImage

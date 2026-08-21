@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Flame } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import type { ServiceItem } from '../../lib/services-data';
 import { SubcategoryIcon } from '../subcategory-icon';
@@ -18,37 +19,35 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
   return (
     <Link
       href={href}
-      className="group flex flex-col rounded-lg border border-hairline bg-white transition hover:border-accent hover:shadow-sm hover:shadow-accent/20 overflow-hidden"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
     >
-      {/* Top: Square Image/Icon Area - Compact */}
-      <div className="relative aspect-[16/9] sm:aspect-square w-full flex items-center justify-center bg-gradient-to-br from-accent/10 to-accent/5 transition group-hover:from-accent/20 group-hover:to-accent/10">
+      <div className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-surface-sunk">
         <SubcategoryIcon
           subSlug={subcategorySlug}
           fallbackIcon={service.icon ?? icon ?? 'sparkles'}
-          imgClassName="h-full w-full rounded-[inherit] object-cover transition-transform group-hover:scale-105"
-          iconClassName="h-16 w-16 text-accent transition-transform group-hover:scale-105"
+          imgClassName="h-full w-full object-cover"
+          iconClassName="h-12 w-12 text-accent-deep"
         />
       </div>
-      
-      {/* Bottom: Content Area - Compact */}
-      <div className="flex flex-col flex-1 justify-between p-3">
-        {/* Title and Description */}
-        <div>
-          <h3 className="text-[13px] font-bold leading-tight text-ink group-hover:text-accent transition line-clamp-1">{service.name}</h3>
-          <p className="mt-1 line-clamp-1 text-[11px] leading-snug text-muted">{service.description}</p>
-        </div>
-        
-        {/* Divider - Thinner */}
-        <div className="my-2 h-px bg-hairline/50" />
-        
-        {/* Footer with price and badge */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-bold text-ink">From <span className="text-accent-deep font-extrabold">{pence(service.minPricePence)}</span></span>
-          {service.isPopular && (
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-accent-deep-hover shrink-0">
-              ⭐ Popular
+
+      <div className="flex flex-col flex-1 p-4">
+        <h3 className="line-clamp-1 text-[13px] font-extrabold leading-tight text-ink group-hover:text-accent-deep">
+          {service.name}
+        </h3>
+        <p className="mt-1 line-clamp-1 text-[11px] leading-snug text-muted">
+          {service.description}
+        </p>
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <span className="font-mono-utility text-[12px] font-extrabold text-ink">
+            From {pence(service.minPricePence)}
+          </span>
+          {service.isPopular ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[10px] font-extrabold uppercase text-accent-deep">
+              <Flame className="h-3 w-3" aria-hidden="true" />
+              Popular
             </span>
-          )}
+          ) : null}
         </div>
       </div>
     </Link>
