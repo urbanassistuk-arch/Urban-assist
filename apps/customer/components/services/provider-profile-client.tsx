@@ -1,11 +1,8 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Star, ShieldCheck, CheckCircle2, Clock, Minus } from 'lucide-react';
-import { pence, quote } from '@urban-assist/lib';
-import { Button, Card } from '@urban-assist/ui';
-import { useCart } from '../../components/cart-context';
-import { StickyActionBar, StickyActionMeta } from '../sticky-action-bar';
+import { Star, ShieldCheck, CheckCircle2, Clock } from 'lucide-react';
+import { Card } from '@urban-assist/ui';
 import { reviewAuthorName, reviewBody } from '../../lib/review-display';
 import { personInitials } from '../../lib/customer-display';
 
@@ -42,8 +39,6 @@ interface ProviderProfileClientProps {
 }
 
 export function ProviderProfileClient({ provider, services, reviews = [] }: ProviderProfileClientProps) {
-  const { cart, addToCart, removeFromCart } = useCart();
-
   const reviewsCard = (
     <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
       <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
@@ -143,51 +138,31 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         <div className="space-y-6">
           <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
             <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
-              Available Services
+              Services this pro covers
             </h3>
+            <p className="text-xs text-muted">
+              You book the service; we match an available vetted professional for your slot.
+            </p>
 
             <ul className="divide-y divide-hairline">
-              {services.map((s) => {
-                const isAdded = cart?.id === (s.sku_id ?? s.id);
-                return (
-                  <li key={s.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                    <div>
-                      <h3 className="font-bold text-sm text-ink">{s.title}</h3>
-                      <p className="text-xs text-muted mt-1 flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> {s.duration_mins} mins duration
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className="font-display text-base font-extrabold text-ink">
-                        {pence(s.price_pence)}
-                      </span>
-                      {isAdded ? (
-                        <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-3 py-1.5 text-accent-deep-hover font-bold text-sm">
-                          <span>Added</span>
-                          <button aria-label={`Remove ${s.title} from cart`} onClick={removeFromCart} className="tap rounded px-2 hover:bg-accent/10">
-                            <Minus className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                        </div>
-                      ) : s.sku_id ? (
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            addToCart({
-                              id: s.sku_id!,
-                              selectionType: 'service_sku',
-                              title: s.title,
-                              pricePence: s.price_pence,
-                              durationMins: s.duration_mins,
-                            })
-                          }
-                        >
-                          ADD TO CART
-                        </Button>
-                      ) : null}
-                    </div>
-                  </li>
-                );
-              })}
+              {services.map((s) => (
+                <li key={s.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-bold text-sm text-ink">{s.title}</h3>
+                    <p className="text-xs text-muted mt-1 flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {s.duration_mins} mins duration
+                    </p>
+                  </div>
+                  {s.sku_id ? (
+                    <Link
+                      href={`/book/${s.sku_id}`}
+                      className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-4 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
+                    >
+                      Book service
+                    </Link>
+                  ) : null}
+                </li>
+              ))}
             </ul>
           </Card>
 
@@ -201,7 +176,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         <Card className="border border-hairline bg-white rounded-2xl shadow-card overflow-hidden">
           <div
             className="h-14 w-full"
-            style={{ background: 'repeating-linear-gradient(135deg, #EEF5F9 0 10px, #D6E7F0 10px 20px)' }}
+            style={{ background: 'repeating-linear-gradient(135deg, rgb(var(--brand) / 0.07) 0 10px, rgb(var(--brand) / 0.16) 10px 20px)' }}
             aria-hidden="true"
           />
           <div className="p-4 pt-0 flex items-end gap-4">
@@ -241,70 +216,34 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
         {/* Services */}
         <Card className="border border-hairline bg-white p-4 rounded-2xl shadow-card space-y-3">
           <h3 className="font-display text-sm font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
-            Services Offered
+            Services this pro covers
           </h3>
+          <p className="text-xs text-muted">
+            You book the service; we match an available vetted professional for your slot.
+          </p>
           <ul className="divide-y divide-hairline">
-            {services.map((s) => {
-              const isAdded = cart?.id === (s.sku_id ?? s.id);
-              return (
-                <li key={s.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-bold text-sm text-ink">{s.title}</h3>
-                    <p className="text-xs text-muted mt-0.5">{s.duration_mins} mins duration</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-sm font-bold text-ink">
-                      {pence(s.price_pence)}
-                    </span>
-                    {isAdded ? (
-                      <div className="flex items-center gap-2 rounded-xl bg-accent/10 px-2 py-1 text-accent-deep-hover font-bold text-sm">
-                        <span>Added</span>
-                        <button aria-label={`Remove ${s.title} from cart`} onClick={removeFromCart} className="tap px-2">
-                          <Minus className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </div>
-                    ) : s.sku_id ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          addToCart({
-                            id: s.sku_id!,
-                            selectionType: 'service_sku',
-                            title: s.title,
-                            pricePence: s.price_pence,
-                            durationMins: s.duration_mins,
-                          })
-                        }
-                      >
-                        ADD +
-                      </Button>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
+            {services.map((s) => (
+              <li key={s.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-sm text-ink">{s.title}</h3>
+                  <p className="text-xs text-muted mt-0.5">{s.duration_mins} mins duration</p>
+                </div>
+                {s.sku_id ? (
+                  <Link
+                    href={`/book/${s.sku_id}`}
+                    className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-3.5 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
+                  >
+                    Book service
+                  </Link>
+                ) : null}
+              </li>
+            ))}
           </ul>
         </Card>
 
         {reviewsCard}
       </div>
 
-      {cart && (
-        <>
-          {/* In-flow clearance so the cart bar never covers the reviews card. */}
-          <div aria-hidden className="h-20 lg:hidden" />
-          <StickyActionBar bottomClassName="above-tabbar">
-            <StickyActionMeta label="1 item" value={pence(quote(cart.pricePence).total_pence)} />
-            <Link
-              href="/cart"
-              className="min-h-12 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
-            >
-              View cart
-            </Link>
-          </StickyActionBar>
-        </>
-      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { resolveServicePrice } from '@urban-assist/domain/pricing';
 import { BookFlow } from './book-flow';
@@ -17,6 +17,15 @@ export default async function BookPage(props: { params: Promise<{ serviceId: str
     )
     .eq('id', params.serviceId)
     .single();
+
+  // Customers book the SERVICE, never a provider. Any legacy provider_services
+  // link (old rebook rails, bookmarks, saved carts) lands on its SKU instead —
+  // one redirect here retires the whole provider-direct class without touching
+  // the surfaces that still emit those ids. Skuless rows (pre-SKU legacy data)
+  // keep the old flow.
+  if (legacyService?.sku_id && legacyService.sku_id !== params.serviceId) {
+    redirect(`/book/${legacyService.sku_id}`);
+  }
 
   let service: any = legacyService;
   const bookingMode: 'provider_service' | 'service_sku' = legacyService ? 'provider_service' : 'service_sku';
