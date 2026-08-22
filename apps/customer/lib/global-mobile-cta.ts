@@ -49,11 +49,14 @@ export function resolveCta(pathname: string | null): {
 
   if (path.startsWith('/services/')) {
     const parts = path.split('/').filter(Boolean);
+    // Category only — no `q`. The slug-derived query ("home cleaning") rarely
+    // substring-matches provider service titles ("Regular House Cleaning"),
+    // so passing it sent users to an empty "0 providers found" browse page.
     if (parts.length >= 4) {
       return {
         label: 'Ready',
         subtitle: 'Book this service',
-        href: `/browse?category=${encodeURIComponent(parts[1]!)}&q=${encodeURIComponent(parts[3]!.replace(/-/g, ' '))}`,
+        href: `/browse?category=${encodeURIComponent(parts[1]!)}`,
         ctaLabel: 'Book now',
       };
     }
@@ -61,7 +64,7 @@ export function resolveCta(pathname: string | null): {
       return {
         label: 'Ready',
         subtitle: 'Choose a pro',
-        href: `/browse?category=${encodeURIComponent(parts[1]!)}&q=${encodeURIComponent(parts[2]!.replace(/-/g, ' '))}`,
+        href: `/browse?category=${encodeURIComponent(parts[1]!)}`,
         ctaLabel: 'Book now',
       };
     }

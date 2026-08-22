@@ -60,10 +60,14 @@ describe('hasBottomTabs', () => {
 });
 
 describe('resolveCta', () => {
-  it('deep service routes book the specific service', () => {
+  it('deep service routes browse the category — a slug-derived q empties the browse page', () => {
     expect(resolveCta('/services/cleaning/home-cleaning/regular-house-cleaning')).toMatchObject({
       ctaLabel: 'Book now',
-      href: '/browse?category=cleaning&q=regular%20house%20cleaning',
+      href: '/browse?category=cleaning',
+    });
+    expect(resolveCta('/services/cleaning/home-cleaning')).toMatchObject({
+      ctaLabel: 'Book now',
+      href: '/browse?category=cleaning',
     });
   });
 

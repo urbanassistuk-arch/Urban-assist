@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { StickyBookBar } from './sticky-book-bar';
+import { useCart } from './cart-context';
 import { hasBottomTabs, resolveCta, showsGlobalCta } from '../lib/global-mobile-cta';
 
 /**
@@ -12,8 +13,13 @@ import { hasBottomTabs, resolveCta, showsGlobalCta } from '../lib/global-mobile-
  */
 export function GlobalMobileCta() {
   const pathname = usePathname();
+  const { cart, hydrated } = useCart();
 
   if (!showsGlobalCta(pathname)) return null;
+  // A selected service owns the bottom slot: MobileBookingSummary renders its
+  // "Continue" bar at the same fixed position, and stacking both left Continue
+  // buried under this bar — every tap landed on "Book now" instead.
+  if (hydrated && cart) return null;
 
   const tabs = hasBottomTabs(pathname);
   const cta = resolveCta(pathname);
