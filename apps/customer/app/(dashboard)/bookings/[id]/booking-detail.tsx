@@ -17,11 +17,26 @@ import {
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { Banknote, Phone, MessageSquare, AlertOctagon } from 'lucide-react';
+import { loadStripe } from '@stripe/stripe-js';
+import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
+import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import { StatusPill } from '../../../../components/status-pill';
+
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder');
+
+function payErrorMessage(code: unknown): string {
+  switch (code) {
+    case 'payments_unavailable':
+      return 'Card payments are not available right now. Please try again later.';
+    case 'booking_cancelled':
+      return 'This booking has been cancelled, so there is nothing to pay.';
+    default:
+      return 'Could not start the payment. Please try again.';
+  }
+}
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
 import { vatLabel } from '@urban-assist/ui';
 
@@ -233,6 +248,91 @@ export function BookingDetail({
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ booking_id: booking.id }),
     });
+  }
+
+  // Card payment left on `pending` (tab closed / connection lost at "Pay card").
+  // The booking survives that, so give it a way to finish paying from here.
+  const cardPaymentDue =
+    booking.payment_method === 'card' &&
+    payment?.status !== 'succeeded' &&
+    booking.status !== 'cancelled';
+  const [paySecret, setPaySecret] = React.useState<string | null>(null);
+  const [payBusy, setPayBusy] = React.useState(false);
+  const [payError, setPayError] = React.useState<string | null>(null);
+  const [payStripe, setPayStripe] = React.useState<Stripe | null>(null);
+  const [payCard, setPayCard] = React.useState<StripeCardElement | null>(null);
+
+  React.useEffect(() => {
+    if (!paySecret) return;
+    let active = true;
+    async function initStripe() {
+      const stripe = await stripePromise;
+      if (!stripe || !active) return;
+      const card = stripe.elements().create('card', {
+        style: {
+          base: {
+            fontSize: '15px',
+            color: '#092634',
+            fontFamily: 'Inter, system-ui, sans-serif',
+            '::placeholder': { color: '#51646E' },
+          },
+        },
+      });
+      card.mount('#retry-card-element');
+      setPayStripe(stripe);
+      setPayCard(card);
+    }
+    initStripe();
+    return () => {
+      active = false;
+    };
+  }, [paySecret]);
+
+  async function startCardPayment() {
+    setPayBusy(true);
+    setPayError(null);
+    try {
+      const res = await fetch(`/api/bookings/${booking.id}/pay`, { method: 'POST' });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payErrorMessage(j.error));
+      if (j.status === 'succeeded') {
+        setPayment((cur: any) => ({ ...cur, status: 'succeeded' }));
+        toast.success('This booking is already paid.');
+        return;
+      }
+      setPaySecret(j.clientSecret);
+    } catch (e: any) {
+      setPayError(e.message);
+    } finally {
+      setPayBusy(false);
+    }
+  }
+
+  async function confirmCardPayment() {
+    if (!payStripe || !payCard || !paySecret) return;
+    setPayBusy(true);
+    setPayError(null);
+    try {
+      const { paymentIntent, error } = await payStripe.confirmCardPayment(paySecret, {
+        payment_method: { card: payCard },
+      });
+      if (error) throw new Error(error.message ?? 'Payment failed');
+      if (paymentIntent?.status !== 'succeeded') {
+        throw new Error('Payment was not completed successfully.');
+      }
+      setPayment((cur: any) => ({ ...cur, status: 'succeeded' }));
+      setPaySecret(null);
+      setPayCard(null);
+      toast.success('Payment complete — you’re all set.');
+      // The webhook normally persists success; re-hitting /pay makes the server
+      // verify the intent and update the row now, so a missed webhook can't
+      // leave the receipt on "pending".
+      void fetch(`/api/bookings/${booking.id}/pay`, { method: 'POST' }).catch(() => {});
+    } catch (e: any) {
+      setPayError(e.message);
+    } finally {
+      setPayBusy(false);
+    }
   }
 
   async function retryMatching() {
@@ -504,6 +604,28 @@ export function BookingDetail({
               <Banknote className="mr-2 h-4 w-4" />I paid in cash
             </Button>
           )}
+        {cardPaymentDue && !paySecret && (
+          <div className="space-y-2 border-t border-hairline pt-3">
+            <p className="text-xs text-muted">
+              Your card payment didn&apos;t go through — finish paying to secure this booking.
+            </p>
+            <Button onClick={startCardPayment} disabled={payBusy}>
+              <CreditCard className="mr-2 h-4 w-4" aria-hidden />
+              {payBusy ? 'Preparing…' : 'Complete payment'}
+            </Button>
+            {payError && <p className="text-xs text-danger">{payError}</p>}
+          </div>
+        )}
+        {cardPaymentDue && paySecret && (
+          <div className="space-y-3 border-t border-hairline pt-3">
+            <div className="text-xs font-mono-utility text-muted">Secure card input</div>
+            <div id="retry-card-element" className="rounded-xl border border-input-border bg-white px-3 py-3" />
+            <Button onClick={confirmCardPayment} disabled={payBusy || !payCard} className="w-full">
+              {payBusy ? 'Processing payment…' : `Pay ${pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))}`}
+            </Button>
+            {payError && <p className="text-xs text-danger">{payError}</p>}
+          </div>
+        )}
       </Card>
 
       <Card className="space-y-3">
