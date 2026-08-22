@@ -32,8 +32,13 @@ export async function subscribeToBookingStatus(options: {
 }): Promise<Unsubscribe> {
   const { app, uid } = await authenticateFirebase(options.customToken);
   const db = getFirestore(app);
+  // The booking_id filter looks redundant (the path already scopes the
+  // subcollection) but the security rule checks resource.data.booking_id, and
+  // Firestore only grants a query when its filters prove every rule condition —
+  // without it the listener fails with permission-denied.
   const statusQuery = query(
     collection(db, 'bookings', options.bookingId, 'status_stream'),
+    where('booking_id', '==', options.bookingId),
     where(options.participant, '==', uid),
     orderBy('occurred_at', 'asc'),
   );
