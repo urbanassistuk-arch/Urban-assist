@@ -50,8 +50,9 @@ Illustrated assets follow the existing category badge style
 | Subcategory photo | webp q80 | 512×512 (1:1) | fills the frame edge-to-edge (`object-cover`); renders 24–128 px, one clear subject near centre |
 | Reviewer avatar | webp, ≤15 KB | 256×256 | believable UK-diverse faces, warm light, plain background |
 | How-it-works step art | webp | square, ~640×640 | flat spot illustration in the palette above, transparent background |
-| Video loop | mp4 H.264, muted, ≤2 MB | 720p, 10–20 s seamless loop | plus a first-frame poster webp 1280×720 |
-| Before/after pair | webp q80 | 800×600 (4:3) | identical camera position both frames |
+| Video loop | mp4 H.264, ≤2 MB | **exactly 1280×720**, 10–20 s seamless loop | **no audio track** (`-an` — it always plays muted) and **web-optimised/faststart** on; poster webp 1280×720 ≤ 50 KB exported from **frame 0 of the final encode** |
+| Before/after pair | webp q80, ≤ 60 KB each | 800×600 (4:3) | one scene, one **locked-off camera**, both frames: same position/lens/light/furniture. Only what the service changes may differ (dirt, clutter, overgrowth) — nothing added, replaced or grown. Reference: the painting pair |
+| Hero collage art | webp q80 | `home-cleaning-big` 960×1200 (4:5) · `plumbing-solution` 800×800 (1:1) | the two floating cards in the desktop home hero; frames crop hard, so match the ratio exactly |
 
 ## 5. File naming and delivery
 

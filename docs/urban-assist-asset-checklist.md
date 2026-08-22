@@ -1,86 +1,243 @@
 # Urban Assist — Asset Production Checklist
 
-Every file we need from design, with exact filenames. Specs and art direction
-live in `design-asset-guide.md`. Ordered by priority; each batch is shippable
-on its own.
+Full inventory of every visual asset the app uses — done AND not done — with
+per-file status verified against the files on disk (audit 2026-08-22). Specs
+and art direction live in `design-asset-guide.md`. Production priorities are at
+the bottom; each batch is shippable on its own.
 
-## Priority 1 — replace temporary art (7 files)
+**Repository root:** `apps/customer/public/`
 
-These subcategory slots currently show cropped stand-ins. 512×512 webp,
-photo language, filled frame.
+**Status legend:**
 
-- [ ] `bathroom-cleaning.webp` — pro cleaning a bathroom (tiles/shower/basin)
-- [ ] `appliance-repair.webp` — pro repairing a washing machine or oven
-- [ ] `appliance-installation.webp` — pro installing/plumbing-in an appliance (must read differently from the repair shot)
-- [ ] `ac-servicing.webp` — pro servicing a wall AC unit (filters/gauge)
-- [ ] `carpentry-doors.webp` — pro fitting or planing an internal door
-- [ ] `carpentry-flooring.webp` — pro laying wood/laminate flooring
-- [ ] `lock-replacement.webp` — pro replacing a cylinder/mortice lock (not a lockout scene)
+- ✅ Done — delivered and passes spec
+- 🟡 Delivered but temporary — works today, replace when possible
+- ⛔ Delivered but fails spec — redo (details in the notes)
+- ⬜ Not started — slot renders its designed fallback
 
-## Priority 2 — faces and steps (11 files)
+## 1. Category badge icons (14 files) — ✅ complete
 
-Reviewer avatars, 256×256 webp ≤15 KB each, UK-diverse, warm light:
+500 × 500 webp with transparency. All render. The old `.svg` twins were
+retired; webp is the only format now (`ICON_SLUGS` manifest gates requests).
 
-- [ ] `avatar-01.webp` … [ ] `avatar-08.webp` (8 files)
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/services/cleaning.webp` | 500×500, 25 KB | ✅ |
+| 2 | `images/services/plumbing.webp` | 500×500, 18 KB | ✅ |
+| 3 | `images/services/electrical.webp` | 500×500, 22 KB | ✅ |
+| 4 | `images/services/gardening.webp` | 500×500, 24 KB | ✅ |
+| 5 | `images/services/appliance-repair.webp` | 500×500, 28 KB | ✅ |
+| 6 | `images/services/handyman.webp` | 500×500, 20 KB | ✅ |
+| 7 | `images/services/carpentry.webp` | 500×500, 23 KB | ✅ |
+| 8 | `images/services/painting.webp` | 500×500, 32 KB | ✅ |
+| 9 | `images/services/locksmith.webp` | 500×500, 27 KB | ✅ |
+| 10 | `images/services/pest-control.webp` | 500×500, 25 KB | ✅ |
+| 11 | `images/services/heating-gas.webp` | 500×500, 36 KB | ✅ |
+| 12 | `images/services/air-conditioning.webp` | 500×500, 36 KB | ✅ |
+| 13 | `images/services/roofing.webp` | 500×500, 39 KB | ✅ |
+| 14 | `images/services/moving-services.webp` | 500×500, 39 KB | ✅ |
 
-How-it-works spot illustrations, square webp, transparent background,
-brand palette:
+## 2. Category card art (15 files) — ✅ complete
 
-- [ ] `step-1.webp` — choose a service (browsing/selecting motif)
-- [ ] `step-2.webp` — pick a time (calendar/clock motif)
-- [ ] `step-3.webp` — we match your pro (professional/checkmark motif)
+800 × 600 (4:3), worker-in-home photo scenes, ≤ 60 KB each. All pass.
 
-## Priority 3 — category banners (14 files)
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/services/cleaning-card.webp` | 800×600, 32 KB | ✅ |
+| 2 | `images/services/plumbing-card.webp` | 800×600, 23 KB | ✅ |
+| 3 | `images/services/electrical-card.webp` | 800×600, 21 KB | ✅ |
+| 4 | `images/services/gardening-card.webp` | 800×600, 59 KB | ✅ |
+| 5 | `images/services/appliance-repair-card.webp` | 800×600, 29 KB | ✅ |
+| 6 | `images/services/handyman-card.webp` | 800×600, 34 KB | ✅ |
+| 7 | `images/services/carpentry-card.webp` | 800×600, 34 KB | ✅ |
+| 8 | `images/services/painting-card.webp` | 800×600, 36 KB | ✅ |
+| 9 | `images/services/locksmith-card.webp` | 800×600, 46 KB | ✅ |
+| 10 | `images/services/pest-control-card.webp` | 800×600, 30 KB | ✅ |
+| 11 | `images/services/heating-gas-card.webp` | 800×600, 34 KB | ✅ |
+| 12 | `images/services/air-conditioning-card.webp` | 800×600, 33 KB | ✅ |
+| 13 | `images/services/roofing-card.webp` | 800×600, 45 KB | ✅ |
+| 14 | `images/services/moving-services-card.webp` | 800×600, 48 KB | ✅ |
+| 15 | `images/services/all-services-card.webp` | 800×600, 45 KB | ✅ |
 
-1680×720 (21:9) webp, wide environmental scene, left third visually quiet
-for overlay text. One per category:
+Housekeeping (dev, not design): `home-cleaning-big-card.webp`,
+`plumbing-solution-card.webp` and `electrical-repair-card.webp` are duplicate
+bytes of their non-`-card` twins, and `painting-decor.webp` (98 KB) is
+referenced by nothing. All four are deletable.
 
-- [ ] `cleaning-banner.webp`
-- [ ] `plumbing-banner.webp`
-- [ ] `electrical-banner.webp`
-- [ ] `gardening-banner.webp`
-- [ ] `appliance-repair-banner.webp`
-- [ ] `handyman-banner.webp`
-- [ ] `carpentry-banner.webp`
-- [ ] `painting-banner.webp`
-- [ ] `locksmith-banner.webp`
-- [ ] `pest-control-banner.webp`
-- [ ] `heating-gas-banner.webp`
-- [ ] `air-conditioning-banner.webp`
-- [ ] `roofing-banner.webp`
-- [ ] `moving-services-banner.webp`
+## 3. Subcategory photos (48 files) — 41 ✅, 7 🟡
 
-## Priority 4 — video loops (optional, high-traffic categories first)
+512 × 512 webp, filled photographic frame. All 48 exist and render; seven are
+temporary crops derived from other art and should be replaced with real shots.
 
-720p muted mp4 ≤2 MB, 10–20 s seamless loop, plus poster webp 1280×720.
-Already have: cleaning, electrical, plumbing.
+**🟡 The 7 temporary stand-ins to replace:**
 
-- [ ] `gardening-loop.mp4` + `gardening-loop-poster.webp`
-- [ ] `handyman-loop.mp4` + `handyman-loop-poster.webp`
-- [ ] `appliance-repair-loop.mp4` + `appliance-repair-loop-poster.webp`
-- [ ] (further categories on request)
+| # | Filename | Wanted scene |
+| ---: | --- | --- |
+| 1 | `images/services/subs/bathroom-cleaning.webp` | pro cleaning a bathroom (tiles/shower/basin) |
+| 2 | `images/services/subs/appliance-repair.webp` | pro repairing a washing machine or oven |
+| 3 | `images/services/subs/appliance-installation.webp` | pro installing/plumbing-in an appliance (must read differently from the repair shot) |
+| 4 | `images/services/subs/ac-servicing.webp` | pro servicing a wall AC unit (filters/gauge) |
+| 5 | `images/services/subs/carpentry-doors.webp` | pro fitting or planing an internal door |
+| 6 | `images/services/subs/carpentry-flooring.webp` | pro laying wood/laminate flooring |
+| 7 | `images/services/subs/lock-replacement.webp` | pro replacing a cylinder/mortice lock (not a lockout scene) |
 
-## Nice-to-have — subcategory photo refresh
+**✅ The 41 that pass** (refresh only if the designer can beat them):
+`ac-gas-recharge` `ac-installation` `ac-repair` `ants` `bed-bugs` `birds`
+`boiler` `carpentry-furniture` `carpet-upholstery` `chimney-gutter`
+`cockroaches` `door-repair-locksmith` `electrical-installations`
+`electrical-repairs` `electrical-testing` `emergency-plumbing`
+`exterior-painting` `fleas` `furniture-assembly` `garden-maintenance`
+`gas-services` `general-handyman` `heating-services` `home-cleaning`
+`house-move` `interior-painting` `kitchen-cleaning` `landscaping`
+`lockout-service` `man-van` `packing-services` `plumbing-installations`
+`plumbing-repairs` `rats-mice` `roof-repair` `roof-replacement`
+`security-upgrade` `trees` `wall-mounting` `wasps` `window-cleaning`
 
-The remaining 41 subcategory photos exist and ship today; refresh any that
-the designer can improve, same spec. Full slug list:
-`apps/customer/public/images/services/subs/README.md`.
+## 4. Banner art (14 files) — ⬜ none on disk
 
-## Already complete — do not produce
+1680 × 720 (21:9) webp ≤ 120 KB, wide environmental scene, **left third
+visually quiet** for overlay text. The 2026-08-14 delivery was rejected in full
+(poster-style art, baked-in claims/logos/CTAs, off-brand palette, wrong
+subjects) and never wired in; nothing has shipped since.
 
-- 14 category card photos (`<slug>-card.webp`) + `all-services-card.webp`
-- 14 category badge icons (`<slug>.webp`)
-- Before/after pairs (cleaning, gardening, painting — the only categories
-  that display them)
-- 3 video loops (cleaning, electrical, plumbing)
-- Logo, PWA icons, login background
+| # | Filename | Status |
+| ---: | --- | --- |
+| 1 | `images/services/cleaning-banner.webp` | ⬜ |
+| 2 | `images/services/plumbing-banner.webp` | ⬜ |
+| 3 | `images/services/electrical-banner.webp` | ⬜ |
+| 4 | `images/services/gardening-banner.webp` | ⬜ |
+| 5 | `images/services/appliance-repair-banner.webp` | ⬜ |
+| 6 | `images/services/handyman-banner.webp` | ⬜ |
+| 7 | `images/services/carpentry-banner.webp` | ⬜ |
+| 8 | `images/services/painting-banner.webp` | ⬜ |
+| 9 | `images/services/locksmith-banner.webp` | ⬜ |
+| 10 | `images/services/pest-control-banner.webp` | ⬜ |
+| 11 | `images/services/heating-gas-banner.webp` | ⬜ |
+| 12 | `images/services/air-conditioning-banner.webp` | ⬜ |
+| 13 | `images/services/roofing-banner.webp` | ⬜ |
+| 14 | `images/services/moving-services-banner.webp` | ⬜ |
 
-## Delivery counts
+Re-brief (unchanged from the rejection): a single wide environmental photograph
+— a real room or exterior mid-work, or the finished result. No text, no logos,
+no badges, no icon strips, no buttons. One image per category, named for the
+category it actually depicts.
 
-| Batch | Files |
-|---|---|
-| P1 subcategory replacements | 7 |
-| P2 avatars + steps | 11 |
-| P3 banners | 14 |
-| P4 loops (initial) | 6 |
-| **Total core ask** | **38** |
+## 5. Video loops and posters (6 files) — ⛔ all mp4s fail, 1 poster over
+
+**Spec:** mp4 H.264, **exactly 1280 × 720**, 10–20 s, ≤ 2 MB, seamless loop,
+**no audio track** (`-an`), **web-optimised/faststart**. Poster webp 1280 × 720
+≤ 50 KB from **frame 0 of the final encode**.
+
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `media/loops/cleaning-loop.mp4` | 1920×1080, 3.5 s, 2.9 MB, audio, no faststart | ⛔ wrong size, too short, over budget, has audio |
+| 2 | `media/loops/plumbing-loop.mp4` | 1920×1080, 10 s, 9.1 MB, audio, no faststart | ⛔ wrong size, 4.6× over budget, has audio |
+| 3 | `media/loops/electrical-loop.mp4` | 1920×1080, 10 s, 9.2 MB, audio, no faststart | ⛔ wrong size, 4.6× over budget, has audio |
+| 4 | `media/loops/cleaning-loop-poster.webp` | 1280×720, 69 KB | ⛔ over the 50 KB budget |
+| 5 | `media/loops/plumbing-loop-poster.webp` | 1280×720, 50 KB | ✅ (re-export from frame 0 of the new encode) |
+| 6 | `media/loops/electrical-loop-poster.webp` | 1280×720, 49 KB | ✅ (re-export from frame 0 of the new encode) |
+
+**Re-encode, not re-shoot** — the source clips are fine. Recipe in
+`media/loops/README.md`. Re-cut `cleaning-loop` to 10–20 s from the source
+first. Export each poster from frame 0 of the final encode so the poster→video
+handover is invisible.
+
+## 6. Before/after pairs (6 files) — painting ✅, cleaning + gardening ⛔
+
+**Spec:** 800 × 600 (4:3) webp ≤ 60 KB each. One scene, one **locked-off
+camera**, both frames: same position, lens, light, furniture. Only what the
+service changes may differ — nothing added, replaced or grown.
+
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/services/painting-before.webp` | 800×600, 31 KB | ✅ the reference pair — match this |
+| 2 | `images/services/painting-after.webp` | 800×600, 27 KB | ✅ |
+| 3 | `images/services/cleaning-before.webp` | 800×600, 67 KB | ⛔ frame is right, 7 KB over budget — re-export |
+| 4 | `images/services/cleaning-after.webp` | 800×600, 58 KB | ⛔ redo — swaps the sofa and rug for different ones; must be the same room with only the mess removed |
+| 5 | `images/services/gardening-before.webp` | 800×600, 158 KB | ⛔ redo — 2.6× over budget, and see the pair note |
+| 6 | `images/services/gardening-after.webp` | 800×600, 160 KB | ⛔ redo — camera moves, light changes, and a hedge/lavender/tree appear that aren't in the "before" |
+
+Only `cleaning`, `gardening`, `painting` display this slider; more categories
+need a code change first (`TRANSFORM_CATEGORIES`).
+
+## 7. Desktop hero collage art (2 files) — ⛔ wrong ratios
+
+The home-page desktop hero shows two floating polaroid-style cards. Both files
+exist but are landscape art crushed into portrait/square frames. Same
+filenames — drop-in replace, no code change.
+
+| # | Filename | Delivered | Frame needs | Status |
+| ---: | --- | --- | --- | --- |
+| 1 | `images/services/home-cleaning-big.webp` | 1024×410, 50 KB | **portrait 4:5** → produce 960×1200 | ⛔ shows a horizontal sliver |
+| 2 | `images/services/plumbing-solution.webp` | 922×615, 37 KB | **square 1:1** → produce 800×800 | ⛔ cropped hard |
+
+## 8. How-it-works step illustrations (3 files) — ⬜ not started
+
+Square webp ~640×640, ≤ 40 KB, flat spot illustration in the brand palette,
+transparent background. Slot shows a designed tinted-square fallback today.
+
+| # | Filename | Motif | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/steps/step-1.webp` | choose a service (browsing/selecting) | ⬜ |
+| 2 | `images/steps/step-2.webp` | pick a time (calendar/clock) | ⬜ |
+| 3 | `images/steps/step-3.webp` | we match your pro (professional/checkmark) | ⬜ |
+
+## 9. Reviewer avatars (8 files) — ⬜ not started
+
+256 × 256 webp ≤ 15 KB each. UK-diverse, warm light, plain background,
+AI-generated or licensed only. Slots degrade to initials circles today.
+
+| # | Filename | Status |
+| ---: | --- | --- |
+| 1–8 | `images/people/avatar-01.webp` … `avatar-08.webp` | ⬜ all eight |
+
+## 10. App chrome (3 files) — ⛔ all fail
+
+Shared across customer / provider / admin apps (synced copies).
+
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `login-bg.png` | actually a **JPEG** renamed `.png`; 1024×1024, 617 KB | ⛔ doubles as the Open Graph share image — re-export a real PNG (or JPEG named `.jpg` + dev updates two references) at **1200×630**, ≤ 250 KB |
+| 2 | `icon-512.png` | 1254×1254, 424 KB | ⛔ must be exactly 512×512; aim ≤ 100 KB |
+| 3 | `icon-192.png` | identical 1254×1254 file, 424 KB | ⛔ must be exactly 192×192; aim ≤ 30 KB (dev can derive from the 512 master) |
+
+The wrong-size PWA icons ship in all three apps; fixing the two masters once
+and re-syncing covers everything.
+
+## 11. Optional next video loops
+
+After the P0 re-encodes land: `gardening`, `handyman`, `appliance-repair`
+(`<slug>-loop.mp4` + `<slug>-loop-poster.webp`, same spec). Further categories
+on request. New slugs also need adding to `LOOP_SLUGS` in
+`apps/customer/lib/media-manifest.ts` (dev).
+
+## Production priorities
+
+| Batch | What | Files |
+| --- | --- | ---: |
+| **P0** | Fix failing deliveries: 3 loop re-encodes + 3 posters, 4 before/after files (§5, §6) | 10 |
+| **P1** | 7 subcategory temp-crop replacements (§3) | 7 |
+| **P1b** | 2 hero collage replacements (§7) | 2 |
+| **P2** | 8 avatars + 3 step illustrations (§8, §9) | 11 |
+| **P3** | 14 category banners (§4) | 14 |
+| **P4** | App chrome: login/OG image + 2 PWA icon masters (§10) | 3 |
+| **P5** | Next 3 video loops (§11) | 6 |
+| | **Total core ask** | **53** |
+
+## Delivery checklist (verify before handing over)
+
+- [ ] Every filename lowercase kebab-case, exactly as listed.
+- [ ] No baked-in text, logos, prices, badges, CTAs, or watermarks
+      (the uniform wordmark follows the existing card art until the standing
+      branding decision says otherwise).
+- [ ] File extension matches the actual format (no JPEGs named `.png`).
+- [ ] Cards 800×600 ≤ 60 KB · banners 1680×720 ≤ 120 KB · subs 512×512 ·
+      avatars 256×256 ≤ 15 KB · steps ≤ 40 KB.
+- [ ] Videos exactly 1280×720, H.264, 10–20 s, ≤ 2 MB, seamless.
+- [ ] Videos carry **no audio track** (`-an`) and are **web-optimised**
+      (faststart).
+- [ ] Loop posters are frame 0 of the final encode, ≤ 50 KB.
+- [ ] Before/after pairs: one locked-off camera, identical light and props;
+      only what the service changes differs.
+- [ ] Run `pnpm sync:images` after adding or changing category/subcategory art.
+- [ ] Check `/services/<slug>`, a subcategory page, and the home page on
+      mobile and desktop; no subject, face, hand, or tool cropped.
