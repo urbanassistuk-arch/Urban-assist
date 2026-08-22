@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole } from '@urban-assist/db/server';
 import {
     getCategoryBySlug,
     getSubcategoryBySlug,

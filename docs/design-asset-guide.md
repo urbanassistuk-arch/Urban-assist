@@ -32,7 +32,7 @@ match this exactly (same uniform, same warmth).
 ## 3. Palette (for illustrated assets: icons, step art)
 
 | Name | Hex | Use |
-|---|---|---|
+| --- | --- | --- |
 | Marine | `#004E72` | primary illustration colour, uniforms |
 | Ember deep | `#C84518` | accents, energy |
 | Sage | `#6B8F6B` | greenery, calm secondary |
@@ -44,7 +44,7 @@ Illustrated assets follow the existing category badge style
 ## 4. Asset classes and specs
 
 | Class | Format | Size | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Category card photo | webp q80 | 800×600 (4:3) | worker-in-home scene; used on catalog and home cards |
 | Category banner | webp q80 | 1680×720 (21:9) | wide environmental scene; **left third kept visually quiet** for overlay text |
 | Subcategory photo | webp q80 | 512×512 (1:1) | fills the frame edge-to-edge (`object-cover`); renders 24–128 px, one clear subject near centre |
@@ -69,6 +69,7 @@ Illustrated assets follow the existing category badge style
 ## 6. Sign-off criteria
 
 An asset is accepted when:
+
 1. It matches the photo language / palette above.
 2. It reads clearly at its smallest rendered size (subcategory art at 24 px,
    avatars at 32 px).
