@@ -20,7 +20,7 @@ import {
   WalletCards,
 } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
-import { ArcticonIcon, BeforeAfter } from '@urban-assist/ui';
+import { ArcticonIcon, BeforeAfter, toast } from '@urban-assist/ui';
 import type { ServiceItem, Subcategory } from '@/lib/services-data';
 import { ARCTICON_BY_SUB, SubcategoryIcon } from '@/components/subcategory-icon';
 import { CategoryCartSidebar } from '@/components/services/category-cart-sidebar';
@@ -326,6 +326,9 @@ export function SubcategoryClient({
                   const badge = serviceBadge(service);
 
                   const addService = async () => {
+                    // The cart holds exactly one service, so adding another
+                    // replaces it — say so, and give the old pick a way back.
+                    const replaced = cart && cart.id !== service.id ? cart : null;
                     await addToCart({
                       id: service.id,
                       selectionType: 'service_sku',
@@ -333,6 +336,12 @@ export function SubcategoryClient({
                       pricePence: service.minPricePence,
                       durationMins: service.durationMins,
                     });
+                    if (replaced) {
+                      toast.action(`Replaced “${replaced.title}” with “${service.name}”.`, {
+                        label: 'Undo',
+                        onClick: () => void addToCart(replaced),
+                      });
+                    }
                   };
 
                   return (

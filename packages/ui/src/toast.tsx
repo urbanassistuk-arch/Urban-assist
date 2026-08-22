@@ -13,22 +13,30 @@ import { cn } from './cn';
 
 export type ToastTone = 'success' | 'error' | 'info';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
+  action?: ToastAction;
 }
 
 const listeners = new Set<(t: ToastItem) => void>();
 let nextId = 0;
 
-export function toast(message: string, tone: ToastTone = 'info') {
-  const item = { id: nextId++, message, tone };
+export function toast(message: string, tone: ToastTone = 'info', action?: ToastAction) {
+  const item = { id: nextId++, message, tone, action };
   listeners.forEach((l) => l(item));
 }
 
 toast.success = (m: string) => toast(m, 'success');
 toast.error = (m: string) => toast(m, 'error');
+/** Toast with a single action button (e.g. Undo). */
+toast.action = (m: string, action: ToastAction) => toast(m, 'info', action);
 
 const TONE_STYLES: Record<ToastTone, string> = {
   success: 'border-success/40 bg-white text-ink',
@@ -89,6 +97,18 @@ export function Toaster() {
         >
           <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', TONE_DOT[t.tone])} aria-hidden />
           <p className="flex-1">{t.message}</p>
+          {t.action && (
+            <button
+              type="button"
+              onClick={() => {
+                t.action!.onClick();
+                setItems((prev) => prev.filter((i) => i.id !== t.id));
+              }}
+              className="-my-1 shrink-0 rounded-lg px-2 py-1 text-[13px] font-bold text-accent-deep transition duration-fast hover:bg-accent/10"
+            >
+              {t.action.label}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setItems((prev) => prev.filter((i) => i.id !== t.id))}
