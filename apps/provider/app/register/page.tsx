@@ -17,10 +17,13 @@ export default async function RegisterPage() {
 
   const { data: profile } = await db
     .from('profiles')
-    .select('registration_completed, full_name, email')
+    .select('role, registration_completed, full_name, email')
     .eq('id', user.id)
     .single();
-  if (profile?.registration_completed) redirect('/');
+  // Server-side mirror of the /api/register gate: only profiles already holding
+  // the provider role may sit on this page. Anything else goes through sign-out.
+  if (!profile || profile.role !== 'provider') redirect('/api/auth/wrong-app');
+  if (profile.registration_completed) redirect('/');
 
   return (
     <div className="min-h-dvh bg-bg">

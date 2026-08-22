@@ -105,3 +105,7 @@ opencode.json
 
 # Impeccable design-hook cache — per-session, machine-local
 .impeccable/hook.cache.json
+.pnpm-store/
+strix_runs/
+.source-aware/
+*.tgz

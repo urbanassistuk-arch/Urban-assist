@@ -46,6 +46,25 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
+  // Role eligibility gate. Registration completes onboarding for a profile that
+  // was ALREADY created as a provider (handle_new_user assigns the role from OTP
+  // metadata); it must never grant the role itself. The DB trigger
+  // guard_profile_protected_columns blocks role changes from user JWTs, but this
+  // handler writes through the service role, which that trigger deliberately
+  // exempts — so without this check a customer session could promote itself.
+  const admin = createServiceRole();
+  const { data: candidate, error: candidateErr } = await admin
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (candidateErr) {
+    return NextResponse.json({ error: 'auth_check_failed' }, { status: 503 });
+  }
+  if (!candidate || candidate.role !== 'provider') {
+    return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
+  }
+
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
@@ -61,9 +80,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const admin = createServiceRole();
-
-  const { error: profileErr } = await admin
+  const { data: profileUpdated, error: profileErr } = await admin
     .from('profiles')
     .update({
       full_name: body.full_name,
@@ -72,12 +89,17 @@ export async function POST(req: NextRequest) {
       years_experience: body.years_experience,
       bio: body.bio || null,
       travel_radius_miles: body.travel_radius_miles,
-      role: 'provider',
       registration_completed: true,
     })
-    .eq('id', user.id);
+    .eq('id', user.id)
+    .eq('role', 'provider')
+    .select('id')
+    .maybeSingle();
   if (profileErr) {
     return NextResponse.json({ error: profileErr.message }, { status: 400 });
+  }
+  if (!profileUpdated) {
+    return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
   }
 
   const { error: sensitiveErr } = await (admin as any)

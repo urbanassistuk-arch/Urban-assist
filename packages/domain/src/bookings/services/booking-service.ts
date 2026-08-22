@@ -373,6 +373,8 @@ export interface RetryMatchingInput {
   userId: string;
 }
 
+const RETRYABLE_STATUSES = ['unmatched'] as const;
+
 export async function retryMatching(
   db: SupabaseClient,
   admin: SupabaseClient,
@@ -385,14 +387,26 @@ export async function retryMatching(
     .single();
   if (getErr || !booking) throw new Error('booking_not_found');
   if (booking.customer_id !== input.userId) throw new Error('forbidden');
+  if (!RETRYABLE_STATUSES.includes(booking.status)) throw new Error('not_retryable');
 
-  await admin.from('booking_offers').delete().eq('booking_id', input.bookingId);
-
-  const { error: updateErr } = await admin
+  const { data: updated, error: updateErr } = await admin
     .from('bookings')
     .update({ status: 'pending_match', provider_id: null, matched_at: null })
-    .eq('id', input.bookingId);
+    .eq('id', input.bookingId)
+    .in('status', RETRYABLE_STATUSES)
+    .select('id')
+    .maybeSingle();
   if (updateErr) throw new Error(updateErr.message);
+  if (!updated) throw new Error('booking_update_conflict');
+
+  // Only withdraw existing offers after the guarded transition succeeds. This
+  // keeps a concurrent state change from deleting dispatch data while returning
+  // a conflict to the caller.
+  const { error: offersErr } = await admin
+    .from('booking_offers')
+    .delete()
+    .eq('booking_id', input.bookingId);
+  if (offersErr) throw new Error(offersErr.message);
 
   await appendBookingStatus({
     booking_id: booking.id,

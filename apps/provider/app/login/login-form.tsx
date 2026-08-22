@@ -121,7 +121,7 @@ export function LoginForm() {
 
       const { data: profile, error: profileError } = await sb
         .from('profiles')
-        .select('registration_completed')
+        .select('role, registration_completed')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -129,6 +129,15 @@ export function LoginForm() {
       // provider into onboarding; the app layout re-checks registration anyway.
       if (profileError) {
         router.replace(redirectTo);
+        return;
+      }
+      // A customer account that authenticated here must not be walked into
+      // onboarding — registration would then flip its role server-side. Sign out
+      // via the wrong-app route, which lands back here with the banner showing.
+      if (profile?.role && profile.role !== 'provider') {
+        router.replace(
+          `/api/auth/wrong-app?redirect=${encodeURIComponent(redirectTo)}`,
+        );
         return;
       }
       router.replace(profile?.registration_completed ? redirectTo : '/register');

@@ -1,8 +1,9 @@
 // Start phone OTP for providers — UK and Indian mobiles, rate-limited via Upstash if configured.
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { otpRateLimit } from '@urban-assist/integrations/redis';
 import { normaliseMobile } from '@urban-assist/utils';
+import { isProviderRoleAllowed } from '../../../../lib/auth-login';
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -24,6 +25,24 @@ export async function POST(req: NextRequest) {
         { status: 429 },
       );
     }
+  }
+
+  // Mirror of the customer app's pre-OTP gate: a number that already belongs to a
+  // customer account must not be able to pull provider OTPs, otherwise the login
+  // flow routes the session into onboarding and /api/register would be the only
+  // line of defence. role_for_phone reads auth.users.phone (digits-only) and is
+  // service-role only; null means no account yet, which is the self-service
+  // signup path (handle_new_user assigns the provider role from OTP metadata).
+  const admin = createServiceRole();
+  const { data: existingRole, error: profileLookupError } = await (admin as any).rpc(
+    'role_for_phone',
+    { p_phone: phone },
+  );
+  if (profileLookupError) {
+    return NextResponse.json({ error: 'auth_check_failed' }, { status: 503 });
+  }
+  if (!isProviderRoleAllowed(existingRole)) {
+    return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
   }
 
   const db = await getSupabaseServer();
