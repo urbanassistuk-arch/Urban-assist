@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 // @ts-ignore
-import logoData from '../assets/urban-assist.svg';
+import logoData from '../assets/urban-assist.webp';
 
 interface LogoProps {
   className?: string;

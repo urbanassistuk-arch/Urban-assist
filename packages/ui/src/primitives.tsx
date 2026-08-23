@@ -6,16 +6,21 @@ import { Folder01Icon, Alert02Icon, Loading03Icon } from '@hugeicons/core-free-i
 import { cn } from './cn';
 
 const buttonStyles = cva(
-  'tap inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none',
+  // No min-h-* here: `.tap` carries the 48px floor (min-width+min-height) and any
+  // min-h-* in the base would tie against it at equal specificity — Tailwind v4
+  // emits min-h-* AFTER tap's min-height, so the smaller value silently won
+  // (every Button rendered 44px). Deliberate per-call-site overrides via twMerge
+  // keep working; do not reintroduce a height class into this base string.
+  'tap inline-flex items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 disabled:pointer-events-none',
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-on-accent hover:bg-accent-hover shadow-sm',
-        secondary: 'border-2 border-brand bg-white text-brand hover:bg-brand hover:text-white',
+        primary: 'bg-accent text-on-accent hover:bg-accent-hover',
+        secondary: 'border-[1.5px] border-brand bg-white text-brand hover:bg-brand hover:text-white',
         outline: 'border border-hairline bg-white text-ink hover:bg-bg',
         ghost: 'text-ink hover:bg-hairline/40',
         danger: 'bg-danger text-bg hover:brightness-110',
-        success: 'bg-success text-bg hover:brightness-110 shadow-sm',
+        success: 'bg-success text-bg hover:brightness-110',
         soft: 'bg-hairline/70 text-ink hover:bg-hairline',
       },
       size: {
@@ -113,7 +118,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm placeholder:text-muted',
+      'tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base placeholder:text-muted',
       'focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
       className,
     )}
@@ -130,7 +135,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
+      'w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
       className,
     )}
     {...p}
