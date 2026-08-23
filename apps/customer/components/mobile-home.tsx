@@ -43,6 +43,7 @@ import { WHY_US_REASONS } from './why-us-reasons';
 
 interface MobileHomeProps {
   data: HomepageData;
+  nearYou?: boolean;
 }
 
 function SectionHeading({
@@ -246,7 +247,7 @@ function Spotlight() {
 
 /** Rated, approved pros from the live DB. Renders nothing until real pros with
     reviews exist — a fabricated pro on a trust surface is worse than no section. */
-function TopPros({ pros }: { pros: HomepagePro[] }) {
+function TopPros({ pros, nearYou }: { pros: HomepagePro[]; nearYou: boolean }) {
   if (pros.length === 0) return null;
 
   const displayName = (name: string) => {
@@ -258,7 +259,7 @@ function TopPros({ pros }: { pros: HomepagePro[] }) {
   return (
     <section className="bg-bg px-4 py-6" aria-labelledby="top-pros-title">
       <div id="top-pros-title" className="contents">
-        <SectionHeading title="Top-rated pros near you" />
+        <SectionHeading title={nearYou ? 'Top-rated pros near you' : 'Top-rated pros'} />
       </div>
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
         {pros.map((pro, i) => (
@@ -811,7 +812,7 @@ function WhyUsCarousel() {
   );
 }
 
-export function MobileHome({ data }: MobileHomeProps) {
+export function MobileHome({ data, nearYou = false }: MobileHomeProps) {
   const { categories, reviews, mostBooked, trending, topPros, promoCode } = data;
   // Two themed rails, UC-style; the second drops anything the first already shows.
   const booked = mostBooked.length > 0 ? mostBooked : trending;
@@ -851,7 +852,7 @@ export function MobileHome({ data }: MobileHomeProps) {
           </section>
         )}
         <TrustStrip />
-        <TopPros pros={topPros} />
+        <TopPros pros={topPros} nearYou={nearYou} />
         <HowItWorks />
         <WhyUsCarousel />
         <CustomerProof reviews={reviews} />
