@@ -195,7 +195,7 @@ export function ReferralClient({
       </div>
 
       {/* Mobile Sticky Bottom CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur md:hidden flex gap-2">
+      <div className="fixed inset-x-0 bottom-[var(--tabbar-clearance)] z-30 border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur md:hidden flex gap-2">
         <Button
           variant="primary"
           className="w-full flex items-center justify-center gap-2"

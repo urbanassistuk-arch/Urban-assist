@@ -221,7 +221,7 @@ function Spotlight() {
                 <div className="relative aspect-[16/9] overflow-hidden [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
                   <ServiceImage slug={item.artSlug} caption="" variant="card" />
                   <span
-                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
+                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
                   >
                     {item.badge}
                   </span>
@@ -350,7 +350,7 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                 <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal">
                   {category.name}
                 </span>
-                <span className="font-mono-utility text-[10px] font-semibold text-success-deep">
+                <span className="font-mono-utility text-[11px] font-semibold text-success-deep">
                   £{Math.round(category.minPricePence / 100)}+
                 </span>
               </Link>
@@ -796,9 +796,9 @@ function WhyUsCarousel() {
             }}
             aria-label={`Show ${r.title}`}
             aria-current={i === active}
-            className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="tap flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
-            {/* 24px hit area, 8px dot: the bar alone would be a 2mm target. */}
+            {/* 48px tap hit area, 8px dot: the bar alone would be a 2mm target. */}
             <span
               className={`h-2 rounded-full transition-all duration-fast ease-out-soft ${
                 i === active ? 'w-5 bg-accent' : 'w-2 bg-ink/20'

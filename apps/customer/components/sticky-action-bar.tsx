@@ -10,7 +10,7 @@ import { cn } from '@urban-assist/ui';
 export function StickyActionBar({
   children,
   className,
-  zClassName = 'z-40',
+  zClassName = 'z-sticky',
   maxWidthClassName = 'max-w-lg',
   /** Override bottom position (e.g. sit above tab bar). */
   bottomClassName = 'bottom-0',
@@ -52,7 +52,7 @@ export function StickyActionMeta({
   return (
     <div className="min-w-0 flex-1">
       <div className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">{label}</div>
-      <div className="truncate text-lg font-extrabold leading-tight text-ink">{value}</div>
+      <div className="truncate font-mono-utility text-lg font-extrabold tabular-nums leading-tight text-ink">{value}</div>
     </div>
   );
 }

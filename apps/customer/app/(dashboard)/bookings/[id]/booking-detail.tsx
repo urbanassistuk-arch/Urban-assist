@@ -17,15 +17,13 @@ import {
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { loadStripe } from '@stripe/stripe-js';
+import { getStripe } from '../../../../lib/stripe-client';
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import { StatusPill } from '../../../../components/status-pill';
-
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder');
 
 function payErrorMessage(code: unknown): string {
   switch (code) {
@@ -266,7 +264,7 @@ export function BookingDetail({
     if (!paySecret) return;
     let active = true;
     async function initStripe() {
-      const stripe = await stripePromise;
+      const stripe = await getStripe();
       if (!stripe || !active) return;
       const card = stripe.elements().create('card', {
         style: {
@@ -513,6 +511,7 @@ export function BookingDetail({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={booking.provider.avatar_url}
+                  width={96} height={96} decoding="async"
                   alt=""
                   className="h-full w-full object-cover"
                 />
@@ -609,7 +608,15 @@ export function BookingDetail({
             <p className="text-xs text-muted">
               Your card payment didn&apos;t go through — finish paying to secure this booking.
             </p>
-            <Button onClick={startCardPayment} disabled={payBusy}>
+            <Button
+              onClick={startCardPayment}
+              onPointerDown={() => {
+                // Warm up Stripe.js during the secret fetch — the v3 download
+                // overlaps the round-trip instead of serialising after it.
+                void getStripe();
+              }}
+              disabled={payBusy}
+            >
               <CreditCard className="mr-2 h-4 w-4" aria-hidden />
               {payBusy ? 'Preparing…' : 'Complete payment'}
             </Button>
@@ -677,7 +684,7 @@ export function BookingDetail({
         )}
         <form onSubmit={sendMessage} className="flex gap-2">
           <input
-            className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-sm"
+            className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-base"
             aria-label="Message your provider" placeholder="Message your provider"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -689,7 +696,7 @@ export function BookingDetail({
       </Card>
 
       {needsRate && !cashDue && (
-        <StickyActionBar zClassName="z-40" bottomClassName="above-tabbar">
+        <StickyActionBar bottomClassName="above-tabbar">
           <StickyActionMeta label="Feedback" value="Rate your service" />
           <Link href={`/bookings/${booking.id}/rate`}>
             <Button className="min-h-12 px-5">Rate</Button>
@@ -698,7 +705,7 @@ export function BookingDetail({
       )}
 
       {cashDue && (
-        <StickyActionBar zClassName="z-40" bottomClassName="above-tabbar">
+        <StickyActionBar bottomClassName="above-tabbar">
           <StickyActionMeta label="Payment" value="Cash due" />
           <Button className="min-h-12 px-5" onClick={confirmCash}>
             <Banknote className="mr-2 h-4 w-4" /> Confirm cash
@@ -719,7 +726,7 @@ export function BookingDetail({
 
       {/* Reschedule Modal */}
       {reschedOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-modal flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
           <div className="w-full rounded-t-2xl bg-white p-6 shadow-xl sm:max-w-md sm:rounded-2xl space-y-4">
             <h3 className="font-display text-lg font-bold text-ink">Reschedule Booking</h3>
             <p className="text-xs text-muted">
@@ -730,7 +737,7 @@ export function BookingDetail({
             <Field label="New Date & Time">
               <input
                 type="datetime-local"
-                className="w-full tap rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm focus:border-ink focus:outline-none"
+                className="w-full tap rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none"
                 min={utcToLondonWallTime(new Date(Date.now() + 60 * 60 * 1000))}
                 value={reschedAt}
                 onChange={(e) => setReschedAt(e.target.value)}

@@ -97,7 +97,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             <div className="h-28 w-28 rounded-full overflow-hidden ring-4 ring-white bg-hairline mx-auto shadow-sm">
               {provider.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={provider.avatar_url} alt="" className="h-full w-full object-cover" />
+                <img src={provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
               ) : null}
             </div>
 
@@ -155,7 +155,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                   </div>
                   {s.sku_id ? (
                     <Link
-                      href={`/book/${s.sku_id}`}
+                      href={`/book/${s.sku_id}?pro=${provider.id}`}
                       className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-4 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
                     >
                       Book service
@@ -183,7 +183,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           <div className="h-16 w-16 rounded-full overflow-hidden ring-4 ring-white bg-hairline shrink-0 -mt-4 shadow-sm">
             {provider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={provider.avatar_url} alt="" className="h-full w-full object-cover" />
+              <img src={provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
             ) : (
               <span className="grid h-full w-full place-items-center text-sm font-bold text-ink">
                 {personInitials(provider.full_name)}
@@ -230,7 +230,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                 </div>
                 {s.sku_id ? (
                   <Link
-                    href={`/book/${s.sku_id}`}
+                    href={`/book/${s.sku_id}?pro=${provider.id}`}
                     className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-3.5 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
                   >
                     Book service

@@ -60,7 +60,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
           href="/browse"
           className="tap hidden min-h-11 items-center gap-1 text-sm font-bold text-accent-deep sm:inline-flex"
         >
-          Browse professionals <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          Browse all services <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
 
@@ -104,7 +104,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
         href="/browse"
         className="tap mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-accent-deep sm:hidden"
       >
-        Browse professionals <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        Browse all services <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </section>
   );
@@ -191,7 +191,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by service, issue or room"
-                className="h-12 w-full rounded-2xl border border-input-border bg-bg pl-12 pr-4 text-[15px] text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
+                className="h-12 w-full rounded-2xl border border-input-border bg-bg pl-12 pr-4 text-base text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
               />
             </label>
             <button
@@ -284,7 +284,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                     </p>
                     <div className="mt-3 flex flex-col gap-1 border-t border-hairline pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
                       <div>
-                        <p className="text-[10px] font-medium text-muted sm:text-[11px]">
+                        <p className="text-[11px] font-medium text-muted">
                           {serviceCount} services
                         </p>
                         <p className="mt-0.5 font-mono-utility text-[12px] font-extrabold text-ink sm:text-[14px]">

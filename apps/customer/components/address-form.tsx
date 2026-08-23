@@ -85,6 +85,13 @@ export function AddressForm({
   const showFields = manual || picked !== null;
 
   async function save() {
+    // Defense in depth: lookup() validates, but both manual-entry paths bypass
+    // it. A non-UK postcode (e.g. India's 700001) would otherwise insert with
+    // null lat/lng and silently break radius-based provider matching.
+    if (!UK_POSTCODE_RE.test(pc)) {
+      setErr('Enter a valid UK postcode, for example EC1A 1BB');
+      return;
+    }
     setBusy(true);
     setErr(null);
     try {
@@ -216,6 +223,11 @@ export function AddressForm({
           {err}
         </p>
       )}
+      {!err && pc !== '' && !UK_POSTCODE_RE.test(pc) && (
+        <p className="text-xs font-medium text-danger">
+          Enter a valid UK postcode, for example EC1A 1BB
+        </p>
+      )}
 
       {/* Map Preview */}
       {lat && lng && (
@@ -242,7 +254,7 @@ export function AddressForm({
       )}
 
       <div className="flex gap-2 pt-1">
-        <Button onClick={save} disabled={busy || !pc || !line1 || !city}>
+        <Button onClick={save} disabled={busy || !pc || !line1 || !city || !UK_POSTCODE_RE.test(pc)}>
           {busy && <Spinner />}
           {busy ? 'Saving…' : 'Save address'}
         </Button>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
@@ -70,8 +71,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
           <div className="mt-3 mb-6 flex flex-col gap-5 lg:flex-row lg:items-start lg:pt-1">
             <div className="flex min-w-0 flex-1 items-center gap-4">
               <span className="h-14 w-14 shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/services/${category.slug}.webp`} alt="" className="h-full w-full object-contain" />
+                <Image src={`/images/services/${category.slug}.webp`} alt="" width={56} height={56} className="h-full w-full object-contain" />
               </span>
               <div>
                 <h1 className="text-[26px] font-extrabold text-ink lg:text-[32px] tracking-tight">{category.name}</h1>

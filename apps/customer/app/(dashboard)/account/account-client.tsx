@@ -3,7 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
+import { downscaleImage, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
   Gift,
@@ -267,12 +267,15 @@ export function AccountClient({
     setAvatarBusy(true);
     setProfileError(null);
     try {
+      // Downscale before upload: a raw phone photo renders in a 40px circle,
+      // and message lists render many of these. Fix it at the source.
+      const toUpload = await downscaleImage(file, 256, 0.82);
       const sb = supabase();
-      const ext = file.name.split('.').pop() || 'jpg';
+      const ext = toUpload.name.split('.').pop() || 'jpg';
       const path = `${user.id}/avatar-${Date.now()}.${ext}`;
       const { error: upErr } = await sb.storage
         .from('avatars')
-        .upload(path, file, { upsert: true, contentType: file.type });
+        .upload(path, toUpload, { upsert: true, contentType: toUpload.type });
       if (upErr) throw upErr;
       const { data } = sb.storage.from('avatars').getPublicUrl(path);
       const { error } = await sb.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', user.id);
@@ -345,7 +348,7 @@ export function AccountClient({
           <div className="h-16 w-16 overflow-hidden rounded-full bg-accent/10 flex items-center justify-center text-xl font-bold text-accent-deep-hover">
             {profile?.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+              <img src={profile.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
             ) : (
               (fullName || 'U')[0].toUpperCase()
             )}

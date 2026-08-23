@@ -25,7 +25,7 @@ const footerLinks = {
     { label: 'All services', href: '/services' },
   ],
   'FOR CUSTOMERS': [
-    { label: 'Browse professionals', href: '/browse' },
+    { label: 'Browse all services', href: '/browse' },
     { label: 'Reviews', href: '/reviews' },
     { label: 'Refer a friend', href: '/referrals' },
     { label: 'Help Centre', href: '/help' },

@@ -91,7 +91,7 @@ export default async function SavedPage(
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-hairline">
                     {p.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={p.avatar_url} alt="" className="h-full w-full object-cover" />
+                      <img src={p.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
                     ) : (
                       <span className="grid h-full w-full place-items-center text-xs font-bold text-ink">
                         {personInitials(p.full_name)}

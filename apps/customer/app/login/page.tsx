@@ -1,18 +1,25 @@
 import { Suspense } from 'react';
+import Image from 'next/image';
 import { LoginForm } from './login-form';
 import { Logo, FormSkeleton } from '@urban-assist/ui';
+
+// Bones skins are consumed only by the login tree. The registry carries
+// "use client", so importing it here (not in the root layout) keeps its
+// ~432KB package + JSON out of every other route's client chunk.
+import '../../bones/registry';
 
 export const metadata = { title: 'Sign in', robots: { index: false } };
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-bg">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/login-bg.png"
+        <Image
+          src="/login-bg.webp"
           alt="Urban Assist Professionals"
-          className="absolute inset-0 w-full h-full object-contain p-12"
+          fill
+          sizes="50vw"
+          className="object-contain p-12"
         />
       </div>
       <div className="mx-auto flex w-full max-w-md flex-col justify-center px-6 py-12 pb-28 lg:pb-12">

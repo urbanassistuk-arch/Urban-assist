@@ -7,8 +7,12 @@ export const dynamic = 'force-dynamic';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export default async function BookPage(props: { params: Promise<{ serviceId: string }> }) {
+export default async function BookPage(props: {
+  params: Promise<{ serviceId: string }>;
+  searchParams: Promise<{ pro?: string }>;
+}) {
   const params = await props.params;
+  const search = await props.searchParams;
   const db = await getSupabaseServer();
   const { data: legacyService } = await db
     .from('provider_services')
@@ -95,6 +99,32 @@ export default async function BookPage(props: { params: Promise<{ serviceId: str
       ? { id: previousProviderRow.id, full_name: previousProviderRow.full_name ?? 'your previous professional' }
       : null;
 
+  // A pro reached from /providers/:id (or any "book this pro" surface) arrives
+  // as ?pro=. Customers still book the SERVICE — this is carried through only as
+  // preferred_provider_id, which rankCandidates treats as a soft signal that
+  // reorders already-eligible candidates and skips ineligible ones. Before this,
+  // tapping a pro and then "Book service" discarded the choice silently.
+  // Approved providers only: preferring an unvetted pro would be a promise the
+  // matching engine is right to ignore.
+  const requestedProviderRow =
+    search.pro && UUID_RE.test(search.pro)
+      ? (
+          await db
+            .from('profiles')
+            .select('id, full_name')
+            .eq('id', search.pro)
+            .eq('role', 'provider')
+            .eq('kyc_status', 'approved')
+            .maybeSingle()
+        ).data
+      : null;
+  const requestedProvider = requestedProviderRow
+    ? {
+        id: requestedProviderRow.id,
+        full_name: requestedProviderRow.full_name ?? 'this professional',
+      }
+    : null;
+
   const bookService = {
     ...service,
     bookingMode,
@@ -109,6 +139,7 @@ export default async function BookPage(props: { params: Promise<{ serviceId: str
       addresses={addresses ?? []}
       walletBalance={typeof walletRes.data === 'number' ? walletRes.data : 0}
       previousProvider={previousProvider}
+      requestedProvider={requestedProvider}
       cardEnabled={Boolean(process.env.STRIPE_SECRET_KEY?.trim())}
     />
   );

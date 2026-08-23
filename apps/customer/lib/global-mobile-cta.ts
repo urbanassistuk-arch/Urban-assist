@@ -63,7 +63,7 @@ export function resolveCta(pathname: string | null): {
     if (parts.length >= 3) {
       return {
         label: 'Ready',
-        subtitle: 'Choose a pro',
+        subtitle: 'See the services',
         href: `/browse?category=${encodeURIComponent(parts[1]!)}`,
         ctaLabel: 'Book now',
       };
@@ -71,9 +71,9 @@ export function resolveCta(pathname: string | null): {
     if (parts.length >= 2) {
       return {
         label: 'Ready',
-        subtitle: 'Find a professional',
+        subtitle: 'See the services',
         href: `/browse?category=${encodeURIComponent(parts[1]!)}`,
-        ctaLabel: 'Browse & book',
+        ctaLabel: 'Browse services',
       };
     }
   }
@@ -81,13 +81,13 @@ export function resolveCta(pathname: string | null): {
   if (path === '/services') {
     return {
       label: 'Services',
-      subtitle: 'Find a pro near you',
+      subtitle: 'Search every service',
       href: '/browse',
-      ctaLabel: 'Browse & book',
+      ctaLabel: 'Browse services',
     };
   }
 
-  // /browse: send people who can't find a pro back to the structured catalog.
+  // /browse: send people who can't find what they want back to the catalogue.
   return {
     label: 'Urban Assist',
     subtitle: 'Book trusted home help',

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Card, Button, Badge, Field, Input, useConfirm, PageSkeleton, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate } from '@urban-assist/lib';
-import { normaliseMobile } from '@urban-assist/utils';
+import { downscaleImage, normaliseMobile } from '@urban-assist/utils';
 import Link from 'next/link';
 import {
   StarIcon,
@@ -178,12 +178,15 @@ export default function AccountPage() {
     setAvatarBusy(true);
     setProfileError(null);
     try {
+      // Downscale before upload — mirrors the customer app; see
+      // packages/utils/src/image.ts for why this lives at the source.
+      const toUpload = await downscaleImage(file, 256, 0.82);
       const sb = supabase();
-      const ext = file.name.split('.').pop() || 'jpg';
+      const ext = toUpload.name.split('.').pop() || 'jpg';
       const path = `${user.id}/avatar-${Date.now()}.${ext}`;
       const { error: upErr } = await sb.storage
         .from('avatars')
-        .upload(path, file, { upsert: true, contentType: file.type });
+        .upload(path, toUpload, { upsert: true, contentType: toUpload.type });
       if (upErr) throw upErr;
       const { data } = sb.storage.from('avatars').getPublicUrl(path);
       const { error } = await sb.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', user.id);

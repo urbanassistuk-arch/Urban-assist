@@ -2,7 +2,7 @@ import { Skeleton, ServiceCardSkeleton, FilterBarSkeleton } from '@urban-assist/
 
 export default function Loading() {
   return (
-    <div className="relative min-h-screen bg-bg">
+    <div className="relative min-h-dvh bg-bg">
       <div className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6">
         {/* Breadcrumb + back link */}
         <div className="mb-3 flex items-center gap-2 text-xs">

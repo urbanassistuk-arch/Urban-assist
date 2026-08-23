@@ -24,6 +24,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
   const [postcode, setPostcode] = React.useState<string | null>(null);
   const [locOpen, setLocOpen] = React.useState(false);
   const locRef = React.useRef<HTMLDivElement | null>(null);
+  const locTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 
   React.useEffect(() => {
     try {
@@ -40,7 +41,13 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
       if (locRef.current && !locRef.current.contains(e.target as Node)) setLocOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLocOpen(false);
+      // Escape returns focus to the chip that opened this. Without it focus is
+      // left on a node that just unmounted and falls back to <body>, so a
+      // keyboard user restarts from the top of the page.
+      if (e.key === 'Escape') {
+        setLocOpen(false);
+        locTriggerRef.current?.focus();
+      }
     };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
@@ -75,6 +82,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
             aria-label still carries the full accessible name. */}
         <div ref={locRef} className="relative shrink-0">
           <button
+            ref={locTriggerRef}
             aria-label={`Change location, currently ${locationLabel}`}
             aria-expanded={locOpen}
             aria-haspopup="dialog"

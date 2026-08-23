@@ -116,7 +116,7 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
         </Link>
       </div>
 
-      <StickyActionBar zClassName="z-50">
+      <StickyActionBar>
         <Link href={`/bookings/${booking.id}`} className="block w-full">
           <Button size="block" className="min-h-12">
             Track booking

@@ -183,14 +183,10 @@ export function LoginForm() {
                     autoFocus
                     required
                     type="tel"
-                    aria-label="Mobile phone number"
                     placeholder={selectedCountry.placeholder}
                     value={phoneVal}
                     onChange={handlePhoneChange}
-                    // 16px below lg or iOS Safari zooms the page on focus —
-                    // the documented house rule, violated on the one input
-                    // every customer has to type in.
-                    className="flex-1 text-base lg:text-sm"
+                    className="flex-1"
                   />
                 </div>
               </Field>
@@ -218,7 +214,7 @@ export function LoginForm() {
 
               {error && <p className="text-xs text-danger font-semibold">{error}</p>}
 
-              <Button size="block" type="submit" disabled={loading || !phoneVal}>
+              <Button size="block" type="submit" disabled={loading || !selectedCountry.validate(phoneVal)}>
                 {loading ? 'Sending…' : 'SEND OTP'}
               </Button>
             </form>
