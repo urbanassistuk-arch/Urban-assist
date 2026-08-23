@@ -109,3 +109,7 @@ opencode.json
 strix_runs/
 .source-aware/
 *.tgz
+
+# Raw Lighthouse reports: ~1.2MB of inlined base64 screenshots each.
+# The measured numbers live in docs/perf/**/baseline.md; keep the raw JSON local.
+docs/perf/**/lighthouse_*.json

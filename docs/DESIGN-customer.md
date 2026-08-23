@@ -163,7 +163,7 @@ Semantic states always pair color with text/icon — never color alone.
 
 ## 4. Spacing, Radius, Shadow, Z, Motion
 
-Tokens from `tailwind-preset.js` — use the utilities, not raw values.
+Tokens from `tailwind-preset.cjs` — use the utilities, not raw values.
 
 - **Radius:** `rounded-lg` 8px small controls & icon tiles · `xl` 14px cards (`--card-radius`) · `2xl` 18px imagery/promo · `3xl` 24px hero panels · full for pills.
 - **Shadow:** `shadow-card` `0 4px 14px rgba(9,38,52,0.05)` · `shadow-hero` `0 8px 24px rgba(9,38,52,0.06)`. Never heavier.
@@ -181,11 +181,11 @@ Tokens from `tailwind-preset.js` — use the utilities, not raw values.
 
 Two tiers — never mixed within one context:
 
-- **UI chrome (nav, buttons, inputs, status, meta): lucide-react** line icons, default stroke (2px). Sizes 14–20px inline, 24px nav.
+- **UI chrome (nav, buttons, inputs, status, meta): lucide-react** line icons, default stroke (2px); `packages/ui` primitives themselves are Hugeicons-exclusive (`@hugeicons/react`) — do not mix inside one primitive. Sizes 14–20px inline, 24px nav.
 - **Category/service illustration tiles: Arcticons subset** (`packages/ui/src/arcticons.tsx`, `<ArcticonIcon>`): 48-viewBox handcrafted line glyphs, stroke-width 2.5, `currentColor`. Used only where photographic tile art is missing (fallback chain in `SubcategoryIcon`: webp → Arcticon → lucide). License CC BY-SA 4.0 — attribution line lives on the About page; derivative markup documented in `packages/ui/src/arcticons.license.md`. Never below 32px render.
 - Icon color follows text color of its context; standalone accents use Marine-600 or accent-deep, decorative marks `aria-hidden`.
 - Star rating: lucide `Star` with `fill-amber text-amber`.
-- Icon buttons: 38–48px, radius full or 10px, White fill, Ink-200 border.
+- Icon buttons: ≥48px hit area (`.tap`), radius full or `rounded-xl`, White fill, Ink-200 border. (2026-08-23: unified with the §9 ≥48 floor; the old 38px lower bound contradicted it.)
 
 ---
 
@@ -196,7 +196,7 @@ Two tiers — never mixed within one context:
 - Style for new photography: bright, professional, UK-domestic, uniformed pros; not glossy stock.
 - **Crop/ratio standards** (from the UC audit, `docs/uc-reference/NOTES.md` §0): **1:1** subcategory tiles · **4:3** rail/service cards · **21:9 mobile / 16:10 desktop** hero banners (UA's chosen banner crop; UC uses 16:9). Radii from §4 buckets. New media slots pick from these three — no novel ratios.
 - **Video**: slots exist via `VideoLoop` (poster-first, `preload="none"`, source attached on first intersection, pauses offscreen, `prefers-reduced-motion` renders the poster image only). Ship a video only when a real ≤2MB 10–20s loop exists; the poster is the LCP element, never the video. No sound, ever.
-- Placeholder (only when no art exists): Neutral-200 tile + centered lucide icon. The old diagonal-stripe placeholders are retired.
+- Placeholder (only when no art exists): Neutral-200 tile + centered lucide icon, then the diagonal-stripe pattern (`service-image.tsx` STRIPES) as the terminal fallback while any category still lacks real art. (2026-08-23: doc said "retired"; code still ships the fallback — reconciled in favour of the code.)
 
 ---
 
@@ -206,7 +206,7 @@ Two tiers — never mixed within one context:
 Sticky, White, 1px Hairline bottom border, `z-header`. Logo · location chip · global search (Neutral-100 fill) · primary nav (active = weight 700 + 2px Ember-500 underline) · cart · notifications. Mobile: bottom tab bar (`z-tabbar`), active item Ink + Ember dot.
 
 ### Buttons
-- **Primary:** Ember-500 fill, **Ink text**, weight 700, radius 10px, padding ~11px 22px. Hover Ember-400, pressed Ember-600, focus ring 2px Ember-500 offset 2. Disabled: 40% opacity, no pointer events.
+- **Primary:** Ember-500 fill, **Ink text**, weight 700, radius `rounded-xl` (14px), padding ~11px 22px. Hover Ember-400, pressed Ember-600, focus ring 2px Ember-500 offset 2. Disabled: 40% opacity, no pointer events.
 - **Secondary:** White fill, 1.5px Marine-600 border + Marine-600 text; hover fills Marine-600/white text.
 - **Tertiary/text link:** accent-deep `#C84518`, weight 700, no underline until hover.
 - **Destructive:** danger fill, white text (danger passes with white).
@@ -245,7 +245,7 @@ Ink `#092634` background. Headers Neutral `#F9F9F9` weight 700; links `--footer-
 Inputs: White fill, Ink-200 border, radius 12px, 16px text (prevents iOS zoom), placeholder Muted (5.9:1 ✓). Focus: Ember ring per global `:focus-visible`. Errors: danger text below field + `aria-invalid` + `role=alert`.
 
 ### Skeletons
-`animate-pulse`, Neutral-200 blocks matching final layout. Every route segment keeps a `loading.tsx` (parent segment files cover child routes).
+shimmer (`Skeleton`, shimmer by default), Neutral-200 blocks matching final layout. Every route segment keeps a `loading.tsx` (parent segment files cover child routes).
 
 ---
 

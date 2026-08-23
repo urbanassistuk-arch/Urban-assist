@@ -1,0 +1,4 @@
+== css byte offsets ==
+095630cd1b5b15e9.css  .tap{  offset=16658
+095630cd1b5b15e9.css  .min-h-11{  offset=16763
+static/chunks total: 23,67,780 bytes (2.3 MB)

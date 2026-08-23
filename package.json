@@ -12,6 +12,7 @@
     "build": "pnpm -r build",
     "clean": "node -e \"for (const a of ['customer','provider','admin']) for (const d of ['.next','.next-dev']) require('fs').rmSync('apps/'+a+'/'+d, {recursive:true, force:true})\"",
     "lint": "pnpm -r lint",
+    "design:lint": "node scripts/design-lint.mjs",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\" --ignore-path .gitignore",
     "db:types": "node tooling/generate-db-types.mjs",

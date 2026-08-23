@@ -4,6 +4,15 @@
 **Benchmark:** Urban Company (customer + partner apps), adapted for the UK market (£/GBP, postcode-first addresses, VAT-inclusive pricing, UK trust and GDPR expectations).
 **Date:** 2026-08-05
 
+> **SUPERSEDED for `apps/customer` — 2026-08-23.** The customer side of this plan is largely executed
+> (verified: 26 route-level `loading.tsx`, nested `error.tsx` at 3 levels, `/browse` + `/providers`
+> out of `PROTECTED_PREFIXES`, the `--tabbar-clearance` token in `packages/ui/src/globals.css`, the
+> `/saved` → `/profile/:id` 404 fixed, and `Toast`/`Dialog`/`BottomSheet`/`Spinner`/`Switch` shipped
+> in `packages/ui`). **[`docs/PLAN-customer-mobile-2026-08-23.md`](./PLAN-customer-mobile-2026-08-23.md)**
+> is now the authoritative mobile plan for the customer app — do not execute remaining sections below
+> against `apps/customer` without checking them against it first. Two live mobile plans in `docs/`
+> means an executor picks the wrong one; this banner prevents that.
+
 ---
 
 ## 1. Executive summary
