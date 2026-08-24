@@ -3,18 +3,18 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Star, ShieldCheck, CheckCircle2, Clock } from 'lucide-react';
 import { Card } from '@urban-assist/ui';
+import { pence } from '@urban-assist/lib';
 import { reviewAuthorName, reviewBody } from '../../lib/review-display';
 import { personInitials } from '../../lib/customer-display';
 
 interface ServiceItem {
   id: string;
-  // Customers book the platform service (SKU), never this provider directly —
-  // matching/admin assigns the professional. Rows without a sku_id are legacy
-  // listings and render without a booking action.
-  sku_id: string | null;
-  title: string;
-  price_pence: number;
-  duration_mins: number;
+  name: string;
+  slug: string;
+  minPricePence: number;
+  durationMins: number;
+  categorySlug: string;
+  subcategorySlug: string;
 }
 
 interface ReviewItem {
@@ -148,19 +148,17 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
               {services.map((s) => (
                 <li key={s.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                   <div>
-                    <h3 className="font-bold text-sm text-ink">{s.title}</h3>
+                    <h3 className="font-bold text-sm text-ink">{s.name}</h3>
                     <p className="text-xs text-muted mt-1 flex items-center gap-1">
-                      <Clock className="h-3 w-3" /> {s.duration_mins} mins duration
+                      <Clock className="h-3 w-3" /> {s.durationMins} mins duration · From {pence(s.minPricePence)}
                     </p>
                   </div>
-                  {s.sku_id ? (
-                    <Link
-                      href={`/book/${s.sku_id}?pro=${provider.id}`}
-                      className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-4 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
-                    >
-                      Book service
-                    </Link>
-                  ) : null}
+                  <Link
+                    href={`/services/${s.categorySlug}/${s.subcategorySlug}/${s.slug}`}
+                    className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-4 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
+                  >
+                    View service
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -225,17 +223,17 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             {services.map((s) => (
               <li key={s.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-bold text-sm text-ink">{s.title}</h3>
-                  <p className="text-xs text-muted mt-0.5">{s.duration_mins} mins duration</p>
+                  <h3 className="font-bold text-sm text-ink">{s.name}</h3>
+                  <p className="text-xs text-muted mt-0.5">
+                    {s.durationMins} mins duration · From {pence(s.minPricePence)}
+                  </p>
                 </div>
-                {s.sku_id ? (
-                  <Link
-                    href={`/book/${s.sku_id}?pro=${provider.id}`}
-                    className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-3.5 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
-                  >
-                    Book service
-                  </Link>
-                ) : null}
+                <Link
+                  href={`/services/${s.categorySlug}/${s.subcategorySlug}/${s.slug}`}
+                  className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-3.5 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
+                >
+                  View service
+                </Link>
               </li>
             ))}
           </ul>

@@ -19,8 +19,8 @@ interface PageProps {
  * provider a customer picked here was discarded at checkout.
  *
  * Listing the catalogue instead removes that whole class. Providers remain
- * visible as trust content (/providers/:id, top-rated pros) and can still be
- * carried into a booking as a soft preference via `?pro=`.
+ * visible as trust content (/providers/:id, top-rated pros) without implying
+ * that the customer chooses who fulfils the booking.
  *
  * No query of its own: the catalogue tree is already cached (5-min TTL) and
  * shared with every category page, so this costs nothing extra.

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { notFound } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { ProviderProfileClient } from '../../../../components/services/provider-profile-client';
+import { getAllServices } from '../../../../lib/catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,12 +23,16 @@ export default async function ProviderPublicProfilePage(props: { params: Promise
   }
 
   // Fetch provider's active services
-  const { data: services } = await db
+  const { data: providerServices } = await db
     .from('provider_services')
-    .select('id, sku_id, title, price_pence, duration_mins')
+    .select('sku_id')
     .eq('provider_id', params.id)
-    .eq('is_active', true)
-    .order('price_pence', { ascending: true });
+    .eq('is_active', true);
+
+  const providerSkuIds = new Set(
+    (providerServices ?? []).flatMap((service) => (service.sku_id ? [service.sku_id] : [])),
+  );
+  const services = (await getAllServices()).filter((service) => providerSkuIds.has(service.id));
 
   // Fetch customer reviews for this provider (reviews.target_id, public read)
   const { data: reviews } = await db
@@ -42,7 +47,7 @@ export default async function ProviderPublicProfilePage(props: { params: Promise
     <div className="py-2">
       <ProviderProfileClient
         provider={provider as any}
-        services={(services ?? []) as any}
+        services={services}
         reviews={(reviews ?? []) as any}
       />
     </div>

@@ -86,27 +86,15 @@ export function BookFlow({
   addresses: initialAddresses,
   walletBalance = 0,
   previousProvider = null,
-  requestedProvider = null,
   cardEnabled = true,
 }: {
   service: Service;
   addresses: Address[];
   walletBalance?: number;
   previousProvider?: PreviousProvider | null;
-  /** Pro the customer arrived from (`/book/:sku?pro=`). Outranks previousProvider:
-   *  it is the choice made in this session, not one inferred from history. */
-  requestedProvider?: PreviousProvider | null;
   /** False when the server has no Stripe key — card option disabled, cash default. */
   cardEnabled?: boolean;
 }) {
-  // One preference slot, two sources. An explicit "book this pro" tap wins over
-  // the inferred last-time pro; both are soft requests, never a binding.
-  const preferredPro = requestedProvider ?? previousProvider;
-  const preferredProSource: 'requested' | 'previous' | null = requestedProvider
-    ? 'requested'
-    : previousProvider
-      ? 'previous'
-      : null;
   const router = useRouter();
   const { cart, removeFromCart } = useCart();
   // The just-booked item must not stay in the cart with a live Checkout button —
@@ -134,7 +122,7 @@ export function BookFlow({
       paymentMethod: cardEnabled ? 'card' : 'cash',
       notes: '',
       promoCode: '',
-      preferPrevious: Boolean(preferredPro),
+      preferPrevious: Boolean(previousProvider),
     },
   });
 
@@ -317,8 +305,8 @@ export function BookFlow({
     setSubmitting(true);
     try {
       const preferredProviderId =
-        values.preferPrevious && preferredPro
-          ? preferredPro.id
+        values.preferPrevious && previousProvider
+          ? previousProvider.id
           : service.bookingMode === 'provider_service'
             ? service.provider?.id ?? null
             : null;
@@ -750,7 +738,7 @@ export function BookFlow({
                   />
                 </div>
 
-                {preferredPro && (
+                {previousProvider && (
                   <div className="py-4">
                     <Controller
                       control={control}
@@ -765,9 +753,7 @@ export function BookFlow({
                           />
                           <span className="text-sm text-ink">
                             <span className="font-medium">
-                              {preferredProSource === 'requested'
-                                ? `Prefer ${preferredPro.full_name}`
-                                : `Prefer ${preferredPro.full_name} from last time`}
+                              Prefer {previousProvider.full_name} from last time
                             </span>
                             <span className="mt-0.5 block text-xs text-muted">
                               Soft request only. We&apos;ll try if they&apos;re available for this window.
