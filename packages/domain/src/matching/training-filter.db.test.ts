@@ -1,8 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { findCandidates } from './services/matching-engine';
-
-import { readFileSync } from 'node:fs';
+import { localSupabaseEnv, localSupabaseUrl } from '../../../../test-support/local-supabase';
 
 /**
  * DB-backed proof that findCandidates excludes training-ineligible providers and
@@ -13,19 +12,9 @@ import { readFileSync } from 'node:fs';
  * only the public supabase-demo tokens, but JWT-shaped literals in source trip
  * secret scanners on every future PR, and normalising dismissed alerts is worse.
  */
-function envLocal(name: string): string | null {
-  if (process.env[name]) return process.env[name]!;
-  try {
-    const raw = readFileSync('apps/customer/.env.local', 'utf8');
-    return raw.match(new RegExp(`^${name}=(.*)$`, 'm'))?.[1]?.trim() ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const LOCAL_URL = envLocal('NEXT_PUBLIC_SUPABASE_URL') ?? 'http://127.0.0.1:54321';
-const ANON_KEY = envLocal('NEXT_PUBLIC_SUPABASE_ANON_KEY');
-const SERVICE_KEY = envLocal('SUPABASE_SERVICE_ROLE_KEY');
+const LOCAL_URL = localSupabaseUrl();
+const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
 const PROVIDER = 'a0000000-0000-4000-8000-000000000001'; // seeded, approved, online
 

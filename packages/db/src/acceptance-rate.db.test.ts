@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
 
 // Guards recompute_acceptance (202608080006).
 //
@@ -10,19 +11,9 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 // 'schedule_conflict' (they accepted, the guard rejected it) and 'taken_by_other' (they
 // accepted, someone else had already won). Both must be rate-neutral. A plain lapse with
 // no decline_reason must still count — that IS their acceptance behaviour.
-function envLocal(name: string): string | null {
-  if (process.env[name]) return process.env[name]!;
-  try {
-    const raw = readFileSync('apps/customer/.env.local', 'utf8');
-    return raw.match(new RegExp(`^${name}=(.*)$`, 'm'))?.[1]?.trim() ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const LOCAL_URL = envLocal('NEXT_PUBLIC_SUPABASE_URL') ?? 'http://127.0.0.1:54321';
-const ANON_KEY = envLocal('NEXT_PUBLIC_SUPABASE_ANON_KEY');
-const SERVICE_KEY = envLocal('SUPABASE_SERVICE_ROLE_KEY');
+const LOCAL_URL = localSupabaseUrl();
+const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
 const PROVIDER = 'a0000000-0000-4000-8000-000000000001';
 const CUSTOMER = 'a0000000-0000-4000-8000-000000000003';

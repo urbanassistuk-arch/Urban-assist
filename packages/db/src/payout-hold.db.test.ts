@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
 
 // Guards the payout hold added in 202608080004.
 //
@@ -10,19 +11,9 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 // funding the difference) and a disputed job paid out while Stripe reclaimed the money.
 // Full refunds were already safe because payments.status flips to 'refunded'; partials
 // cannot flip it, since payment_status has no 'partially_refunded' value.
-function envLocal(name: string): string | null {
-  if (process.env[name]) return process.env[name]!;
-  try {
-    const raw = readFileSync('apps/customer/.env.local', 'utf8');
-    return raw.match(new RegExp(`^${name}=(.*)$`, 'm'))?.[1]?.trim() ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const LOCAL_URL = envLocal('NEXT_PUBLIC_SUPABASE_URL') ?? 'http://127.0.0.1:54321';
-const ANON_KEY = envLocal('NEXT_PUBLIC_SUPABASE_ANON_KEY');
-const SERVICE_KEY = envLocal('SUPABASE_SERVICE_ROLE_KEY');
+const LOCAL_URL = localSupabaseUrl();
+const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
 // Fixtures from supabase/seed.sql
 const PROVIDER = 'a0000000-0000-4000-8000-000000000001';

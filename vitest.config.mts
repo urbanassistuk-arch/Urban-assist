@@ -17,7 +17,17 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['packages/**/*.test.ts', 'apps/**/lib/*.test.ts', 'apps/**/lib/*.test.tsx'],
+    include: [
+      'packages/**/*.test.ts',
+      'apps/**/lib/*.test.ts',
+      'apps/**/lib/*.test.tsx',
+      'apps/**/app/api/**/*.test.ts',
+      'apps/**/app/api/**/*.test.tsx',
+    ],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+    },
     setupFiles: ['vitest.setup.ts'],
     environment: 'node',
 
