@@ -14,7 +14,7 @@ import { getRebookServices } from '@/lib/rebook';
 import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { haversineKm } from '@urban-assist/utils';
+import { sortProsByDistance } from '@/lib/top-pros';
 
 async function getCustomerLocation() {
   const db = await getSupabaseServer();
@@ -47,17 +47,7 @@ export default async function LandingPage() {
     getCustomerLocation(),
   ]);
 
-  const topPros = customerLocation
-    ? [...data.topPros].sort((a, b) => {
-        const distanceA = a.location
-          ? haversineKm(customerLocation.lat, customerLocation.lng, a.location.lat, a.location.lng)
-          : Number.POSITIVE_INFINITY;
-        const distanceB = b.location
-          ? haversineKm(customerLocation.lat, customerLocation.lng, b.location.lat, b.location.lng)
-          : Number.POSITIVE_INFINITY;
-        return distanceA - distanceB || b.ratingAvg - a.ratingAvg || b.ratingCount - a.ratingCount;
-      })
-    : data.topPros;
+  const topPros = sortProsByDistance(data.topPros, customerLocation);
   const mobileData = customerLocation ? { ...data, topPros } : data;
 
   // One "from" price for the whole page: the cheapest category entry, which is
