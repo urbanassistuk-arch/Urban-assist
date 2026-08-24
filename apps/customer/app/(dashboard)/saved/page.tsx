@@ -1,13 +1,8 @@
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { Card, Badge, EmptyState } from '@urban-assist/ui';
-import { pence } from '@urban-assist/lib';
+import { pence, ukDate } from '@urban-assist/lib';
 
-export default async function SavedPage(
-  props: {
-    searchParams: Promise<{ tab?: string }>;
-  }
-) {
-  await props.searchParams;
+export default async function SavedPage() {
   const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return null;
@@ -45,7 +40,7 @@ export default async function SavedPage(
                         {promo.code}
                       </Badge>
                       <span className="text-[11px] text-muted">
-                        Expires {new Date(promo.expires_at).toLocaleDateString()}
+                        Expires {ukDate(promo.expires_at)}
                       </span>
                     </div>
                     <div className="mt-3 font-display text-2xl font-bold">
