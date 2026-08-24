@@ -12,7 +12,7 @@ export const WHY_US_REASONS = [
     badgeText: 'Vetted',
     badgeColor: '#D9A441', // amber — Palette v2
     title: 'Verified pros',
-    description: 'ID-verified and background-checked before they join.',
+    description: 'Identity and partner details reviewed before their first job.',
     ctaText: 'Our vetting',
     ctaHref: '/about',
     imageUrl:
