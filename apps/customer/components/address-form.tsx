@@ -12,6 +12,7 @@ import { Button, Field, Input, Spinner, cn } from '@urban-assist/ui';
 import { UK_POSTCODE_RE } from '@urban-assist/lib';
 import type { PostcodeAddress } from '@urban-assist/integrations/postcode';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
+import { ensureCoords } from '../lib/ensure-coords';
 
 export function AddressForm({
   onAdded,
@@ -97,6 +98,9 @@ export function AddressForm({
     try {
       const { data: { user } } = await supabase().auth.getUser();
       if (!user) throw new Error('Sign in required');
+      // Throws rather than inserting without coordinates: a coordinate-less
+      // address is the bug this closes, so saving one anyway would defeat it.
+      const coords = await ensureCoords(pc, lat, lng);
       const { data, error } = await supabase()
         .from('addresses')
         .insert({
@@ -106,8 +110,8 @@ export function AddressForm({
           line2: line2 || null,
           city,
           postcode: pc.toUpperCase(),
-          lat,
-          lng,
+          lat: coords.lat,
+          lng: coords.lng,
           is_default: true,
         })
         .select()
