@@ -1,5 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  commissionResolver,
+  loadCommissionTable,
+  splitCommission,
+} from '../../../apps/provider/lib/provider-data';
 import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
 
 // Locks the money maths of claim_booking_payout against drift: commission-net amounts
@@ -18,6 +23,9 @@ const PROVIDER = 'a0000000-0000-4000-8000-000000000001';
 const CUSTOMER = 'a0000000-0000-4000-8000-000000000003';
 const ADDRESS = 'c1000000-0000-4000-8000-000000000001';
 const CATEGORY_ID = 'e1000000-0000-4000-8000-000000000001';
+// Deliberately gets NO commission_rules row — exercises the fallback branch of
+// commission_bps() against the JS resolver.
+const CATEGORY_ID_NO_RULE = 'e1000000-0000-4000-8000-000000000002';
 const SERVICE_ID = 'd1000000-0000-4000-8000-000000000002';
 const RATE_BPS = 1250;
 const PRICE = 20000;
@@ -64,6 +72,13 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
     });
     if (catErr) throw catErr;
 
+    const { error: cat2Err } = await admin.from('service_categories').upsert({
+      id: CATEGORY_ID_NO_RULE,
+      slug: `payout-maths-${CATEGORY_ID_NO_RULE.slice(0, 8)}`,
+      name: 'Payout maths fallback category',
+    });
+    if (cat2Err) throw cat2Err;
+
     const { error: svcErr } = await admin.from('provider_services').upsert({
       id: SERVICE_ID,
       provider_id: PROVIDER,
@@ -89,7 +104,7 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
     // Reverse dependency order; tolerate failures so partial setup still unwinds.
     await admin.from('commission_rules').delete().eq('category_id', CATEGORY_ID);
     await admin.from('provider_services').delete().eq('id', SERVICE_ID);
-    await admin.from('service_categories').delete().eq('id', CATEGORY_ID);
+    await admin.from('service_categories').delete().in('id', [CATEGORY_ID, CATEGORY_ID_NO_RULE]);
   });
 
   async function paidCompletedBooking(paymentMethod: 'card' | 'cash'): Promise<string> {
@@ -137,11 +152,19 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
     const res = await claimPayout(booking);
     expect(res.error).toBeNull();
 
-    // £200 at 12.5% → provider nets £175. JS side of this rule is pinned by
-    // apps/provider/lib/provider-data.test.ts; this is the SQL half.
+    // £200 at 12.5% → provider nets £175. The JS side of this rule lives in
+    // apps/provider/lib/provider-data.ts; the parity test below proves both sides
+    // compute the same money, this assertion pins the absolute figure too.
     const expectedNet = PRICE - Math.round((PRICE * RATE_BPS) / 10_000);
     expect(expectedNet).toBe(17_500);
     expect(res.data?.[0]?.amount_pence).toBe(expectedNet);
+
+    // Cross-language drift catch: the number a provider sees in their app
+    // (splitCommission over loadCommissionTable) must equal what the SQL actually
+    // queues for transfer.
+    const jsNet = splitCommission(PRICE, commissionResolver(await loadCommissionTable(admin))(CATEGORY_ID)).net;
+    expect(jsNet).toBe(expectedNet);
+    expect(res.data?.[0]?.amount_pence).toBe(jsNet);
 
     const { data: rows } = await admin.from('payouts').select('*').eq('booking_id', booking);
     expect(rows ?? []).toHaveLength(1);
@@ -151,6 +174,25 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
       provider_id: PROVIDER,
     });
     expect((rows?.[0] as any)?.lease_expires_at).toBeTruthy();
+  });
+
+  it('the JS commission resolver and SQL commission_bps cannot drift', async () => {
+    const table = await loadCommissionTable(admin);
+    const resolve = commissionResolver(table);
+
+    const { data: sqlCategory, error: catErr } = await admin.rpc('commission_bps', {
+      p_category_id: CATEGORY_ID,
+    });
+    expect(catErr).toBeNull();
+    expect(resolve(CATEGORY_ID)).toBe(sqlCategory);
+    expect(resolve(CATEGORY_ID)).toBe(RATE_BPS);
+
+    // A category with no rule falls back identically on both sides.
+    const { data: sqlFallback, error: fbErr } = await admin.rpc('commission_bps', {
+      p_category_id: CATEGORY_ID_NO_RULE,
+    });
+    expect(fbErr).toBeNull();
+    expect(resolve(CATEGORY_ID_NO_RULE)).toBe(sqlFallback);
   });
 
   it('never claims cash bookings, however paid they look', async () => {

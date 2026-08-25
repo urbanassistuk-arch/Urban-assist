@@ -1,5 +1,33 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+/**
+ * permission -> roles allowed, as requirePermission enforces it server-side.
+ *
+ * This is one of THREE copies of the admin policy: apps/admin/lib/admin-policy.ts
+ * (the UI matrix) and SQL admin_has_permission (RLS projection, namespace
+ * manage_* / view_audit_log) are the others. apps/admin/lib/admin-policy-parity.test.ts
+ * pins this copy to admin-policy, and packages/db/src/admin-permission-parity.db.test.ts
+ * pins the SQL function to both. Change the policy in admin-policy.ts first, then here,
+ * then in the migration — the parity tests fail until all three agree.
+ */
+export const ADMIN_ROLES_BY_PERMISSION: Record<string, string[]> = {
+  can_manage_admins: ['super_admin'],
+  can_manage_bookings: ['super_admin', 'ops_admin'],
+  can_manage_kyc: ['super_admin', 'ops_admin'],
+  can_manage_payments: ['super_admin', 'finance_admin'],
+  can_manage_promo_codes: ['super_admin', 'finance_admin'],
+  can_manage_providers: ['super_admin', 'ops_admin'],
+  can_manage_tickets: ['super_admin', 'support_agent'],
+  can_manage_users: ['super_admin', 'support_agent'],
+  can_view_audit_log: [
+    'super_admin',
+    'ops_admin',
+    'finance_admin',
+    'support_agent',
+    'analyst',
+  ],
+};
+
 async function requirePermission(db: SupabaseClient, perm: string): Promise<void> {
   const { data: { user } } = await db.auth.getUser();
   if (!user) throw new Error('unauthorized');
@@ -14,23 +42,7 @@ async function requirePermission(db: SupabaseClient, perm: string): Promise<void
     throw new Error('mfa_required');
   }
 
-  const rolesByPermission: Record<string, string[]> = {
-    can_manage_admins: ['super_admin'],
-    can_manage_bookings: ['super_admin', 'ops_admin'],
-    can_manage_kyc: ['super_admin', 'ops_admin'],
-    can_manage_payments: ['super_admin', 'finance_admin'],
-    can_manage_promo_codes: ['super_admin', 'finance_admin'],
-    can_manage_providers: ['super_admin', 'ops_admin'],
-    can_manage_tickets: ['super_admin', 'support_agent'],
-    can_manage_users: ['super_admin', 'support_agent'],
-    can_view_audit_log: [
-      'super_admin',
-      'ops_admin',
-      'finance_admin',
-      'support_agent',
-      'analyst',
-    ],
-  };
+  const rolesByPermission = ADMIN_ROLES_BY_PERMISSION;
   const { data: memberships } = await (db as any)
     .from('admin_user_roles')
     .select('admin_roles!inner(code)')
