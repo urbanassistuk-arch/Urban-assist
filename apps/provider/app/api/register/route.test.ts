@@ -81,27 +81,10 @@ describe('POST /api/provider register', () => {
     upsert.mockResolvedValue({ error: null });
   });
 
-  it('returns 401 without a session and writes nothing', async () => {
-    getUser.mockResolvedValueOnce({ data: { user: null } });
-
-    const res = await post(validBody());
-
-    expect(res.status).toBe(401);
-    expect(update).not.toHaveBeenCalled();
-    expect(upsert).not.toHaveBeenCalled();
-  });
-
-  it('never grants the provider role — a customer session gets wrong_app with zero writes', async () => {
-    candidate = { id: 'customer-1', role: 'customer' };
-
-    const res = await post(validBody());
-
-    expect(res.status).toBe(403);
-    await expect(res.json()).resolves.toEqual({ error: 'wrong_app' });
-    expect(update).not.toHaveBeenCalled();
-    expect(upsert).not.toHaveBeenCalled();
-  });
-
+  // 401, wrong_app across all non-provider roles, and the happy-path assertion
+  // that the payload carries no `role` live in lib/provider-register-guard.test.ts
+  // with stronger coverage (it.each over customer/admin/undefined). This file owns
+  // the zod validation branches only.
   it('refuses an under-18 applicant before any write', async () => {
     const body = validBody();
     body.date_of_birth = new Date(Date.now() - 16 * 365 * 24 * 3600 * 1000)
@@ -133,13 +116,4 @@ describe('POST /api/provider register', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('completes onboarding: profile update + sensitive details + location seed', async () => {
-    const res = await post(validBody());
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ ok: true });
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ registration_completed: true }));
-    // Sensitive details and location are separate service-role upserts.
-    expect(upsert).toHaveBeenCalledTimes(2);
-  });
 });

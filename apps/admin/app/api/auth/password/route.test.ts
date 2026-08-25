@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireAdminRole = vi.fn();
 
-vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
+const createClient = vi.fn();
+vi.mock('@supabase/supabase-js', () => ({ createClient }));
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(),
   createServiceRole: vi.fn(),
@@ -38,6 +39,8 @@ describe('POST /api/auth/password boundary', () => {
     const res = await post({ currentPassword: 'a', newPassword: 'b'.repeat(12) });
 
     expect(res.status).toBe(401);
+    // The name claims it: the throwaway verification client must never be built.
+    expect(createClient).not.toHaveBeenCalled();
   });
 
   it('maps a role failure to 403', async () => {
@@ -58,5 +61,6 @@ describe('POST /api/auth/password boundary', () => {
     const res = await post({ currentPassword: 'a', newPassword: 'short' });
 
     expect(res.status).toBe(400);
+    expect(createClient).not.toHaveBeenCalled();
   });
 });
