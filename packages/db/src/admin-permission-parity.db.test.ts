@@ -108,6 +108,12 @@ describe.skipIf(!reachable)('admin_has_permission parity with the TS policy', ()
         expect(error, `${role.code} × ${perm}`).toBeNull();
         expect(Boolean(data), `${role.code} × ${perm}`).toBe(allowed);
       }
+
+      // Roles are additive, and afterEach only runs once the whole `it` ends —
+      // without this the user still holds super_admin when ops_admin is tested,
+      // so every permission answers true and the first mismatch is
+      // `ops_admin × can_manage_users`.
+      await stripRoles();
     }
   });
 

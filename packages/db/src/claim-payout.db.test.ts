@@ -67,14 +67,14 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
 
     const { error: catErr } = await admin.from('service_categories').upsert({
       id: CATEGORY_ID,
-      slug: `payout-maths-${CATEGORY_ID.slice(0, 8)}`,
+      slug: 'payout-maths-with-rule',
       name: 'Payout maths test category',
     });
     if (catErr) throw catErr;
 
     const { error: cat2Err } = await admin.from('service_categories').upsert({
       id: CATEGORY_ID_NO_RULE,
-      slug: `payout-maths-${CATEGORY_ID_NO_RULE.slice(0, 8)}`,
+      slug: 'payout-maths-no-rule',
       name: 'Payout maths fallback category',
     });
     if (cat2Err) throw cat2Err;
