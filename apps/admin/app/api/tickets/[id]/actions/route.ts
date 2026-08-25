@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { refundPaymentIntent, stripe } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
+import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
 import { isFullRefund, refundablePence } from '../../../../../lib/admin-ticket-macros';
 import { getRequestContext } from '../../../../../lib/request-context';
 
@@ -20,7 +21,7 @@ const ActionSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('credit'),
-    amount_pence: z.number().int().positive().max(500_00),
+    amount_pence: z.number().int().positive().max(WALLET_GRANT_MAX_PENCE),
     reason: z.string().trim().min(1).max(300),
   }),
   z.object({

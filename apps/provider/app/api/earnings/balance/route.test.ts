@@ -1,0 +1,165 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const getUser = vi.fn();
+const FALLBACK_BPS = 1500;
+
+type DbResult = { data: unknown; error: null };
+type Resolve = (value: DbResult) => unknown;
+
+function chain(data: unknown) {
+  const builder = {
+    select: vi.fn(function (this: ReturnType<typeof chain>) {
+      return this;
+    }),
+    eq: vi.fn(function (this: ReturnType<typeof chain>) {
+      return this;
+    }),
+    then: (resolve: Resolve) => resolve({ data, error: null }),
+  };
+  return builder;
+}
+
+type Builder = ReturnType<typeof chain>;
+
+function feed(builder: Builder, data: unknown) {
+  builder.then = ((resolve: Resolve) => resolve({ data, error: null })) as Builder['then'];
+}
+
+const bookingsChain = chain([]);
+const payoutsChain = chain([]);
+
+vi.mock('@urban-assist/db/server', () => ({
+  getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
+  createServiceRole: vi.fn(() => ({
+    from: vi.fn((table: string) => (table === 'bookings' ? bookingsChain : payoutsChain)),
+  })),
+}));
+vi.mock('../../../../lib/provider-data', async (importOriginal) => {
+  const actual = await importOriginal<object>();
+  return {
+    ...actual,
+    loadCommissionRates: vi.fn(async () => () => FALLBACK_BPS),
+  };
+});
+
+const { GET } = await import('./route');
+
+const card = { method: 'card', status: 'succeeded' };
+
+function booking(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    id: 'b0000000-0000-4000-8000-000000000001',
+    price_pence: 10_000,
+    category_id: 'c0000000-0000-4000-8000-000000000001',
+    payout_held_at: null,
+    payments: [card],
+    ...overrides,
+  };
+}
+
+function payout(bookingId: string, status: string, leaseInFuture: boolean) {
+  return {
+    booking_id: bookingId,
+    amount_pence: 8500,
+    status,
+    lease_expires_at: leaseInFuture
+      ? new Date(Date.now() + 10 * 60 * 1000).toISOString()
+      : null,
+  };
+}
+
+describe('GET /api/earnings/balance', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
+    feed(bookingsChain, []);
+    feed(payoutsChain, []);
+  });
+
+  it('returns 401 without a session', async () => {
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+
+    const res = await GET();
+
+    expect(res.status).toBe(401);
+  });
+
+  it('counts only settled-card, unheld, unleased bookings net of commission', async () => {
+    const releasable = booking();
+    const cashOnly = booking({
+      id: 'b0000000-0000-4000-8000-000000000002',
+      payments: [{ method: 'cash', status: 'succeeded' }],
+    });
+    const unsettledCard = booking({
+      id: 'b0000000-0000-4000-8000-000000000003',
+      payments: [{ method: 'card', status: 'pending' }],
+    });
+    const refunded = booking({
+      id: 'b0000000-0000-4000-8000-000000000004',
+      payments: [{ method: 'card', status: 'refunded' }],
+    });
+    const held = booking({
+      id: 'b0000000-0000-4000-8000-000000000005',
+      payout_held_at: '2026-08-01T00:00:00Z',
+    });
+    const processing = booking({
+      id: 'b0000000-0000-4000-8000-000000000006',
+      payments: [
+        { method: 'card', status: 'failed' },
+        card,
+      ],
+    });
+    feed(bookingsChain, [releasable, cashOnly, unsettledCard, refunded, held, processing]);
+    feed(payoutsChain, [payout(processing.id, 'pending', true)]);
+
+    const res = await GET();
+    const body = await res.json();
+
+    expect(body.balance_pence).toBe(8_500);
+    // Splits stay available for every completed booking regardless of payability.
+    expect(Object.keys(body.splits)).toHaveLength(6);
+  });
+
+  it('excludes paid-out bookings but keeps failed payouts claimable', async () => {
+    const paidOut = booking({ id: 'b0000000-0000-4000-8000-000000000002' });
+    const failedPayout = booking({ id: 'b0000000-0000-4000-8000-000000000003' });
+    feed(bookingsChain, [booking(), paidOut, failedPayout]);
+    feed(payoutsChain, [
+      payout(paidOut.id, 'paid', false),
+      payout(failedPayout.id, 'failed', false),
+    ]);
+
+    const res = await GET();
+    const body = await res.json();
+
+    // Only the fresh and failed-payout bookings are claimable (2 × 8500). The
+    // paid-out booking contributes on neither side of the ledger.
+    expect(body.balance_pence).toBe(17_000);
+  });
+
+  it('releases an expired claim lease back into the balance', async () => {
+    const staleLease = booking({ id: 'b0000000-0000-4000-8000-000000000002' });
+    const builder = bookingsChain;
+    feed(builder, [staleLease]);
+    const po = payout(staleLease.id, 'pending', true);
+    po.lease_expires_at = new Date(Date.now() - 60 * 1000).toISOString();
+    feed(payoutsChain, [po]);
+
+    const res = await GET();
+    const body = await res.json();
+
+    expect(body.balance_pence).toBe(8_500);
+  });
+
+  it('never reports a negative balance when payouts exceed earnings', async () => {
+    feed(bookingsChain, []);
+    feed(payoutsChain, [
+      { booking_id: null, amount_pence: 5_000, status: 'paid', lease_expires_at: null },
+    ]);
+
+    const res = await GET();
+    const body = await res.json();
+
+    expect(body.balance_pence).toBe(0);
+  });
+});
