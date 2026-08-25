@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test';
+import { APP_URLS, SEED, TEST_OTP } from '../support/env';
+
+// The customer home renders the mobile service tree ONLY under a mobile user
+// agent — isMobileUA() is read server-side ((dashboard)/page.tsx). A 390px
+// viewport alone would silently walk the desktop tree and verify nothing, so
+// this whole suite runs as an iPhone.
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 ' +
+    '(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+});
+
+async function signInAsSeededCustomer(page: import('@playwright/test').Page) {
+  await page.goto(`${APP_URLS.customer}/login`);
+  await page.getByLabel('Mobile phone number').locator('input').fill(SEED.customer.phoneNational);
+  await page.getByRole('button', { name: 'SEND OTP' }).click();
+
+  const otpInput = page.getByLabel('6-digit code').locator('input');
+  await otpInput.fill(TEST_OTP);
+  await page.getByRole('button', { name: 'VERIFY & CONTINUE' }).click();
+  await expect(page).toHaveURL(`${APP_URLS.customer}/`);
+}
+
+/** First link whose href starts with `prefix` (e.g. "/services/cleaning"). */
+async function firstHref(page: import('@playwright/test').Page, prefix: string): Promise<string> {
+  const links = page.locator(`a[href^="${prefix}"]`);
+  await links.first().waitFor({ state: 'visible' });
+  const href = await links.first().getAttribute('href');
+  if (!href) throw new Error(`no link found with href prefix ${prefix}`);
+  return href;
+}
+
+test.describe('customer happy path', () => {
+  test('home → category → subcategory → book a job with cash', async ({ page }) => {
+    await signInAsSeededCustomer(page);
+
+    // The mobile tree is what a phone user actually walks.
+    const categoryHref = await firstHref(page, '/services/');
+    expect(categoryHref).toMatch(/^\/services\/[a-z0-9-]+$/);
+    await page.goto(`${APP_URLS.customer}${categoryHref}`);
+
+    const subHref = await firstHref(page, `${categoryHref}/`);
+    expect(subHref.split('/').length).toBeGreaterThan(3);
+    await page.goto(`${APP_URLS.customer}${subHref}`);
+
+    // A concrete service card leads into the three-step wizard.
+    const bookHref = await firstHref(page, '/book/');
+    await page.goto(`${APP_URLS.customer}${bookHref}`);
+    await expect(page.getByText('Booking progress')).toBeVisible();
+
+    // Step 1 (address): the seeded default address is preselected — advance.
+    // Step 2 (schedule): a platform window is preselected — advance.
+    const next = page.getByRole('button', { name: 'Next', exact: false }).first();
+    await next.click();
+    await next.click();
+
+    // Step 3 (confirm): pay with cash and place the booking.
+    const cash = page.locator('input[type="radio"]').filter({ hasNot: page.locator('[disabled]') });
+    await page.getByRole('radio').first().waitFor({ state: 'attached' });
+    const cashRadio = page.locator('input[type="radio"][value="cash"]');
+    if (await cashRadio.count()) {
+      await cashRadio.check();
+    } else {
+      await cash.click(); // card disabled without a Stripe key — cash is the only option
+    }
+    await page.getByRole('button', { name: /Confirm booking/ }).click();
+
+    await expect(page).not.toHaveURL(/\/book\//, { timeout: 30_000 });
+
+    // The new job is visible in the customer's bookings list.
+    await page.goto(`${APP_URLS.customer}/bookings`);
+    await expect(page.getByText('£').first()).toBeVisible();
+  });
+});
