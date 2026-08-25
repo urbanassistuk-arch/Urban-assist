@@ -6,6 +6,7 @@ import { AlertTriangle, ChevronRight, TicketCheck } from 'lucide-react';
 import { Button, Input } from '@urban-assist/ui';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { WALLET_GRANT_MAX_PENCE } from '../../../../lib/admin-wallet';
 import {
   computeCustomerValueMetrics,
   isHighCancelRisk,
@@ -34,8 +35,23 @@ async function grantCredit(formData: FormData) {
   const customerId = String(formData.get('customer_id'));
   const pounds = Number(formData.get('amount'));
   const reason = String(formData.get('reason') ?? '').trim() || 'admin_goodwill';
-  if (!customerId || !Number.isFinite(pounds) || pounds <= 0) return;
   const amount_pence = Math.round(pounds * 100);
+
+  // Same ceiling as the ticket credit macro (lib/admin-wallet.ts) — one rule for
+  // goodwill credits. Errors surface via ?creditError, mirroring suspendError.
+  if (!customerId) return;
+  if (!Number.isFinite(pounds) || pounds <= 0) {
+    redirect(
+      `/customers/${customerId}?creditError=${encodeURIComponent('Enter an amount greater than zero.')}`,
+    );
+  }
+  if (amount_pence > WALLET_GRANT_MAX_PENCE) {
+    redirect(
+      `/customers/${customerId}?creditError=${encodeURIComponent(
+        `A single grant is capped at £${(WALLET_GRANT_MAX_PENCE / 100).toFixed(2)}. Split larger goodwill across multiple grants.`,
+      )}`,
+    );
+  }
 
   await (db as any).from('wallet_ledger').insert({
     profile_id: customerId,
@@ -83,6 +99,8 @@ export default async function CustomerDetailPage(
   const suspendError = Array.isArray(suspendErrorRaw)
     ? suspendErrorRaw[0]
     : suspendErrorRaw;
+  const creditErrorRaw = searchParams.creditError;
+  const creditError = Array.isArray(creditErrorRaw) ? creditErrorRaw[0] : creditErrorRaw;
 
   const { data: customer } = await (db as any)
     .from('profiles')
@@ -351,6 +369,7 @@ export default async function CustomerDetailPage(
                 name="amount"
                 type="number"
                 min="0.01"
+                max={(WALLET_GRANT_MAX_PENCE / 100).toFixed(2)}
                 step="0.01"
                 required
                 placeholder="10.00"
@@ -366,6 +385,11 @@ export default async function CustomerDetailPage(
             </Button>
           </form>
         </div>
+        {creditError ? (
+          <p className="mt-3 text-xs font-semibold text-danger" role="alert">
+            {creditError}
+          </p>
+        ) : null}
 
         {ledger.length > 0 ? (
           <div className="mt-4">

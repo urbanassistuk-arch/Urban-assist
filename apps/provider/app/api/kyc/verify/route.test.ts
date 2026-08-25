@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const getUser = vi.fn();
+const submitForReview = vi.fn();
+
+vi.mock('@urban-assist/db/server', () => ({
+  getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
+  createServiceRole: vi.fn(() => ({
+    from: () => ({
+      update: vi.fn(() => ({
+        eq: () => Promise.resolve({ error: null }),
+      })),
+    }),
+  })),
+}));
+vi.mock('@urban-assist/domain/providers', () => ({
+  submitProviderDocumentsForReview: submitForReview,
+}));
+
+const { POST } = await import('./route');
+
+function post(body: unknown) {
+  return POST(
+    new Request('http://local/api/kyc/verify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+describe('POST /api/provider kyc/verify', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
+    submitForReview.mockResolvedValue({ status: 'pending' });
+  });
+
+  it('returns 401 without a session and never submits documents', async () => {
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+
+    const res = await post({ bg_consent: true });
+
+    expect(res.status).toBe(401);
+    expect(submitForReview).not.toHaveBeenCalled();
+  });
+
+  it('requires explicit background-check consent in the body', async () => {
+    const res = await post({});
+
+    expect(res.status).toBe(400);
+    expect(submitForReview).not.toHaveBeenCalled();
+  });
+
+  it('flips the profile to pending and hands both clients to the document pipeline', async () => {
+    const res = await post({ bg_consent: true });
+
+    expect(res.status).toBe(200);
+    expect(submitForReview).toHaveBeenCalledTimes(1);
+    expect(submitForReview.mock.calls[0]?.[2]).toBe('provider-1');
+  });
+
+  it('surfaces pipeline failures as 400', async () => {
+    submitForReview.mockRejectedValueOnce(new Error('no_documents'));
+
+    const res = await post({ bg_consent: true });
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'no_documents' });
+  });
+});

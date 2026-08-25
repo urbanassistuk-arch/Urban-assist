@@ -13,6 +13,26 @@ import { getHomepageData } from '@/lib/homepage-data';
 import { getRebookServices } from '@/lib/rebook';
 import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
+import { getSupabaseServer } from '@urban-assist/db/server';
+import { sortProsByDistance } from '@/lib/top-pros';
+
+async function getCustomerLocation() {
+  const db = await getSupabaseServer();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  if (!user) return null;
+
+  const { data } = await db
+    .from('addresses')
+    .select('lat,lng')
+    .eq('profile_id', user.id)
+    .order('is_default', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return data?.lat != null && data.lng != null ? { lat: data.lat, lng: data.lng } : null;
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +41,14 @@ export default async function LandingPage() {
   // instead of both hidden by CSS. The page is already force-dynamic, so the
   // per-request header read costs nothing extra.
   const ua = (await headers()).get('user-agent') ?? '';
-  const [data, rebook] = await Promise.all([getHomepageData(), getRebookServices()]);
+  const [data, rebook, customerLocation] = await Promise.all([
+    getHomepageData(),
+    getRebookServices(),
+    getCustomerLocation(),
+  ]);
+
+  const topPros = sortProsByDistance(data.topPros, customerLocation);
+  const mobileData = customerLocation ? { ...data, topPros } : data;
 
   // One "from" price for the whole page: the cheapest category entry, which is
   // exactly what the category tiles advertise. The hero used to hardcode £15
@@ -66,7 +93,7 @@ export default async function LandingPage() {
         {/* Returners first: the same-again job outranks browsing. Renders
             nothing for guests and for anyone with no completed bookings. */}
         <BookAgain services={rebook} />
-        <MobileHome data={data} />
+        <MobileHome data={mobileData} nearYou={Boolean(customerLocation)} />
       </>
     );
   }

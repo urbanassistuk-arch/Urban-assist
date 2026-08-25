@@ -1,0 +1,113 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { SEED, supabaseConfig } from './env';
+
+// Fixture helpers for the E2E suites. Everything here writes to the LOCAL stack
+// only (supabaseConfig() refuses non-local hosts) and cleans up after itself via
+// the returned dispose list.
+
+export interface CreatedBooking {
+  bookingId: string;
+  offerId?: string;
+  [key: string]: unknown;
+}
+
+export function serviceClient(): SupabaseClient {
+  const { url, serviceKey } = supabaseConfig();
+  if (!serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY missing — is the local stack set up?');
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/**
+ * A pending_match booking for the seeded customer, plus a pending offer row for
+ * the seeded provider. This mirrors what sendNextOffer/match-cascade produce so
+ * the provider spec can exercise accept → status ladder deterministically.
+ */
+export async function createOfferedBooking(
+  admin: SupabaseClient,
+  overrides: Partial<{ providerId: string }> = {},
+): Promise<CreatedBooking> {
+  // Far-future slot avoids the provider-overlap exclusion constraint vs seed data.
+  const scheduledAt = new Date(Date.now() + 120 * 24 * 60 * 60_000).toISOString();
+
+  let categoryId: string | undefined;
+  {
+    const { data } = await admin
+      .from('provider_services')
+      .select('category_id')
+      .eq('provider_id', SEED.provider.id)
+      .limit(1)
+      .maybeSingle();
+    categoryId = (data as any)?.category_id;
+  }
+  if (!categoryId) throw new Error('seeded provider has no services — run pnpm db:reset?');
+
+  const { data: booking, error } = await admin
+    .from('bookings')
+    .insert({
+      customer_id: SEED.customer.id,
+      category_id: categoryId,
+      address_id: SEED.addressId,
+      scheduled_at: scheduledAt,
+      status: 'pending_match',
+      price_pence: 20000,
+      vat_pence: 4000,
+      total_pence: 24000,
+      payment_method: 'cash',
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  const bookingId = (booking as any).id as string;
+
+  const respondsBy = new Date(Date.now() + 10 * 60_000).toISOString();
+  const { data: offer, error: offerErr } = await admin
+    .from('booking_offers')
+    .insert({
+      booking_id: bookingId,
+      provider_id: overrides.providerId ?? SEED.provider.id,
+      rank: 1,
+      status: 'pending',
+      offered_at: new Date().toISOString(),
+      responds_by: respondsBy,
+    })
+    .select('id')
+    .single();
+  if (offerErr) throw offerErr;
+
+  return { bookingId, offerId: (offer as any).id };
+}
+
+export async function deleteBooking(admin: SupabaseClient, bookingId: string): Promise<void> {
+  await admin.from('booking_offers').delete().eq('booking_id', bookingId);
+  await admin.from('payouts').delete().eq('booking_id', bookingId);
+  await admin.from('payments').delete().eq('booking_id', bookingId);
+  await admin.from('booking_start_codes').delete().eq('booking_id', bookingId);
+  await admin.from('bookings').delete().eq('id', bookingId);
+}
+
+/** The customer-side start code for a job — read straight from the local DB. */
+export async function getStartCode(admin: SupabaseClient, bookingId: string): Promise<string> {
+  const { data, error } = await admin
+    .from('booking_start_codes')
+    .select('code')
+    .eq('booking_id', bookingId)
+    .maybeSingle();
+  if (error) throw error;
+  const code = (data as any)?.code;
+  if (!code) throw new Error(`no start code found for booking ${bookingId}`);
+  return String(code).padStart(4, '0');
+}
+
+/** The admin action audit rows touching a booking, newest first. */
+export async function adminAuditRows(admin: SupabaseClient, bookingId: string) {
+  const { data, error } = await admin
+    .schema('audit')
+    .from('admin_action_logs')
+    .select('*')
+    .eq('entity_id', bookingId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}

@@ -18,6 +18,11 @@ const nextConfig = {
     ];
   },
   transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib'],
+  // All remote imagery was eliminated: the four "Why Urban Assist" tiles are
+  // self-hosted (public/images/why-us), avatars stay raw sized <img> on
+  // purpose (unbounded distinct URLs would bill per-transform). So no
+  // remotePatterns — webp output for the local art that remains.
+  images: { formats: ['image/webp'] },
   // Stable top-level since Next 15 (was experimental.outputFileTracingRoot).
   outputFileTracingRoot: path.join(__dirname, '../..'),
   // instrumentation.ts loads by default on Next 15 — the old

@@ -60,7 +60,7 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
         placeholder={`Search for '${HINTS[hint]}'`}
         // 16px below lg: any smaller and iOS Safari auto-zooms the page on focus.
         // Slim pill: visual padding shrinks, but minHeight holds the 44px tap floor.
-        className={`w-full rounded-full border border-hairline bg-white py-2 pl-10 pr-4 text-[16px] lg:text-[13px] text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
+        className={`w-full rounded-full border border-hairline bg-white py-2 pl-10 pr-4 text-base text-ink placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition ${inputClassName}`}
         style={{ minHeight: 44 }}
       />
       {q.trim().length >= 2 && results.length === 0 && (

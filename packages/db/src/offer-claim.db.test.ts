@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
 
 // Guards claim_booking_for_provider (202608070003): a provider holding two
 // overlapping offers must not be able to accept both. Before that migration the
@@ -10,19 +11,9 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 //
 // Same env/skip convention as rls.db.test.ts — keys come from the gitignored
 // .env.local rather than literals, so secret scanners stay quiet.
-function envLocal(name: string): string | null {
-  if (process.env[name]) return process.env[name]!;
-  try {
-    const raw = readFileSync('apps/customer/.env.local', 'utf8');
-    return raw.match(new RegExp(`^${name}=(.*)$`, 'm'))?.[1]?.trim() ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const LOCAL_URL = envLocal('NEXT_PUBLIC_SUPABASE_URL') ?? 'http://127.0.0.1:54321';
-const ANON_KEY = envLocal('NEXT_PUBLIC_SUPABASE_ANON_KEY');
-const SERVICE_KEY = envLocal('SUPABASE_SERVICE_ROLE_KEY');
+const LOCAL_URL = localSupabaseUrl();
+const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
 // Fixtures from supabase/seed.sql
 const PROVIDER = 'a0000000-0000-4000-8000-000000000001';

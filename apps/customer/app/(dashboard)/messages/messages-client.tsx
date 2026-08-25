@@ -143,7 +143,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
   const msgs = selected ? history[selected.id] ?? [] : [];
 
   return (
-    <div className="py-2 h-[calc(100vh-8rem)] relative">
+    <div className="py-2 h-[calc(100dvh-8rem)] relative">
       <h1 className="mb-3 font-display text-2xl font-bold text-ink">Messages</h1>
       {/* Mobile view logic */}
       <div className="lg:hidden h-[calc(100%-2.75rem)] flex flex-col">
@@ -151,7 +151,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
           /* Mobile List View */
           <div className="flex flex-col h-full space-y-3">
             <input
-              className="tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm focus:border-ink focus:outline-none"
+              className="tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none"
               aria-label="Search chats" placeholder="Search chats..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -168,7 +168,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hairline font-bold text-ink">
                         {c.provider.avatar_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={c.provider.avatar_url} alt="" className="h-full w-full object-cover" />
+                          <img src={c.provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
                         ) : (
                           (c.provider.full_name ?? '?').charAt(0).toUpperCase()
                         )}
@@ -192,7 +192,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
           </div>
         ) : (
           /* Mobile Chat Full-Screen Takeover */
-          <div className="fixed inset-0 z-50 flex flex-col bg-bg">
+          <div className="fixed inset-0 z-sheet flex flex-col bg-bg">
             {/* Mobile Header */}
             <div className="flex items-center justify-between border-b border-hairline bg-white px-4 py-3 shadow-sm">
               <button
@@ -255,7 +255,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
             {/* Mobile Footer Message Input */}
             <form onSubmit={send} className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur flex gap-2">
               <input
-                className="tap flex-1 rounded-xl border border-hairline bg-white px-3.5 py-2 text-sm focus:border-ink focus:outline-none"
+                className="tap flex-1 rounded-xl border border-hairline bg-white px-3.5 py-2 text-base focus:border-ink focus:outline-none"
                 aria-label="Message"
                 placeholder="Type a message..."
                 value={draft}
@@ -274,7 +274,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
         {/* Left: conversation list */}
         <div className="flex min-h-0 flex-col space-y-3">
           <input
-            className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none"
+            className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-base focus:border-ink focus:outline-none"
             aria-label="Search chats" placeholder="Search chats..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -294,7 +294,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hairline font-medium text-ink">
                       {c.provider.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.provider.avatar_url} alt="" className="h-full w-full object-cover" />
+                        <img src={c.provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
                       ) : (
                         (c.provider.full_name ?? '?').charAt(0).toUpperCase()
                       )}
@@ -370,7 +370,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
               </div>
               <form onSubmit={send} className="flex gap-2 border-t border-hairline p-3 bg-white">
                 <input
-                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none"
+                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-base focus:border-ink focus:outline-none"
                   placeholder="Type your message..."
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}

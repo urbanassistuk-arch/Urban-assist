@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { haversineKm } from '@urban-assist/utils';
-import { score, bookingLocalSlot, rankCandidates } from './services/matching-engine';
+import { score, bookingLocalSlot, rankCandidates, findCandidates } from './services/matching-engine';
 
 describe('haversineKm', () => {
   it('measures a known distance', () => {
@@ -146,5 +146,32 @@ describe('rankCandidates', () => {
   it('ignores preference when that provider is not in the candidate list', () => {
     const ranked = rankCandidates([farHigh, nearLow], 'missing');
     expect(ranked.map((c) => c.provider_id)).toEqual(['near', 'far']);
+  });
+});
+
+describe('findCandidates geocoding precondition', () => {
+  // ponytail: only the booking select needs to resolve — the throw happens before
+  // any other query, so a one-call stub is the whole fixture.
+  const dbWithAddress = (addresses: unknown) =>
+    ({
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            single: async () => ({ data: { id: 'b1', category_id: 'c1', addresses }, error: null }),
+          }),
+        }),
+      }),
+    }) as any;
+
+  it('refuses a booking whose address has no coordinates', async () => {
+    await expect(
+      findCandidates(dbWithAddress({ lat: null, lng: null }), 'b1'),
+    ).rejects.toThrow('booking_address_not_geocoded');
+  });
+
+  it('refuses when the address join returned nothing', async () => {
+    await expect(findCandidates(dbWithAddress(null), 'b1')).rejects.toThrow(
+      'booking_address_not_geocoded',
+    );
   });
 });

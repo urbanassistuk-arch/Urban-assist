@@ -73,7 +73,7 @@ describe('resolveCta', () => {
 
   it('category routes browse the category', () => {
     expect(resolveCta('/services/cleaning')).toMatchObject({
-      ctaLabel: 'Browse & book',
+      ctaLabel: 'Browse services',
       href: '/browse?category=cleaning',
     });
   });

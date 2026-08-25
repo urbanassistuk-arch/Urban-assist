@@ -10,8 +10,13 @@
  *   ls apps/customer/public/images/services/ | sed -n 's/-banner\.webp$//p'
  */
 
-/** Category slugs with a real `<slug>-loop.mp4` + poster in /media/loops. */
-const LOOP_SLUGS = new Set(['cleaning', 'electrical', 'plumbing']);
+/** Category slugs with a real `<slug>-loop.mp4` + poster in /media/loops.
+ *  electrical + plumbing removed 2026-08-23: their encodes were 9.7MB/9.6MB
+ *  against §6's ≤2MB rule (ffmpeg unavailable to re-encode). With the slugs
+ *  gone those categories render the designed card-art fallback instead of
+ *  downloading 19MB of video on mobile. Restore the entries when compliant
+ *  encodes land; posters are kept for that day. */
+const LOOP_SLUGS = new Set(['cleaning']);
 
 /** Category slugs with dedicated `<slug>-banner` art. None shipped yet. */
 const BANNER_SLUGS = new Set<string>([]);

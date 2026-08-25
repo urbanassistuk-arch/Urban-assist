@@ -118,7 +118,7 @@ export function PostcodeGate({
             value={postcode}
             onChange={(e) => { setPostcode(e.target.value.toUpperCase()); setError(null); }}
             placeholder={placeholder}
-            className="w-full rounded-xl border border-input-border bg-white py-3 pl-10 pr-4 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full rounded-xl border border-input-border bg-white py-3 pl-10 pr-4 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
         <button

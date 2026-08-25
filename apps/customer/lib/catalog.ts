@@ -111,3 +111,36 @@ export async function getServiceBySlug(
   const subcategory = await getSubcategoryBySlug(categorySlug, subcategorySlug);
   return subcategory?.services.find((k) => k.slug === serviceSlug);
 }
+
+/** A bookable service with the slugs needed to link to its detail page. */
+export type FlatService = ServiceItem & {
+  categorySlug: string;
+  categoryName: string;
+  categoryId: string;
+  subcategorySlug: string;
+  subcategoryName: string;
+};
+
+/**
+ * Every bookable SKU, flattened, from the DB-backed tree.
+ *
+ * `getAllServicesFlat` in services-data.ts flattens the *static* constant and
+ * is the right thing for the client-side search box; this is the server-side
+ * twin so /browse lists what the catalogue actually holds. Shares the same
+ * cached tree as the category pages, so listing services costs no extra query.
+ */
+export async function getAllServices(): Promise<FlatService[]> {
+  const tree = await getCatalogTree();
+  return tree.flatMap((category) =>
+    category.subcategories.flatMap((subcategory) =>
+      subcategory.services.map((service) => ({
+        ...service,
+        categorySlug: category.slug,
+        categoryName: category.name,
+        categoryId: category.id,
+        subcategorySlug: subcategory.slug,
+        subcategoryName: subcategory.name,
+      })),
+    ),
+  );
+}

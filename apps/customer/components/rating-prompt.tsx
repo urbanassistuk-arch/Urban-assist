@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Button, Field, RatingInput } from '@urban-assist/ui';
-import { loadStripe } from '@stripe/stripe-js';
+import { getStripe } from '../lib/stripe-client';
 import { useRouter } from 'next/navigation';
 import { StickyActionBar } from './sticky-action-bar';
 
@@ -33,9 +33,6 @@ export function RatingPrompt({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
-  const [stripePromise] = React.useState(() =>
-    loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder'),
-  );
   const [cardElement, setCardElement] = React.useState<any>(null);
 
   React.useEffect(() => {
@@ -45,7 +42,7 @@ export function RatingPrompt({
     }
     let active = true;
     const timer = setTimeout(async () => {
-      const stripe = await stripePromise;
+      const stripe = await getStripe();
       if (!stripe || !active) return;
       const el = document.getElementById('rate-tip-card-element');
       if (!el) return;
@@ -67,7 +64,7 @@ export function RatingPrompt({
       active = false;
       clearTimeout(timer);
     };
-  }, [selectedTip, stripePromise]);
+  }, [selectedTip]);
 
   async function submitReview() {
     if (rating === 0) {
@@ -106,7 +103,7 @@ export function RatingPrompt({
       }
 
       if (tipAmount > 0 && cardElement) {
-        const stripe = await stripePromise;
+        const stripe = await getStripe();
         if (!stripe) throw new Error('Stripe failed to load');
 
         const tipRes = await fetch('/api/tips', {
@@ -173,7 +170,7 @@ export function RatingPrompt({
           <div className="mx-auto h-16 w-16 overflow-hidden rounded-full bg-hairline">
             {booking.provider?.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={booking.provider.avatar_url} alt="" className="h-full w-full object-cover" />
+              <img src={booking.provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
             ) : (
               <div className="grid h-full w-full place-items-center text-lg font-bold text-muted">
                 {providerName.slice(0, 1).toUpperCase()}
@@ -225,7 +222,7 @@ export function RatingPrompt({
             placeholder="Share anything that would help the next customer…"
             value={reviewComment}
             onChange={(e) => setReviewComment(e.target.value)}
-            className="w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none"
           />
         </Field>
 
@@ -271,7 +268,7 @@ export function RatingPrompt({
                 placeholder="Amount"
                 value={customTip}
                 onChange={(e) => setCustomTip(e.target.value)}
-                className="tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm focus:border-ink focus:outline-none"
+                className="tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none"
               />
             </Field>
           )}
@@ -298,7 +295,7 @@ export function RatingPrompt({
         </div>
       </div>
 
-      <StickyActionBar zClassName="z-50">
+      <StickyActionBar>
         <Button
           variant="outline"
           className="min-h-12 shrink-0 px-3"

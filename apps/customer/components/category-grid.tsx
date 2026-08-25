@@ -1,4 +1,5 @@
 import { Grid3X3, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import { Reveal, ServiceImage } from '@urban-assist/ui';
 import type { HomepageCategory } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
@@ -212,8 +213,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                           {tile.name}
                         </h3>
                         <span className="flex-shrink-0 h-9 w-9">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
+                          <Image src={`/images/services/${tile.slug}.webp`} alt="" width={36} height={36} className="h-full w-full object-contain" />
                         </span>
                       </div>
                       <p className="mt-2 text-[12px] leading-relaxed text-muted line-clamp-2 sm:line-clamp-none">

@@ -12,6 +12,7 @@ import { Button, Field, Input, Spinner, cn } from '@urban-assist/ui';
 import { UK_POSTCODE_RE } from '@urban-assist/lib';
 import type { PostcodeAddress } from '@urban-assist/integrations/postcode';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
+import { ensureCoords } from '../lib/ensure-coords';
 
 export function AddressForm({
   onAdded,
@@ -85,11 +86,21 @@ export function AddressForm({
   const showFields = manual || picked !== null;
 
   async function save() {
+    // Defense in depth: lookup() validates, but both manual-entry paths bypass
+    // it. A non-UK postcode (e.g. India's 700001) would otherwise insert with
+    // null lat/lng and silently break radius-based provider matching.
+    if (!UK_POSTCODE_RE.test(pc)) {
+      setErr('Enter a valid UK postcode, for example EC1A 1BB');
+      return;
+    }
     setBusy(true);
     setErr(null);
     try {
       const { data: { user } } = await supabase().auth.getUser();
       if (!user) throw new Error('Sign in required');
+      // Throws rather than inserting without coordinates: a coordinate-less
+      // address is the bug this closes, so saving one anyway would defeat it.
+      const coords = await ensureCoords(pc, lat, lng);
       const { data, error } = await supabase()
         .from('addresses')
         .insert({
@@ -99,8 +110,8 @@ export function AddressForm({
           line2: line2 || null,
           city,
           postcode: pc.toUpperCase(),
-          lat,
-          lng,
+          lat: coords.lat,
+          lng: coords.lng,
           is_default: true,
         })
         .select()
@@ -216,6 +227,11 @@ export function AddressForm({
           {err}
         </p>
       )}
+      {!err && pc !== '' && !UK_POSTCODE_RE.test(pc) && (
+        <p className="text-xs font-medium text-danger">
+          Enter a valid UK postcode, for example EC1A 1BB
+        </p>
+      )}
 
       {/* Map Preview */}
       {lat && lng && (
@@ -242,7 +258,7 @@ export function AddressForm({
       )}
 
       <div className="flex gap-2 pt-1">
-        <Button onClick={save} disabled={busy || !pc || !line1 || !city}>
+        <Button onClick={save} disabled={busy || !pc || !line1 || !city || !UK_POSTCODE_RE.test(pc)}>
           {busy && <Spinner />}
           {busy ? 'Saving…' : 'Save address'}
         </Button>

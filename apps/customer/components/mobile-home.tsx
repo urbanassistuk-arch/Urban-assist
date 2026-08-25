@@ -43,6 +43,7 @@ import { WHY_US_REASONS } from './why-us-reasons';
 
 interface MobileHomeProps {
   data: HomepageData;
+  nearYou?: boolean;
 }
 
 function SectionHeading({
@@ -221,7 +222,7 @@ function Spotlight() {
                 <div className="relative aspect-[16/9] overflow-hidden [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
                   <ServiceImage slug={item.artSlug} caption="" variant="card" />
                   <span
-                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
+                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
                   >
                     {item.badge}
                   </span>
@@ -246,7 +247,7 @@ function Spotlight() {
 
 /** Rated, approved pros from the live DB. Renders nothing until real pros with
     reviews exist — a fabricated pro on a trust surface is worse than no section. */
-function TopPros({ pros }: { pros: HomepagePro[] }) {
+function TopPros({ pros, nearYou }: { pros: HomepagePro[]; nearYou: boolean }) {
   if (pros.length === 0) return null;
 
   const displayName = (name: string) => {
@@ -258,7 +259,7 @@ function TopPros({ pros }: { pros: HomepagePro[] }) {
   return (
     <section className="bg-bg px-4 py-6" aria-labelledby="top-pros-title">
       <div id="top-pros-title" className="contents">
-        <SectionHeading title="Top-rated pros near you" />
+        <SectionHeading title={nearYou ? 'Top-rated pros near you' : 'Top-rated pros'} />
       </div>
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
         {pros.map((pro, i) => (
@@ -350,7 +351,7 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                 <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal">
                   {category.name}
                 </span>
-                <span className="font-mono-utility text-[10px] font-semibold text-success-deep">
+                <span className="font-mono-utility text-[11px] font-semibold text-success-deep">
                   £{Math.round(category.minPricePence / 100)}+
                 </span>
               </Link>
@@ -796,9 +797,9 @@ function WhyUsCarousel() {
             }}
             aria-label={`Show ${r.title}`}
             aria-current={i === active}
-            className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="tap flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
-            {/* 24px hit area, 8px dot: the bar alone would be a 2mm target. */}
+            {/* 48px tap hit area, 8px dot: the bar alone would be a 2mm target. */}
             <span
               className={`h-2 rounded-full transition-all duration-fast ease-out-soft ${
                 i === active ? 'w-5 bg-accent' : 'w-2 bg-ink/20'
@@ -811,7 +812,7 @@ function WhyUsCarousel() {
   );
 }
 
-export function MobileHome({ data }: MobileHomeProps) {
+export function MobileHome({ data, nearYou = false }: MobileHomeProps) {
   const { categories, reviews, mostBooked, trending, topPros, promoCode } = data;
   // Two themed rails, UC-style; the second drops anything the first already shows.
   const booked = mostBooked.length > 0 ? mostBooked : trending;
@@ -851,7 +852,7 @@ export function MobileHome({ data }: MobileHomeProps) {
           </section>
         )}
         <TrustStrip />
-        <TopPros pros={topPros} />
+        <TopPros pros={topPros} nearYou={nearYou} />
         <HowItWorks />
         <WhyUsCarousel />
         <CustomerProof reviews={reviews} />

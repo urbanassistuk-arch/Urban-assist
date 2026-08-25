@@ -2,7 +2,7 @@ import { Skeleton, FormSkeleton } from '@urban-assist/ui';
 
 export default function Loading() {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-bg">
         <Skeleton className="h-full w-full" rounded="none" />
       </div>

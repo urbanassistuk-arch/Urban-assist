@@ -55,6 +55,7 @@ export interface HomepagePro {
   avatarUrl?: string;
   ratingAvg: number;
   ratingCount: number;
+  location?: { lat: number; lng: number };
 }
 
 export interface HomepageData {
@@ -215,7 +216,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
     const db = createAnonServer();
     const { data } = await db
       .from('profiles')
-      .select('id, full_name, avatar_url, rating_avg, rating_count')
+      .select('id, full_name, avatar_url, rating_avg, rating_count, location:provider_location(lat,lng)')
       .eq('role', 'provider')
       .eq('kyc_status', 'approved')
       .gt('rating_count', 0)
@@ -230,6 +231,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
         avatarUrl: p.avatar_url ?? undefined,
         ratingAvg: Number(p.rating_avg) || 0,
         ratingCount: p.rating_count ?? 0,
+        location: Array.isArray(p.location) ? p.location[0] ?? undefined : p.location ?? undefined,
       }));
     }
   } catch {

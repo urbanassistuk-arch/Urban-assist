@@ -3,12 +3,11 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
+import { downscaleImage, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
   Gift,
   MapPin,
-  Heart,
   Shield,
   Plus,
   CreditCard,
@@ -31,14 +30,6 @@ interface Address {
   city: string;
   postcode: string;
   is_default?: boolean;
-}
-
-interface Favorite {
-  provider_id: string;
-  provider: {
-    full_name: string;
-    rating_avg: number;
-  };
 }
 
 export interface AccountPromo {
@@ -86,7 +77,6 @@ export function AccountClient({
   const [profile, setProfile] = React.useState<any>(initialProfile);
   const [addresses, setAddresses] = React.useState<Address[]>([]);
   const [addingAddress, setAddingAddress] = React.useState(false);
-  const [favorites, setFavorites] = React.useState<Favorite[]>([]);
   const [referralCode, setReferralCode] = React.useState<string | null>(null);
 
   // Tab selections
@@ -178,13 +168,6 @@ export function AccountClient({
         const { data: addr } = await sb.from('addresses').select('*').eq('profile_id', authUser.id);
         setAddresses(addr ?? []);
 
-        // Fetch favorites
-        const { data: favs } = await sb
-          .from('favorites')
-          .select('provider_id, provider:profiles!favorites_provider_id_fkey(full_name,rating_avg)')
-          .eq('customer_id', authUser.id);
-        setFavorites(favs as any ?? []);
-
         // Fetch or create referral code (service-role route: client inserts are blocked by RLS)
         try {
           const res = await fetch('/api/referrals/code', { method: 'POST' });
@@ -267,12 +250,15 @@ export function AccountClient({
     setAvatarBusy(true);
     setProfileError(null);
     try {
+      // Downscale before upload: a raw phone photo renders in a 40px circle,
+      // and message lists render many of these. Fix it at the source.
+      const toUpload = await downscaleImage(file, 256, 0.82);
       const sb = supabase();
-      const ext = file.name.split('.').pop() || 'jpg';
+      const ext = toUpload.name.split('.').pop() || 'jpg';
       const path = `${user.id}/avatar-${Date.now()}.${ext}`;
       const { error: upErr } = await sb.storage
         .from('avatars')
-        .upload(path, file, { upsert: true, contentType: file.type });
+        .upload(path, toUpload, { upsert: true, contentType: toUpload.type });
       if (upErr) throw upErr;
       const { data } = sb.storage.from('avatars').getPublicUrl(path);
       const { error } = await sb.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', user.id);
@@ -345,7 +331,7 @@ export function AccountClient({
           <div className="h-16 w-16 overflow-hidden rounded-full bg-accent/10 flex items-center justify-center text-xl font-bold text-accent-deep-hover">
             {profile?.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+              <img src={profile.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
             ) : (
               (fullName || 'U')[0].toUpperCase()
             )}
@@ -489,39 +475,6 @@ export function AccountClient({
       </h3>
       <div className="font-mono-utility font-display text-3xl font-bold text-ink">{pence(walletBalancePence)}</div>
       <p className="text-xs text-muted">Wallet credit is applied automatically to eligible bookings.</p>
-    </Card>
-  );
-
-  const renderFavorites = () => (
-    <Card className="space-y-4 border border-hairline bg-white p-5 rounded-xl shadow-card">
-      <h3 className="font-display text-base font-bold text-ink flex items-center gap-2">
-        <Heart className="h-5 w-5 text-danger fill-danger/10" /> Saved Providers
-      </h3>
-      {favorites.length ? (
-        <ul className="divide-y divide-hairline">
-          {favorites.map((f) => (
-            <li key={f.provider_id} className="flex justify-between items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-              <div>
-                <span className="font-bold text-sm text-ink block">{f.provider?.full_name}</span>
-                <span className="text-xs text-muted block mt-0.5">
-                  <span className="text-amber">★</span> {Number(f.provider?.rating_avg ?? 0).toFixed(1)}
-                </span>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  (window.location.href = `/browse?q=${encodeURIComponent(f.provider?.full_name ?? '')}`)
-                }
-              >
-                Book
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-xs text-muted">No saved providers. Heart a provider to pin them here.</p>
-      )}
     </Card>
   );
 
@@ -695,8 +648,6 @@ export function AccountClient({
         return renderAddresses();
       case 'payments':
         return renderPayments();
-      case 'favorites':
-        return renderFavorites();
       case 'coupons':
         return renderCoupons();
       case 'referrals':
@@ -753,7 +704,6 @@ export function AccountClient({
               { id: 'profile', label: 'Profile Settings', icon: <User className="h-4 w-4" /> },
               { id: 'addresses', label: 'Manage Addresses', icon: <MapPin className="h-4 w-4" /> },
               { id: 'payments', label: 'Wallet', icon: <CreditCard className="h-4 w-4" /> },
-              { id: 'favorites', label: 'Saved & favourites', icon: <Heart className="h-4 w-4" /> },
               { id: 'coupons', label: 'Promos & Coupons', icon: <Tag className="h-4 w-4" /> },
               { id: 'referrals', label: 'Refer a Friend', icon: <Gift className="h-4 w-4" /> },
               { id: 'gdpr', label: 'GDPR Privacy', icon: <Shield className="h-4 w-4" /> },
@@ -801,7 +751,6 @@ export function AccountClient({
             {activeMobileView === 'profile' && renderProfileSettings()}
             {activeMobileView === 'addresses' && renderAddresses()}
             {activeMobileView === 'payments' && renderPayments()}
-            {activeMobileView === 'favorites' && renderFavorites()}
             {activeMobileView === 'coupons' && renderCoupons()}
             {activeMobileView === 'referrals' && renderReferrals()}
             {activeMobileView === 'gdpr' && renderGdpr()}
@@ -890,27 +839,22 @@ export function AccountClient({
               </Card>
             </div>
 
-            {/* Menu Group: Saved */}
+            {/* Menu Group: Privacy */}
             <div className="space-y-2">
               <div className="text-[11px] font-bold text-muted uppercase tracking-wider pl-1">
-                Saved
+                Privacy
               </div>
               <Card className="divide-y divide-hairline p-0 bg-white border border-hairline rounded-xl shadow-card overflow-hidden">
-                {[
-                  { id: 'favorites', label: 'Saved & favourites', icon: <Heart className="h-4 w-4" /> },
-                  { id: 'gdpr', label: 'GDPR Data Controls', icon: <Shield className="h-4 w-4" /> },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveMobileView(item.id)}
-                    className="tap w-full flex items-center justify-between px-4 py-3.5 text-sm text-ink transition hover:bg-bg/20"
-                  >
-                    <span className="flex items-center gap-3">
-                      {item.icon} {item.label}
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-muted" />
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => setActiveMobileView('gdpr')}
+                  className="tap w-full flex items-center justify-between px-4 py-3.5 text-sm text-ink transition hover:bg-bg/20"
+                >
+                  <span className="flex items-center gap-3">
+                    <Shield className="h-4 w-4" /> GDPR Data Controls
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-muted" />
+                </button>
               </Card>
             </div>
 

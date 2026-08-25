@@ -1,5 +1,4 @@
-import { getSupabaseServer } from '@urban-assist/db/server';
-import { getCached, setCached } from '@urban-assist/integrations/redis';
+import { getAllServices, getCatalogTree } from '@/lib/catalog';
 import { BrowseClient } from '../../../components/services/browse-client';
 
 export const dynamic = 'force-dynamic';
@@ -8,74 +7,49 @@ interface PageProps {
   searchParams: Promise<{ category?: string; q?: string }>;
 }
 
-export default async function ServicesPage(props: PageProps) {
+/**
+ * /browse lists SERVICES, not professionals.
+ *
+ * It used to query `provider_services` and render one card per provider
+ * listing, which contradicted the booking model in four ways: customers book a
+ * SKU (see book/[serviceId]/page.tsx), so the same service appeared once per
+ * provider; the card advertised the provider's `price_pence` as a `/hr` rate
+ * while checkout charges `service_skus.min_price_pence` as a flat fee; the
+ * counter said "providers" under a heading that said "services"; and the
+ * provider a customer picked here was discarded at checkout.
+ *
+ * Listing the catalogue instead removes that whole class. Providers remain
+ * visible as trust content (/providers/:id, top-rated pros) without implying
+ * that the customer chooses who fulfils the booking.
+ *
+ * No query of its own: the catalogue tree is already cached (5-min TTL) and
+ * shared with every category page, so this costs nothing extra.
+ */
+export default async function BrowsePage(props: PageProps) {
   const searchParams = await props.searchParams;
-  const db = await getSupabaseServer();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
+  const [services, tree] = await Promise.all([getAllServices(), getCatalogTree()]);
 
-  const [{ data: categories }, { data: customerAddress }] = await Promise.all([
-    db.from('service_categories').select('id,name,slug').order('sort_order'),
-    user
-      ? db
-          .from('addresses')
-          .select('lat,lng')
-          .eq('profile_id', user.id)
-          .order('is_default', { ascending: false })
-          .limit(1)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
+  const category = searchParams.category
+    ? tree.find((c) => c.slug === searchParams.category)
+    : undefined;
 
-  // Resolve category if filtering by slug.
-  let categoryId: string | null = null;
-  let categoryName: string | null = null;
-  if (searchParams.category) {
-    const { data } = await db
-      .from('service_categories')
-      .select('id,name')
-      .eq('slug', searchParams.category)
-      .single();
-    if (data) {
-      categoryId = data.id;
-      categoryName = data.name;
-    }
-  }
-
-  // Check Upstash Redis cache first
-  const cacheKey = `search:${user?.id ?? 'anon'}:${searchParams.category ?? 'all'}:${searchParams.q ?? 'all'}`;
-  let filtered = await getCached<any[]>(cacheKey);
-
-  if (!filtered) {
-    let query = db
-      .from('provider_services')
-      .select('id, title, price_pence, duration_mins, category_id, provider:profiles!inner(id, full_name, avatar_url, rating_avg, rating_count, kyc_status, location:provider_location(lat,lng))')
-      .eq('is_active', true)
-      .limit(50);
-    if (categoryId) query = query.eq('category_id', categoryId);
-    const { data: services } = await query;
-
-    filtered = (services ?? []).filter((s) =>
-      searchParams.q
-        ? (s.title + ' ' + ((s as any).provider?.full_name ?? '')).toLowerCase().includes(searchParams.q.toLowerCase())
-        : true,
-    );
-
-    // Cache the filtered search results for 60 seconds
-    await setCached(cacheKey, filtered, 60);
-  }
+  const q = searchParams.q?.trim().toLowerCase();
+  const filtered = services.filter((s) => {
+    if (category && s.categoryId !== category.id) return false;
+    if (!q) return true;
+    // Subcategory is searchable too: "oven" should find Oven Cleaning even
+    // though the word lives on the group, not the SKU.
+    return `${s.name} ${s.description} ${s.subcategoryName} ${s.categoryName}`
+      .toLowerCase()
+      .includes(q);
+  });
 
   return (
     <BrowseClient
-      initialServices={filtered}
-      categoryName={categoryName}
-      categories={categories ?? []}
-      customerLocation={
-        customerAddress?.lat != null && customerAddress.lng != null
-          ? { lat: customerAddress.lat, lng: customerAddress.lng }
-          : null
-      }
+      services={filtered}
+      categoryName={category?.name ?? null}
+      categories={tree.map((c) => ({ id: c.id, name: c.name, slug: c.slug }))}
+      query={searchParams.q ?? ''}
     />
   );
 }

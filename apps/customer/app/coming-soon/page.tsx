@@ -10,7 +10,7 @@ export default async function ComingSoonPage(props: Props) {
   const postcode = searchParams.postcode;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-bg px-6 text-center">
       <span className="grid h-16 w-16 place-items-center rounded-2xl bg-accent/10">
         <MapPin className="h-8 w-8 text-accent" />
       </span>

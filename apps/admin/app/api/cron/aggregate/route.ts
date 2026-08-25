@@ -1,7 +1,7 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
-import { aggregateDashboardStats } from '@/lib/aggregate-dashboard-stats';
+import { aggregateDashboardStats } from '../../../../lib/aggregate-dashboard-stats';
 
 export const dynamic = 'force-dynamic';
 

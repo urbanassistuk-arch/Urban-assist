@@ -1,0 +1,15 @@
+== loops ==
+    70,782  cleaning-loop-poster.webp
+ 29,94,450  cleaning-loop.mp4
+    50,480  electrical-loop-poster.webp
+ 96,65,118  electrical-loop.mp4
+    51,340  plumbing-loop-poster.webp
+ 95,93,833  plumbing-loop.mp4
+     1,942  README.md
+== public png/svg ==
+  4,33,685  icon-192.png
+  4,33,685  icon-512.png
+  6,31,388  login-bg.png
+  6,07,616  urban-assist.svg
+== app/icon.png ==
+  4,33,685  icon.png

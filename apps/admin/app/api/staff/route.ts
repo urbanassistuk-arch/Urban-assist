@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { permissionsFromRoles } from '@/lib/admin-policy';
+import { permissionsFromRoles } from '../../../lib/admin-policy';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +82,10 @@ function rolesFromInput(roles: unknown, permissions: any): string[] {
 
 export async function GET() {
   try {
-    const { isSuper } = await checkSuperAdmin();
+    const { isSuper, user } = await checkSuperAdmin();
+    if (!user) {
+      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    }
     if (!isSuper) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
@@ -144,7 +147,10 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const { isSuper, user } = await checkSuperAdmin();
-    if (!isSuper || !user) {
+    if (!user) {
+      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    }
+    if (!isSuper) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
 
@@ -192,7 +198,10 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const { isSuper, user } = await checkSuperAdmin();
-    if (!isSuper || !user) {
+    if (!user) {
+      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    }
+    if (!isSuper) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
 

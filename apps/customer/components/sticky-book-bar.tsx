@@ -14,7 +14,7 @@ export function StickyBookBar({
   subtitle,
   href,
   ctaLabel = 'Book now',
-  zClassName = 'z-40',
+  zClassName = 'z-sticky',
   bottomClassName,
   safeArea,
 }: {

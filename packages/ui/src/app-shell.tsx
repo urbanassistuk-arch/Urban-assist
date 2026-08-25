@@ -123,7 +123,7 @@ export function AppShell({
       {/* Mobile bottom tab bar — thumb zone, 48px targets */}
       {!hideBottomNav && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-50 border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-tabbar border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
           aria-label="Primary"
         >
           <TabBar nav={nav} />

@@ -45,6 +45,11 @@ jobs:
       # will never catch these.
       - run: pnpm -r lint
 
+      # Enforced, not advisory — same idiom as the lint step above. Scoped to
+      # apps/customer + packages/ui; provider/admin counts are unmeasured (see
+      # scripts/design-lint.mjs header before widening).
+      - run: pnpm design:lint
+
   test:
     name: tests (with database)
     runs-on: ubuntu-latest

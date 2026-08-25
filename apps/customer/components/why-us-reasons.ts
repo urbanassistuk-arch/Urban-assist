@@ -10,24 +10,24 @@
 export const WHY_US_REASONS = [
   {
     badgeText: 'Vetted',
-    badgeColor: '#F59E0B', // Amber
+    badgeColor: '#D9A441', // amber — Palette v2
     title: 'Verified pros',
-    description: 'ID-verified and background-checked before they join.',
+    description: 'Identity and partner details reviewed before their first job.',
     ctaText: 'Our vetting',
     ctaHref: '/about',
     imageUrl:
-      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-CVv0qK2DYZbOAQP2LboVFgQGt0UMfB.png&w=320&q=75',
+      '/images/why-us/vetted.webp',
     gradient: 'orange' as const,
   },
   {
     badgeText: 'Fixed price',
-    badgeColor: '#4B5563', // Slate
+    badgeColor: '#51646E', // muted — Palette v2
     title: 'No surprise fees',
     description: 'The price you see upfront is the price you pay.',
     ctaText: 'See pricing',
     ctaHref: '/services',
     imageUrl:
-      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-5i9EDsbgEZk9k7NBeKt3ImNXkx0F66.png&w=320&q=75',
+      '/images/why-us/fixed-price.webp',
     gradient: 'gray' as const,
   },
   {
@@ -38,18 +38,18 @@ export const WHY_US_REASONS = [
     ctaText: 'Get support',
     ctaHref: '/help',
     imageUrl:
-      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-5WJZLkaCfLUnCYpgNz89tPx5C4KYgJ.png&w=320&q=75',
+      '/images/why-us/support.webp',
     gradient: 'purple' as const,
   },
   {
     badgeText: 'Free changes',
-    badgeColor: '#10B981', // Emerald
+    badgeColor: '#6B8F6B', // success — Palette v2
     title: 'Reschedule free',
     description: 'Move or cancel your slot at no cost.',
     ctaText: 'How it works',
     ctaHref: '/help',
     imageUrl:
-      'https://www.thiings.co/_next/image?url=https%3A%2F%2Flftz25oez4aqbxpq.public.blob.vercel-storage.com%2Fimage-Q24CTBwBqnBrGujxuykBW9GfOYTdeE.png&w=320&q=75',
+      '/images/why-us/free-changes.webp',
     gradient: 'green' as const,
   },
 ];

@@ -18,7 +18,7 @@ import { londonWallTimeToUtc } from '@urban-assist/utils';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { CreditCard, Banknote, MapPin, Plus, CheckCircle2, ChevronLeft, ChevronUp } from 'lucide-react';
-import { loadStripe } from '@stripe/stripe-js';
+import { getStripe } from '../../../../lib/stripe-client';
 import { AddressForm } from '../../../../components/address-form';
 import { useCart } from '../../../../components/cart-context';
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
@@ -35,8 +35,6 @@ import {
 function buzz(ms = 10) {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms);
 }
-
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder');
 
 interface Address {
   id: string;
@@ -254,7 +252,7 @@ export function BookFlow({
     let active = true;
 
     async function initStripe() {
-      const stripe = await stripePromise;
+      const stripe = await getStripe();
       if (!stripe || !active) return;
 
       const elements = stripe.elements();
@@ -528,7 +526,7 @@ export function BookFlow({
                     current
                       ? 'bg-accent text-on-accent animate-pop-in'
                       : done
-                        ? 'bg-hairline text-amber-deep'
+                        ? 'bg-success/15 text-success-deep'
                         : 'bg-surface-sunk text-muted'
                   }`}
                   aria-current={current ? 'step' : undefined}
@@ -559,7 +557,7 @@ export function BookFlow({
         {/* min-w-0: grid items default to min-width:auto, so the 14-day date strip's
             max-content width was stretching the whole page to 826px on mobile */}
         <div className="min-w-0 space-y-4">
-          <Card className="flex items-center justify-between gap-4 border border-hairline bg-white p-4 shadow-sm">
+          <Card className="flex items-center justify-between gap-4 border border-hairline bg-white p-4 shadow-card">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-ink">{service.title}</span>
@@ -575,7 +573,7 @@ export function BookFlow({
 
           <form onSubmit={handleSubmit(onCheckoutSubmit)} className="space-y-4">
             {step === 'address' && (
-              <section className="space-y-4 rounded-2xl border border-hairline bg-white p-4 shadow-sm">
+              <section className="step-in space-y-4 rounded-2xl border border-hairline bg-white p-4 shadow-card">
                 <h2 className="text-base font-bold text-ink">Where should we come?</h2>
                 <Controller
                   control={control}
@@ -640,7 +638,7 @@ export function BookFlow({
             )}
 
             {step === 'schedule' && (
-              <section className="divide-y divide-hairline rounded-2xl border border-hairline bg-white p-4 shadow-sm">
+              <section className="step-in divide-y divide-hairline rounded-2xl border border-hairline bg-white p-4 shadow-card">
                 <div className="pb-4">
                   <h2 className="text-base font-bold text-ink">Pick a date &amp; window</h2>
                   <p className="mt-1 text-xs text-muted">
@@ -754,7 +752,9 @@ export function BookFlow({
                             className="mt-0.5 h-5 w-5 accent-[rgb(var(--accent))]"
                           />
                           <span className="text-sm text-ink">
-                            <span className="font-medium">Prefer {previousProvider.full_name} from last time</span>
+                            <span className="font-medium">
+                              Prefer {previousProvider.full_name} from last time
+                            </span>
                             <span className="mt-0.5 block text-xs text-muted">
                               Soft request only. We&apos;ll try if they&apos;re available for this window.
                             </span>
@@ -768,7 +768,7 @@ export function BookFlow({
             )}
 
             {step === 'confirm' && (
-              <section className="divide-y divide-hairline rounded-2xl border border-hairline bg-white p-4 shadow-sm">
+              <section className="step-in divide-y divide-hairline rounded-2xl border border-hairline bg-white p-4 shadow-card">
                 <h2 className="pb-4 text-base font-bold text-ink">Confirm &amp; pay</h2>
 
                 <div className="divide-y divide-hairline py-3 text-sm">
@@ -803,7 +803,12 @@ export function BookFlow({
                               type="radio"
                               name="payMethod"
                               checked={field.value === 'card'}
-                              onChange={() => field.onChange('card')}
+                              onChange={() => {
+                                field.onChange('card');
+                                // Warm up Stripe.js while the user is still on this step — the
+                                // v3 download overlaps the later PaymentIntent round-trip.
+                                void getStripe();
+                              }}
                               className="accent-[rgb(var(--accent))]"
                               disabled={Boolean(paymentSecret) || !cardEnabled}
                             />

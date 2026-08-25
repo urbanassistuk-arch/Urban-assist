@@ -1,20 +1,14 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Star, ShieldCheck, CheckCircle2, Clock } from 'lucide-react';
+import { Star, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { Card } from '@urban-assist/ui';
 import { reviewAuthorName, reviewBody } from '../../lib/review-display';
 import { personInitials } from '../../lib/customer-display';
 
 interface ServiceItem {
   id: string;
-  // Customers book the platform service (SKU), never this provider directly —
-  // matching/admin assigns the professional. Rows without a sku_id are legacy
-  // listings and render without a booking action.
-  sku_id: string | null;
-  title: string;
-  price_pence: number;
-  duration_mins: number;
+  name: string;
 }
 
 interface ReviewItem {
@@ -39,6 +33,15 @@ interface ProviderProfileClientProps {
 }
 
 export function ProviderProfileClient({ provider, services, reviews = [] }: ProviderProfileClientProps) {
+  // A capability statement, not a menu. Anything tappable and priced next to a
+  // named person reads as "book this pro", which is the one thing the product
+  // does not do — the customer books a service and matching assigns the pro.
+  const serviceList = services.length
+    ? new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(
+        services.map((service) => service.name),
+      )
+    : null;
+
   const reviewsCard = (
     <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
       <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
@@ -97,7 +100,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             <div className="h-28 w-28 rounded-full overflow-hidden ring-4 ring-white bg-hairline mx-auto shadow-sm">
               {provider.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={provider.avatar_url} alt="" className="h-full w-full object-cover" />
+                <img src={provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
               ) : null}
             </div>
 
@@ -114,13 +117,17 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
 
             <div className="text-left space-y-2">
               <h2 className="text-xs font-bold text-muted uppercase tracking-wider">Verification</h2>
+              {/* Only what a provider record actually proves. kyc_status
+                  'approved' means identity and partner details were reviewed —
+                  it is not a DBS/background check, and claiming one on a named
+                  person is the strongest version of that overclaim. */}
               <div className="flex items-center gap-2 text-xs text-charcoal">
                 <CheckCircle2 className="h-4 w-4 text-success" />
-                <span>Identity Verified</span>
+                <span>Identity reviewed</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-charcoal">
                 <ShieldCheck className="h-4 w-4 text-success" />
-                <span>Background Checked</span>
+                <span>Vetted</span>
               </div>
             </div>
             </div>
@@ -144,26 +151,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
               You book the service; we match an available vetted professional for your slot.
             </p>
 
-            <ul className="divide-y divide-hairline">
-              {services.map((s) => (
-                <li key={s.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="font-bold text-sm text-ink">{s.title}</h3>
-                    <p className="text-xs text-muted mt-1 flex items-center gap-1">
-                      <Clock className="h-3 w-3" /> {s.duration_mins} mins duration
-                    </p>
-                  </div>
-                  {s.sku_id ? (
-                    <Link
-                      href={`/book/${s.sku_id}`}
-                      className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-4 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
-                    >
-                      Book service
-                    </Link>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            {serviceList && <p className="text-sm text-ink">Covers {serviceList}.</p>}
           </Card>
 
           {reviewsCard}
@@ -183,7 +171,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           <div className="h-16 w-16 rounded-full overflow-hidden ring-4 ring-white bg-hairline shrink-0 -mt-4 shadow-sm">
             {provider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={provider.avatar_url} alt="" className="h-full w-full object-cover" />
+              <img src={provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
             ) : (
               <span className="grid h-full w-full place-items-center text-sm font-bold text-ink">
                 {personInitials(provider.full_name)}
@@ -199,7 +187,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
             </div>
             <div className="mt-1.5 flex items-center gap-1 text-[11px] text-success-deep font-semibold">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Background Checked & Verified</span>
+              <span>Vetted</span>
             </div>
           </div>
           </div>
@@ -221,24 +209,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           <p className="text-xs text-muted">
             You book the service; we match an available vetted professional for your slot.
           </p>
-          <ul className="divide-y divide-hairline">
-            {services.map((s) => (
-              <li key={s.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-bold text-sm text-ink">{s.title}</h3>
-                  <p className="text-xs text-muted mt-0.5">{s.duration_mins} mins duration</p>
-                </div>
-                {s.sku_id ? (
-                  <Link
-                    href={`/book/${s.sku_id}`}
-                    className="tap inline-flex min-h-11 shrink-0 items-center rounded-xl border border-hairline px-3.5 text-sm font-bold text-ink transition hover:border-accent/40 hover:text-accent-deep"
-                  >
-                    Book service
-                  </Link>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          {serviceList && <p className="text-sm text-ink">Covers {serviceList}.</p>}
         </Card>
 
         {reviewsCard}

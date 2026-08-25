@@ -92,7 +92,7 @@ export function PromoBanner({
           {badge && (
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-utility text-[10px] font-bold uppercase tracking-wider',
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-utility text-[11px] font-bold uppercase tracking-wider',
                 variantStyles.badge,
               )}
             >

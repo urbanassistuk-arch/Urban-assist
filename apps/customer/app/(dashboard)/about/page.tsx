@@ -70,7 +70,7 @@ export default function AboutPage() {
             <div>
               <div className="font-display text-sm font-extrabold text-ink">Every pro is vetted</div>
               <p className="text-xs text-muted mt-1 leading-relaxed">
-                ID-verified and background-checked before their first job — no exceptions.
+                Identity and partner details reviewed before their first job — no exceptions.
               </p>
             </div>
           </Card>

@@ -131,7 +131,7 @@ export function SubcategoryClient({
   };
 
   return (
-    <main className="min-h-screen bg-bg pb-32 xl:pb-20">
+    <main className="min-h-dvh bg-bg pb-32 xl:pb-20">
       <div className="mx-auto max-w-page px-4 pt-4 lg:px-6 lg:pt-6">
         <nav aria-label="Breadcrumb" className="hidden sm:block">
           <ol className="flex items-center gap-2 text-xs font-medium text-muted">
@@ -372,7 +372,7 @@ export function SubcategoryClient({
                                   {service.name}
                                 </h3>
                                 {badge ? (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[10px] font-extrabold uppercase text-accent-deep">
+                                  <span className="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep">
                                     {service.isPopular ? (
                                       <Flame className="h-3 w-3" aria-hidden="true" />
                                     ) : null}

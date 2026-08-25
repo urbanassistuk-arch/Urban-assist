@@ -1,4 +1,5 @@
 import type { HomepageData } from '../lib/homepage-data';
+import Image from 'next/image';
 import { pence } from '@urban-assist/lib';
 import { Reveal } from '@urban-assist/ui';
 import { PostcodeGate } from './postcode-gate';
@@ -86,20 +87,25 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
             <div className="relative hidden h-[460px] lg:block" aria-hidden="true">
               <div className="absolute right-8 top-0 w-[340px] rotate-[-1.5deg] rounded-3xl border border-hairline bg-white p-2 shadow-hero">
                 <div className="aspect-[4/5] overflow-hidden rounded-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  {/* Fixed desktop container: explicit intrinsic box, not fill. */}
+                  <Image
                     src="/images/services/home-cleaning-big.webp"
                     alt=""
+                    width={340}
+                    height={425}
+                    sizes="340px"
                     className="h-full w-full object-cover"
                   />
                 </div>
               </div>
               <div className="absolute bottom-2 left-0 w-[220px] rotate-[2deg] rounded-3xl border border-hairline bg-white p-2 shadow-card animate-float">
                 <div className="aspect-square overflow-hidden rounded-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src="/images/services/plumbing-solution.webp"
                     alt=""
+                    width={220}
+                    height={220}
+                    sizes="220px"
                     className="h-full w-full object-cover"
                   />
                 </div>

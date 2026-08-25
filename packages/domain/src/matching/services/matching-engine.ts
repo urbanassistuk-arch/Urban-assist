@@ -134,8 +134,17 @@ export async function findCandidates(
   if (bErr || !booking) throw bErr ?? new Error('booking_not_found');
 
   const addr = (booking as any).addresses;
-  const lat = addr?.lat ?? 51.5074;
-  const lng = addr?.lng ?? -0.1278;
+  // Was `?? 51.5074 / ?? -0.1278` — Charing Cross. A booking with no coordinates
+  // did not fail to match, it matched against central London: distance is 50% of
+  // the score, so a Manchester customer got London-ranked providers and nothing
+  // logged it. Addresses are geocoded on save (lib/ensure-coords.ts) and the
+  // existing rows are backfilled, so this is unreachable — which is the point.
+  // Refusing loudly beats inventing a location.
+  if (typeof addr?.lat !== 'number' || typeof addr?.lng !== 'number') {
+    throw new Error('booking_address_not_geocoded');
+  }
+  const lat: number = addr.lat;
+  const lng: number = addr.lng;
 
   const { data: services } = await db
     .from('provider_services')

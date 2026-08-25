@@ -38,12 +38,15 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
           {service.description}
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <span className="font-mono-utility text-[12px] font-extrabold text-ink">
+        {/* flex-wrap + nowrap price: at two columns on a 390px screen the badge
+            crowds the price and "From £30.00" used to break across two lines.
+            The price stays whole; the badge drops beneath it instead. */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+          <span className="whitespace-nowrap font-mono-utility text-[12px] font-extrabold tabular-nums text-ink">
             From {pence(service.minPricePence)}
           </span>
           {service.isPopular ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[10px] font-extrabold uppercase text-accent-deep">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep">
               <Flame className="h-3 w-3" aria-hidden="true" />
               Popular
             </span>

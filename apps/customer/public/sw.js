@@ -15,7 +15,7 @@
 // while the document stays fresh — hydration mismatches that survive a hard reload.
 const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const CACHE = 'urban-assist-customer-v3';
-const STATIC_PREFIXES = ['/_next/static/', '/images/', '/icon-', '/urban-assist.svg'];
+const STATIC_PREFIXES = ['/_next/static/', '/images/', '/icon-'];
 
 self.addEventListener('install', () => {
   self.skipWaiting();

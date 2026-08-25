@@ -38,7 +38,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
   }
   const { data: fetchedBookings } = await db
     .from('bookings')
-    .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, category:service_categories(name), provider:profiles!bookings_provider_id_fkey(full_name)')
+    .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, service_sku_id, category:service_categories(name), sku:service_skus(name), provider_service:provider_services(title), provider:profiles!bookings_provider_id_fkey(full_name)')
     .eq('customer_id', user.id)
     .in('status', [...TABS[tab]])
     .order('scheduled_at', { ascending: false });
@@ -69,7 +69,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
           <Link
             key={t}
             href={t === 'active' ? '/bookings' : `/bookings?tab=${t}`}
-            className={`tap min-h-10 shrink-0 rounded-full border px-4 py-2 text-sm capitalize transition ${
+            className={`tap shrink-0 rounded-full border px-4 py-2 text-sm capitalize transition ${
               t === tab
                 ? 'border-ink bg-ink text-white'
                 : 'border-hairline bg-white text-muted hover:border-ink hover:text-ink'
@@ -91,9 +91,17 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
           {bookings.map((b: any) => (
             <li key={b.id} className="flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-bg/60">
               <Link href={`/bookings/${b.id}`} className="min-w-0 flex-1">
-                <div className="font-medium text-ink">{b.category?.name ?? 'Service'}</div>
+                <div className="font-medium text-ink">
+                  {b.sku?.name ?? b.provider_service?.title ?? b.category?.name ?? 'Service'}
+                </div>
                 <div className="mt-1 text-xs text-muted">
-                  {ukDateTime(b.scheduled_at)} · {b.provider?.full_name ?? 'Not assigned yet'}
+                  {[
+                    b.category?.name,
+                    ukDateTime(b.scheduled_at),
+                    b.provider?.full_name ?? 'Not assigned yet',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </div>
                 <div className="mt-1 font-mono-utility text-xs text-muted">#{b.short_code}</div>
               </Link>
@@ -104,12 +112,12 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
                   <div className="flex flex-wrap justify-end gap-2">
                     {!reviewedIds.has(b.id) && (
                       <Link href={`/bookings/${b.id}/rate`}>
-                        <Button size="sm" className="min-h-10">Rate</Button>
+                        <Button size="sm">Rate</Button>
                       </Link>
                     )}
                     {b.provider_service_id && (
                       <Link href={`/book/${b.provider_service_id}`}>
-                        <Button size="sm" variant="outline" className="min-h-10">Book again</Button>
+                        <Button size="sm" variant="outline">Book again</Button>
                       </Link>
                     )}
                   </div>

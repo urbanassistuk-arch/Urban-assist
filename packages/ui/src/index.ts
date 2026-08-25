@@ -18,3 +18,4 @@ export * from './video-loop';
 export * from './before-after';
 export * from './promo-banner';
 export * from './animated-icon';
+export * from './spring';

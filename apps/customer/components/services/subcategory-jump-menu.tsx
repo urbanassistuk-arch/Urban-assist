@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Menu, X, Check, ChevronRight } from 'lucide-react';
+import { Menu, Check, ChevronRight } from 'lucide-react';
+import { BottomSheet } from '@urban-assist/ui';
 import type { Subcategory } from '@/lib/services-data';
 import { SubcategoryIcon } from '../subcategory-icon';
 
@@ -25,34 +26,12 @@ export function SubcategoryJumpMenu({
 }: SubcategoryJumpMenuProps) {
   const [isOpen, setIsOpen] = React.useState(false);
 
-  // Close on escape key
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
-
-  // Lock body scroll when drawer is open
-  React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
-
   if (subcategories.length <= 1) return null;
 
   return (
     <>
       {/* Floating Pill Trigger (Mobile only) */}
-      <div className="fixed bottom-[calc(var(--tabbar-clearance)+14px)] left-1/2 -translate-x-1/2 z-40 lg:hidden animate-fade-in">
+      <div className="fixed bottom-[calc(var(--tabbar-clearance)+env(safe-area-inset-bottom)+14px)] left-1/2 -translate-x-1/2 z-sticky lg:hidden animate-fade-in">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
@@ -68,38 +47,15 @@ export function SubcategoryJumpMenu({
         </button>
       </div>
 
-      {/* Modal / Bottom Sheet Drawer */}
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="jump-menu-title"
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-sm lg:hidden animate-fade-in"
-          onClick={() => setIsOpen(false)}
-        >
-          <div
-            className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl border-t border-hairline bg-white p-5 shadow-hero animate-sheet-up"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Sheet Handle & Header */}
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-hairline" />
-            <div className="flex items-center justify-between border-b border-hairline pb-3">
-              <div>
-                <h2 id="jump-menu-title" className="text-[17px] font-extrabold text-ink">
-                  In {categoryName}
-                </h2>
-                <p className="text-[12px] text-muted">Jump directly to a service category</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close menu"
-                className="grid h-12 w-12 place-items-center rounded-full bg-bg text-muted transition hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
+      {/* BottomSheet, not a hand-rolled overlay: this one had no focus trap, so
+          a keyboard user tabbing through the menu fell out into the page behind
+          it. The primitive is a native <dialog> and now drags to dismiss. */}
+      <BottomSheet
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={`In ${categoryName}`}
+        description="Jump directly to a service category"
+      >
             {/* Subcategories List */}
             <ul className="mt-3 space-y-1.5 pb-6">
               {subcategories.map((sub) => {
@@ -147,10 +103,8 @@ export function SubcategoryJumpMenu({
                   </li>
                 );
               })}
-            </ul>
-          </div>
-        </div>
-      )}
+        </ul>
+      </BottomSheet>
     </>
   );
 }
