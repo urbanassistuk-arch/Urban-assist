@@ -12,7 +12,7 @@ Branch off `feat/mobile-conformance-service-first-browse`, or `main` once merged
 This repo is **not** short of tests. It has **52 test files / 300 passing / 29 skipped**:
 
 | Location | Files | Character |
-|---|---|---|
+| --- | --- | --- |
 | `apps/admin/lib` | 15 | pure filter/parser/metric functions |
 | `apps/customer/lib` | 14 | helpers + jsdom component tests |
 | `packages/domain/src` | 10 | pricing, matching score, job-status machine, training |
@@ -110,7 +110,7 @@ For each route assert the boundary only — not the happy path:
 Priority order, by blast radius:
 
 | Priority | Routes |
-|---|---|
+| --- | --- |
 | P0 | `admin/api/financials/payout` (batch), `admin/api/tickets/[id]/actions` (refund/credit), `provider/api/stripe/payout`, `admin/api/staff` |
 | P0 | `admin/api/bookings/[id]/assign`, `admin/api/kyc/[id]` POST, `admin/api/providers/[id]` PATCH |
 | P1 | `provider/api/offers/[id]` PATCH, `provider/api/jobs/[id]/status`, `provider/api/jobs/[id]/complete`, `provider/api/cash-confirm` |

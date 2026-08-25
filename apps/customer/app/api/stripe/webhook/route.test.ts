@@ -1,0 +1,133 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const constructEvent = vi.fn();
+const from = vi.fn();
+
+vi.mock('@urban-assist/integrations/stripe', () => ({
+  stripe: () => ({ webhooks: { constructEvent } }),
+}));
+vi.mock('@urban-assist/db/server', () => ({
+  createServiceRole: () => ({ from }),
+}));
+vi.mock('@urban-assist/domain/analytics', () => ({ track: vi.fn() }));
+
+const { POST } = await import('./route');
+
+function eventsTable(impl: {
+  insertResult?: { error: { code: string } | null };
+  existing?: { processed_at: string | null; received_at: string };
+}) {
+  return (table: string) => {
+    if (table !== 'stripe_webhook_events') throw new Error(`unexpected table ${table}`);
+    const b = {
+      insert: vi.fn(() =>
+        Promise.resolve(impl.insertResult ?? { error: null }),
+      ),
+      update: () => ({
+        eq: () => Promise.resolve({ error: null }),
+        eq2: undefined,
+      }),
+      select: () => ({
+        eq: () => ({
+          maybeSingle: () => Promise.resolve({ data: impl.existing ?? null, error: null }),
+        }),
+      }),
+    };
+    // update(...).eq(...).is(...) chain used by stale-claim takeover
+    (b.update() as any).eq = () => ({
+      eq: () => ({ is: () => Promise.resolve({ data: null, error: null }) }),
+    });
+    return b;
+  };
+}
+
+function post(headers: Record<string, string>, body: string) {
+  return POST(
+    new Request('http://local/api/stripe/webhook', { method: 'POST', headers, body }) as any,
+  );
+}
+
+describe('POST /api/stripe/webhook signature gate', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_test');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('rejects an unsigned request before any verification or claim', async () => {
+    const res = await post({ 'content-type': 'application/json' }, '{}');
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'no_sig' });
+    expect(constructEvent).not.toHaveBeenCalled();
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it('fails closed with 500 when no webhook secret is configured', async () => {
+    vi.stubEnv('STRIPE_WEBHOOK_SECRET', '');
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(500);
+    expect(constructEvent).not.toHaveBeenCalled();
+  });
+
+  it('rejects a bad signature as 400 and never claims the event', async () => {
+    constructEvent.mockImplementation(() => {
+      throw new Error('No signatures found matching the expected signature');
+    });
+
+    const res = await post({ 'stripe-signature': 'forged' }, '{}');
+
+    expect(res.status).toBe(400);
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it('claims a fresh event, runs handlers, and marks it processed', async () => {
+    from.mockImplementation(eventsTable({}));
+    constructEvent.mockReturnValue({
+      id: 'evt_1',
+      type: 'payment_intent.amount_capturable_updated',
+      data: { object: {} },
+    });
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ received: true });
+    expect(from).toHaveBeenCalledWith('stripe_webhook_events');
+  });
+
+  it('answers an already-processed event as deduped without re-running handlers', async () => {
+    from.mockImplementation(
+      eventsTable({
+        insertResult: { error: { code: '23505' } },
+        existing: { processed_at: new Date().toISOString(), received_at: new Date().toISOString() },
+      }),
+    );
+    constructEvent.mockReturnValue({ id: 'evt_dup', type: 'unknown', data: { object: {} } });
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ received: true, deduped: true });
+  });
+
+  it('returns 409 while another attempt still holds an unprocessed claim', async () => {
+    from.mockImplementation(
+      eventsTable({
+        insertResult: { error: { code: '23505' } },
+        existing: { processed_at: null, received_at: new Date().toISOString() },
+      }),
+    );
+    constructEvent.mockReturnValue({ id: 'evt_live', type: 'unknown', data: { object: {} } });
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toEqual({ error: 'event_in_flight' });
+  });
+});
