@@ -26,8 +26,8 @@
     "@urban-assist/db": "workspace:*",
     "@urban-assist/types": "workspace:*",
     "@urban-assist/utils": "workspace:*",
-    "firebase": "^12.17.1",
-    "firebase-admin": "^14.2.0",
+    "firebase": "^12.18.0",
+    "firebase-admin": "^14.3.0",
     "stripe": "^22.5.0"
   },
   "devDependencies": {
