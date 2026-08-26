@@ -1,4 +1,7 @@
-const VAT_RATE = Number(process.env.NEXT_PUBLIC_VAT_RATE ?? 0.2);
+// One rate, one place. This module used to keep its own copy of the same
+// expression, so a VAT change had two edit sites and no compiler to catch the
+// one you missed.
+import { VAT_RATE } from '@urban-assist/utils';
 
 export interface Promo {
   discount_type: 'percent' | 'fixed';

@@ -12,9 +12,10 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
   stripeConfigured: vi.fn(() => false),
 }));
 
-import { retryMatching } from './booking-service';
+import { cancelBooking, retryMatching } from './booking-service';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
+import { refundPaymentIntent } from '@urban-assist/integrations/stripe';
 
 const CUSTOMER_ID = 'cust-1';
 const BOOKING_ID = 'b-1';
@@ -123,5 +124,88 @@ describe('retryMatching state allowlist', () => {
     ).rejects.toThrow('cleanup_failed');
     expect(sendNextOffer).not.toHaveBeenCalled();
     expect(appendBookingStatus).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The cancellation refund path, which two separate bugs used to share: the wallet
+ * credit was never returned, and an undisclosed £10 fee was skimmed off any
+ * cancellation inside 24 hours. One booking exercises both — scheduled two hours
+ * out, paid part-wallet part-card.
+ */
+describe('cancelBooking refunds', () => {
+  const PAYMENT_PENCE = 4000;
+  const WALLET_PENCE = 1000;
+
+  function makeTable(rows: Record<string, unknown>) {
+    const client: any = {
+      // Awaiting a bare `.eq()` (an update with no .select()) must resolve.
+      then: (res: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(res),
+    };
+    for (const method of ['select', 'update', 'insert', 'delete', 'eq', 'in']) {
+      client[method] = vi.fn(() => client);
+    }
+    client.single = vi.fn(() => Promise.resolve(rows.single ?? { data: null, error: null }));
+    client.maybeSingle = vi.fn(() => Promise.resolve(rows.maybeSingle ?? { data: null, error: null }));
+    return client;
+  }
+
+  function makeCancelAdmin() {
+    const bookings = makeTable({
+      single: {
+        data: {
+          id: BOOKING_ID,
+          customer_id: CUSTOMER_ID,
+          provider_id: null,
+          status: 'assigned',
+          // Inside the old 24-hour fee window.
+          scheduled_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+          wallet_applied_pence: WALLET_PENCE,
+        },
+        error: null,
+      },
+      maybeSingle: { data: { id: BOOKING_ID }, error: null },
+    });
+    const payments = makeTable({
+      single: {
+        data: {
+          id: 'pay-1',
+          method: 'card',
+          status: 'succeeded',
+          stripe_payment_intent_id: 'pi_1',
+          amount_pence: PAYMENT_PENCE,
+        },
+        error: null,
+      },
+    });
+    const wallet = makeTable({});
+    const tables: Record<string, any> = {
+      bookings,
+      payments,
+      wallet_ledger: wallet,
+      booking_offers: makeTable({}),
+      notifications: makeTable({}),
+    };
+    const admin = { from: vi.fn((t: string) => tables[t] ?? makeTable({})) };
+    return { admin: admin as unknown as SupabaseClient, bookings, payments, wallet };
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('returns the wallet credit and refunds the card in full', async () => {
+    const { admin, wallet } = makeCancelAdmin();
+
+    await cancelBooking(admin, { bookingId: BOOKING_ID, userId: CUSTOMER_ID });
+
+    expect(wallet.insert).toHaveBeenCalledWith({
+      profile_id: CUSTOMER_ID,
+      amount_pence: WALLET_PENCE,
+      reason: 'booking_spend_refund',
+      booking_id: BOOKING_ID,
+    });
+    // No second argument: a partial amount here means a fee was skimmed.
+    expect(refundPaymentIntent).toHaveBeenCalledWith('pi_1');
   });
 });

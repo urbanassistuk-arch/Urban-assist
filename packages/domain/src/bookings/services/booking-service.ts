@@ -11,6 +11,9 @@ import { track } from '@urban-assist/domain/analytics';
 import { createBookingIntent, refundPaymentIntent, stripeConfigured } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 
+/** Stripe's smallest chargeable GBP amount. Below this the PaymentIntent API errors. */
+const STRIPE_MIN_CHARGE_PENCE = 30;
+
 export interface CreateBookingInput {
   customerId: string;
   providerServiceId?: string | null;
@@ -203,6 +206,7 @@ export async function createBooking(
       scheduled_at: input.scheduledAt,
       status: 'pending_match',
       price_pence: q.subtotal_pence,
+      discount_pence: q.discount_pence,
       vat_pence: q.vat_pence,
       total_pence: q.total_pence,
       payment_method: input.paymentMethod,
@@ -255,7 +259,29 @@ export async function createBooking(
       await admin.from('bookings').update({ wallet_applied_pence: walletApplied }).eq('id', booking.id);
     }
   }
-  const amountDue = q.total_pence - walletApplied;
+  let amountDue = q.total_pence - walletApplied;
+
+  // Stripe rejects a GBP charge below 30p. A wallet balance landing within 29p of
+  // the total therefore made the booking unbookable — deterministically, on every
+  // retry, until the customer switched wallet credit off. Hand back enough credit
+  // to reach the floor rather than failing the booking.
+  // ponytail: the customer keeps the difference; a second collection path for 29p
+  // costs more than the 29p.
+  if (input.paymentMethod === 'card' && amountDue > 0 && amountDue < STRIPE_MIN_CHARGE_PENCE) {
+    const giveBack = STRIPE_MIN_CHARGE_PENCE - amountDue;
+    await admin.from('wallet_ledger').insert({
+      profile_id: input.customerId,
+      amount_pence: giveBack,
+      reason: 'booking_spend_refund',
+      booking_id: booking.id,
+    });
+    walletApplied -= giveBack;
+    await admin
+      .from('bookings')
+      .update({ wallet_applied_pence: walletApplied })
+      .eq('id', booking.id);
+    amountDue = STRIPE_MIN_CHARGE_PENCE;
+  }
 
   let clientSecret: string | null = null;
   try {
@@ -439,7 +465,7 @@ export async function cancelBooking(
 ): Promise<void> {
   const { data: booking, error: getErr } = await admin
     .from('bookings')
-    .select('id, customer_id, provider_id, status, scheduled_at')
+    .select('id, customer_id, provider_id, status, scheduled_at, wallet_applied_pence')
     .eq('id', input.bookingId)
     .single();
   if (getErr || !booking) throw new Error('booking_not_found');
@@ -474,7 +500,30 @@ export async function cancelBooking(
     source: 'customer',
   });
 
-  // Refund captured card payments (minus fee if within 24h).
+  // Wallet credit spent on this booking goes back first: it is the customer's own
+  // money and the card refund below does not include it. Without this the credit
+  // was simply lost on every cancellation.
+  const walletApplied = booking.wallet_applied_pence ?? 0;
+  if (walletApplied > 0) {
+    await admin.from('wallet_ledger').insert({
+      profile_id: booking.customer_id,
+      amount_pence: walletApplied,
+      reason: 'booking_spend_refund',
+      booking_id: booking.id,
+    });
+    await admin.from('bookings').update({ wallet_applied_pence: 0 }).eq('id', booking.id);
+  }
+
+  // Refund captured card payments in full.
+  //
+  // There was a £10 fee here for cancellations inside 24 hours. Nothing disclosed
+  // it: CANCELLATION_POLICY promises "refunded in full", the terms page renders
+  // that constant verbatim, and the constant's own docstring asserts this function
+  // charges "no fee and no time window" — it was describing a cleanup that removed
+  // the claim from the UI but left the charge in the code. Undisclosed and
+  // unrefundable is the wrong side of the Consumer Rights Act 2015, so the fee
+  // goes rather than the promise. Reinstating it means changing the policy
+  // constant and the terms page in the same commit.
   const { data: payment } = await admin
     .from('payments')
     .select('id, method, status, stripe_payment_intent_id, amount_pence')
@@ -485,23 +534,8 @@ export async function cancelBooking(
     ['succeeded', 'authorized'].includes(payment.status) &&
     payment.stripe_payment_intent_id
   ) {
-    const scheduledTime = new Date(booking.scheduled_at).getTime();
-    const timeDiff = scheduledTime - Date.now();
-    const within24Hours = timeDiff < 24 * 60 * 60 * 1000;
-
-    if (within24Hours) {
-      const feePence = 1000; // £10.00 fee
-      const refundAmount = payment.amount_pence - feePence;
-      if (refundAmount > 0) {
-        await refundPaymentIntent(payment.stripe_payment_intent_id, refundAmount);
-        await admin.from('payments').update({ status: 'refunded' }).eq('id', payment.id);
-      } else {
-        // Fee eats entire amount; status remains succeeded
-      }
-    } else {
-      await refundPaymentIntent(payment.stripe_payment_intent_id);
-      await admin.from('payments').update({ status: 'refunded' }).eq('id', payment.id);
-    }
+    await refundPaymentIntent(payment.stripe_payment_intent_id);
+    await admin.from('payments').update({ status: 'refunded' }).eq('id', payment.id);
   }
 
   track(admin, input.userId, {
