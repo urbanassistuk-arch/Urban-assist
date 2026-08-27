@@ -68,17 +68,70 @@ referenced by nothing. All four are deletable.
 512 × 512 webp, filled photographic frame. All 48 exist and render; seven are
 temporary crops derived from other art and should be replaced with real shots.
 
+**Specification:** 512 × 512 px, transparent background (app tints the tile), ≤ 20 KB, WebP, badge-illustration style, ~15% padding. Fallback = current lucide glyph.
+
+| # | Filename | Dimensions | Format | Status |
+| ---: | --- | ---: | --- | --- |
+| 1 | `images/services/subs/home-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
+| 2 | `images/services/subs/kitchen-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
+| 3 | `images/services/subs/bathroom-cleaning.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 4 | `images/services/subs/carpet-upholstery.webp` | 512 × 512 | WebP | ✅ Already done |
+| 5 | `images/services/subs/window-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
+| 6 | `images/services/subs/plumbing-repairs.webp` | 512 × 512 | WebP | ✅ Already done |
+| 7 | `images/services/subs/plumbing-installations.webp` | 512 × 512 | WebP | ✅ Already done |
+| 8 | `images/services/subs/emergency-plumbing.webp` | 512 × 512 | WebP | ✅ Already done |
+| 9 | `images/services/subs/electrical-repairs.webp` | 512 × 512 | WebP | ✅ Already done |
+| 10 | `images/services/subs/electrical-installations.webp` | 512 × 512 | WebP | ✅ Already done |
+| 11 | `images/services/subs/electrical-testing.webp` | 512 × 512 | WebP | ✅ Already done |
+| 12 | `images/services/subs/furniture-assembly.webp` | 512 × 512 | WebP | ✅ Already done |
+| 13 | `images/services/subs/wall-mounting.webp` | 512 × 512 | WebP | ✅ Already done |
+| 14 | `images/services/subs/general-handyman.webp` | 512 × 512 | WebP | ✅ Already done |
+| 15 | `images/services/subs/interior-painting.webp` | 512 × 512 | WebP | ✅ Already done |
+| 16 | `images/services/subs/exterior-painting.webp` | 512 × 512 | WebP | ✅ Already done |
+| 17 | `images/services/subs/carpentry-furniture.webp` | 512 × 512 | WebP | ✅ Already done |
+| 18 | `images/services/subs/carpentry-doors.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 19 | `images/services/subs/carpentry-flooring.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 20 | `images/services/subs/garden-maintenance.webp` | 512 × 512 | WebP | ✅ Already done |
+| 21 | `images/services/subs/landscaping.webp` | 512 × 512 | WebP | ✅ Already done |
+| 22 | `images/services/subs/trees.webp` | 512 × 512 | WebP | ✅ Already done |
+| 23 | `images/services/subs/rats-mice.webp` | 512 × 512 | WebP | ✅ Already done |
+| 24 | `images/services/subs/wasps.webp` | 512 × 512 | WebP | ✅ Already done |
+| 25 | `images/services/subs/ants.webp` | 512 × 512 | WebP | ✅ Already done |
+| 26 | `images/services/subs/cockroaches.webp` | 512 × 512 | WebP | ✅ Already done |
+| 27 | `images/services/subs/bed-bugs.webp` | 512 × 512 | WebP | ✅ Already done |
+| 28 | `images/services/subs/fleas.webp` | 512 × 512 | WebP | ✅ Already done |
+| 29 | `images/services/subs/birds.webp` | 512 × 512 | WebP | ✅ Already done |
+| 30 | `images/services/subs/appliance-repair.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 31 | `images/services/subs/appliance-installation.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 32 | `images/services/subs/boiler.webp` | 512 × 512 | WebP | ✅ Already done |
+| 33 | `images/services/subs/heating-services.webp` | 512 × 512 | WebP | ✅ Already done |
+| 34 | `images/services/subs/gas-services.webp` | 512 × 512 | WebP | ✅ Already done |
+| 35 | `images/services/subs/ac-installation.webp` | 512 × 512 | WebP | ✅ Already done |
+| 36 | `images/services/subs/ac-repair.webp` | 512 × 512 | WebP | ✅ Already done |
+| 37 | `images/services/subs/ac-servicing.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 38 | `images/services/subs/ac-gas-recharge.webp` | 512 × 512 | WebP | ✅ Already done |
+| 39 | `images/services/subs/roof-repair.webp` | 512 × 512 | WebP | ✅ Already done |
+| 40 | `images/services/subs/roof-replacement.webp` | 512 × 512 | WebP | ✅ Already done |
+| 41 | `images/services/subs/chimney-gutter.webp` | 512 × 512 | WebP | ✅ Already done |
+| 42 | `images/services/subs/lockout-service.webp` | 512 × 512 | WebP | ✅ Already done |
+| 43 | `images/services/subs/lock-replacement.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 44 | `images/services/subs/door-repair-locksmith.webp` | 512 × 512 | WebP | ✅ Already done |
+| 45 | `images/services/subs/security-upgrade.webp` | 512 × 512 | WebP | ✅ Already done |
+| 46 | `images/services/subs/house-move.webp` | 512 × 512 | WebP | ✅ Already done |
+| 47 | `images/services/subs/packing-services.webp` | 512 × 512 | WebP | ✅ Already done |
+| 48 | `images/services/subs/man-van.webp` | 512 × 512 | WebP | ✅ Already done |
+
 **🟡 The 7 temporary stand-ins to replace:**
 
 | # | Filename | Wanted scene |
 | ---: | --- | --- |
-| 1 | `images/services/subs/bathroom-cleaning.webp` | pro cleaning a bathroom (tiles/shower/basin) |
-| 2 | `images/services/subs/appliance-repair.webp` | pro repairing a washing machine or oven |
-| 3 | `images/services/subs/appliance-installation.webp` | pro installing/plumbing-in an appliance (must read differently from the repair shot) |
-| 4 | `images/services/subs/ac-servicing.webp` | pro servicing a wall AC unit (filters/gauge) |
-| 5 | `images/services/subs/carpentry-doors.webp` | pro fitting or planing an internal door |
-| 6 | `images/services/subs/carpentry-flooring.webp` | pro laying wood/laminate flooring |
-| 7 | `images/services/subs/lock-replacement.webp` | pro replacing a cylinder/mortice lock (not a lockout scene) |
+| 7 | `images/services/subs/bathroom-cleaning.webp` | pro cleaning a bathroom (tiles/shower/basin) |
+| 30 | `images/services/subs/appliance-repair.webp` | pro repairing a washing machine or oven |
+| 31 | `images/services/subs/appliance-installation.webp` | pro installing/plumbing-in an appliance (must read differently from the repair shot) |
+| 37 | `images/services/subs/ac-servicing.webp` | pro servicing a wall AC unit (filters/gauge) |
+| 18 | `images/services/subs/carpentry-doors.webp` | pro fitting or planing an internal door |
+| 19 | `images/services/subs/carpentry-flooring.webp` | pro laying wood/laminate flooring |
+| 43 | `images/services/subs/lock-replacement.webp` | pro replacing a cylinder/mortice lock (not a lockout scene) |
 
 **✅ The 41 that pass** (refresh only if the designer can beat them):
 `ac-gas-recharge` `ac-installation` `ac-repair` `ants` `bed-bugs` `birds`
