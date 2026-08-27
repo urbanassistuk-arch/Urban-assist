@@ -189,9 +189,9 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
       iconClass: 'bg-ink/8 text-ink',
     },
     {
-      label: 'VAT collected',
+      label: 'VAT collected (historical)',
       value: metrics.vat_collected_pence,
-      detail: 'Tax recorded on successful payments',
+      detail: 'Charged under the pre-agent model; £0 on new bookings',
       icon: ReceiptText,
       iconClass: 'bg-amber/15 text-amber-deep',
     },

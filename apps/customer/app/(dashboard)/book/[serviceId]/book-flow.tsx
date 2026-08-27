@@ -977,7 +977,7 @@ export function BookFlow({
           className="min-w-0 flex-1 rounded-lg px-1 py-1 text-left transition duration-fast hover:bg-bg"
         >
           <StickyActionMeta
-            label="Total (inc. VAT)"
+            label="Total"
             value={
               <span className="inline-flex items-center gap-1">
                 {pence(q.total_pence)}

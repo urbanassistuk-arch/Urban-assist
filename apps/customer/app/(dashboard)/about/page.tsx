@@ -80,7 +80,7 @@ export default function AboutPage() {
             <div>
               <div className="font-display text-sm font-extrabold text-ink">The price is the price</div>
               <p className="text-xs text-muted mt-1 leading-relaxed">
-                Fixed upfront pricing with VAT shown before you book. No callout fees, ever.
+                Fixed upfront pricing, shown in full before you book. No VAT or callout fees added on top, ever.
               </p>
             </div>
           </Card>

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { priceBreakdown, walletToApply } from './services/price-breakdown';
-import { VAT_RATE } from '@urban-assist/utils';
 
 describe('priceBreakdown', () => {
   it('shows the advertised rate on the item row and names the uplift', () => {
@@ -53,9 +52,9 @@ describe('priceBreakdown', () => {
       basePence: base,
       discountPence: 500,
       walletPence: 200,
-      totalPence: 3_000,
+      totalPence: 2_500,
     });
-    const vat = Math.round((3_000 - 500) * VAT_RATE); // VAT on the discounted subtotal
+    const vat = 0; // agent model charges none; the row is here to prove the sum still closes
     const lines = (b.extraLines ?? []).reduce(
       (sum, l) => sum + (l.negative ? -l.pence : l.pence),
       0,

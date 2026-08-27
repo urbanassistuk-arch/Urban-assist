@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../../components/cart-context';
 import { Card, Button, EmptyState, Skeleton } from '@urban-assist/ui';
-import { grossPence, pence, quote } from '@urban-assist/lib';
+import { pence, quote } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Clock, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { vatLabel } from '@urban-assist/ui';
@@ -121,14 +121,15 @@ export default function CartPage() {
           <p className="rounded-xl bg-bg px-3 py-2 text-xs text-muted">
             The price of this service changed since you added it:{' '}
             <span className="font-mono-utility font-semibold text-ink">
-              {pence(grossPence(priceUpdatedFrom))} → {pence(grossPence(cart.pricePence))}
+              {pence(priceUpdatedFrom)} → {pence(cart.pricePence)}
             </span>
             . The total below is current.
           </p>
         )}
 
-        {/* Same VAT breakdown the checkout shows — the cart used to present the
-            net figure as "Total Price". */}
+        {/* Same breakdown the checkout shows — the cart used to present the
+            net figure as "Total Price". The VAT row renders only when there is VAT
+            to show; under the agent model there is none. */}
         {(() => {
           const q = quote(cart.pricePence);
           return (
@@ -137,13 +138,15 @@ export default function CartPage() {
                 <span className="text-muted">Subtotal</span>
                 <span className="font-mono-utility font-medium text-ink">{pence(q.subtotal_pence)}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted">{vatLabel}</span>
-                <span className="font-mono-utility font-medium text-ink">{pence(q.vat_pence)}</span>
-              </div>
+              {q.vat_pence > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-muted">{vatLabel}</span>
+                  <span className="font-mono-utility font-medium text-ink">{pence(q.vat_pence)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between pt-1">
                 <div>
-                  <div className="text-xs text-muted">Total (inc. VAT)</div>
+                  <div className="text-xs text-muted">Total</div>
                   <div className="font-mono-utility font-display text-xl font-bold text-ink">
                     {pence(q.total_pence)}
                   </div>

@@ -46,14 +46,18 @@ export function PriceSummary({
           tone={l.negative ? 'credit' : undefined}
         />
       ))}
-      <Row label={vatLabel} value={pence(vatPence)} />
+      {/* Agent model: the platform is not the supplier and charges no VAT, so
+          vatPence is 0 on every new booking. A "VAT £0.00" row invites the question
+          of why it is zero; historical bookings still carry real VAT and still show
+          it. Registering for VAT makes this row reappear on its own. */}
+      {vatPence > 0 && <Row label={vatLabel} value={pence(vatPence)} />}
       <div className="flex items-baseline justify-between border-t border-hairline pt-3">
         <span className="text-base font-bold text-ink">Total</span>
         <span className="font-display text-2xl font-extrabold text-ink">{pence(totalPence)}</span>
       </div>
-      {/* The item row is VAT-exclusive and VAT is its own line, so "VAT included"
-          read as a claim about the line above it. Only the total includes VAT. */}
-      <p className="text-right text-[11px] text-muted">Total includes VAT · GBP</p>
+      <p className="text-right text-[11px] text-muted">
+        {vatPence > 0 ? 'Total includes VAT · GBP' : 'GBP · no VAT charged'}
+      </p>
     </div>
   );
 }

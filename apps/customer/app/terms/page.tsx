@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CANCELLATION_POLICY, VAT_RATE } from '@urban-assist/utils';
+import { CANCELLATION_POLICY } from '@urban-assist/utils';
 import { LegalPage, Section } from '../../components/legal-page';
 
 export const metadata = {
@@ -11,8 +11,13 @@ export const metadata = {
 
 /**
  * Every operational rule below is one the platform actually enforces — the
- * cancellation window comes from CANCELLABLE_STATUSES, the VAT line from
- * VAT_RATE, the assignment model from PRODUCT.md's manual-assignment V1.
+ * cancellation window comes from CANCELLABLE_STATUSES, the no-VAT statement from
+ * quote(), the assignment model from PRODUCT.md's manual-assignment V1.
+ *
+ * The agent disclosure in "Who you are contracting with" is not decoration: it is
+ * what makes the disclosed-agent VAT position hold. If the platform ever becomes the
+ * principal again, that paragraph and the pricing one both have to change in the
+ * same commit as quote().
  *
  * Have these reviewed by a solicitor before launch: the sections on liability
  * and the professional relationship carry legal consequence, and this document
@@ -30,6 +35,12 @@ export default function Terms() {
           Urban Assist is operated by Urban Assist Services Ltd, registered in England and Wales
           under company number 14892337, with its registered office at 128 City Road, London EC1V
           2NX. We run the platform that connects you with independent home-service professionals.
+        </p>
+        <p>
+          Your contract for the work itself is with the professional who carries it out, not with
+          Urban Assist. We act as their agent: we arrange the booking, set the price they charge,
+          and collect payment on their behalf, and they pay us a commission for that. Your contract
+          with us is for the platform and the payment handling.
         </p>
       </Section>
 
@@ -49,18 +60,20 @@ export default function Terms() {
 
       <Section title="Prices and payment">
         <p>
-          Prices are shown in pounds sterling, inclusive of VAT at{' '}
-          {(VAT_RATE * 100).toFixed(0)}%. Some areas and time slots carry an adjustment on the
-          catalogue rate; where one applies it is named as its own line in your price breakdown
-          before you confirm. The price you see before you confirm is the price you pay for the work
-          described. If the job turns out to need materially more work than you
-          described, your professional will tell you before continuing and any change is agreed with
-          you first.
+          Prices are shown in pounds sterling and are the full amount you pay — there is no VAT or
+          booking fee added on top. Most of our professionals are sole traders trading below the UK
+          VAT registration threshold, so no VAT is charged on their work. Some areas and time slots
+          carry an adjustment on the catalogue rate; where one applies it is named as its own line
+          in your price breakdown before you confirm. If the job turns out to need materially more
+          work than you described, your professional will tell you before continuing and any change
+          is agreed with you first.
         </p>
         <p>
           You can pay by card in the app or in cash directly to the professional on completion. Card
-          payments are taken by Stripe. A VAT receipt for every booking is available from{' '}
-          <Link href="/bookings">your bookings</Link>.
+          payments are taken by Stripe. A receipt for every booking is available from{' '}
+          <Link href="/bookings">your bookings</Link>. If your professional is VAT-registered and
+          you need a VAT invoice for the work, ask them directly — the supply is theirs, so the
+          invoice is too.
         </p>
       </Section>
 

@@ -98,10 +98,13 @@ export function CategoryCartSidebar({
                 <dt>Service</dt>
                 <dd className="font-mono-utility text-ink">{pence(totals!.subtotal_pence)}</dd>
               </div>
-              <div className="flex items-center justify-between text-muted">
-                <dt>VAT</dt>
-                <dd className="font-mono-utility text-ink">{pence(totals!.vat_pence)}</dd>
-              </div>
+              {/* Agent model charges no VAT; a zero row is noise, not disclosure. */}
+              {totals!.vat_pence > 0 && (
+                <div className="flex items-center justify-between text-muted">
+                  <dt>VAT</dt>
+                  <dd className="font-mono-utility text-ink">{pence(totals!.vat_pence)}</dd>
+                </div>
+              )}
               <div className="flex items-center justify-between border-t border-hairline pt-3 text-[15px] font-extrabold text-ink">
                 <dt>Total</dt>
                 <dd className="font-mono-utility">{pence(totals!.total_pence)}</dd>

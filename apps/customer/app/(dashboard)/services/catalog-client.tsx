@@ -12,7 +12,7 @@ import {
   WalletCards,
 } from 'lucide-react';
 import { ServiceImage } from '@urban-assist/ui';
-import { grossPence, pence } from '@urban-assist/lib';
+import { pence } from '@urban-assist/lib';
 import type { Category, HomepageService } from '@/lib/services-data';
 
 interface CatalogClientProps {
@@ -87,7 +87,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
               </span>
               <span className="mt-3 flex items-end justify-between gap-2">
                 <span className="font-mono-utility text-[14px] font-extrabold text-ink">
-                  From {pence(grossPence(item.pricePence))}
+                  From {pence(item.pricePence)}
                 </span>
                 {item.rating ? (
                   <span className="inline-flex items-center gap-1 text-[12px] font-bold text-ink">
@@ -288,7 +288,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                           {serviceCount} services
                         </p>
                         <p className="mt-0.5 font-mono-utility text-[12px] font-extrabold text-ink sm:text-[14px]">
-                          From {pence(grossPence(category.minPricePence))}
+                          From {pence(category.minPricePence)}
                         </p>
                       </div>
                       {rating ? (

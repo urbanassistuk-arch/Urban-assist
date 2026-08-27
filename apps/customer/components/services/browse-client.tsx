@@ -5,7 +5,6 @@ import { SlidersHorizontal, Flame } from 'lucide-react';
 import { Button, EmptyState, BottomSheet } from '@urban-assist/ui';
 import type { FlatService } from '../../lib/catalog';
 import { ServiceCard } from './service-card';
-import { grossPence } from '@urban-assist/utils';
 
 interface CategoryItem {
   id: string;
@@ -37,7 +36,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
   // the default and the slider max, so anything dearer was unreachable at every
   // filter position.
   const priceCeiling = React.useMemo(() => {
-    const highest = services.reduce((max, s) => Math.max(max, grossPence(s.minPricePence) / 100), 0);
+    const highest = services.reduce((max, s) => Math.max(max, s.minPricePence / 100), 0);
     return Math.max(50, Math.ceil(highest / 10) * 10);
   }, [services]);
   const [maxPrice, setMaxPrice] = React.useState<number>(priceCeiling);
@@ -46,7 +45,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
     () =>
       services.filter((s) => {
         if (selectedCats.length > 0 && !selectedCats.includes(s.categoryId)) return false;
-        if (grossPence(s.minPricePence) / 100 > maxPrice) return false;
+        if (s.minPricePence / 100 > maxPrice) return false;
         if (popularOnly && !s.isPopular) return false;
         return true;
       }),

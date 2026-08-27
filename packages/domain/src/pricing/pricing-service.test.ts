@@ -1,37 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { quote, resolveServicePrice } from './services/pricing-service';
 
-// VAT_RATE is read once at module load from NEXT_PUBLIC_VAT_RATE, defaulting to 0.2.
-// These assume the default; setting the env var in a test would not take effect
-// because the module has already been evaluated.
-const VAT = 0.2;
-
 describe('quote', () => {
-  it('applies VAT to an undiscounted price', () => {
+  it('charges no VAT on the service', () => {
+    // Disclosed agent: the professional supplies the work, not the platform, and
+    // neither is VAT-registered. See the pricing-service docstring.
     const q = quote(10_000);
     expect(q).toEqual({
       net_pence: 10_000,
       discount_pence: 0,
       subtotal_pence: 10_000,
-      vat_pence: 2_000,
-      total_pence: 12_000,
+      vat_pence: 0,
+      total_pence: 10_000,
     });
   });
 
-  it('applies a percent discount before VAT', () => {
+  it('charges the customer exactly the catalogue price, nothing on top', () => {
+    // The regression this guards: re-adding VAT, a booking fee, or any other
+    // uplift silently raises what every customer pays.
+    for (const net of [0, 1, 99, 100, 1_234, 9_999, 250_000]) {
+      expect(quote(net).total_pence).toBe(net);
+    }
+  });
+
+  it('takes a percent discount off the price', () => {
     const q = quote(10_000, { discount_type: 'percent', discount_value: 10 });
     expect(q.discount_pence).toBe(1_000);
     expect(q.subtotal_pence).toBe(9_000);
-    // VAT is charged on the discounted subtotal, not the original price.
-    expect(q.vat_pence).toBe(1_800);
-    expect(q.total_pence).toBe(10_800);
+    expect(q.total_pence).toBe(9_000);
   });
 
-  it('applies a fixed discount before VAT', () => {
+  it('takes a fixed discount off the price', () => {
     const q = quote(10_000, { discount_type: 'fixed', discount_value: 2_500 });
     expect(q.discount_pence).toBe(2_500);
     expect(q.subtotal_pence).toBe(7_500);
-    expect(q.total_pence).toBe(9_000);
+    expect(q.total_pence).toBe(7_500);
   });
 
   it('caps a fixed discount at the price so the total never goes negative', () => {
@@ -46,14 +49,6 @@ describe('quote', () => {
     const q = quote(4_599, { discount_type: 'percent', discount_value: 100 });
     expect(q.subtotal_pence).toBe(0);
     expect(q.total_pence).toBe(0);
-  });
-
-  it('rounds VAT to whole pence rather than carrying fractions', () => {
-    // 3333 * 0.2 = 666.6 -> 667
-    const q = quote(3_333);
-    expect(q.vat_pence).toBe(667);
-    expect(Number.isInteger(q.vat_pence)).toBe(true);
-    expect(q.total_pence).toBe(4_000);
   });
 
   it('rounds a percent discount to whole pence', () => {
@@ -71,7 +66,6 @@ describe('quote', () => {
     for (const net of [0, 1, 99, 100, 1_234, 9_999, 250_000]) {
       const q = quote(net);
       expect(q.subtotal_pence + q.vat_pence).toBe(q.total_pence);
-      expect(q.vat_pence).toBe(Math.round(q.subtotal_pence * VAT));
     }
   });
 });

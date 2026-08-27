@@ -1,7 +1,20 @@
-// One rate, one place. This module used to keep its own copy of the same
-// expression, so a VAT change had two edit sites and no compiler to catch the
-// one you missed.
-import { VAT_RATE } from '@urban-assist/utils';
+/**
+ * Urban Assist is a disclosed agent, not the supplier.
+ *
+ * The professional supplies the work to the customer; the platform arranges the
+ * booking and collects payment on their behalf, then charges them commission. That
+ * means the platform has no VAT to charge on the service — only, once it crosses
+ * the £90k registration threshold on COMMISSION income, on its own fee. It is not
+ * registered today, and neither are most sole-trader providers, so no VAT is
+ * charged anywhere and vat_pence is 0.
+ *
+ * The column and the field stay because the historical rows carry real VAT that was
+ * charged under the previous principal model, and because a registered platform will
+ * need them again. Do not delete them to "clean up" a field that reads zero.
+ *
+ * If this reverts to a principal model, VAT goes back on the SUBTOTAL (post-discount),
+ * which is what the tests below still pin.
+ */
 
 export interface Promo {
   discount_type: 'percent' | 'fixed';
@@ -42,7 +55,8 @@ export function quote(net_pence: number, promo?: Promo | null): PriceQuote {
       : Math.min(promo.discount_value, net_pence)
     : 0;
   const subtotal = Math.max(0, net_pence - discount);
-  const vat = Math.round(subtotal * VAT_RATE);
+  // Agent model: no VAT on the service. See the module docstring.
+  const vat = 0;
   return {
     net_pence,
     discount_pence: discount,

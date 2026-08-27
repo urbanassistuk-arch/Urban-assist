@@ -19,7 +19,7 @@ import {
   Star,
   WalletCards,
 } from 'lucide-react';
-import { grossPence, pence } from '@urban-assist/lib';
+import { pence } from '@urban-assist/lib';
 import { ArcticonIcon, BeforeAfter, toast } from '@urban-assist/ui';
 import type { ServiceItem, Subcategory } from '@/lib/services-data';
 import { ARCTICON_BY_SUB, SubcategoryIcon } from '@/components/subcategory-icon';
@@ -197,7 +197,7 @@ export function SubcategoryClient({
               </span>
             ) : null}
             <span>
-              From <strong className="font-mono-utility text-ink">{pence(grossPence(minPrice))}</strong>
+              From <strong className="font-mono-utility text-ink">{pence(minPrice)}</strong>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -419,7 +419,7 @@ export function SubcategoryClient({
                                 {formatDuration(service.durationMins)}
                               </p>
                               <p className="mt-1 font-mono-utility text-[18px] font-extrabold text-ink">
-                                From {pence(grossPence(service.minPricePence))}
+                                From {pence(service.minPricePence)}
                               </p>
                             </div>
                             {selected ? (

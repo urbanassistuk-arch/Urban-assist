@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { HomepageService } from '../lib/homepage-data';
-import { grossPence, pence } from '@urban-assist/lib';
+import { pence } from '@urban-assist/lib';
 import { ArrowRight } from 'lucide-react';
 import { Reveal, ServiceImage } from '@urban-assist/ui';
 
@@ -89,7 +89,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                       <span className="mt-0.5 text-[11px] text-muted">{s.categoryName}</span>
                       <span className="mt-auto flex items-center justify-between pt-2">
                         <span className="font-mono-utility text-[14px] font-extrabold text-ink">
-                          {pence(grossPence(s.pricePence))}
+                          {pence(s.pricePence)}
                         </span>
                         <ArrowRight
                           className="h-4 w-4 -translate-x-1 text-accent-deep opacity-0 transition-all duration-fast group-hover:translate-x-0 group-hover:opacity-100"

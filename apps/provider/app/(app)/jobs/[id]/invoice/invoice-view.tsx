@@ -112,7 +112,9 @@ export function InvoiceView({
           </h2>
           <dl className="space-y-1.5 text-sm">
             <Row label="Service" value={pence(net)} />
-            <Row label="VAT" value={pence(vat)} />
+            {/* Zero on every booking since the platform became a disclosed agent;
+                historical jobs still carry the VAT that was charged at the time. */}
+            {vat > 0 && <Row label="VAT" value={pence(vat)} />}
             {wallet > 0 && <Row label="Wallet credit applied" value={`−${pence(wallet)}`} muted />}
             <Row
               label="Total"
@@ -137,7 +139,7 @@ export function InvoiceView({
             Your earnings
           </h2>
           <dl className="space-y-1.5 text-sm">
-            <Row label="Job price (excl. VAT)" value={pence(net)} />
+            <Row label="Job price" value={pence(net)} />
             <Row
               label={`Platform commission${commissionBps > 0 ? ` (${(commissionBps / 100).toFixed(1)}%)` : ''}`}
               value={`−${pence(commission)}`}
@@ -145,7 +147,10 @@ export function InvoiceView({
             <Row label="You receive" value={pence(takeHome)} strong border />
           </dl>
           <p className="text-[11px] text-muted">
-            VAT is collected on the platform&apos;s behalf and is not part of your earnings.
+            You supply this work to the customer; Urban Assist arranges the booking and collects
+            payment as your agent, then deducts commission. No VAT is charged on the job. If you are
+            VAT-registered, the VAT on your supply is your responsibility to account for — this
+            statement is not a VAT invoice.
           </p>
         </section>
 
