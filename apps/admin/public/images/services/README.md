@@ -21,7 +21,8 @@ One class per slot, Urban-Company style — never mix.
 | Before/after | `<slug>-before.webp` / `<slug>-after.webp` | identical framing, 4:3 | before/after slider (cleaning, gardening, painting) |
 | Avatar | `people/avatar-01..08.webp` | 256px square, diverse faces, warm light | testimonials, reviews |
 | How-it-works | `steps/step-1..3.webp` | square spot illustrations, brand palette | How-it-works sections |
-| Subcategory icon | `subs/<sub-slug>.webp` | 512px square, transparent bg, ~15% padding, badge style; see `subs/README.md` for the 48-slug list | "Browse by type" grids, subcategory heroes, sibling tiles, service cards |
+| Subcategory photo | `subs/<sub-slug>.webp` | 512px square, filled photographic frame (the set moved off badge style 2026-08-22); see `subs/README.md` for the 48-slug list and current spec | "Browse by type" grids, subcategory heroes, sibling tiles, service cards |
+| Hero collage | `home-cleaning-big.webp` (960×1200, 4:5) · `plumbing-solution.webp` (800×800, 1:1) | fixed filenames, the frames crop hard so match the ratio exactly | the two floating cards in the desktop home hero |
 
 Format rules:
 
@@ -63,3 +64,23 @@ Optional extra: `all-services.webp` for the "All Services" browse tile.
 
 `public/media/loops/` — customer-app-only promo/service video loops and their
 posters (`<name>.mp4` + `<name>-poster.webp`). Not synced to provider/admin.
+
+## Wanted assets (backlog, 2026-08-22)
+
+Documented classes with zero or partial coverage. Everything below is
+plug-and-play: drop the file, add the slug to the matching manifest, run
+`pnpm sync:images`.
+
+| Class | Have | Want | Manifest to update |
+|---|---|---|---|
+| Banner `<slug>-banner.webp` | 0 of 14 | one per category (21:9, 1680×720) | `BANNER_SLUGS` in `packages/ui/src/service-media.ts` |
+| Before/after | 3 categories, but only painting passes spec (cleaning/gardening redo is P0 in the checklist) | fix the 2 failing pairs first; more categories need a code change (`TRANSFORM_CATEGORIES` in `subcategory-client.tsx` only renders cleaning/gardening/painting) | `TRANSFORM_CATEGORIES` for new categories |
+| Video loops | 3 (cleaning, electrical, plumbing) | high-traffic categories next | `hasLoop` manifest (`lib/media-manifest.ts`) |
+| Avatars `people/avatar-01..08.webp` | 0 | 8 | none |
+| How-it-works `steps/step-1..3.webp` | 0 | 3 | none |
+| Subcategory photo upgrades | 48 of 48 render, but 7 are derived crops | real shots for: `bathroom-cleaning`, `ac-servicing`, `appliance-repair`, `appliance-installation`, `carpentry-doors`, `carpentry-flooring`, `lock-replacement` (and `appliance-*` pair currently shares one scene) | already in `SHIPPED_SUB_ART` — just overwrite the file |
+
+Photo direction for all new art: worker-in-home scene, Urban Assist navy
+uniform with logo, warm natural light, no text in image (matches the existing
+card set). 512×512 for `subs/`, 800×600 4:3 for `-card`, 1680×720 for
+`-banner`.

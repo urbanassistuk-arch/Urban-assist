@@ -10,15 +10,21 @@ identical to today, never a broken image — so you can deliver in any order.
 
 ## Spec
 
-- Square, 512 × 512 px, ≤ 20 KB (webp, quality ~70).
-- **Transparent background** — the app renders each icon on its own tinted
-  tile (category colour at ~10% opacity).
-- Same illustration language as the category badge icons
-  (`images/services/<slug>.webp`): palette `#004E72` marine / `#C84518`
-  ember-deep / `#6B8F6B` sage / `#D9A441` amber.
-- One clear subject, centred, **~15% padding** — icons render at 16–64 px, so
-  keep shapes bold and legible at small sizes.
+> 2026-08-22: the shipped set moved from badge-style icons to **photo art**
+> (worker-in-home scenes, filled frame). New files must match the photo
+> language below, not the old transparent-icon spec.
+
+- Square, 512 × 512 px webp (quality ~80).
+- **Filled photographic frame** — worker-in-home scene, Urban Assist navy
+  uniform, warm natural light. Slots render it `object-cover` at 24–128 px
+  (service rows are 96–128 px), so keep one clear subject near center.
 - No text in the image.
+- New slugs must ALSO be added to `SHIPPED_SUB_ART` in
+  `apps/customer/components/subcategory-icon.tsx` — files not in that manifest
+  are never requested (SSR-safe gate). Replacing an existing file needs no
+  code change.
+- 7 current files are temporary derived crops (see the Wanted-assets table in
+  `../README.md`) — overwrite them with real shots when available.
 
 After adding files, run `pnpm sync:images` to fan them out to the provider and
 admin apps.
