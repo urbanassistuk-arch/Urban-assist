@@ -12,6 +12,7 @@ export {
   OFFER_TTL_LABEL,
   durationLabel,
   VAT_RATE,
+  grossPence,
 } from '@urban-assist/utils';
 export { quote } from '@urban-assist/domain/pricing';
 export type { PriceQuote, Promo } from '@urban-assist/domain/pricing';

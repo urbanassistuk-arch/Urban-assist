@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { ServiceImage } from '@urban-assist/ui';
-import { pence } from '@urban-assist/lib';
+import { grossPence, pence } from '@urban-assist/lib';
 import type { HomepageService } from '../lib/homepage-data';
 
 /** Returning-customer rail: the services you already had done, one tap from
@@ -52,7 +52,7 @@ export function BookAgain({ services }: { services: HomepageService[] }) {
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5">
                     <span className="font-mono-utility text-[13px] font-extrabold text-ink">
-                      {pence(s.pricePence)}
+                      {pence(grossPence(s.pricePence))}
                     </span>
                     <span className="truncate text-[11px] text-muted">{s.categoryName}</span>
                   </span>

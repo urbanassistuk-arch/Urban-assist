@@ -11,3 +11,9 @@ export type {
   PricingModifierContext,
   PricingModifierRule,
 } from './services/pricing-modifiers';
+export { priceBreakdown, walletToApply, STRIPE_MIN_CHARGE_PENCE } from './services/price-breakdown';
+export type {
+  PriceBreakdown,
+  PriceBreakdownInput,
+  PriceBreakdownLine,
+} from './services/price-breakdown';

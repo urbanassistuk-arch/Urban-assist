@@ -15,6 +15,7 @@ import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { sortProsByDistance } from '@/lib/top-pros';
+import { grossPence } from '@urban-assist/utils';
 
 async function getCustomerLocation() {
   const db = await getSupabaseServer();
@@ -102,7 +103,7 @@ export default async function LandingPage() {
     <>
       {jsonLdScript}
       <div>
-        <Hero promoCode={data.promoCode} fromPence={cheapestPence} />
+        <Hero promoCode={data.promoCode} fromPence={grossPence(cheapestPence)} />
         <BookAgain services={rebook} />
         <CategoryGrid categories={data.categories} />
         <PromoCarousel />

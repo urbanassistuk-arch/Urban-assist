@@ -49,9 +49,11 @@ export default function Terms() {
 
       <Section title="Prices and payment">
         <p>
-          Prices are fixed and shown in pounds sterling, inclusive of VAT at{' '}
-          {(VAT_RATE * 100).toFixed(0)}%. The price you see before you confirm is the price you pay
-          for the work described. If the job turns out to need materially more work than you
+          Prices are shown in pounds sterling, inclusive of VAT at{' '}
+          {(VAT_RATE * 100).toFixed(0)}%. Some areas and time slots carry an adjustment on the
+          catalogue rate; where one applies it is named as its own line in your price breakdown
+          before you confirm. The price you see before you confirm is the price you pay for the work
+          described. If the job turns out to need materially more work than you
           described, your professional will tell you before continuing and any change is agreed with
           you first.
         </p>

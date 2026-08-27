@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Clock, CheckCircle2, XCircle, ShieldCheck, BadgePoundSterling, CalendarCheck } from 'lucide-react';
-import { pence } from '@urban-assist/lib';
+import { grossPence, pence } from '@urban-assist/lib';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../../../lib/media-manifest';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
@@ -55,8 +55,8 @@ export default async function ServiceDetailPage(
     offers: {
       '@type': 'AggregateOffer',
       priceCurrency: 'GBP',
-      lowPrice: (service.minPricePence / 100).toFixed(2),
-      highPrice: (service.maxPricePence / 100).toFixed(2),
+      lowPrice: (grossPence(service.minPricePence) / 100).toFixed(2),
+      highPrice: (grossPence(service.maxPricePence) / 100).toFixed(2),
     },
   };
 
@@ -109,7 +109,7 @@ export default async function ServiceDetailPage(
                       <Clock className="h-3.5 w-3.5" /> ~{Math.round(service.durationMins / 60 * 10) / 10}h
                     </span>
                     <span className="font-extrabold text-ink">
-                      {pence(service.minPricePence)} - {pence(service.maxPricePence)}
+                      {pence(grossPence(service.minPricePence))} - {pence(grossPence(service.maxPricePence))}
                     </span>
                     {service.isPopular && (
                       <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-accent-deep-hover">Popular</span>
@@ -188,9 +188,9 @@ export default async function ServiceDetailPage(
           {/* Booking sidebar (desktop) */}
           <aside className="hidden lg:block lg:w-80 lg:shrink-0">
             <div className="card-shadow rounded-2xl border border-hairline bg-white p-5 lg:sticky lg:top-20">
-              <div className="text-[13px] text-muted">Typical price</div>
+              <div className="text-[13px] text-muted">Typical price (incl. VAT)</div>
               <div className="text-[22px] font-extrabold text-ink">
-                {pence(service.minPricePence)} - {pence(service.maxPricePence)}
+                {pence(grossPence(service.minPricePence))} - {pence(grossPence(service.maxPricePence))}
               </div>
               <p className="mt-1 text-[12px] text-muted">Your price is confirmed before you book. We&apos;ll match a vetted professional for your time window.</p>
               <Link

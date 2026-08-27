@@ -36,7 +36,8 @@ function payErrorMessage(code: unknown): string {
   }
 }
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
-import { vatLabel } from '@urban-assist/ui';
+import { PriceSummary } from '@urban-assist/ui';
+import { priceBreakdown } from '@urban-assist/domain/pricing';
 
 export function BookingDetail({
   booking: initialBooking,
@@ -51,6 +52,23 @@ export function BookingDetail({
 }) {
   const router = useRouter();
   const [booking, setBooking] = React.useState(initialBooking);
+  const receipt = React.useMemo(
+    () =>
+      priceBreakdown({
+        prePromoPence: (booking.price_pence ?? 0) + (booking.discount_pence ?? 0),
+        basePence: booking.base_price_pence ?? null,
+        discountPence: booking.discount_pence ?? 0,
+        walletPence: booking.wallet_applied_pence ?? 0,
+        totalPence: booking.total_pence ?? 0,
+      }),
+    [
+      booking.price_pence,
+      booking.discount_pence,
+      booking.base_price_pence,
+      booking.wallet_applied_pence,
+      booking.total_pence,
+    ],
+  );
   const [payment, setPayment] = React.useState(initialPayment);
   const [messages, setMessages] = React.useState<DisplayMessage[]>([]);
   const [pending, setPending] = React.useState(true);
@@ -576,20 +594,18 @@ export function BookingDetail({
 
       <Card className="space-y-2">
         <div className="text-xs font-mono-utility text-muted">Receipt</div>
-        <ul className="space-y-1 text-sm">
-          <li className="flex justify-between">
-            <span className="text-muted">Service</span>
-            <span>{pence(booking.price_pence)}</span>
-          </li>
-          <li className="flex justify-between">
-            <span className="text-muted">{vatLabel}</span>
-            <span>{pence(booking.vat_pence)}</span>
-          </li>
-          <li className="flex justify-between font-display text-lg">
-            <span>Total</span>
-            <span>{pence(booking.total_pence)}</span>
-          </li>
-        </ul>
+        {/* Was a hand-rolled three-row list: it showed price_pence — already net of
+            both the promo and any wallet credit — as "Service", so a discounted
+            booking's receipt silently understated the service and never named the
+            money taken off. PriceSummary is the one breakdown; reuse it. */}
+        <PriceSummary
+          itemLabel={booking.category?.name ?? 'Service'}
+          netPence={receipt.netPence}
+          discountPence={receipt.discountPence}
+          extraLines={receipt.extraLines}
+          vatPence={booking.vat_pence}
+          totalPence={receipt.totalPence}
+        />
         <div className="text-xs text-muted">
           Paid by {booking.payment_method === 'card' ? 'card' : 'cash'} ·{' '}
           <span className={payment?.status === 'succeeded' ? 'text-success-deep' : 'text-accent-deep'}>

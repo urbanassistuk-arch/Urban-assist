@@ -184,7 +184,7 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
     {
       label: 'Platform fee revenue',
       value: metrics.platform_revenue_pence,
-      detail: 'Captured less provider net and VAT',
+      detail: 'Commission withheld from card payouts',
       icon: Landmark,
       iconClass: 'bg-ink/8 text-ink',
     },

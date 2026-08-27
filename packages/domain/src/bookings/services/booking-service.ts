@@ -170,7 +170,7 @@ export async function createBooking(
   if (!customerProfile) throw new Error('customer_not_found');
   if (customerProfile.is_blocked) throw new Error('account_suspended');
 
-  const { svc, netPence } = await computeNetServicePrice(admin, {
+  const { svc, basePence, netPence } = await computeNetServicePrice(admin, {
       providerServiceId: input.providerServiceId,
       serviceSkuId: input.serviceSkuId,
     addressId: input.addressId,
@@ -206,6 +206,9 @@ export async function createBooking(
       scheduled_at: input.scheduledAt,
       status: 'pending_match',
       price_pence: q.subtotal_pence,
+      // Pre-modifier rate. price_pence is net of both the modifier and the promo,
+      // so without this the breakdown cannot be rebuilt from the row.
+      base_price_pence: basePence,
       discount_pence: q.discount_pence,
       vat_pence: q.vat_pence,
       total_pence: q.total_pence,

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../../components/cart-context';
 import { Card, Button, EmptyState, Skeleton } from '@urban-assist/ui';
-import { pence, quote } from '@urban-assist/lib';
+import { grossPence, pence, quote } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Clock, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { vatLabel } from '@urban-assist/ui';
@@ -121,7 +121,7 @@ export default function CartPage() {
           <p className="rounded-xl bg-bg px-3 py-2 text-xs text-muted">
             The price of this service changed since you added it:{' '}
             <span className="font-mono-utility font-semibold text-ink">
-              {pence(priceUpdatedFrom)} → {pence(cart.pricePence)}
+              {pence(grossPence(priceUpdatedFrom))} → {pence(grossPence(cart.pricePence))}
             </span>
             . The total below is current.
           </p>

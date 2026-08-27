@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Flame } from 'lucide-react';
-import { pence } from '@urban-assist/lib';
+import { grossPence, pence } from '@urban-assist/lib';
 import type { ServiceItem } from '../../lib/services-data';
 import { SubcategoryIcon } from '../subcategory-icon';
 
@@ -43,7 +43,7 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
             The price stays whole; the badge drops beneath it instead. */}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
           <span className="whitespace-nowrap font-mono-utility text-[12px] font-extrabold tabular-nums text-ink">
-            From {pence(service.minPricePence)}
+            From {pence(grossPence(service.minPricePence))}
           </span>
           {service.isPopular ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep">

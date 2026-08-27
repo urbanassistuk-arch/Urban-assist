@@ -29,3 +29,14 @@ export const OFFER_TTL_LABEL = durationLabel(OFFER_TTL_SECONDS);
  */
 export const CANCELLATION_POLICY =
   'Free to cancel any time before your professional sets off. Card payments are refunded in full.';
+
+/**
+ * Net (VAT-exclusive) pence -> the price a consumer must be shown.
+ *
+ * service_skus.min_price_pence / max_price_pence are stored VAT-exclusive (see
+ * 202608140002_uk_benchmark_prices.sql). The Price Marking Order 2004 requires the
+ * selling price shown to a consumer to include VAT, so every catalogue "From £X"
+ * has to go through here — the breakdown at checkout is where net and VAT get
+ * split out again.
+ */
+export const grossPence = (netPence: number) => Math.round(netPence * (1 + VAT_RATE));

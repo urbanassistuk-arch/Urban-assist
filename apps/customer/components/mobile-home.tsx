@@ -26,7 +26,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArcticonIcon, Logo, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
-import { pence } from '@urban-assist/lib';
+import { grossPence, pence } from '@urban-assist/lib';
 import type {
   HomepageCategory,
   HomepageData,
@@ -352,7 +352,7 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                   {category.name}
                 </span>
                 <span className="font-mono-utility text-[11px] font-semibold text-success-deep">
-                  £{Math.round(category.minPricePence / 100)}+
+                  £{Math.round(grossPence(category.minPricePence) / 100)}+
                 </span>
               </Link>
             ))}
@@ -431,7 +431,7 @@ function ServiceRail({
                 <p className="mt-1 text-[12px] text-muted">{item.categoryName}</p>
               )}
               <p className="mt-1 font-mono-utility text-[14px] font-extrabold text-ink">
-                {pence(item.pricePence)}
+                {pence(grossPence(item.pricePence))}
               </p>
             </Reveal>
           </Link>

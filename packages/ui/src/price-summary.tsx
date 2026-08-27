@@ -51,7 +51,9 @@ export function PriceSummary({
         <span className="text-base font-bold text-ink">Total</span>
         <span className="font-display text-2xl font-extrabold text-ink">{pence(totalPence)}</span>
       </div>
-      <p className="text-right text-[11px] text-muted">VAT included · GBP</p>
+      {/* The item row is VAT-exclusive and VAT is its own line, so "VAT included"
+          read as a claim about the line above it. Only the total includes VAT. */}
+      <p className="text-right text-[11px] text-muted">Total includes VAT · GBP</p>
     </div>
   );
 }

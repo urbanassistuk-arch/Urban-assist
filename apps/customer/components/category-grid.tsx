@@ -2,7 +2,7 @@ import { Grid3X3, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { Reveal, ServiceImage } from '@urban-assist/ui';
 import type { HomepageCategory } from '../lib/homepage-data';
-import { pence } from '@urban-assist/lib';
+import { grossPence, pence } from '@urban-assist/lib';
 
 interface CategoryGridProps {
   categories: HomepageCategory[];
@@ -225,7 +225,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                         <div>
                           <span className="text-[11px] uppercase tracking-wider text-muted block">From</span>
                           <span className="font-mono-utility text-[16px] font-extrabold text-ink">
-                            {pence(tile.category.minPricePence)}
+                            {pence(grossPence(tile.category.minPricePence))}
                           </span>
                         </div>
                       )}
@@ -274,7 +274,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     <div className="mt-3 flex items-center justify-between">
                       {tile.category && (
                         <span className="font-mono-utility text-[14px] font-extrabold text-ink">
-                          From {pence(tile.category.minPricePence)}
+                          From {pence(grossPence(tile.category.minPricePence))}
                         </span>
                       )}
                       <span className="text-xs font-bold text-accent-deep group-hover:text-accent-deep-hover flex items-center gap-1">
@@ -359,7 +359,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   </div>
                   {tile.category && (
                     <p className="mt-1 font-mono-utility text-[11px] font-extrabold text-ink">
-                      From {pence(tile.category.minPricePence)}
+                      From {pence(grossPence(tile.category.minPricePence))}
                     </p>
                   )}
                 </div>

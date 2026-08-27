@@ -15,6 +15,7 @@ import {
 } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
 import { londonWallTimeToUtc } from '@urban-assist/utils';
+import { priceBreakdown, walletToApply } from '@urban-assist/domain/pricing';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { CreditCard, Banknote, MapPin, Plus, CheckCircle2, ChevronLeft, ChevronUp } from 'lucide-react';
@@ -209,6 +210,9 @@ export function BookFlow({
   // base price until the fetch lands — the server recomputes at booking create,
   // so this is display truth, not charge truth.
   const [netPence, setNetPence] = React.useState<number | null>(null);
+  // The catalogue rate before region/time modifiers. Kept so the uplift can be
+  // named on its own line instead of being baked invisibly into the item price.
+  const [basePence, setBasePence] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (!selectedAddressId || !selectedDate) return;
     const scheduledIso = slotToIso(selectedDate);
@@ -226,10 +230,14 @@ export function BookFlow({
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active) setNetPence(typeof data?.net_pence === 'number' ? data.net_pence : null);
+        if (!active) return;
+        setNetPence(typeof data?.net_pence === 'number' ? data.net_pence : null);
+        setBasePence(typeof data?.base_pence === 'number' ? data.base_pence : null);
       })
       .catch(() => {
-        if (active) setNetPence(null);
+        if (!active) return;
+        setNetPence(null);
+        setBasePence(null);
       });
     return () => {
       active = false;
@@ -246,6 +254,40 @@ export function BookFlow({
       : null;
     return quote(netPence ?? service.price_pence, promoObj);
   }, [netPence, service.price_pence, promoDiscount]);
+
+  /**
+   * Region / time-of-day modifiers move the charge away from the advertised rate.
+   * Rendering only the adjusted figure under the service title hides the uplift
+   * inside a number the customer thinks is the list price, so it gets its own
+   * named row — the same disclosure rule the cancellation fee now follows. Shared
+   * with the receipt on the booking page so both tell the same story.
+   */
+  const breakdown = React.useMemo(
+    () =>
+      priceBreakdown({
+        prePromoPence: q.net_pence,
+        basePence: netPence != null ? basePence : null,
+        discountPence: q.discount_pence,
+        // The summary total used to ignore the wallet toggle entirely, so it read
+        // higher than the amount the Pay button charged. walletToApply mirrors the
+        // server's cap and its 30p-floor give-back, so the two agree.
+        walletPence:
+          applyWallet && walletBalance > 0
+            ? walletToApply(walletBalance, q.total_pence, selectedPaymentMethod)
+            : 0,
+        totalPence: q.total_pence,
+      }),
+    [
+      q.net_pence,
+      q.discount_pence,
+      q.total_pence,
+      netPence,
+      basePence,
+      applyWallet,
+      walletBalance,
+      selectedPaymentMethod,
+    ],
+  );
 
   React.useEffect(() => {
     if (!paymentSecret) return;
@@ -903,10 +945,11 @@ export function BookFlow({
             </h3>
             <PriceSummary
               itemLabel={service.title}
-              netPence={q.net_pence}
+              netPence={breakdown.netPence}
               vatPence={q.vat_pence}
               totalPence={q.total_pence}
               discountPence={q.discount_pence}
+              extraLines={breakdown.extraLines}
             />
             <div className="border-t border-hairline pt-3">{priceAdjustments('promo-code')}</div>
           </Card>
@@ -974,10 +1017,11 @@ export function BookFlow({
         <div className="space-y-4">
           <PriceSummary
             itemLabel={service.title}
-            netPence={q.net_pence}
+            netPence={breakdown.netPence}
             vatPence={q.vat_pence}
             totalPence={q.total_pence}
             discountPence={q.discount_pence}
+            extraLines={breakdown.extraLines}
           />
           <div className="border-t border-hairline pt-3">{priceAdjustments('promo-code-sheet')}</div>
         </div>
