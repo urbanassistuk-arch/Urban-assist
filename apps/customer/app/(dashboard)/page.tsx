@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { Hero } from '@/components/hero';
 import { CategoryGrid } from '@/components/category-grid';
+import { PrivateChefBanner } from '@/components/private-chef-banner';
 import { PromoCarousel } from '@/components/promo-carousel';
 import { FeaturedServices } from '@/components/featured-services';
 import { WhyUs } from '@/components/why-us';
@@ -104,6 +105,7 @@ export default async function LandingPage() {
       <div>
         <Hero promoCode={data.promoCode} fromPence={cheapestPence} />
         <BookAgain services={rebook} />
+        <PrivateChefBanner />
         <CategoryGrid categories={data.categories} />
         <PromoCarousel />
         <HowItWorks />

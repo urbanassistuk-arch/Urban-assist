@@ -35,6 +35,7 @@ import type {
   HomepageService,
 } from '../lib/homepage-data';
 import { PostcodeGate } from './postcode-gate';
+import { PrivateChefBanner } from './private-chef-banner';
 import { ARCTICON_BY_CATEGORY } from './subcategory-icon';
 import { ReviewAvatar } from './review-avatar';
 import { BecomeProviderSection } from './become-provider-section';
@@ -828,6 +829,8 @@ export function MobileHome({ data, nearYou = false }: MobileHomeProps) {
             order survives the returners-first section. */}
         <ServiceCategories categories={categories} />
         <HeroCard />
+        {/* Flagship quote-based service: most prominent slot after the hero. */}
+        <PrivateChefBanner />
         <ServiceRail title="Most booked services" items={booked} />
         <ServiceRail title="Popular right now" items={popular} tone="bg" />
         <Spotlight />
