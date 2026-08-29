@@ -125,7 +125,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
           {venueLabel(booking.venue_type)} — {booking.address}
         </p>
         {booking.assigned_chef && (
-          <p className="pt-1 text-[12px] font-semibold text-[#8A6D12]">
+          <p className="pt-1 text-[12px] font-semibold text-accent-deep">
             Assigned chef: {booking.assigned_chef}
           </p>
         )}
@@ -135,7 +135,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
       {cancelled ? (
         <p className="mt-5 rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium text-muted shadow-card">
           This request was cancelled. Fancy another date?{' '}
-          <a href="/services/chef-on-demand/book" className="font-bold text-[#8A6D12] underline">
+          <a href="/services/chef-on-demand/book" className="font-bold text-accent-deep underline">
             Start a new request
           </a>
         </p>
@@ -152,7 +152,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                     done
                       ? 'border-success-deep bg-success-deep'
                       : now
-                        ? 'gold-dot-pulse border-[#C9A227] bg-[#C9A227]'
+                        ? 'dot-pulse border-accent bg-accent'
                         : 'border-hairline bg-white'
                   }`}
                 />
@@ -168,17 +168,19 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
         </ol>
       )}
 
-      {/* Gold quote card — the ONLY place a price ever appears for this service */}
+      {/* Ink quote card — the ONLY place a price ever appears for this service.
+          Dark panel makes the quote the visual event; ember carries the price
+          and the accept action. */}
       {showQuote && (
-        <div className="mt-5 rounded-xl border-2 border-[#C9A227] bg-[#FDF8EA] p-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A6D12]">
+        <div className="mt-5 overflow-hidden rounded-xl bg-ink p-4">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/60">
             Your quoted price (fixed on call)
           </p>
-          <p className="mt-1 font-mono-utility text-[26px] font-extrabold text-[#8A6D12]">
+          <p className="mt-1 font-mono-utility text-[26px] font-extrabold text-white">
             {pence(booking.quoted_price_pence!)}
           </p>
           {booking.quote_summary && (
-            <p className="mt-1 text-[12px] text-[#8A6D12]">{booking.quote_summary}</p>
+            <p className="mt-1 text-[12px] text-white/80">{booking.quote_summary}</p>
           )}
 
           {booking.status === 'quoted' && (
@@ -187,7 +189,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                 <Button
                   onClick={() => respond('accept')}
                   disabled={busy !== null}
-                  className="flex-1 border-[#C9A227] bg-[#C9A227] text-ink hover:bg-[#b8921f]"
+                  className="flex-1"
                 >
                   {busy === 'accept' ? 'Confirming…' : 'Accept & Confirm'}
                 </Button>
@@ -195,7 +197,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                   variant="outline"
                   disabled={busy !== null}
                   onClick={() => setDiscussOpen((v) => !v)}
-                  className="flex-1"
+                  className="flex-1 border-white/30 bg-transparent text-white hover:bg-white/10"
                 >
                   Discuss Again
                 </Button>
@@ -208,7 +210,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                     value={discussMsg}
                     onChange={(e) => setDiscussMsg(e.target.value)}
                     placeholder="What would you like to change? We'll call you back."
-                    className="w-full resize-none rounded-xl border border-hairline bg-white p-3 text-sm focus:border-[#C9A227] focus:outline-none"
+                    className="w-full resize-none rounded-xl border border-hairline bg-white p-3 text-sm text-ink focus:border-accent focus:outline-none"
                   />
                   <Button
                     size="sm"
@@ -223,7 +225,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
             </>
           )}
           {booking.status === 'confirmed' && (
-            <p className="mt-2 text-[12px] font-bold text-success-deep">
+            <p className="mt-2 text-[12px] font-bold text-success">
               Confirmed — your chef is booked. See you at the party!
             </p>
           )}

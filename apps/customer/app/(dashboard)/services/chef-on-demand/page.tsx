@@ -16,8 +16,6 @@ export const metadata: Metadata = {
     'Book a professional chef for parties, birthdays and dinners. Verified chefs cook and serve in your kitchen — menu and price fixed personally on a free callback.',
 };
 
-const GOLD = '#C9A227';
-
 const STEPS = [
   { title: 'Tell us your event', body: 'Date, guests, cuisine and venue — two minutes, no payment.' },
   { title: 'We call & fix menu + price', body: 'Our team calls you, agrees the menu and fixes the exact price.' },
@@ -47,46 +45,51 @@ export default async function ChefOnDemandPage() {
   const { weekCount } = await getChefSocialProof();
   return (
     <div className="bg-bg pb-24">
-      {/* Hero — gold gradient + faint chef-hat watermark (spec §2A) */}
-      <section
-        className="relative overflow-hidden border-b-2 bg-[linear-gradient(135deg,#FDF8EA_0%,#F7E8C3_100%)]"
-        style={{ borderColor: GOLD }}
-      >
+      {/* Hero — ink editorial band with an ember accent and a faint chef-hat
+          watermark. Trust chips carry only true claims (Honest-V1: the old
+          fabricated "4.8 Rated" chip is gone until real ratings exist). */}
+      <section className="relative overflow-hidden bg-ink">
         <ChefHat
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-12 h-64 w-64 rotate-12 text-[#8A6D12] opacity-5 lg:h-96 lg:w-96"
+          className="pointer-events-none absolute -right-10 -top-12 h-64 w-64 rotate-12 text-white opacity-[0.04] lg:h-96 lg:w-96"
         />
-        <div className="relative mx-auto max-w-page px-6 py-10 lg:py-14">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-[36rem] rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.16)_0%,transparent_70%)]"
+        />
+        <div className="relative mx-auto max-w-page px-6 py-10 lg:py-16">
           <Reveal>
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[3fr_2fr]">
               <div>
-                <span className="inline-flex items-center gap-1 rounded bg-[#C9A227] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-ink">
+                <span className="inline-flex items-center gap-1.5 rounded bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-on-accent">
                   <Star className="h-3 w-3 fill-current" aria-hidden="true" /> Premium service
                 </span>
-                <h1 className="mt-3 text-[32px] font-extrabold leading-tight tracking-tight text-ink lg:text-[42px]">
+                <h1 className="mt-3 text-[32px] font-extrabold leading-tight tracking-tight text-white lg:text-[44px]">
                   Chef on Demand
                 </h1>
-                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#8A6D12]">
+                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/75">
                   Pro chefs cook &amp; serve at your home — parties, birthdays, family
                   dinners. Every event is priced personally on a free call, because no
                   two menus are the same.
                 </p>
                 <ul className="mt-5 flex flex-wrap gap-2" aria-label="Why trust us">
-                  {[
-                    ['✔ Verified Chefs', ShieldCheck],
-                    ['★ 4.8 Rated', Star],
-                    ['Cooks in YOUR kitchen', ChefHat],
-                  ].map(([label]) => (
+                  {(
+                    [
+                      ['Verified chefs', ShieldCheck],
+                      ['Cooks in YOUR kitchen', ChefHat],
+                    ] as const
+                  ).map(([label, Icon]) => (
                     <li
-                      key={label as string}
-                      className="rounded-full border-2 border-[#C9A227] bg-[#FDF3D7] px-3.5 py-1.5 text-[12px] font-bold text-[#755C0F]"
+                      key={label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-bold text-white"
                     >
-                      {label as string}
+                      <Icon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                      {label}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="relative h-52 overflow-hidden rounded-2xl border-2 lg:h-72" style={{ borderColor: GOLD }}>
+              <div className="relative h-52 overflow-hidden rounded-2xl border border-white/15 shadow-hero lg:h-80">
                 <ServiceImage slug="chef-on-demand" caption="Chef plating dishes" stripeType="B" variant="card" priority />
               </div>
             </div>
@@ -139,8 +142,7 @@ export default async function ChefOnDemandPage() {
               {STEPS.map((step, i) => (
                 <li key={step.title} className="flex gap-4">
                   <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 bg-[linear-gradient(135deg,#FDF8EA_0%,#F0DFAF_100%)] font-extrabold text-[#8A6D12] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]"
-                    style={{ borderColor: GOLD }}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg font-extrabold text-accent-deep"
                     aria-hidden="true"
                   >
                     {i + 1}
@@ -177,16 +179,16 @@ export default async function ChefOnDemandPage() {
       </section>
 
       {/* Sticky CTA (annotation 5): free to request, price fixed on call. */}
-      <div className="z-sticky fixed inset-x-0 bottom-0 border-t bg-white/95 px-4 py-3 backdrop-blur" style={{ borderColor: GOLD }}>
+      <div className="z-sticky fixed inset-x-0 bottom-0 border-t border-hairline bg-white/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-page">
           <Link
             href="/services/chef-on-demand/book"
-            className="tap gold-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A227] px-6 py-3 text-[14px] font-extrabold text-ink transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
+            className="tap cta-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             Request Callback — Free
           </Link>
-          <p className="mt-1.5 text-center text-[11px] font-medium text-[#8A6D12]">
+          <p className="mt-1.5 text-center text-[11px] font-medium text-muted">
             No advance needed · Final price fixed on call
             {weekCount >= 3 && ` · ${weekCount} bookings requested this week`}
           </p>

@@ -186,45 +186,43 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {/* Chef on Demand (wireframe S1, annotation 2): the one quote-based
-              flagship service, pinned first, full-width, gold treatment. Not
+              flagship service, pinned first, full-width, ink treatment. Not
               sourced from the catalog — it has no SKUs, so a catalog entry
               would leak "From £0" through the price aggregations. All other
-              tiles keep their approx prices; the contrast is intentional. */}
+              tiles keep their approx prices; the contrast is intentional.
+              (Honest-V1: no "Most booked" claim until the data backs it.) */}
           <Reveal className="h-full col-span-2 row-span-1">
             <a
               href="/services/chef-on-demand"
-              className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#C9A227] bg-[#FDF8EA] shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus-visible:ring-offset-2"
+              className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-ink shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <div className="relative flex-1 p-4">
                 <div className="relative flex items-start justify-between gap-3">
                   <div>
-                    <span className="mr-1 inline-flex items-center gap-1 rounded bg-[#C9A227] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-ink">
-                      ★ Premium
+                    <span className="inline-flex items-center gap-1 rounded bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-on-accent">
+                      Premium
                     </span>
-                    <span className="inline-flex rounded bg-ink px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-white">
-                      Most booked
-                    </span>
-                    <h3 className="mt-2 text-[18px] font-extrabold leading-tight text-ink">
+                    <h3 className="mt-2 text-[18px] font-extrabold leading-tight text-white">
                       Chef on Demand
                     </h3>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-[#8A6D12] line-clamp-2">
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-white/75 line-clamp-2">
                       Parties · Birthdays · Dinners — a pro chef cooks &amp; serves at your home.
                     </p>
                   </div>
                   <span
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#C9A227] bg-white"
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10"
                     aria-hidden="true"
                   >
-                    <ChefHat className="h-6 w-6 text-[#8A6D12]" />
+                    <ChefHat className="h-6 w-6 text-accent" />
                   </span>
                 </div>
               </div>
-              <div className="flex items-center justify-between border-t border-[#C9A227]/40 p-4 pt-3">
+              <div className="flex items-center justify-between border-t border-white/10 p-4 pt-3">
                 <div>
-                  <span className="block text-[11px] uppercase tracking-wider text-[#8A6D12]/80">Pricing</span>
-                  <span className="font-mono-utility text-[14px] font-extrabold text-ink">Price on call</span>
+                  <span className="block text-[11px] uppercase tracking-wider text-white/60">Pricing</span>
+                  <span className="font-mono-utility text-[14px] font-extrabold text-white">Price on call</span>
                 </div>
-                <span className="rounded-lg bg-[#C9A227] px-4 py-1.5 text-xs font-bold text-ink">
+                <span className="rounded-lg bg-accent px-4 py-1.5 text-xs font-bold text-on-accent">
                   Request callback
                 </span>
               </div>

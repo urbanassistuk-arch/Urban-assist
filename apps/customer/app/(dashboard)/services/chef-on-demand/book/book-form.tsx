@@ -8,10 +8,8 @@ import { Minus, Plus } from 'lucide-react';
 import { Button, Card, Field, Input, Textarea } from '@urban-assist/ui';
 import { CUISINES, TIME_SLOTS, VENUES } from '@/lib/chef';
 
-// Text on gold-100 (#FDF3D7) uses #755C0F, not #8A6D12 — the lighter gold
-// lands at 4.44:1 there, a hair under WCAG AA for small text.
-const GOLD_ON = 'border-[#C9A227] bg-[#FDF3D7] font-bold text-[#755C0F]';
-const GOLD_OFF = 'border-hairline bg-white text-muted';
+const SELECTED = 'border-ink bg-ink font-bold text-white';
+const UNSELECTED = 'border-hairline bg-white text-muted';
 
 function Chip({
   selected,
@@ -22,8 +20,8 @@ function Chip({
   onClick: () => void;
   children: React.ReactNode;
 }) {
-  // Gold ring flash on selection (spec §2D) — one-shot, reset on animation end
-  // so the next tap can replay it.
+  // Ember ring flash on selection — one-shot, reset on animation end so the
+  // next tap can replay it.
   const [flash, setFlash] = React.useState(false);
   return (
     <button
@@ -34,7 +32,7 @@ function Chip({
         onClick();
       }}
       onAnimationEnd={() => setFlash(false)}
-      className={`tap rounded-full border-2 px-3.5 py-1.5 text-[12px] transition ${selected ? GOLD_ON : GOLD_OFF} ${flash ? 'gold-flash' : ''}`}
+      className={`tap rounded-full border-2 px-3.5 py-1.5 text-[12px] transition ${selected ? SELECTED : UNSELECTED} ${flash ? 'select-flash' : ''}`}
     >
       {children}
     </button>
@@ -61,7 +59,7 @@ function Stepper({
   };
   return (
     <div
-      className={`flex w-40 items-center justify-between rounded-xl border border-hairline bg-white px-3 py-2 ${flash ? 'gold-flash' : ''}`}
+      className={`flex w-40 items-center justify-between rounded-xl border border-hairline bg-white px-3 py-2 ${flash ? 'select-flash' : ''}`}
       onAnimationEnd={() => setFlash(false)}
       role="group"
       aria-label={label}
@@ -250,18 +248,14 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
           />
         </Field>
 
-        <p className="rounded-lg border border-dashed border-[#C9A227] bg-[#FDF3D7] px-3 py-2.5 text-[12px] leading-relaxed text-[#755C0F]">
-          💬 Our team will <strong>call you within 30 min</strong> to finalize the menu &amp; exact
-          price. No payment now.
+        <p className="rounded-lg border border-dashed border-hairline bg-bg px-3 py-2.5 text-[12px] leading-relaxed text-muted">
+          Our team will <strong className="text-ink">call you within 30 min</strong> to finalize the
+          menu &amp; exact price. No payment now.
         </p>
 
         {error && <p className="text-xs text-danger">{error}</p>}
 
-        <Button
-          type="submit"
-          disabled={busy}
-          className="w-full border-[#C9A227] bg-[#C9A227] text-ink hover:bg-[#b8921f]"
-        >
+        <Button type="submit" disabled={busy} className="w-full">
           {busy ? 'Sending…' : 'Submit Request'}
         </Button>
       </form>

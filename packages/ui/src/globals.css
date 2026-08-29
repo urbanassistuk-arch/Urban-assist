@@ -267,31 +267,31 @@ input, textarea, [contenteditable="true"] {
   animation: step-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Chef on Demand gold treatment (S2 landing + S4 status). All three end on
-   their resting state, so the global reduced-motion clamp (0.001ms, one
-   iteration) collapses them to a static frame with no extra handling. */
-@keyframes gold-pulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(201, 162, 39, 0.4); }
-  50% { transform: scale(1.03); box-shadow: 0 6px 20px rgba(201, 162, 39, 0.55); }
+/* Chef on Demand motion accents (S2 landing + S4 status), ember-tinted to the
+   app accent. All three end on their resting state, so the global reduced-
+   motion clamp (0.001ms, one iteration) collapses them to a static frame. */
+@keyframes cta-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgb(var(--accent) / 0.35); }
+  50% { transform: scale(1.03); box-shadow: 0 6px 20px rgb(var(--accent) / 0.5); }
 }
-@utility gold-pulse {
-  animation: gold-pulse 2s ease-in-out infinite;
+@utility cta-pulse {
+  animation: cta-pulse 2s ease-in-out infinite;
 }
 
 /* One-shot ring flash when a chip/stepper value is chosen (300ms). */
-@keyframes gold-flash {
-  from { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.55); }
-  to { box-shadow: 0 0 0 8px rgba(201, 162, 39, 0); }
+@keyframes select-flash {
+  from { box-shadow: 0 0 0 0 rgb(var(--accent) / 0.5); }
+  to { box-shadow: 0 0 0 8px rgb(var(--accent) / 0); }
 }
-@utility gold-flash {
-  animation: gold-flash 300ms ease-out;
+@utility select-flash {
+  animation: select-flash 300ms ease-out;
 }
 
 /* Soft expanding ring on the current S4 timeline dot. */
-@keyframes gold-dot-pulse {
-  from { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.45); }
-  to { box-shadow: 0 0 0 6px rgba(201, 162, 39, 0); }
+@keyframes dot-pulse {
+  from { box-shadow: 0 0 0 0 rgb(var(--accent) / 0.45); }
+  to { box-shadow: 0 0 0 6px rgb(var(--accent) / 0); }
 }
-@utility gold-dot-pulse {
-  animation: gold-dot-pulse 2s ease-out infinite;
+@utility dot-pulse {
+  animation: dot-pulse 2s ease-out infinite;
 }
