@@ -527,6 +527,93 @@ $$;
 create trigger bookings_touch_matched_trg
 before update on bookings
 for each row execute function bookings_touch_matched();
+-- ============================================================
+-- CHEF BOOKINGS (Chef on Demand — quote-based flagship service)
+-- Mirrors migrations 20260829085624 + 20260829093015. NOT in the
+-- service_categories catalog on purpose: it has no SKUs, and a catalog row
+-- would leak "From £0" through the price aggregations.
+-- ============================================================
+create table chef_bookings (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null references profiles(id),
+  event_type text not null check (event_type in
+    ('dinner_party','birthday','corporate','wedding','meal_prep','other')),
+  event_date date not null,
+  guest_count int not null check (guest_count between 1 and 500),
+  cuisine_preferences text,
+  dietary_requirements text,
+  budget_indication text,
+  notes text,
+  postcode text,
+  status text not null default 'requested' check (status in
+    ('requested','quoted','confirmed','completed','cancelled')),
+  quoted_price_pence int check (quoted_price_pence > 0),
+  admin_notes text,
+  booking_id uuid references bookings(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  time_slot text not null default 'dinner' check (time_slot in ('lunch','evening','dinner')),
+  cuisine text[] not null default '{}',
+  dishes_count int not null default 4 check (dishes_count between 1 and 30),
+  venue_type text not null default 'home_kitchen'
+    check (venue_type in ('home_kitchen','outdoor','community_hall')),
+  helpers_count int not null default 0 check (helpers_count between 0 and 10),
+  address text not null default '',
+  quote_summary text,
+  chef_payout_pence int check (chef_payout_pence > 0),
+  assigned_chef text,
+  constraint chef_bookings_confirmed_requires_price check (
+    status not in ('confirmed','completed') or quoted_price_pence is not null
+  )
+);
+comment on column chef_bookings.cuisine is
+  'Kolkata-market list (Bengali/North Indian/Chinese/Continental/Mughlai) — edit if target market changes';
+comment on column chef_bookings.assigned_chef is
+  'Free-text for V1; replace with chefs table + picker when onboarding chefs as partners';
+create index chef_bookings_customer_id_idx on chef_bookings (customer_id);
+create index chef_bookings_status_idx on chef_bookings (status);
+
+create or replace function touch_chef_bookings_updated_at()
+returns trigger language plpgsql set search_path = public as $$
+begin new.updated_at := now(); return new; end;
+$$;
+create trigger trg_chef_enquiries_touch
+  before update on chef_bookings
+  for each row execute function touch_chef_bookings_updated_at();
+
+alter table chef_bookings enable row level security;
+create policy "chef_bookings customer insert" on chef_bookings
+  for insert with check (customer_id = auth.uid());
+create policy "chef_bookings customer read" on chef_bookings
+  for select using (customer_id = auth.uid());
+create policy "chef_bookings customer respond" on chef_bookings
+  for update using (customer_id = auth.uid() and status in ('requested','quoted'))
+  with check (customer_id = auth.uid() and status in ('requested','quoted','confirmed','cancelled'));
+create policy "chef_bookings admin read" on chef_bookings
+  for select using (user_role() = 'admin' and admin_has_permission('manage_bookings'));
+create policy "chef_bookings admin update" on chef_bookings
+  for update using (user_role() = 'admin' and admin_has_permission('manage_bookings'))
+  with check (user_role() = 'admin' and admin_has_permission('manage_bookings'));
+
+-- Column-level privileges: chef_payout_pence and admin_notes are never
+-- customer-readable; customers can only write the accept/discuss columns.
+revoke select, insert, update, delete, truncate on chef_bookings from anon, authenticated;
+grant select (
+  id, customer_id, event_type, event_date, guest_count, cuisine_preferences,
+  dietary_requirements, budget_indication, notes, postcode, status,
+  quoted_price_pence, booking_id, created_at, updated_at,
+  time_slot, cuisine, dishes_count, venue_type, helpers_count, address,
+  quote_summary, assigned_chef
+) on chef_bookings to authenticated;
+grant insert (
+  customer_id, event_type, event_date, guest_count, cuisine_preferences,
+  dietary_requirements, budget_indication, notes, postcode,
+  time_slot, cuisine, dishes_count, venue_type, helpers_count, address
+) on chef_bookings to authenticated;
+grant update (status, notes) on chef_bookings to authenticated;
+
+alter publication supabase_realtime add table chef_bookings;
+
 -- Seed: standard UK home-service categories
 insert into service_categories (slug, name, icon, description, min_price_pence, max_price_pence, sort_order) values
   ('cleaning',          'Home cleaning',     'sparkles',   'Regular and deep cleaning for homes and flats', 1500, 15000, 1),

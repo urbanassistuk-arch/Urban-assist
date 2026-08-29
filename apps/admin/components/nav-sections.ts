@@ -36,7 +36,7 @@ export const navSections: NavSection[] = [
     items: [
       { href: '/', label: 'Dashboard', icon: LayoutDashboard },
       { href: '/bookings', label: 'Bookings', icon: Briefcase },
-      { href: '/chef-enquiries', label: 'Chef Enquiries', icon: ChefHat },
+      { href: '/chef-requests', label: 'Chef Requests', icon: ChefHat },
       { href: '/scheduling', label: 'Scheduling', icon: CalendarDays },
       { href: '/services', label: 'Services', icon: LayoutGrid },
     ],

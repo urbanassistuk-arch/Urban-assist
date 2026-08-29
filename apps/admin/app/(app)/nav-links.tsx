@@ -35,7 +35,7 @@ export function DesktopNav({ kycPending, chefNew = 0 }: { kycPending: number; ch
                       {kycPending}
                     </span>
                   )}
-                  {href === '/chef-enquiries' && chefNew > 0 && (
+                  {href === '/chef-requests' && chefNew > 0 && (
                     <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent-deep shrink-0">
                       {chefNew}
                     </span>

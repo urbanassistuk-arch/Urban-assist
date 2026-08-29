@@ -47,9 +47,9 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       .select('admin_roles!inner(code)')
       .eq('user_id', user.id),
     db
-      .from('chef_enquiries')
+      .from('chef_bookings')
       .select('id', { count: 'exact', head: true })
-      .eq('status', 'new'),
+      .eq('status', 'requested'),
   ]);
 
   if (!profile || !memberships?.length) redirect('/login');
