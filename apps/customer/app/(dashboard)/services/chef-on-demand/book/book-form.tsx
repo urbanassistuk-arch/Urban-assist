@@ -87,16 +87,19 @@ function Stepper({
   );
 }
 
-export function BookChefForm() {
+export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string }) {
   const router = useRouter();
   const [eventDate, setEventDate] = React.useState('');
   const [timeSlot, setTimeSlot] = React.useState('dinner');
+  // Slot heuristic (spec §3C): weekend events default to dinner, weekday ones
+  // to evening — but never override a slot the user picked themselves.
+  const slotTouched = React.useRef(false);
   const [guests, setGuests] = React.useState(12);
   const [cuisine, setCuisine] = React.useState<string[]>([]);
   const [dishes, setDishes] = React.useState(6);
   const [venue, setVenue] = React.useState('home_kitchen');
   const [helper, setHelper] = React.useState(false);
-  const [address, setAddress] = React.useState('');
+  const [address, setAddress] = React.useState(defaultAddress);
   const [notes, setNotes] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -154,7 +157,13 @@ export function BookChefForm() {
             required
             min={today}
             value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
+            onChange={(e) => {
+              setEventDate(e.target.value);
+              if (!slotTouched.current && e.target.value) {
+                const day = new Date(`${e.target.value}T12:00:00`).getDay();
+                setTimeSlot(day === 0 || day === 5 || day === 6 ? 'dinner' : 'evening');
+              }
+            }}
             className="sm:max-w-[240px]"
           />
         </Field>
@@ -163,7 +172,14 @@ export function BookChefForm() {
           <legend className="mb-2 block text-sm font-medium text-ink">Time slot</legend>
           <div className="flex flex-wrap gap-2">
             {TIME_SLOTS.map((s) => (
-              <Chip key={s.value} selected={timeSlot === s.value} onClick={() => setTimeSlot(s.value)}>
+              <Chip
+                key={s.value}
+                selected={timeSlot === s.value}
+                onClick={() => {
+                  slotTouched.current = true;
+                  setTimeSlot(s.value);
+                }}
+              >
                 {s.label}
               </Chip>
             ))}

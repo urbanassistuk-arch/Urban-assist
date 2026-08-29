@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { BadgeCheck, CalendarX, CheckCircle2, ChefHat, PhoneCall, ShieldCheck, Star, Wallet } from 'lucide-react';
 import { Reveal, ServiceImage } from '@urban-assist/ui';
 import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
+import { getChefSocialProof } from '@/lib/chef-social-proof';
 import { ChefProfileCards, ChefReviewCarousel } from '@/components/chef-trust';
 
 export const metadata: Metadata = {
@@ -39,7 +40,10 @@ const INCLUDED = [
   'Kitchen cleanup',
 ];
 
-export default function ChefOnDemandPage() {
+export default async function ChefOnDemandPage() {
+  // Real request volume only (spec §3B, honest variant): shown once there are
+  // enough this-week requests to be worth saying; never a made-up stat.
+  const { weekCount } = await getChefSocialProof();
   return (
     <div className="bg-bg pb-24">
       {/* Hero — gold gradient + faint chef-hat watermark (spec §2A) */}
@@ -180,6 +184,7 @@ export default function ChefOnDemandPage() {
           </Link>
           <p className="mt-1.5 text-center text-[11px] font-medium text-[#8A6D12]">
             No advance needed · Final price fixed on call
+            {weekCount >= 3 && ` · ${weekCount} bookings requested this week`}
           </p>
         </div>
       </div>
