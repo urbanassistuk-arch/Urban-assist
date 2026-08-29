@@ -3,8 +3,9 @@
 // makes the phone call explicit so the no-price model feels deliberate.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BadgeCheck, CalendarX, CheckCircle2, ChefHat, PhoneCall, ShieldCheck, Star, Wallet } from 'lucide-react';
-import { Reveal, ServiceImage } from '@urban-assist/ui';
+import { ChefHat, PhoneCall, Star } from 'lucide-react';
+import { ArcticonIcon, Reveal, ServiceImage } from '@urban-assist/ui';
+import { ChefFaq } from '@/components/chef-faq';
 import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
 import { getChefSocialProof } from '@/lib/chef-social-proof';
 import { ChefProfileCards, ChefReviewCarousel } from '@/components/chef-trust';
@@ -26,18 +27,19 @@ const STEPS = [
 // Guarantees we actually honour today (spec §1D, honest variant): callback is
 // free, no payment before a fixed quote, cancellation free until confirmed.
 // Insurance / refund-guarantee badges stay OUT until those policies exist.
+// Icons are Arcticon domain line art (tier 2 of the icon system).
 const GUARANTEES = [
-  { icon: ShieldCheck, title: 'Verified chefs', body: 'Every chef vetted by our team before an event' },
-  { icon: Wallet, title: 'No advance payment', body: 'Requesting a callback is completely free' },
-  { icon: BadgeCheck, title: 'Price fixed before you confirm', body: 'Agreed on the call — no surprises on the day' },
-  { icon: CalendarX, title: 'Cancel free until you confirm', body: 'Change of plans? No charge before confirmation' },
+  { icon: 'shield-check', title: 'Verified chefs', body: 'Every chef vetted by our team before an event' },
+  { icon: 'banknote', title: 'No advance payment', body: 'Requesting a callback is completely free' },
+  { icon: 'receipt', title: 'Price fixed before you confirm', body: 'Agreed on the call — no surprises on the day' },
+  { icon: 'calendar', title: 'Cancel free until you confirm', body: 'Change of plans? No charge before confirmation' },
 ];
 
 const INCLUDED = [
-  'Ingredients guidance',
-  'Multi-cuisine menus',
-  'Helper / waiter on request',
-  'Kitchen cleanup',
+  { icon: 'package', label: 'Ingredients guidance' },
+  { icon: 'palette', label: 'Multi-cuisine menus' },
+  { icon: 'account', label: 'Helper / waiter on request' },
+  { icon: 'cleaner', label: 'Kitchen cleanup' },
 ];
 
 export default async function ChefOnDemandPage() {
@@ -76,19 +78,39 @@ export default async function ChefOnDemandPage() {
                 <ul className="mt-5 flex flex-wrap gap-2" aria-label="Why trust us">
                   {(
                     [
-                      ['Verified chefs', ShieldCheck],
-                      ['Cooks in YOUR kitchen', ChefHat],
+                      ['Verified chefs', 'shield-check'],
+                      ['Cooks in YOUR kitchen', 'home'],
                     ] as const
-                  ).map(([label, Icon]) => (
+                  ).map(([label, icon]) => (
                     <li
                       key={label}
                       className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-bold text-white"
                     >
-                      <Icon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                      <ArcticonIcon name={icon} className="h-3.5 w-3.5 text-accent" strokeWidth={3.5} />
                       {label}
                     </li>
                   ))}
                 </ul>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  {/* Mobile already has the sticky ember CTA in-viewport — a
+                      second identical button would just stack the same intent. */}
+                  <Link
+                    href="/services/chef-on-demand/book"
+                    className="tap hidden items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99] sm:inline-flex"
+                  >
+                    <PhoneCall className="h-4 w-4" aria-hidden="true" />
+                    Request Free Callback
+                  </Link>
+                  <a
+                    href="#sample-menus"
+                    className="tap inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-[14px] font-bold text-white transition hover:bg-white/10 active:scale-[0.99]"
+                  >
+                    View sample menus
+                  </a>
+                </div>
+                <p className="mt-3 text-[12px] font-medium text-white/60">
+                  Ideal for 2–20+ guests · Restaurant-style dining at home
+                </p>
               </div>
               <div className="relative h-52 overflow-hidden rounded-2xl border border-white/15 shadow-hero lg:h-80">
                 <ServiceImage slug="chef-on-demand" caption="Chef plating dishes" stripeType="B" variant="card" priority />
@@ -113,13 +135,13 @@ export default async function ChefOnDemandPage() {
       <section aria-label="Our guarantees" className="mx-auto max-w-page px-6 pt-10">
         <Reveal>
           <ul className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-            {GUARANTEES.map(({ icon: Icon, title, body }) => (
+            {GUARANTEES.map(({ icon, title, body }) => (
               <li key={title} className="flex items-start gap-3">
                 <span
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg text-accent-deep"
                   aria-hidden="true"
                 >
-                  <Icon className="h-4 w-4" />
+                  <ArcticonIcon name={icon} className="h-4.5 w-4.5" strokeWidth={3} />
                 </span>
                 <div>
                   <p className="text-[13px] font-bold text-ink">{title}</p>
@@ -160,13 +182,13 @@ export default async function ChefOnDemandPage() {
           <Reveal>
             <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">What&apos;s included</h2>
             <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {INCLUDED.map((item) => (
+              {INCLUDED.map(({ icon, label }) => (
                 <li
-                  key={item}
-                  className="flex items-center gap-2 rounded-xl border border-hairline bg-white px-4 py-3 text-[13px] font-semibold text-ink shadow-card"
+                  key={label}
+                  className="flex items-center gap-2.5 rounded-xl border border-hairline bg-white px-4 py-3 text-[13px] font-semibold text-ink shadow-card"
                 >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
-                  {item}
+                  <ArcticonIcon name={icon} className="h-4.5 w-4.5 shrink-0 text-accent-deep" strokeWidth={3} />
+                  {label}
                 </li>
               ))}
             </ul>
@@ -177,6 +199,35 @@ export default async function ChefOnDemandPage() {
             </p>
           </Reveal>
         </div>
+      </section>
+
+      <ChefFaq />
+
+      {/* Final conversion block — ink echo of the hero closing the page's
+          story before the sticky bar takes over. */}
+      <section aria-label="Plan your event" className="mx-auto max-w-page px-6 pt-10">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-2xl bg-ink px-6 py-10 text-center lg:py-12">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.18)_0%,transparent_70%)]"
+            />
+            <h2 className="relative text-[24px] font-extrabold leading-tight tracking-tight text-white">
+              Plan your private chef experience
+            </h2>
+            <p className="relative mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-white/70">
+              Tell us your date, guests and cuisine — we call you back, build the
+              menu together and fix the exact price. Free, no advance.
+            </p>
+            <Link
+              href="/services/chef-on-demand/book"
+              className="tap relative mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99]"
+            >
+              <PhoneCall className="h-4 w-4" aria-hidden="true" />
+              Request Free Callback
+            </Link>
+          </div>
+        </Reveal>
       </section>
 
       {/* Sticky CTA (annotation 5): free to request, price fixed on call. */}

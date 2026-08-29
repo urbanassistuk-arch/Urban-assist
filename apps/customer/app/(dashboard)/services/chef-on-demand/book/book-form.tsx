@@ -87,16 +87,25 @@ function Stepper({
   );
 }
 
-export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string }) {
+export function BookChefForm({
+  defaultAddress = '',
+  defaultOccasion,
+  defaultCuisine,
+}: {
+  defaultAddress?: string;
+  /** Validated upstream against OCCASIONS / CUISINES (deep-link prefills). */
+  defaultOccasion?: string;
+  defaultCuisine?: string;
+}) {
   const router = useRouter();
-  const [occasion, setOccasion] = React.useState('');
+  const [occasion, setOccasion] = React.useState(defaultOccasion ?? '');
   const [eventDate, setEventDate] = React.useState('');
   const [timeSlot, setTimeSlot] = React.useState('dinner');
   // Slot heuristic (spec §3C): weekend events default to dinner, weekday ones
   // to evening — but never override a slot the user picked themselves.
   const slotTouched = React.useRef(false);
   const [guests, setGuests] = React.useState(12);
-  const [cuisine, setCuisine] = React.useState<string[]>([]);
+  const [cuisine, setCuisine] = React.useState<string[]>(defaultCuisine ? [defaultCuisine] : []);
   const [dishes, setDishes] = React.useState(6);
   const [venue, setVenue] = React.useState('home_kitchen');
   const [helper, setHelper] = React.useState(false);

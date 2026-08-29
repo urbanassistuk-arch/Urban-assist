@@ -4,6 +4,7 @@
 // journey — fill details now, accept the quote after our call (spec §3D).
 import type { Metadata } from 'next';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { CUISINES, OCCASIONS } from '@/lib/chef';
 import { BookChefForm } from './book-form';
 
 export const metadata: Metadata = { title: 'Book Your Chef | Urban Assist' };
@@ -44,8 +45,17 @@ async function getDefaultAddress(): Promise<string> {
   }
 }
 
-export default async function BookChefPage() {
-  const defaultAddress = await getDefaultAddress();
+export default async function BookChefPage(props: {
+  searchParams: Promise<{ occasion?: string; cuisine?: string }>;
+}) {
+  const [defaultAddress, { occasion, cuisine }] = await Promise.all([
+    getDefaultAddress(),
+    props.searchParams,
+  ]);
+  // Deep-link prefills from the landing page (occasion cards, menu CTAs) —
+  // unknown values are silently ignored.
+  const defaultOccasion = OCCASIONS.some((o) => o.value === occasion) ? occasion : undefined;
+  const defaultCuisine = cuisine && CUISINES.includes(cuisine) ? cuisine : undefined;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
@@ -72,7 +82,11 @@ export default async function BookChefPage() {
         Tell us about your event — every detail below helps us fix your menu and
         price on the call.
       </p>
-      <BookChefForm defaultAddress={defaultAddress} />
+      <BookChefForm
+        defaultAddress={defaultAddress}
+        defaultOccasion={defaultOccasion}
+        defaultCuisine={defaultCuisine}
+      />
     </div>
   );
 }

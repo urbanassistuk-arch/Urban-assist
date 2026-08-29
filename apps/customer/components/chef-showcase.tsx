@@ -4,26 +4,33 @@
 // as samples and use the real Kolkata cuisine list from lib/chef.ts, never
 // fabricated proof.
 import Link from 'next/link';
-import { Cake, Heart, PartyPopper, UtensilsCrossed } from 'lucide-react';
+import { ArcticonIcon } from '@urban-assist/ui';
 
+// icon = Arcticon domain line art (tier 2 of the icon system — Lucide is
+// reserved for micro-chrome). occasion = event_type prefill for the book form
+// (nearest value from the chef_bookings check constraint).
 const OCCASIONS = [
   {
-    icon: PartyPopper,
+    icon: 'gift',
+    occasion: 'dinner_party',
     title: 'Dinner parties & celebrations',
     body: '6–18 guests · 3–5 courses, plated or family-style',
   },
   {
-    icon: Cake,
+    icon: 'star',
+    occasion: 'birthday',
     title: 'Birthdays & milestones',
     body: 'Party menus, kids’ favourites & festive spreads',
   },
   {
-    icon: Heart,
+    icon: 'heart',
+    occasion: 'dinner_party',
     title: 'Intimate dinners & anniversaries',
     body: '2–4 guests · a slow, restaurant-style tasting at home',
   },
   {
-    icon: UtensilsCrossed,
+    icon: 'home',
+    occasion: 'other',
     title: 'Family feasts & gatherings',
     body: 'Big-table home cooking for 20+ — pujas, reunions, house parties',
   },
@@ -66,19 +73,19 @@ export function ChefOccasionGrid() {
         Cooked for your occasion
       </h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {OCCASIONS.map(({ icon: Icon, title, body }) => (
+        {OCCASIONS.map(({ icon, occasion, title, body }) => (
           <li key={title}>
             {/* Real interaction, not just a hover costume: every occasion leads
-                into the booking form. */}
+                into the booking form with its occasion pre-selected. */}
             <Link
-              href="/services/chef-on-demand/book"
+              href={`/services/chef-on-demand/book?occasion=${occasion}`}
               className="flex items-start gap-3.5 rounded-2xl border border-hairline bg-white p-4 shadow-card transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.99]"
             >
               <span
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg text-accent-deep"
                 aria-hidden="true"
               >
-                <Icon className="h-4.5 w-4.5" />
+                <ArcticonIcon name={icon} className="h-5 w-5" />
               </span>
               <div>
                 <h3 className="text-[14px] font-bold text-ink">{title}</h3>
@@ -95,8 +102,9 @@ export function ChefOccasionGrid() {
 export function ChefSampleMenus() {
   return (
     <section
+      id="sample-menus"
       aria-label="Sample menus"
-      className="relative mt-10 overflow-hidden bg-ink py-10 lg:py-14"
+      className="relative mt-10 scroll-mt-4 overflow-hidden bg-ink py-10 lg:py-14"
     >
       {/* Warm ember ambiance in the dark section — decoration only. */}
       <div
@@ -131,6 +139,12 @@ export function ChefSampleMenus() {
                   </li>
                 ))}
               </ol>
+              <Link
+                href={`/services/chef-on-demand/book?cuisine=${encodeURIComponent(menu.cuisine)}`}
+                className="mt-4 inline-flex items-center gap-1 text-[12px] font-bold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Request this menu style
+              </Link>
             </article>
           ))}
         </div>
