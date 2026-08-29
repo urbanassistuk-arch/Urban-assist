@@ -35,6 +35,10 @@ revoke insert, update, delete, truncate on public.service_subcategories from ano
 revoke insert, update, delete, truncate on public.service_skus from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_attributes from anon, authenticated;
 
+-- 20260829140653: chef enquiries are never deleted (admins decline instead);
+-- truncate bypasses RLS so it must stay revoked after the blanket grant above.
+revoke delete, truncate on public.chef_enquiries from anon, authenticated;
+
 -- ── Fixed IDs (stable across resets) ────────────────────────────────────────
 -- providers: approved online + pending KYC
 -- customers: two London addresses with real lat/lng
