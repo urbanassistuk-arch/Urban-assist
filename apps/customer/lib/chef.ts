@@ -10,6 +10,17 @@ export const TIME_SLOTS = [
 // Kolkata-market list — edit if target market changes
 export const CUISINES = ['Bengali', 'North Indian', 'Chinese', 'Continental', 'Mughlai'];
 
+// Values must match the chef_bookings event_type check constraint; labels
+// mirror apps/admin chef-requests/labels.ts EVENT_TYPE_LABELS.
+export const OCCASIONS = [
+  { value: 'dinner_party', label: 'Dinner party' },
+  { value: 'birthday', label: 'Birthday' },
+  { value: 'corporate', label: 'Corporate event' },
+  { value: 'wedding', label: 'Wedding' },
+  { value: 'meal_prep', label: 'Weekly meal prep' },
+  { value: 'other', label: 'Other' },
+] as const;
+
 export const VENUES = [
   { value: 'home_kitchen', label: 'Home kitchen' },
   { value: 'outdoor', label: 'Outdoor / terrace' },
@@ -22,6 +33,10 @@ export type ChefStatus = (typeof CHEF_STATUSES)[number];
 // ponytail: no ops phone number exists yet; env var with a visible placeholder
 // so the tel: link works the moment the number is provisioned.
 export const BOOKING_MANAGER_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '+447700900000';
+
+/** True once a real ops number is provisioned — phone-first surfaces (S2
+    landing "Call us") stay hidden rather than dialling the placeholder. */
+export const HAS_BOOKING_MANAGER_PHONE = Boolean(process.env.NEXT_PUBLIC_SUPPORT_PHONE);
 
 // WhatsApp escalation on the S4 status page. Honest-V1: no number provisioned
 // yet, so this stays empty and the WhatsApp button simply doesn't render until

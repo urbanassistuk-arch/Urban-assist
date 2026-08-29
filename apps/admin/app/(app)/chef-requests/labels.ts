@@ -4,7 +4,7 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
   corporate: 'Corporate event',
   wedding: 'Wedding',
   meal_prep: 'Weekly meal prep',
-  other: '—',
+  other: 'Other',
 };
 
 export const SLOT_LABELS: Record<string, string> = {

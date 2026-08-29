@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 
 const Schema = z.object({
+  event_type: z.enum(['dinner_party', 'birthday', 'corporate', 'wedding', 'meal_prep', 'other']),
   event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   time_slot: z.enum(['lunch', 'evening', 'dinner']),
   guest_count: z.number().int().min(1).max(500),
@@ -16,6 +17,7 @@ const Schema = z.object({
   venue_type: z.enum(['home_kitchen', 'outdoor', 'community_hall']),
   helpers_count: z.number().int().min(0).max(10),
   address: z.string().min(3).max(300),
+  dietary_requirements: z.string().max(500).optional(),
   notes: z.string().max(2000).optional(),
 });
 
@@ -35,7 +37,7 @@ export async function POST(req: NextRequest) {
     .from('chef_bookings')
     .insert({
       customer_id: user.id,
-      event_type: 'other', // legacy column; the call captures the occasion
+      event_type: parsed.data.event_type,
       event_date: parsed.data.event_date,
       time_slot: parsed.data.time_slot,
       guest_count: parsed.data.guest_count,
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
       venue_type: parsed.data.venue_type,
       helpers_count: parsed.data.helpers_count,
       address: parsed.data.address,
+      dietary_requirements: parsed.data.dietary_requirements || null,
       notes: parsed.data.notes || null,
     })
     .select('id')

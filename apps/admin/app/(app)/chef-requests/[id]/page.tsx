@@ -9,6 +9,7 @@ import { ChevronLeft, PhoneCall } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import { PageHeader, TableTile, StatusChip, statusToneFrom } from '@/components/bento';
 import { EVENT_TYPE_LABELS, SLOT_LABELS, VENUE_LABELS } from '../labels';
+import { GOLD_BORDER, GOLD_BTN, GOLD_FOCUS, GOLD_HAIRLINE, GOLD_PANEL, GOLD_TEXT } from '../gold';
 import { updateChefRequest } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -19,8 +20,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   save_failed: 'Could not save — try again.',
 };
 
-const GOLD_LABEL = 'mb-1 block text-xs font-bold uppercase tracking-wide text-[#8A6D12]';
-const INPUT = 'w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-[#C9A227] focus:outline-none';
+const GOLD_LABEL = `mb-1 block text-xs font-bold uppercase tracking-wide ${GOLD_TEXT}`;
+const INPUT = `w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm ${GOLD_FOCUS} focus:outline-none`;
 
 export default async function ChefRequestDetailPage(props: {
   params: Promise<{ id: string }>;
@@ -45,7 +46,7 @@ export default async function ChefRequestDetailPage(props: {
     ['Guests', String(r.guest_count)],
     ['Cuisine', (r.cuisine ?? []).join(', ') || '—'],
     ['Dishes', String(r.dishes_count)],
-    ['Venue', `${VENUE_LABELS[r.venue_type] ?? r.venue_type}${r.postcode ? ` — ${r.postcode}` : ''}`],
+    ['Venue', VENUE_LABELS[r.venue_type] ?? r.venue_type],
     ['Address', r.address || '—'],
     ['Helper', r.helpers_count > 0 ? `+${r.helpers_count} requested` : 'No'],
     ['Dietary', r.dietary_requirements ?? '—'],
@@ -103,8 +104,8 @@ export default async function ChefRequestDetailPage(props: {
         </TableTile>
 
         {/* Right: quote builder (annotations 12 + 13) */}
-        <div className="rounded-2xl border-2 border-[#C9A227] bg-[#FDF8EA] p-5">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#8A6D12]">
+        <div className={`rounded-2xl border-2 p-5 ${GOLD_PANEL}`}>
+          <p className={`text-[11px] font-bold uppercase tracking-widest ${GOLD_TEXT}`}>
             Quote builder (after call)
           </p>
 
@@ -131,7 +132,7 @@ export default async function ChefRequestDetailPage(props: {
                   inputMode="decimal"
                   defaultValue={r.quoted_price_pence != null ? (r.quoted_price_pence / 100).toFixed(2) : ''}
                   placeholder="e.g. 450"
-                  className={`${INPUT} border-2 border-[#C9A227] font-mono-utility font-extrabold`}
+                  className={`${INPUT} border-2 ${GOLD_BORDER} font-mono-utility font-extrabold`}
                 />
               </div>
               <div>
@@ -152,7 +153,7 @@ export default async function ChefRequestDetailPage(props: {
 
             {/* Internal-only margin — never in any customer-facing query;
                 chef_payout_pence/admin_notes are column-revoked from authenticated. */}
-            <p className="rounded-lg border border-dashed border-[#8A6D12]/40 bg-white px-3 py-2 text-[12px] text-ink">
+            <p className={`rounded-lg border border-dashed bg-white px-3 py-2 text-[12px] text-ink ${GOLD_HAIRLINE}`}>
               {margin != null ? (
                 <>
                   Chef payout {pence(r.chef_payout_pence!)} → <strong>Platform margin {pence(margin)}
@@ -205,7 +206,7 @@ export default async function ChefRequestDetailPage(props: {
                 type="submit"
                 name="intent"
                 value="send_quote"
-                className="tap flex-1 rounded-xl bg-[#C9A227] px-4 py-2.5 text-sm font-extrabold text-ink transition active:scale-[0.99]"
+                className={`tap flex-1 rounded-xl px-4 py-2.5 text-sm font-extrabold transition active:scale-[0.99] ${GOLD_BTN}`}
               >
                 Send Quote → QUOTED
               </button>

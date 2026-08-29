@@ -9,6 +9,7 @@ import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
 import { getChefSocialProof } from '@/lib/chef-social-proof';
 import { ChefProfileCards, ChefReviewCarousel } from '@/components/chef-trust';
 import { ChefOccasionGrid, ChefSampleMenus } from '@/components/chef-showcase';
+import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 
 export const metadata: Metadata = {
   title: 'Chef on Demand in Kolkata | Private Chef for Parties & Events — Urban Assist',
@@ -191,6 +192,16 @@ export default async function ChefOnDemandPage() {
           <p className="mt-1.5 text-center text-[11px] font-medium text-muted">
             No advance needed · Final price fixed on call
             {weekCount >= 3 && ` · ${weekCount} bookings requested this week`}
+            {/* Phone-first escape hatch (agency pattern) — hidden until a real
+                ops number exists, so the placeholder is never dialled. */}
+            {HAS_BOOKING_MANAGER_PHONE && (
+              <>
+                {' · '}
+                <a href={`tel:${BOOKING_MANAGER_PHONE}`} className="font-bold text-ink underline">
+                  Prefer to talk? Call us
+                </a>
+              </>
+            )}
           </p>
         </div>
       </div>

@@ -6,7 +6,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Minus, Plus } from 'lucide-react';
 import { Button, Card, Field, Input, Textarea } from '@urban-assist/ui';
-import { CUISINES, TIME_SLOTS, VENUES } from '@/lib/chef';
+import { CUISINES, OCCASIONS, TIME_SLOTS, VENUES } from '@/lib/chef';
 
 const SELECTED = 'border-ink bg-ink font-bold text-white';
 const UNSELECTED = 'border-hairline bg-white text-muted';
@@ -89,6 +89,7 @@ function Stepper({
 
 export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string }) {
   const router = useRouter();
+  const [occasion, setOccasion] = React.useState('');
   const [eventDate, setEventDate] = React.useState('');
   const [timeSlot, setTimeSlot] = React.useState('dinner');
   // Slot heuristic (spec §3C): weekend events default to dinner, weekday ones
@@ -99,6 +100,7 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
   const [dishes, setDishes] = React.useState(6);
   const [venue, setVenue] = React.useState('home_kitchen');
   const [helper, setHelper] = React.useState(false);
+  const [dietary, setDietary] = React.useState('');
   const [address, setAddress] = React.useState(defaultAddress);
   const [notes, setNotes] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -112,6 +114,10 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!occasion) {
+      setError("Pick the occasion — it's the first thing our booking manager asks.");
+      return;
+    }
     if (cuisine.length === 0) {
       setError('Pick at least one cuisine so our chef knows where to start.');
       return;
@@ -123,6 +129,7 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
+          event_type: occasion,
           event_date: eventDate,
           time_slot: timeSlot,
           guest_count: guests,
@@ -131,6 +138,7 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
           venue_type: venue,
           helpers_count: helper ? 1 : 0,
           address,
+          dietary_requirements: dietary || undefined,
           notes: notes || undefined,
         }),
       });
@@ -150,6 +158,17 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
   return (
     <Card className="rounded-xl border border-hairline bg-white shadow-card">
       <form onSubmit={submit} className="space-y-5">
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-ink">Occasion</legend>
+          <div className="flex flex-wrap gap-2">
+            {OCCASIONS.map((o) => (
+              <Chip key={o.value} selected={occasion === o.value} onClick={() => setOccasion(o.value)}>
+                {o.label}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+
         <Field label="Event date" htmlFor="chef-date">
           <Input
             id="chef-date"
@@ -201,6 +220,16 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
           </div>
         </fieldset>
 
+        <Field label="Dietary requirements (optional)" htmlFor="chef-dietary">
+          <Input
+            id="chef-dietary"
+            maxLength={500}
+            placeholder="e.g. 2 guests veg, one nut allergy"
+            value={dietary}
+            onChange={(e) => setDietary(e.target.value)}
+          />
+        </Field>
+
         <Field label="Approx. dishes / courses" htmlFor="chef-dishes">
           <Stepper label="dishes" value={dishes} min={1} max={30} onChange={setDishes} />
         </Field>
@@ -236,12 +265,12 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
           />
         </Field>
 
-        <Field label="Notes (occasion, dietary, veg/non-veg…)" htmlFor="chef-notes">
+        <Field label="Notes (anything else for the chef)" htmlFor="chef-notes">
           <Textarea
             id="chef-notes"
             rows={3}
             maxLength={2000}
-            placeholder="e.g. Birthday dinner, 2 guests veg, one kid"
+            placeholder="e.g. Surprise party — please call before arriving"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full resize-none rounded-xl border border-hairline bg-white p-3 text-sm focus:border-accent focus:outline-none"

@@ -15,6 +15,7 @@ import {
   BentoEmpty,
 } from '@/components/bento';
 import { SLOT_LABELS, STATUSES, STATUS_TABS } from './labels';
+import { GOLD_BTN } from './gold';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,7 +104,7 @@ export default async function ChefRequestsPage(props: {
                   {r.status === 'requested' && customer?.phone && (
                     <a
                       href={`tel:${customer.phone}`}
-                      className="tap inline-flex items-center gap-1 rounded-lg bg-[#C9A227] px-3 py-1.5 text-[11px] font-extrabold text-ink"
+                      className={`tap inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-extrabold ${GOLD_BTN}`}
                     >
                       <PhoneCall className="h-3 w-3" aria-hidden /> Call
                     </a>

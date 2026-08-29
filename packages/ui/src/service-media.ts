@@ -23,6 +23,9 @@ const CARD_SLUGS = new Set([
   'all-services',
   'appliance-repair',
   'carpentry',
+  // chef-on-demand: card art only — the base webp is a photo, not a square
+  // icon, and no icon slot renders chef.
+  'chef-on-demand',
   'cleaning',
   'electrical',
   'electrical-repair',

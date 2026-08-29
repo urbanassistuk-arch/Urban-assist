@@ -23,6 +23,9 @@ describe('showsGlobalCta', () => {
 
   it('never shows on flows that own their own sticky action', () => {
     expect(showsGlobalCta('/')).toBe(false);
+    // Chef on Demand: own sticky CTA + not in the browse catalog.
+    expect(showsGlobalCta('/services/chef-on-demand')).toBe(false);
+    expect(showsGlobalCta('/services/chef-on-demand/book')).toBe(false);
     expect(showsGlobalCta('/cart')).toBe(false);
     expect(showsGlobalCta('/book')).toBe(false);
     expect(showsGlobalCta('/book/svc-1')).toBe(false);

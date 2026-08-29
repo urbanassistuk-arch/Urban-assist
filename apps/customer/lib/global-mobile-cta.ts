@@ -13,6 +13,11 @@
 /** Discovery-funnel routes: the only places the global Book CTA renders. */
 export function showsGlobalCta(pathname: string | null): boolean {
   if (!pathname) return false;
+  // Chef on Demand carries its own sticky CTA and is deliberately not in the
+  // browse catalog — the global bar would double-stack over it and link to an
+  // empty /browse?category=chef-on-demand page.
+  if (pathname === '/services/chef-on-demand' || pathname.startsWith('/services/chef-on-demand/'))
+    return false;
   if (pathname === '/services' || pathname.startsWith('/services/')) return true;
   if (pathname === '/browse' || pathname.startsWith('/browse/')) return true;
   return false;

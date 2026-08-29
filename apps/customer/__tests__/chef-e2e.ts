@@ -290,7 +290,9 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
       // No Accept button
       expect(screen.queryByText('Accept & Confirm')).toBeNull();
       // Dashed note present
-      expect(screen.getByText(/Our team will call you within 30 min/)).toBeTruthy();
+      // Retheme copy (9fd62f8): "We'll call you within 30 min…" — match the
+      // stable tail so minor lead-in rewording doesn't break the suite again.
+      expect(screen.getByText(/call you within 30 min/)).toBeTruthy();
       unmount();
 
       pass(test, 'All fields matched, status=requested, no price rendered', { id: bookingId, status: row.status, quoted_price_pence: row.quoted_price_pence, chef_payout_pence: row.chef_payout_pence });
