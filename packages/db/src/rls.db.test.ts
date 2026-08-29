@@ -256,9 +256,11 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
   });
 });
 
-// Private Chef enquiries (20260829140653): customers own their rows, nobody
-// else's; anon sees nothing; delete is revoked outright.
-describe.skipIf(!reachable)('chef_enquiries RLS (local Supabase)', () => {
+// Chef on Demand bookings (20260829085624 + 20260829093015): customers own
+// their rows, nobody else's; anon sees nothing; delete is revoked outright;
+// chef_payout_pence and admin_notes are column-hidden from customers; the
+// customer can flip status (accept/cancel) but never write the quote fields.
+describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
   const CUSTOMER_A_PHONE = '447700900003';
   const CUSTOMER_B_PHONE = '919876543210';
 
@@ -293,50 +295,92 @@ describe.skipIf(!reachable)('chef_enquiries RLS (local Supabase)', () => {
     await customerB?.auth.signOut();
   });
 
-  it('customer can insert an enquiry for themselves and read it back', async () => {
+  it('customer can insert a booking for themselves and read it back', async () => {
     const { data, error } = await customerA
-      .from('chef_enquiries')
+      .from('chef_bookings')
       .insert({
         customer_id: aId,
         event_type: 'dinner_party',
         event_date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
         guest_count: 8,
+        time_slot: 'dinner',
+        cuisine: ['Bengali'],
+        dishes_count: 6,
+        venue_type: 'home_kitchen',
+        address: 'Test flat, test street',
       })
-      .select('id')
+      .select('id, status')
       .single();
     expect(error).toBeNull();
+    expect(data!.status).toBe('requested');
     enquiryId = data!.id;
 
-    const { data: own } = await customerA.from('chef_enquiries').select('id').eq('id', enquiryId);
+    const { data: own } = await customerA.from('chef_bookings').select('id').eq('id', enquiryId);
     expect(own?.length).toBe(1);
   });
 
-  it('customer CANNOT insert an enquiry as somebody else', async () => {
+  it('customer CANNOT insert a booking as somebody else', async () => {
     const { data: bUser } = await customerB.auth.getUser();
-    const { error } = await customerA.from('chef_enquiries').insert({
+    const { error } = await customerA.from('chef_bookings').insert({
       customer_id: bUser.user!.id,
       event_type: 'other',
       event_date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
       guest_count: 2,
+      time_slot: 'lunch',
+      cuisine: ['Chinese'],
+      venue_type: 'home_kitchen',
+      address: 'x',
     });
     expect(error).not.toBeNull();
   });
 
-  it("another customer CANNOT read A's enquiry", async () => {
-    const { data } = await customerB.from('chef_enquiries').select('id').eq('id', enquiryId);
+  it("another customer CANNOT read A's booking", async () => {
+    const { data } = await customerB.from('chef_bookings').select('id').eq('id', enquiryId);
     expect(data?.length ?? 0).toBe(0);
   });
 
   it('anon reads nothing', async () => {
-    const { data } = await anon.from('chef_enquiries').select('id').limit(1);
+    const { data } = await anon.from('chef_bookings').select('id').limit(1);
     expect(data?.length ?? 0).toBe(0);
   });
 
+  it('chef_payout_pence and admin_notes are column-hidden even from the owner', async () => {
+    const { error: payoutErr } = await customerA
+      .from('chef_bookings')
+      .select('chef_payout_pence')
+      .eq('id', enquiryId);
+    expect(payoutErr).not.toBeNull();
+
+    const { error: notesErr } = await customerA
+      .from('chef_bookings')
+      .select('admin_notes')
+      .eq('id', enquiryId);
+    expect(notesErr).not.toBeNull();
+  });
+
+  it('customer CANNOT write the quote fields', async () => {
+    const { error } = await customerA
+      .from('chef_bookings')
+      .update({ quoted_price_pence: 100 })
+      .eq('id', enquiryId);
+    expect(error).not.toBeNull();
+  });
+
+  it('customer can cancel own requested booking via the status column', async () => {
+    const { data, error } = await customerA
+      .from('chef_bookings')
+      .update({ status: 'cancelled' })
+      .eq('id', enquiryId)
+      .select('status');
+    expect(error).toBeNull();
+    expect(data?.[0]?.status).toBe('cancelled');
+  });
+
   it('delete is revoked even for the owner', async () => {
-    const { error } = await customerA.from('chef_enquiries').delete().eq('id', enquiryId);
+    const { error } = await customerA.from('chef_bookings').delete().eq('id', enquiryId);
     expect(error).not.toBeNull();
 
-    const { data: still } = await customerA.from('chef_enquiries').select('id').eq('id', enquiryId);
+    const { data: still } = await customerA.from('chef_bookings').select('id').eq('id', enquiryId);
     expect(still?.length).toBe(1);
   });
 });

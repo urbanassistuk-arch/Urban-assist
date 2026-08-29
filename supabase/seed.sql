@@ -35,9 +35,24 @@ revoke insert, update, delete, truncate on public.service_subcategories from ano
 revoke insert, update, delete, truncate on public.service_skus from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_attributes from anon, authenticated;
 
--- 20260829140653: chef enquiries are never deleted (admins decline instead);
--- truncate bypasses RLS so it must stay revoked after the blanket grant above.
-revoke delete, truncate on public.chef_enquiries from anon, authenticated;
+-- 20260829145921: chef bookings use column-level privileges — chef_payout_pence
+-- and admin_notes are never customer-readable, and customers can only write the
+-- accept/discuss columns. The blanket grants above re-open full DML, so the
+-- whole grant model is restated here verbatim from the migration.
+revoke select, insert, update, delete, truncate on public.chef_bookings from anon, authenticated;
+grant select (
+  id, customer_id, event_type, event_date, guest_count, cuisine_preferences,
+  dietary_requirements, budget_indication, notes, postcode, status,
+  quoted_price_pence, booking_id, created_at, updated_at,
+  time_slot, cuisine, dishes_count, venue_type, helpers_count, address,
+  quote_summary, assigned_chef
+) on public.chef_bookings to authenticated;
+grant insert (
+  customer_id, event_type, event_date, guest_count, cuisine_preferences,
+  dietary_requirements, budget_indication, notes, postcode,
+  time_slot, cuisine, dishes_count, venue_type, helpers_count, address
+) on public.chef_bookings to authenticated;
+grant update (status, notes) on public.chef_bookings to authenticated;
 
 -- ── Fixed IDs (stable across resets) ────────────────────────────────────────
 -- providers: approved online + pending KYC
