@@ -52,9 +52,16 @@ export default async function ChefOnDemandPage() {
           watermark. Trust chips carry only true claims (Honest-V1: the old
           fabricated "4.8 Rated" chip is gone until real ratings exist). */}
       <section className="relative overflow-hidden bg-ink">
+        {/* Desktop: the 21:9 banner (quiet left third by design) becomes the
+            hero background; an ink gradient keeps the left text column AA.
+            display:none below lg, so lazy-loading skips it on mobile. */}
+        <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
+          <ServiceImage slug="chef-on-demand" caption="" stripeType="B" variant="banner" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/25" />
+        </div>
         <ChefHat
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-12 h-64 w-64 rotate-12 text-white opacity-[0.04] lg:h-96 lg:w-96"
+          className="pointer-events-none absolute -right-10 -top-12 h-64 w-64 rotate-12 text-white opacity-[0.04] lg:hidden"
         />
         <div
           aria-hidden="true"
@@ -112,7 +119,9 @@ export default async function ChefOnDemandPage() {
                   Ideal for 2–20+ guests · Restaurant-style dining at home
                 </p>
               </div>
-              <div className="relative h-52 overflow-hidden rounded-2xl border border-white/15 shadow-hero lg:h-80">
+              {/* Mobile keeps the framed 4:3 card; on lg the banner background
+                  carries the scene, so the frame would double it. */}
+              <div className="relative h-52 overflow-hidden rounded-2xl border border-white/15 shadow-hero lg:hidden">
                 <ServiceImage slug="chef-on-demand" caption="Chef plating dishes" stripeType="B" variant="card" priority />
               </div>
             </div>

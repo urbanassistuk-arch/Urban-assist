@@ -275,17 +275,17 @@ with dev.
 
 | # | Filename | Spec | Status |
 | ---: | --- | --- | --- |
-| 1 | `images/services/chef-on-demand-card.webp` | 800×600 (4:3) webp ≤ 60 KB — chef plating, warm kitchen | ⛔ current file is a **JPEG renamed .webp, 745 KB** (12× budget) and the page's mobile LCP hero — re-export from source |
-| 2 | `images/services/chef-on-demand.webp` | same 745 KB JPEG, byte-identical to #1 | ⛔ unused by any slot — replace with a real 500×500 icon-style webp or delete (dev removes if unused) |
-| 3 | `images/services/chef/occasion-dinner-party.webp` | 800×600 ≤ 60 KB — plated multi-course table, 6–18 guests feel | ⬜ |
-| 4 | `images/services/chef/occasion-birthday.webp` | 800×600 ≤ 60 KB — festive home spread (no banners/text in shot) | ⬜ |
-| 5 | `images/services/chef/occasion-anniversary.webp` | 800×600 ≤ 60 KB — candlelit two-cover home dinner | ⬜ |
-| 6 | `images/services/chef/occasion-feast.webp` | 800×600 ≤ 60 KB — big family table, many dishes | ⬜ |
-| 7 | `images/services/chef/cuisine-bengali.webp` | 800×600 ≤ 60 KB — recognisable Bengali dishes | ⬜ |
-| 8 | `images/services/chef/cuisine-mughlai.webp` | 800×600 ≤ 60 KB | ⬜ |
-| 9 | `images/services/chef/cuisine-north-indian.webp` | 800×600 ≤ 60 KB | ⬜ |
-| 10 | `images/services/chef/cuisine-continental.webp` | 800×600 ≤ 60 KB | ⬜ |
-| 11 | `images/services/chef/cuisine-chinese.webp` | 800×600 ≤ 60 KB — Kolkata-Chinese (hakka noodles/chilli chicken reads right) | ⬜ |
+| 1 | `images/services/chef-on-demand-card.webp` | 800×600 (4:3) webp ≤ 60 KB — chef plating, warm kitchen | ✅ 2026-08-30, 47 KB (AI-generated, UA logo on apron) |
+| 2 | `images/services/chef-on-demand.webp` | fallback twin of #1 | ✅ 47 KB (proper webp now; still unused by any slot) |
+| 3 | `images/services/chef/occasion-dinner-party.webp` | 800×600 ≤ 60 KB — plated multi-course table, 6–18 guests feel | ✅ 58 KB |
+| 4 | `images/services/chef/occasion-birthday.webp` | 800×600 ≤ 60 KB — festive home spread (no banners/text in shot) | ✅ 60 KB |
+| 5 | `images/services/chef/occasion-anniversary.webp` | 800×600 ≤ 60 KB — candlelit two-cover home dinner | ✅ 48 KB |
+| 6 | `images/services/chef/occasion-feast.webp` | 800×600 ≤ 60 KB — big family table, many dishes | ✅ 59 KB |
+| 7 | `images/services/chef/cuisine-bengali.webp` | 800×600 ≤ 60 KB — recognisable Bengali dishes | ✅ 57 KB |
+| 8 | `images/services/chef/cuisine-mughlai.webp` | 800×600 ≤ 60 KB | ✅ 58 KB |
+| 9 | `images/services/chef/cuisine-north-indian.webp` | 800×600 ≤ 60 KB | ✅ 60 KB |
+| 10 | `images/services/chef/cuisine-continental.webp` | 800×600 ≤ 60 KB | ✅ 60 KB |
+| 11 | `images/services/chef/cuisine-chinese.webp` | 800×600 ≤ 60 KB — Kolkata-Chinese (hakka noodles/chilli chicken reads right) | ✅ 57 KB |
 
 **Blocked on founder, not the designer:** real chef portrait photos for
 `images/chefs/<slug>.webp` (512×512 ≤ 30 KB). Honest-V1 forbids stock "chefs" —
@@ -299,10 +299,10 @@ map). Same global rules: no baked-in text/logos/prices, ink/ember world.
 
 | # | Filename | Spec | Used at | Status |
 | ---: | --- | --- | --- | --- |
-| 12 | `images/services/chef-on-demand-banner.webp` | **1680×720 (21:9) webp ≤ 120 KB** — wide kitchen scene mid-service, left third visually quiet (ink overlay text sits there) | S2 desktop hero frame (mobile keeps the 4:3 card) | ⬜ |
+| 12 | `images/services/chef-on-demand-banner.webp` | **1680×720 (21:9) webp ≤ 120 KB** — wide kitchen scene mid-service, left third visually quiet (ink overlay text sits there) | S2 desktop hero **background** (shipped as full-bleed hero bg with ink gradient; mobile keeps the 4:3 card and never fetches the banner) | ✅ 2026-08-30, 70 KB (16:9 source upscaled 1.22× to 21:9 — acceptable; reshoot at true 21:9 only if a designer beats it) |
 | 13 | `media/loops/chef-on-demand-loop.mp4` | **mp4 H.264, exactly 1280×720, 10–20 s, ≤ 2 MB, no audio (`-an`), faststart, seamless loop** — hands-only cooking b-roll: flame toss, plating, garnish; no faces needed, no text | S2 hero video slot (upgrades the still when present) | ⬜ |
 | 14 | `media/loops/chef-on-demand-loop-poster.webp` | 1280×720 webp ≤ 50 KB, **frame 0 of the final encode** | poster for #13 | ⬜ |
-| 15 | `images/steps/chef-step-1.webp` | 640×640 webp ≤ 40 KB, flat spot illustration, brand palette, transparent bg — motif: filling the event form (phone + form) | How-it-works step 1 | ⬜ |
+| 15 | `images/steps/chef-step-1.webp` | 640×640 webp ≤ 40 KB, flat spot illustration, brand palette, transparent bg — motif: filling the event form (phone + form) | How-it-works step 1 | 🟡 raw delivered (chef-raw/chef-step-1.jpg, white bg not transparent) — held until steps 2+3 arrive; the rail swaps all-or-nothing |
 | 16 | `images/steps/chef-step-2.webp` | as #15 — motif: the callback (phone + menu/price agreed) | How-it-works step 2 | ⬜ |
 | 17 | `images/steps/chef-step-3.webp` | as #15 — motif: chef cooking at a home hob | How-it-works step 3 | ⬜ |
 

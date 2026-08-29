@@ -111,12 +111,13 @@ video never costs mobile LCP.
 
 ## 5. Implementation order
 
-| Phase | Work | Blocked on |
+| Phase | Work | Status |
 |---|---|---|
-| A | FAQ section, dual-CTA hero, micro-proof line, final conversion block, Arcticon migration, prefill params | nothing — code only |
-| B | Image-led occasion cards + cuisine menu imagery | checklist §12 #3–11 |
-| C | Hero LCP re-export swap (drop-in, same filename) | checklist §12 #1 |
-| D | Reviews/proof + chef profile cards go live | founder content in `chef-content.ts` + `images/chefs/` |
+| A | FAQ section, dual-CTA hero, micro-proof line, final conversion block, Arcticon migration, prefill params | ✅ shipped ad0d29d |
+| B | Image-led occasion cards + cuisine menu imagery | ✅ shipped 2026-08-30 (AI-generated set, checklist §12 all green) |
+| C | Hero imagery: card re-export + 21:9 banner as desktop hero background | ✅ shipped 2026-08-30 (banner is lazy + `lg`-only, never fetched on mobile) |
+| D | Reviews/proof + chef profile cards go live | blocked on founder content in `chef-content.ts` + `images/chefs/` |
+| E | Hero video loop + illustrated step rail | blocked on checklist §12b #13–17 (step-1 raw delivered, needs 2+3) |
 
 ## 6. Validation gates
 

@@ -13,28 +13,36 @@ const OCCASIONS = [
   {
     icon: 'gift',
     occasion: 'dinner_party',
+    img: '/images/services/chef/occasion-dinner-party.webp',
     title: 'Dinner parties & celebrations',
     body: '6–18 guests · 3–5 courses, plated or family-style',
   },
   {
     icon: 'star',
     occasion: 'birthday',
+    img: '/images/services/chef/occasion-birthday.webp',
     title: 'Birthdays & milestones',
     body: 'Party menus, kids’ favourites & festive spreads',
   },
   {
     icon: 'heart',
     occasion: 'dinner_party',
+    img: '/images/services/chef/occasion-anniversary.webp',
     title: 'Intimate dinners & anniversaries',
     body: '2–4 guests · a slow, restaurant-style tasting at home',
   },
   {
     icon: 'home',
     occasion: 'other',
+    img: '/images/services/chef/occasion-feast.webp',
     title: 'Family feasts & gatherings',
     body: 'Big-table home cooking for 20+ — pujas, reunions, house parties',
   },
 ];
+
+// cuisine value -> photo (drop-a-file convention; slug = kebab-case cuisine)
+const cuisineImg = (cuisine: string) =>
+  `/images/services/chef/cuisine-${cuisine.toLowerCase().replace(/\s+/g, '-')}.webp`;
 
 // Sample menus only — composed from the cuisines our chefs actually cook
 // (lib/chef.ts Kolkata list). The real menu is fixed personally on the call.
@@ -73,23 +81,33 @@ export function ChefOccasionGrid() {
         Cooked for your occasion
       </h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {OCCASIONS.map(({ icon, occasion, title, body }) => (
+        {OCCASIONS.map(({ icon, occasion, img, title, body }) => (
           <li key={title}>
             {/* Real interaction, not just a hover costume: every occasion leads
                 into the booking form with its occasion pre-selected. */}
             <Link
               href={`/services/chef-on-demand/book?occasion=${occasion}`}
-              className="flex items-start gap-3.5 rounded-2xl border border-hairline bg-white p-4 shadow-card transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.99]"
+              className="group block overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.99]"
             >
-              <span
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg text-accent-deep"
-                aria-hidden="true"
-              >
-                <ArcticonIcon name={icon} className="h-5 w-5" />
-              </span>
-              <div>
-                <h3 className="text-[14px] font-bold text-ink">{title}</h3>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{body}</p>
+              <div className="relative h-36 overflow-hidden sm:h-40">
+                <img
+                  src={img}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="flex items-start gap-3.5 p-4">
+                <span
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg text-accent-deep"
+                  aria-hidden="true"
+                >
+                  <ArcticonIcon name={icon} className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="text-[14px] font-bold text-ink">{title}</h3>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{body}</p>
+                </div>
               </div>
             </Link>
           </li>
@@ -123,8 +141,22 @@ export function ChefSampleMenus() {
           {SAMPLE_MENUS.map((menu) => (
             <article
               key={menu.name}
-              className="w-64 shrink-0 snap-start rounded-2xl border border-white/10 bg-white/5 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+              className="w-64 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
             >
+              <div className="relative h-28">
+                <img
+                  src={cuisineImg(menu.cuisine)}
+                  alt={`${menu.cuisine} dishes`}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                {/* Blend the photo into the dark card */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[rgb(9_38_52/0.9)] to-transparent"
+                />
+              </div>
+              <div className="p-5 pt-3">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-accent">
                 {menu.cuisine} · sample menu
               </p>
@@ -145,6 +177,7 @@ export function ChefSampleMenus() {
               >
                 Request this menu style
               </Link>
+              </div>
             </article>
           ))}
         </div>
