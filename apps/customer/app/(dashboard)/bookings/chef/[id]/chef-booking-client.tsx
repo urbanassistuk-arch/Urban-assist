@@ -171,7 +171,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
       {/* Gold quote card — the ONLY place a price ever appears for this service */}
       {showQuote && (
         <div className="mt-5 rounded-xl border-2 border-[#C9A227] bg-[#FDF8EA] p-4">
-          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A6D12]">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A6D12]">
             Your quoted price (fixed on call)
           </p>
           <p className="mt-1 font-mono-utility text-[26px] font-extrabold text-[#8A6D12]">
@@ -285,7 +285,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
             ].map((step, i) => (
               <li key={step} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
                 <span
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#C9A227] bg-[#FDF3D7] text-[10px] font-extrabold text-[#8A6D12]"
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#C9A227] bg-[#FDF3D7] text-[11px] font-extrabold text-[#8A6D12]"
                   aria-hidden="true"
                 >
                   {i + 1}

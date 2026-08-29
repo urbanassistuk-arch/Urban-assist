@@ -52,14 +52,14 @@ export default async function BookChefPage() {
       {/* Two real steps: this form, then accepting the quote on the status page. */}
       <div className="mb-5 flex items-center gap-2 text-[11px] font-bold" aria-label="Step 1 of 2">
         <span className="flex items-center gap-1.5 text-[#8A6D12]">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-[#C9A227] text-[10px] text-ink" aria-hidden="true">
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-[#C9A227] text-[11px] text-ink" aria-hidden="true">
             1
           </span>
           Event details
         </span>
         <span className="h-px w-6 bg-[#C9A227]/50" aria-hidden="true" />
         <span className="flex items-center gap-1.5 text-muted">
-          <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline text-[10px]" aria-hidden="true">
+          <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline text-[11px]" aria-hidden="true">
             2
           </span>
           Accept your quote

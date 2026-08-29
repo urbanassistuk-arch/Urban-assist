@@ -8,6 +8,7 @@ import { Reveal, ServiceImage } from '@urban-assist/ui';
 import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
 import { getChefSocialProof } from '@/lib/chef-social-proof';
 import { ChefProfileCards, ChefReviewCarousel } from '@/components/chef-trust';
+import { ChefOccasionGrid, ChefSampleMenus } from '@/components/chef-showcase';
 
 export const metadata: Metadata = {
   title: 'Chef on Demand in Kolkata | Private Chef for Parties & Events — Urban Assist',
@@ -127,6 +128,10 @@ export default async function ChefOnDemandPage() {
         </Reveal>
       </section>
 
+      {/* Occasions + obsidian sample-menu showcase (luxury plan, honest variant) */}
+      <ChefOccasionGrid />
+      <ChefSampleMenus />
+
       <section className="mx-auto max-w-page px-6 py-10 lg:py-14">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
           <Reveal>
@@ -173,7 +178,7 @@ export default async function ChefOnDemandPage() {
       </section>
 
       {/* Sticky CTA (annotation 5): free to request, price fixed on call. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur" style={{ borderColor: GOLD }}>
+      <div className="z-sticky fixed inset-x-0 bottom-0 border-t bg-white/95 px-4 py-3 backdrop-blur" style={{ borderColor: GOLD }}>
         <div className="mx-auto max-w-page">
           <Link
             href="/services/chef-on-demand/book"
