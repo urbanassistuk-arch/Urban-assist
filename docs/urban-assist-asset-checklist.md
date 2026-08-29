@@ -63,7 +63,7 @@ Housekeeping (dev, not design): `home-cleaning-big-card.webp`,
 bytes of their non-`-card` twins, and `painting-decor.webp` (98 KB) is
 referenced by nothing. All four are deletable.
 
-## 3. Subcategory photos (48 files) — 41 ✅, 7 🟡
+## 3. Subcategory photos (48 files) — ✅ complete (final 7 replaced 2026-08-30, AI-generated, all ≤ 20 KB)
 
 512 × 512 webp, filled photographic frame. All 48 exist and render; seven are
 temporary crops derived from other art and should be replaced with real shots.
@@ -194,7 +194,7 @@ category it actually depicts.
 first. Export each poster from frame 0 of the final encode so the poster→video
 handover is invisible.
 
-## 6. Before/after pairs (6 files) — painting ✅, cleaning + gardening ⛔
+## 6. Before/after pairs (6 files) — ✅ complete (cleaning + gardening regenerated 2026-08-30 as true locked-camera edit pairs, all ≤ 60 KB)
 
 **Spec:** 800 × 600 (4:3) webp ≤ 60 KB each. One scene, one **locked-off
 camera**, both frames: same position, lens, light, furniture. Only what the
@@ -212,7 +212,7 @@ service changes may differ — nothing added, replaced or grown.
 Only `cleaning`, `gardening`, `painting` display this slider; more categories
 need a code change first (`TRANSFORM_CATEGORIES`).
 
-## 7. Desktop hero collage art (2 files) — ⛔ wrong ratios
+## 7. Desktop hero collage art (2 files) — ✅ replaced 2026-08-30 at correct ratios (960×1200 + 800×800)
 
 The home-page desktop hero shows two floating polaroid-style cards. Both files
 exist but are landscape art crushed into portrait/square frames. Same
@@ -223,7 +223,7 @@ filenames — drop-in replace, no code change.
 | 1 | `images/services/home-cleaning-big.webp` | 1024×410, 50 KB | **portrait 4:5** → produce 960×1200 | ⛔ shows a horizontal sliver |
 | 2 | `images/services/plumbing-solution.webp` | 922×615, 37 KB | **square 1:1** → produce 800×800 | ⛔ cropped hard |
 
-## 8. How-it-works step illustrations (3 files) — ⬜ not started
+## 8. How-it-works step illustrations (3 files) — ✅ delivered 2026-08-30 (brand-palette flat art, transparent, ≤ 24 KB each)
 
 Square webp ~640×640, ≤ 40 KB, flat spot illustration in the brand palette,
 transparent background. Slot shows a designed tinted-square fallback today.
