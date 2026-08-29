@@ -112,8 +112,7 @@ export default async function ChefOnDemandPage() {
             {GUARANTEES.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex items-start gap-3">
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 bg-[#FDF3D7] text-[#8A6D12]"
-                  style={{ borderColor: GOLD }}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg text-accent-deep"
                   aria-hidden="true"
                 >
                   <Icon className="h-4 w-4" />

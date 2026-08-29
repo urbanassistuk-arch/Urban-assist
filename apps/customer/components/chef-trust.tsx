@@ -11,7 +11,7 @@ import { CHEF_PROFILES, CHEF_REVIEWS } from '@/lib/chef-content';
 function Stars({ rating, label }: { rating: number; label: string }) {
   return (
     <span
-      className="inline-flex items-center gap-0.5 text-[#C9A227]"
+      className="inline-flex items-center gap-0.5 text-accent"
       role="img"
       aria-label={label}
     >
@@ -44,17 +44,17 @@ export function ChefProfileCards() {
             aria-expanded={open === i}
             onClick={() => setOpen((cur) => (cur === i ? null : i))}
             className={`tap w-56 shrink-0 snap-start rounded-2xl border-2 bg-white p-4 text-left shadow-card transition active:scale-[0.99] ${
-              open === i ? 'border-[#C9A227]' : 'border-hairline'
+              open === i ? 'border-accent' : 'border-hairline'
             }`}
           >
             <img
               src={chef.photo}
               alt={chef.name}
               loading="lazy"
-              className="h-16 w-16 rounded-full border-2 border-[#C9A227] object-cover"
+              className="h-16 w-16 rounded-full border-2 border-hairline object-cover"
             />
             <p className="mt-2.5 text-[14px] font-bold text-ink">{chef.name}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-[#8A6D12]">
+            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-accent-deep">
               <Stars rating={chef.rating} label={`Rated ${chef.rating} out of 5`} />
               {chef.rating.toFixed(1)}
             </p>
@@ -65,8 +65,8 @@ export function ChefProfileCards() {
         ))}
       </div>
       {selected && (
-        <div className="mt-3 space-y-2 rounded-2xl border border-[#C9A227]/50 bg-[#FDF8EA] p-4">
-          <p className="text-[12px] font-extrabold text-[#8A6D12]">
+        <div className="mt-3 space-y-2 rounded-2xl border border-hairline bg-bg p-4">
+          <p className="text-[12px] font-extrabold text-accent-deep">
             What customers say about {selected.name}
           </p>
           {selected.reviews.map((r) => (

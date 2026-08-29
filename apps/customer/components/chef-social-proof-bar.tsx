@@ -18,9 +18,9 @@ export async function ChefSocialProofBar() {
   const pills = recent.map((b, i) => (
     <span
       key={i}
-      className="mr-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#C9A227]/50 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#8A6D12]"
+      className="mr-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-[12px] font-semibold text-ink"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-[#C9A227]" aria-hidden="true" />
+      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
       Just booked — {b.guest_count}-guest {b.cuisine.join(' & ') || 'multi-cuisine'}{' '}
       {SLOT_WORD[b.time_slot] ?? 'event'}
     </span>
@@ -29,7 +29,7 @@ export async function ChefSocialProofBar() {
   return (
     <section
       aria-label="Recently booked chef events"
-      className="overflow-hidden border-b border-[#C9A227]/30 bg-[#FDF3D7]/60 py-2.5"
+      className="overflow-hidden border-b border-hairline bg-bg py-2.5"
     >
       <div className="marquee-track" style={{ '--marquee-duration': '30s' } as React.CSSProperties}>
         <div className="flex px-2">{pills}</div>

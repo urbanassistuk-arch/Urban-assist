@@ -234,10 +234,10 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
           on the request — the booking manager line — but we never invent a
           named person. WhatsApp escalation renders only once a number exists. */}
       {!showQuote && !cancelled && booking.status === 'requested' && (
-        <div className="mt-5 rounded-xl border-2 border-[#C9A227] bg-[#FDF8EA] p-4">
+        <div className="mt-5 rounded-xl border border-hairline bg-white p-4 shadow-card">
           <div className="flex items-start gap-3">
             <span
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#C9A227] text-ink"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-white"
               aria-hidden="true"
             >
               <PhoneCall className="h-4.5 w-4.5" />
@@ -246,7 +246,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
               <p className="text-[13px] font-bold text-ink">
                 A booking manager has your request
               </p>
-              <p className="mt-0.5 text-[12px] leading-relaxed text-[#8A6D12]">
+              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
                 We&rsquo;ll call you within 30 min to fix your menu &amp; exact price —
                 your quote then appears right here, live.
               </p>
@@ -257,7 +257,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
               href={`https://wa.me/${BOOKING_MANAGER_WHATSAPP}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#C9A227] bg-white px-4 py-2.5 text-[13px] font-bold text-[#8A6D12] transition active:scale-[0.99]"
+              className="tap mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-[13px] font-bold text-ink transition active:scale-[0.99]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               No call yet? Message us on WhatsApp
@@ -285,7 +285,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
             ].map((step, i) => (
               <li key={step} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
                 <span
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#C9A227] bg-[#FDF3D7] text-[11px] font-extrabold text-[#755C0F]"
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-hairline bg-bg text-[11px] font-extrabold text-muted"
                   aria-hidden="true"
                 >
                   {i + 1}
