@@ -56,7 +56,8 @@ export async function registerForPush(): Promise<PushOutcome> {
   await fetch('/api/fcm-token', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ token: fcmToken, device: navigator.userAgent.slice(0, 120) }),
+    // 100-char cap matches the /api/fcm-token zod schema — 120 tripped its 400.
+    body: JSON.stringify({ token: fcmToken, device: navigator.userAgent.slice(0, 100) }),
   });
   return 'registered';
 }
