@@ -17,6 +17,13 @@ const nextConfig = {
       { source: '/api/(.*)', headers: noStoreHeaders() },
     ];
   },
+  async redirects() {
+    return [
+      // Chef service moved when it was renamed Private Chef -> Chef on Demand.
+      { source: '/private-chef', destination: '/services/chef-on-demand', permanent: true },
+      { source: '/private-chef/:path*', destination: '/services/chef-on-demand', permanent: true },
+    ];
+  },
   transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib'],
   // All remote imagery was eliminated: the four "Why Urban Assist" tiles are
   // self-hosted (public/images/why-us), avatars stay raw sized <img> on

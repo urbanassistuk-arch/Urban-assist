@@ -20,6 +20,7 @@ import {
   Shield,
   Snowflake,
   Factory,
+  ChefHat,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -50,6 +51,8 @@ export const categoryIcons: Record<string, LucideIcon> = {
   factory: Factory,
   snowflake: Snowflake,
   droplets: Droplets,
+  'chef-hat': ChefHat,
+  chef: ChefHat,
 };
 
 /* ── Type definitions ────────────────────────────────────────── */

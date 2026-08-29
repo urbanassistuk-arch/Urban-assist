@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urban Assist — Chef on Demand Service Wireframes</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background:#f4f4f4; color:#333; padding:32px 20px;
+  }
+  .page-head { max-width:1280px; margin:0 auto 24px; }
+  .page-head h1 { font-size:26px; margin-bottom:6px; }
+  .page-head p { color:#666; font-size:14px; max-width:800px; line-height:1.5; }
+  .legend { display:flex; gap:18px; margin-top:14px; flex-wrap:wrap; font-size:12px; color:#555; }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .sw { width:16px; height:16px; border-radius:3px; display:inline-block; border:1px solid #999; }
+  .sw.img { background:repeating-linear-gradient(45deg,#ddd,#ddd 4px,#eee 4px,#eee 8px); }
+  .sw.gold { background:#f7e8c3; border-color:#c9a227; }
+  .sw.bar { background:#c9c9c9; }
+
+  /* ---------- booking flow diagram ---------- */
+  .flow { max-width:1280px; margin:0 auto 40px; background:#fff; border:1px solid #ddd; border-radius:10px; padding:22px; }
+  .flow h2 { font-size:16px; margin-bottom:14px; }
+  .flow-steps { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .fstep { border:2px solid #999; border-radius:8px; padding:10px 16px; font-size:13px; font-weight:600; background:#fafafa; text-align:center; }
+  .fstep small { display:block; font-weight:400; color:#777; font-size:11px; margin-top:3px; }
+  .fstep.admin { border-color:#c9a227; background:#fdf6e0; }
+  .farrow { font-size:18px; color:#999; }
+
+  .section { max-width:1280px; margin:0 auto 48px; }
+  .section > h2 { font-size:19px; margin-bottom:4px; }
+  .section > .sub { color:#777; font-size:13px; margin-bottom:18px; }
+  .row { display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; }
+
+  /* ---------- phone frame ---------- */
+  .phone { width:340px; flex-shrink:0; }
+  .phone .frame {
+    border:3px solid #333; border-radius:34px; background:#fff;
+    padding:14px 12px 18px; box-shadow:0 4px 14px rgba(0,0,0,.08);
+  }
+  .notch { width:120px; height:8px; background:#333; border-radius:6px; margin:0 auto 12px; }
+  .scr-head { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#555; margin-bottom:10px; }
+  .scr-head b { font-size:14px; color:#222; }
+
+  .box { border:1.5px solid #bbb; border-radius:8px; background:#fafafa; }
+  .imgbox {
+    background:repeating-linear-gradient(45deg,#e2e2e2,#e2e2e2 5px,#ececec 5px,#ececec 10px);
+    border:1.5px solid #bbb; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    color:#999; font-size:11px; text-align:center;
+  }
+  .bar { height:9px; border-radius:5px; background:#cfcfcf; }
+  .bar.w40{width:40%} .bar.w55{width:55%} .bar.w70{width:70%} .bar.w85{width:85%}
+  .btn {
+    display:block; text-align:center; border:2px solid #333; border-radius:9px;
+    padding:10px; font-size:13px; font-weight:700; background:#333; color:#fff;
+  }
+  .btn.ghost { background:#fff; color:#333; }
+  .btn.gold { background:#c9a227; border-color:#a8861c; }
+
+  .chip {
+    display:inline-block; border:1.5px solid #bbb; border-radius:20px;
+    padding:5px 11px; font-size:11px; color:#555; background:#fff; margin:2px 2px 2px 0;
+  }
+  .chip.on { border-color:#c9a227; background:#fdf3d7; color:#8a6d12; font-weight:600; }
+  .badge {
+    display:inline-block; font-size:9px; font-weight:800; letter-spacing:.5px;
+    background:#c9a227; color:#fff; border-radius:4px; padding:2px 6px;
+  }
+  .badge.grey { background:#888; }
+
+  /* hero special-treatment card */
+  .hero-chef {
+    border:2.5px solid #c9a227; border-radius:12px; background:#fdf8ea;
+    padding:10px; margin:10px 0; position:relative;
+  }
+  .hero-chef .imgbox { height:84px; border-color:#c9a227; background:repeating-linear-gradient(45deg,#f0e3bd,#f0e3bd 5px,#f7edd4 5px,#f7edd4 10px); color:#a8861c; }
+  .hero-chef h4 { font-size:13px; margin:8px 0 2px; }
+  .hero-chef p { font-size:11px; color:#8a6d12; margin-bottom:8px; }
+
+  .svc-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .svc { border:1.5px solid #bbb; border-radius:9px; padding:8px 6px; text-align:center; font-size:10px; color:#555; background:#fff; position:relative; }
+  .svc .imgbox { height:38px; margin-bottom:6px; font-size:9px; }
+  .svc.premium { border:2px solid #c9a227; background:#fdf8ea; grid-column:span 3; display:flex; align-items:center; gap:10px; text-align:left; padding:10px; }
+  .svc.premium .imgbox { width:64px; height:52px; margin:0; border-color:#c9a227; }
+  .svc.premium .t { font-size:12px; font-weight:700; color:#333; }
+  .svc.premium .p { font-size:10px; color:#8a6d12; }
+  .svc .price { font-size:9px; color:#999; margin-top:3px; }
+
+  .bottomnav { display:flex; justify-content:space-around; border-top:1.5px solid #ddd; margin-top:12px; padding-top:8px; font-size:10px; color:#888; }
+  .bottomnav .on { color:#c9a227; font-weight:700; }
+
+  .field { margin-bottom:10px; }
+  .field label { font-size:11px; font-weight:600; color:#444; display:block; margin-bottom:4px; }
+  .field .in { border:1.5px solid #bbb; border-radius:8px; background:#fff; padding:9px 10px; font-size:11px; color:#999; }
+  .stepper { display:flex; align-items:center; gap:12px; border:1.5px solid #bbb; border-radius:8px; background:#fff; padding:7px 10px; width:150px; justify-content:space-between; font-size:13px; }
+  .stepper b { font-size:16px; color:#333; }
+  .note { font-size:10px; color:#8a6d12; background:#fdf3d7; border:1px dashed #c9a227; border-radius:7px; padding:7px 9px; margin:8px 0; }
+
+  .steps3 { display:flex; gap:8px; margin:10px 0; }
+  .steps3 .s { flex:1; border:1.5px solid #bbb; border-radius:9px; padding:8px 6px; text-align:center; font-size:10px; color:#666; background:#fff; }
+  .steps3 .num { width:20px; height:20px; border-radius:50%; border:1.5px solid #c9a227; color:#a8861c; font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; margin:0 auto 5px; }
+
+  .timeline { margin:12px 0; }
+  .tl { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
+  .tl .dot { width:16px; height:16px; border-radius:50%; border:2px solid #bbb; flex-shrink:0; margin-top:1px; background:#fff; }
+  .tl.done .dot { background:#4caf50; border-color:#4caf50; }
+  .tl.now .dot { background:#c9a227; border-color:#c9a227; }
+  .tl .tt { font-size:12px; font-weight:600; }
+  .tl .td { font-size:10px; color:#888; }
+
+  .quote-card { border:2px solid #c9a227; border-radius:10px; background:#fdf8ea; padding:10px; margin:10px 0; }
+  .quote-card .amt { font-size:20px; font-weight:800; color:#8a6d12; }
+  .quote-card .lbl { font-size:10px; color:#8a6d12; }
+  .two-btns { display:flex; gap:8px; margin-top:8px; }
+  .two-btns .btn { flex:1; padding:8px; font-size:12px; }
+
+  /* ---------- desktop frame ---------- */
+  .desk { flex:1; min-width:520px; }
+  .desk .frame { border:3px solid #333; border-radius:12px; background:#fff; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .urlbar { background:#eee; border-bottom:1.5px solid #ccc; padding:7px 12px; font-size:11px; color:#777; display:flex; gap:8px; align-items:center; }
+  .urlbar .dots i { width:8px; height:8px; border-radius:50%; background:#bbb; display:inline-block; margin-right:4px; }
+  .desk-body { display:flex; min-height:420px; }
+  .side { width:170px; border-right:1.5px solid #ddd; padding:14px 10px; font-size:12px; flex-shrink:0; }
+  .side .logo { font-weight:800; font-size:13px; margin-bottom:16px; }
+  .side .mi { padding:8px 10px; border-radius:7px; color:#666; margin-bottom:4px; }
+  .side .mi.on { background:#fdf3d7; border:1px solid #c9a227; color:#8a6d12; font-weight:700; }
+  .side .mi .cnt { float:right; background:#c9a227; color:#fff; font-size:9px; font-weight:800; border-radius:10px; padding:1px 7px; }
+  .main { flex:1; padding:16px; }
+  .main h3 { font-size:15px; margin-bottom:12px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tab { font-size:11px; border:1.5px solid #bbb; border-radius:16px; padding:4px 12px; color:#666; background:#fff; }
+  .tab.on { border-color:#c9a227; background:#fdf3d7; color:#8a6d12; font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th { text-align:left; color:#999; font-weight:600; padding:7px 8px; border-bottom:1.5px solid #ddd; font-size:10px; text-transform:uppercase; }
+  td { padding:9px 8px; border-bottom:1px solid #eee; color:#444; }
+  .pill { font-size:9px; font-weight:800; border-radius:10px; padding:2px 9px; }
+  .pill.req { background:#e3f2fd; color:#1565c0; }
+  .pill.qto { background:#fdf3d7; color:#8a6d12; }
+  .pill.con { background:#e8f5e9; color:#2e7d32; }
+  .pill.done { background:#eee; color:#777; }
+  .mini-btn { font-size:10px; font-weight:700; border:1.5px solid #333; border-radius:6px; padding:3px 10px; background:#fff; }
+  .mini-btn.gold { background:#c9a227; border-color:#a8861c; color:#fff; }
+
+  .detail-grid { display:flex; gap:14px; }
+  .dcol { flex:1; }
+  .dcard { border:1.5px solid #ccc; border-radius:10px; padding:12px; margin-bottom:12px; background:#fafafa; }
+  .dcard h5 { font-size:11px; text-transform:uppercase; color:#999; margin-bottom:8px; letter-spacing:.5px; }
+  .kv { display:flex; justify-content:space-between; font-size:11px; padding:4px 0; color:#444; }
+  .kv b { color:#222; }
+  .call-btn { display:block; text-align:center; border:2px solid #2e7d32; color:#2e7d32; border-radius:9px; padding:9px; font-weight:800; font-size:12px; background:#e8f5e9; margin-bottom:10px; }
+  .price-in { border:2px solid #c9a227; border-radius:9px; background:#fff; padding:10px; font-size:14px; font-weight:800; color:#8a6d12; margin-bottom:8px; }
+  .margin-box { font-size:10px; color:#555; background:#fff; border:1px dashed #bbb; border-radius:7px; padding:7px 9px; margin-top:8px; }
+
+  /* ---------- annotations ---------- */
+  .anno { position:relative; }
+  .an {
+    position:absolute; width:20px; height:20px; border-radius:50%;
+    background:#d32f2f; color:#fff; font-size:11px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; z-index:5;
+    box-shadow:0 1px 4px rgba(0,0,0,.25);
+  }
+  .notes { font-size:12px; color:#555; line-height:1.6; margin-top:12px; background:#fff; border:1px solid #e0e0e0; border-radius:8px; padding:12px 16px; }
+  .notes b { color:#d32f2f; }
+  .scr-label { text-align:center; font-size:12px; font-weight:700; color:#666; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Urban Assist — “Chef on Demand” Service Wireframes</h1>
+  <p>Low-fidelity wireframes for the new premium chef-booking service. Greyscale = standard UI. <b style="color:#a8861c">Gold</b> = special premium treatment applied only to this service. Red numbered dots map to the annotation notes under each screen. No fixed price is shown anywhere on the customer side — the admin finalizes the price by call.</p>
+  <div class="legend">
+    <span><i class="sw gold"></i> Premium / chef-only highlight</span>
+    <span><i class="sw img"></i> Image / media placeholder</span>
+    <span><i class="sw bar"></i> Text placeholder</span>
+    <span><i class="sw" style="border-radius:50%;background:#d32f2f;border-color:#d32f2f"></i> Annotation marker</span>
+  </div>
+</div>
+
+<!-- ===================== FLOW ===================== -->
+<div class="flow">
+  <h2>Booking State Flow (quote-based — no instant payment)</h2>
+  <div class="flow-steps">
+    <div class="fstep">REQUESTED<small>customer submits form, no price shown</small></div>
+    <div class="farrow">→</div>
+    <div class="fstep admin">ADMIN CALLS<small>menu, guests, timing → negotiate</small></div>
+    <div class="farrow">→</div>
+    <div class="fstep admin">QUOTED<small>admin sets quoted_price in panel</small></div>
+    <div class="farrow">→</div>
+    <div class="fstep">CONFIRMED<small>customer accepts / optional advance token</small></div>
+    <div class="farrow">→</div>
+    <div class="fstep">COMPLETED<small>service done, chef payout + margin logged</small></div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 1: CUSTOMER ===================== -->
+<div class="section">
+  <h2>Customer App — Mobile Screens</h2>
+  <div class="sub">Capacitor app screens. The chef service is visually dominant everywhere; all other services keep their approx. fixed prices.</div>
+
+  <div class="row">
+
+    <!-- SCREEN 1 : HOME -->
+    <div class="phone">
+      <div class="frame anno">
+        <div class="notch"></div>
+        <div class="scr-head"><b>Urban Assist</b><span>📍 Kolkata ▾</span></div>
+        <div class="box" style="padding:9px 10px;font-size:11px;color:#999;">🔍 Search services…</div>
+
+        <div class="hero-chef">
+          <div class="an" style="top:-9px;right:-9px">1</div>
+          <span class="badge">★ PREMIUM</span>
+          <div class="imgbox" style="margin-top:6px;">Hero image — chef cooking<br>at a home party</div>
+          <h4>Book a Chef for Your Party 🎉</h4>
+          <p>Pro chefs cook &amp; serve at your home. Menu &amp; price fixed personally on call.</p>
+          <div class="btn gold">Request Callback — Free</div>
+        </div>
+
+        <div class="bar w40" style="margin:12px 0 6px"></div>
+        <div class="svc-grid anno">
+          <div class="an" style="top:-9px;left:-9px">2</div>
+          <div class="svc premium">
+            <div class="imgbox">chef icon</div>
+            <div style="flex:1">
+              <div class="t">Chef on Demand <span class="badge">MOST BOOKED</span></div>
+              <div class="p">Parties · Birthdays · Dinners — Price on call</div>
+            </div>
+          </div>
+          <div class="svc"><div class="imgbox">img</div>Cleaning<div class="price">₹499 approx</div></div>
+          <div class="svc"><div class="imgbox">img</div>Plumbing<div class="price">₹299 approx</div></div>
+          <div class="svc"><div class="imgbox">img</div>Electrician<div class="price">₹249 approx</div></div>
+          <div class="svc"><div class="imgbox">img</div>Salon<div class="price">₹399 approx</div></div>
+          <div class="svc"><div class="imgbox">img</div>AC Repair<div class="price">₹549 approx</div></div>
+          <div class="svc"><div class="imgbox">img</div>Pest Control<div class="price">₹699 approx</div></div>
+        </div>
+
+        <div class="bottomnav"><span class="on">Home</span><span>Bookings</span><span>Offers</span><span>Profile</span></div>
+      </div>
+      <div class="scr-label">S1 — Home</div>
+      <div class="notes">
+        <b>1</b> Full-width hero above everything: gold border, PREMIUM badge, chef photo, “Request Callback” CTA instead of a price. Only service with this treatment.<br>
+        <b>2</b> Chef card pinned first in the grid, spanning full width, with “MOST BOOKED” tag and “Price on call” text. Other services keep their approx. fixed price labels — the contrast is intentional.
+      </div>
+    </div>
+
+    <!-- SCREEN 2 : LANDING -->
+    <div class="phone">
+      <div class="frame anno">
+        <div class="notch"></div>
+        <div class="scr-head"><span>‹</span><b>Chef on Demand</b><span></span></div>
+        <div class="an" style="top:44px;right:-9px">3</div>
+        <div class="imgbox" style="height:110px;">Banner — chef plating dishes</div>
+        <div style="margin:10px 0 4px">
+          <span class="chip on">✔ Verified Chefs</span><span class="chip on">★ 4.8 Rated</span><span class="chip on">Cooks in YOUR kitchen</span>
+        </div>
+        <div class="bar w85"></div><div class="bar w70" style="margin-top:5px"></div>
+
+        <div class="bar w40" style="margin:14px 0 4px"></div>
+        <div class="steps3 anno">
+          <div class="an" style="top:-9px;right:8px">4</div>
+          <div class="s"><div class="num">1</div>Tell us your event</div>
+          <div class="s"><div class="num">2</div>We call &amp; fix menu + price</div>
+          <div class="s"><div class="num">3</div>Chef cooks, serves, cleans up</div>
+        </div>
+
+        <div class="bar w55" style="margin:10px 0 6px"></div>
+        <div class="box" style="padding:10px;font-size:10px;color:#777;line-height:1.9">
+          ✔ Ingredients guidance &nbsp; ✔ Multi-cuisine<br>
+          ✔ Helper / waiter on request &nbsp; ✔ Kitchen cleanup
+        </div>
+
+        <div class="imgbox" style="height:60px;margin-top:10px;">Reviews carousel (photo + ★★★★★)</div>
+
+        <div style="position:sticky;margin-top:12px">
+          <div class="an" style="top:-9px;right:-9px">5</div>
+          <div class="btn gold">Request Callback — Free</div>
+          <div style="text-align:center;font-size:10px;color:#8a6d12;margin-top:5px">No advance needed · Final price fixed on call</div>
+        </div>
+      </div>
+      <div class="scr-label">S2 — Service Landing Page</div>
+      <div class="notes">
+        <b>3</b> Trust-first layout (like topchef.agency): when there is no price, sell credibility — verification, ratings, “cooks in your kitchen”.<br>
+        <b>4</b> 3-step “How it works” sets the expectation that step 2 is a phone call — this makes the no-price model feel deliberate, not broken.<br>
+        <b>5</b> Sticky gold CTA + reassurance microcopy: free to request, price fixed on call. Zero payment UI on this page.
+      </div>
+    </div>
+
+    <!-- SCREEN 3 : BOOKING FORM -->
+    <div class="phone">
+      <div class="frame anno">
+        <div class="notch"></div>
+        <div class="scr-head"><span>‹</span><b>Book Your Chef</b><span></span></div>
+
+        <div class="field"><label>Event date</label><div class="in">📅 Select date</div></div>
+        <div class="field anno"><label>Time slot</label>
+          <div class="an" style="top:-2px;right:-9px">6</div>
+          <span class="chip on">Lunch (12–3)</span><span class="chip">Evening (5–8)</span><span class="chip">Dinner (8–11)</span>
+        </div>
+        <div class="field"><label>Number of guests</label>
+          <div class="stepper"><b>−</b><span>12</span><b>＋</b></div>
+        </div>
+        <div class="field"><label>Cuisine (multi-select)</label>
+          <span class="chip on">Bengali</span><span class="chip">North Indian</span><span class="chip">Chinese</span><span class="chip">Continental</span><span class="chip">Mughlai</span>
+        </div>
+        <div class="field"><label>Approx. dishes / courses</label>
+          <div class="stepper"><b>−</b><span>6</span><b>＋</b></div>
+        </div>
+        <div class="field"><label>Venue</label>
+          <span class="chip on">Home kitchen</span><span class="chip">Outdoor / terrace</span><span class="chip">Community hall</span>
+        </div>
+        <div class="field"><label>Need helper / waiter?</label>
+          <span class="chip">No</span><span class="chip on">Yes (+1 helper)</span>
+        </div>
+        <div class="field"><label>Location</label><div class="in">📍 Flat / area / landmark…</div></div>
+        <div class="field"><label>Notes (occasion, dietary, veg/non-veg…)</label><div class="in" style="height:44px">Type here…</div></div>
+
+        <div class="note anno">
+          <div class="an" style="top:-9px;right:-9px">7</div>
+          💬 Our team will <b>call you within 30 min</b> to finalize the menu &amp; exact price. No payment now.
+        </div>
+        <div class="btn gold">Submit Request</div>
+      </div>
+      <div class="scr-label">S3 — Booking Request Form</div>
+      <div class="notes">
+        <b>6</b> Every field here is a pricing variable (date, slot, guests, dishes, cuisine, venue, helpers) — this is what the admin uses to build the quote on the call.<br>
+        <b>7</b> The form deliberately contains NO price field and NO payment step. The dashed note replaces the usual “total” box and sets the callback expectation.
+      </div>
+    </div>
+
+    <!-- SCREEN 4 : STATUS -->
+    <div class="phone">
+      <div class="frame anno">
+        <div class="notch"></div>
+        <div class="scr-head"><span>‹</span><b>Chef Booking #1042</b><span></span></div>
+
+        <div class="box" style="padding:10px;font-size:11px;color:#555;line-height:1.8">
+          🎂 Birthday dinner · 12 guests<br>Bengali · 6 dishes · Dinner slot<br>📍 Salt Lake, Kolkata
+        </div>
+
+        <div class="timeline anno">
+          <div class="an" style="top:-4px;right:-9px">8</div>
+          <div class="tl done"><div class="dot"></div><div><div class="tt">Request received</div><div class="td">Today, 2:10 PM</div></div></div>
+          <div class="tl now"><div class="dot"></div><div><div class="tt">Quote sent — waiting for you</div><div class="td">Admin called &amp; finalized menu</div></div></div>
+          <div class="tl"><div class="dot"></div><div><div class="tt">Confirmed</div><div class="td">Accept the quote to confirm</div></div></div>
+          <div class="tl"><div class="dot"></div><div><div class="tt">Completed</div><div class="td">Rate your chef</div></div></div>
+        </div>
+
+        <div class="quote-card anno">
+          <div class="an" style="top:-9px;right:-9px">9</div>
+          <div class="lbl">YOUR QUOTED PRICE (fixed on call)</div>
+          <div class="amt">₹ 4,500</div>
+          <div style="font-size:10px;color:#8a6d12;margin-top:2px">Chef + 1 helper · 6 dishes · ~4 hrs · incl. cleanup</div>
+          <div class="two-btns">
+            <div class="btn gold">Accept &amp; Confirm</div>
+            <div class="btn ghost">Discuss Again</div>
+          </div>
+        </div>
+
+        <div class="btn ghost" style="font-size:12px">📞 Call booking manager</div>
+      </div>
+      <div class="scr-label">S4 — Request Status &amp; Quote</div>
+      <div class="notes">
+        <b>8</b> Live status timeline driven by the admin panel — customer always knows where the request stands after submitting.<br>
+        <b>9</b> The price appears ONLY here and ONLY after the admin sets <code>quoted_price</code>. “Discuss Again” re-opens the negotiation instead of a cold cancel.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== SECTION 2: ADMIN ===================== -->
+<div class="section">
+  <h2>Admin Panel — Desktop Screens</h2>
+  <div class="sub">Where the “admin calls and fixes the booking” actually happens. Chef requests get their own dedicated queue, separate from normal fixed-price bookings.</div>
+
+  <div class="row">
+
+    <!-- SCREEN 5 : ADMIN INBOX -->
+    <div class="desk">
+      <div class="frame anno">
+        <div class="urlbar"><span class="dots"><i></i><i></i><i></i></span> admin.urbanassist.com/chef-requests</div>
+        <div class="desk-body">
+          <div class="side">
+            <div class="logo">UA Admin</div>
+            <div class="mi">Dashboard</div>
+            <div class="mi on">Chef Requests <span class="cnt">7</span></div>
+            <div class="mi">Bookings</div>
+            <div class="mi">Services</div>
+            <div class="mi">Chefs / Partners</div>
+            <div class="mi">Payments</div>
+          </div>
+          <div class="main">
+            <h3>Chef Requests <span class="an" style="position:static;display:inline-flex;margin-left:6px">10</span></h3>
+            <div class="tabs">
+              <span class="tab on">New (7)</span><span class="tab">Quoted (3)</span><span class="tab">Confirmed (5)</span><span class="tab">Completed</span><span class="tab">Cancelled</span>
+            </div>
+            <table>
+              <tr><th>ID</th><th>Customer</th><th>Event</th><th>Guests</th><th>Cuisine</th><th>Slot</th><th>Status</th><th>Action</th></tr>
+              <tr><td>#1042</td><td>Ankit S.<br><span style="color:#999">98xxxxxx21</span></td><td>31 Aug</td><td>12</td><td>Bengali · 6 dishes</td><td>Dinner</td><td><span class="pill req">NEW</span></td><td><span class="mini-btn gold">📞 Call</span></td></tr>
+              <tr><td>#1041</td><td>Riya M.</td><td>30 Aug</td><td>25</td><td>Multi · 9 dishes</td><td>Evening</td><td><span class="pill req">NEW</span></td><td><span class="mini-btn gold">📞 Call</span></td></tr>
+              <tr><td>#1039</td><td>S. Banerjee</td><td>6 Sep</td><td>8</td><td>Mughlai · 5 dishes</td><td>Dinner</td><td><span class="pill qto">QUOTED ₹3,800</span></td><td><span class="mini-btn">Open</span></td></tr>
+              <tr><td>#1036</td><td>Dutta Fam.</td><td>1 Sep</td><td>40</td><td>Bengali · 11 dishes</td><td>Lunch</td><td><span class="pill con">CONFIRMED</span></td><td><span class="mini-btn">Open</span></td></tr>
+              <tr><td>#1031</td><td>P. Ghosh</td><td>22 Aug</td><td>10</td><td>Chinese · 6 dishes</td><td>Dinner</td><td><span class="pill done">DONE</span></td><td><span class="mini-btn">Open</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="scr-label">S5 — Admin: Chef Requests Queue</div>
+      <div class="notes">
+        <b>10</b> Dedicated queue with its own sidebar entry + live count badge. New requests sort on top with a one-tap Call button — speed to call is the whole conversion funnel. Status tabs match the state machine exactly.
+      </div>
+    </div>
+
+    <!-- SCREEN 6 : ADMIN QUOTE DETAIL -->
+    <div class="desk">
+      <div class="frame anno">
+        <div class="urlbar"><span class="dots"><i></i><i></i><i></i></span> admin.urbanassist.com/chef-requests/1042</div>
+        <div class="desk-body" style="min-height:auto">
+          <div class="main">
+            <h3>Request #1042 — Ankit S. <span class="pill req" style="margin-left:6px">NEW</span></h3>
+            <div class="detail-grid">
+              <div class="dcol">
+                <div class="dcard anno">
+                  <div class="an" style="top:-9px;right:-9px">11</div>
+                  <h5>Customer requirements (from app form)</h5>
+                  <div class="kv"><span>Event</span><b>Birthday dinner · 31 Aug</b></div>
+                  <div class="kv"><span>Slot</span><b>Dinner (8–11 PM)</b></div>
+                  <div class="kv"><span>Guests</span><b>12</b></div>
+                  <div class="kv"><span>Cuisine</span><b>Bengali</b></div>
+                  <div class="kv"><span>Dishes</span><b>6</b></div>
+                  <div class="kv"><span>Venue</span><b>Home kitchen — Salt Lake</b></div>
+                  <div class="kv"><span>Helper</span><b>+1 requested</b></div>
+                  <div class="kv"><span>Notes</span><b>“2 guests veg, one kid”</b></div>
+                </div>
+                <div class="dcard">
+                  <h5>Suggested chef match</h5>
+                  <div class="imgbox" style="height:44px;">chef picker — assign partner</div>
+                </div>
+              </div>
+              <div class="dcol">
+                <div class="dcard anno" style="border-color:#c9a227;background:#fdf8ea">
+                  <div class="an" style="top:-9px;right:-9px">12</div>
+                  <h5 style="color:#8a6d12">Quote builder (after call)</h5>
+                  <div class="call-btn">📞 Call Ankit — 98xxxxxx21</div>
+                  <label style="font-size:10px;color:#8a6d12;font-weight:700">QUOTED PRICE (₹)</label>
+                  <div class="price-in">₹ 4,500</div>
+                  <label style="font-size:10px;color:#8a6d12;font-weight:700">QUOTE SUMMARY (shown to customer)</label>
+                  <div class="box" style="padding:8px;font-size:11px;color:#777;background:#fff">Chef + 1 helper · 6 dishes · ~4 hrs · incl. cleanup</div>
+                  <div class="margin-box anno">
+                    <div class="an" style="top:-9px;right:-9px">13</div>
+                    Chef payout: ₹3,200 &nbsp;→&nbsp; <b>Platform margin: ₹1,300 (~29%)</b>
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:10px">
+                    <div class="btn gold" style="flex:1;padding:9px;font-size:12px">Send Quote → QUOTED</div>
+                    <div class="btn ghost" style="flex:1;padding:9px;font-size:12px">Mark CONFIRMED</div>
+                  </div>
+                </div>
+                <div class="dcard">
+                  <h5>Internal notes / call log</h5>
+                  <div class="bar w85"></div><div class="bar w70" style="margin-top:5px"></div><div class="bar w55" style="margin-top:5px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scr-label">S6 — Admin: Call → Quote → Confirm</div>
+      <div class="notes">
+        <b>11</b> Left column is read-only: exactly what the customer submitted — this is the admin’s script for the call.<br>
+        <b>12</b> Right column is the action zone: tap-to-call, set quoted price, write the human-readable quote summary the customer sees on screen S4.<br>
+        <b>13</b> Internal-only margin calculator (customer price − chef payout) — this is the profit view the founder cares about and is never exposed to the customer.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== DATA MODEL ===================== -->
+<div class="section">
+  <h2>Backing Data Model (for reference)</h2>
+  <div class="sub">The one structural difference vs other services: <code>quoted_price</code> is NULL until the admin sets it — the booking exists before the price does.</div>
+  <div class="notes" style="font-family:monospace;font-size:12px;line-height:1.8">
+    chef_bookings (<br>
+    &nbsp;&nbsp;id, user_id, event_date, time_slot, guests, cuisine[], dishes_count,<br>
+    &nbsp;&nbsp;venue_type, helpers_count, address, notes,<br>
+    &nbsp;&nbsp;status → <b>requested | quoted | confirmed | completed | cancelled</b>,<br>
+    &nbsp;&nbsp;quoted_price <i>(nullable, admin-set)</i>, quote_summary, chef_payout,<br>
+    &nbsp;&nbsp;assigned_chef_id, admin_notes, created_at, updated_at<br>
+    )
+  </div>
+</div>
+
+</body>
+</html>

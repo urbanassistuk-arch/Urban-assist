@@ -1,0 +1,256 @@
+'use client';
+// Wireframe S4: live status timeline (annotation 8) + gold quote card that
+// appears ONLY once the admin sets quoted_price (annotation 9). Realtime
+// subscription follows the house pattern from bookings/[id]/booking-detail.tsx
+// (channel + postgres_changes + backfill + removeChannel).
+import * as React from 'react';
+import { CalendarDays, MapPin, PhoneCall, Users } from 'lucide-react';
+import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
+import { pence, ukDate } from '@urban-assist/lib';
+import { Button, Card } from '@urban-assist/ui';
+import { BOOKING_MANAGER_PHONE, CHEF_CUSTOMER_COLUMNS, TIME_SLOTS, VENUES } from '@/lib/chef';
+
+interface ChefBooking {
+  id: string;
+  status: string;
+  event_date: string;
+  time_slot: string;
+  guest_count: number;
+  cuisine: string[];
+  dishes_count: number;
+  venue_type: string;
+  address: string;
+  notes: string | null;
+  quoted_price_pence: number | null;
+  quote_summary: string | null;
+  assigned_chef: string | null;
+  created_at: string;
+}
+
+const STEPS = [
+  { key: 'requested', title: 'Request received', hint: 'We got your event details' },
+  { key: 'quoted', title: 'Quote sent — waiting for you', hint: 'We called & finalized your menu' },
+  { key: 'confirmed', title: 'Confirmed', hint: 'Accept the quote to confirm' },
+  { key: 'completed', title: 'Completed', hint: 'Rate your chef' },
+];
+
+function slotLabel(v: string) {
+  return TIME_SLOTS.find((s) => s.value === v)?.label ?? v;
+}
+function venueLabel(v: string) {
+  return VENUES.find((s) => s.value === v)?.label ?? v;
+}
+
+export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
+  const [booking, setBooking] = React.useState(initial);
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [discussOpen, setDiscussOpen] = React.useState(false);
+  const [discussMsg, setDiscussMsg] = React.useState('');
+
+  // Live quote: subscribe first, then backfill — realtime only delivers deltas.
+  React.useEffect(() => {
+    const sb = supabase();
+    const ch = sb
+      .channel(`chef-booking-${initial.id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'chef_bookings', filter: `id=eq.${initial.id}` },
+        (payload) => setBooking((cur) => ({ ...cur, ...(payload.new as Partial<ChefBooking>) })),
+      )
+      .subscribe();
+    sb.from('chef_bookings')
+      .select(CHEF_CUSTOMER_COLUMNS)
+      .eq('id', initial.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setBooking(data as unknown as ChefBooking);
+      });
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [initial.id]);
+
+  async function respond(action: 'accept' | 'discuss' | 'cancel', message?: string) {
+    setBusy(action);
+    setError(null);
+    try {
+      const res = await fetch(`/api/chef-bookings/${booking.id}/respond`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action, message }),
+      });
+      if (!res.ok) throw new Error('Could not update — please try again or call us.');
+      const { status } = await res.json();
+      setBooking((cur) => ({ ...cur, status }));
+      if (action === 'discuss') {
+        setDiscussOpen(false);
+        setDiscussMsg('');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const stepIndex = STEPS.findIndex((s) => s.key === booking.status);
+  const cancelled = booking.status === 'cancelled';
+  const showQuote = booking.quoted_price_pence != null && ['quoted', 'confirmed', 'completed'].includes(booking.status);
+
+  return (
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6">
+      <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-ink">
+        Chef Booking #{booking.id.slice(0, 8).toUpperCase()}
+      </h1>
+
+      {/* Event summary */}
+      <Card className="mt-4 space-y-1.5 rounded-xl border border-hairline bg-white p-4 text-[13px] text-ink shadow-card">
+        <p className="flex items-center gap-2">
+          <CalendarDays className="h-4 w-4 text-muted" aria-hidden="true" />
+          {ukDate(booking.event_date)} · {slotLabel(booking.time_slot)}
+        </p>
+        <p className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-muted" aria-hidden="true" />
+          {booking.guest_count} guests · {booking.cuisine.join(', ') || 'Cuisine on call'} · {booking.dishes_count} dishes
+        </p>
+        <p className="flex items-center gap-2">
+          <MapPin className="h-4 w-4 text-muted" aria-hidden="true" />
+          {venueLabel(booking.venue_type)} — {booking.address}
+        </p>
+        {booking.assigned_chef && (
+          <p className="pt-1 text-[12px] font-semibold text-[#8A6D12]">
+            Assigned chef: {booking.assigned_chef}
+          </p>
+        )}
+      </Card>
+
+      {/* Timeline (chef flow has its own 4 steps — not the 6-stage booking track) */}
+      {cancelled ? (
+        <p className="mt-5 rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium text-muted shadow-card">
+          This request was cancelled. Fancy another date?{' '}
+          <a href="/services/chef-on-demand/book" className="font-bold text-[#8A6D12] underline">
+            Start a new request
+          </a>
+        </p>
+      ) : (
+        <ol className="mt-5 space-y-4" aria-label="Booking progress">
+          {STEPS.map((step, i) => {
+            const done = i < stepIndex;
+            const now = i === stepIndex;
+            return (
+              <li key={step.key} className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 ${
+                    done
+                      ? 'border-success-deep bg-success-deep'
+                      : now
+                        ? 'border-[#C9A227] bg-[#C9A227]'
+                        : 'border-hairline bg-white'
+                  }`}
+                />
+                <div>
+                  <p className={`text-[13px] font-bold ${now ? 'text-ink' : done ? 'text-ink/80' : 'text-muted'}`}>
+                    {step.title}
+                  </p>
+                  <p className="text-[11px] text-muted">{step.hint}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {/* Gold quote card — the ONLY place a price ever appears for this service */}
+      {showQuote && (
+        <div className="mt-5 rounded-xl border-2 border-[#C9A227] bg-[#FDF8EA] p-4">
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A6D12]">
+            Your quoted price (fixed on call)
+          </p>
+          <p className="mt-1 font-mono-utility text-[26px] font-extrabold text-[#8A6D12]">
+            {pence(booking.quoted_price_pence!)}
+          </p>
+          {booking.quote_summary && (
+            <p className="mt-1 text-[12px] text-[#8A6D12]">{booking.quote_summary}</p>
+          )}
+
+          {booking.status === 'quoted' && (
+            <>
+              <div className="mt-3 flex gap-2">
+                <Button
+                  onClick={() => respond('accept')}
+                  disabled={busy !== null}
+                  className="flex-1 border-[#C9A227] bg-[#C9A227] text-ink hover:bg-[#b8921f]"
+                >
+                  {busy === 'accept' ? 'Confirming…' : 'Accept & Confirm'}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={busy !== null}
+                  onClick={() => setDiscussOpen((v) => !v)}
+                  className="flex-1"
+                >
+                  Discuss Again
+                </Button>
+              </div>
+              {discussOpen && (
+                <div className="mt-3 space-y-2">
+                  <textarea
+                    rows={2}
+                    maxLength={1000}
+                    value={discussMsg}
+                    onChange={(e) => setDiscussMsg(e.target.value)}
+                    placeholder="What would you like to change? We'll call you back."
+                    className="w-full resize-none rounded-xl border border-hairline bg-white p-3 text-sm focus:border-[#C9A227] focus:outline-none"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => respond('discuss', discussMsg)}
+                    disabled={busy !== null}
+                    className="w-full"
+                  >
+                    {busy === 'discuss' ? 'Sending…' : 'Send & request another call'}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+          {booking.status === 'confirmed' && (
+            <p className="mt-2 text-[12px] font-bold text-success-deep">
+              Confirmed — your chef is booked. See you at the party!
+            </p>
+          )}
+        </div>
+      )}
+
+      {!showQuote && !cancelled && booking.status === 'requested' && (
+        <p className="mt-5 rounded-lg border border-dashed border-[#C9A227] bg-[#FDF3D7] px-3 py-2.5 text-[12px] leading-relaxed text-[#8A6D12]">
+          💬 Our team will call you within 30 min to finalize the menu &amp; exact price.
+          Your quote will appear here.
+        </p>
+      )}
+
+      {error && <p className="mt-3 text-xs text-danger">{error}</p>}
+
+      <a
+        href={`tel:${BOOKING_MANAGER_PHONE}`}
+        className="tap mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-[13px] font-bold text-ink transition active:scale-[0.99]"
+      >
+        <PhoneCall className="h-4 w-4" aria-hidden="true" />
+        Call booking manager
+      </a>
+
+      {['requested', 'quoted'].includes(booking.status) && (
+        <button
+          type="button"
+          onClick={() => respond('cancel')}
+          disabled={busy !== null}
+          className="tap mx-auto mt-4 block text-[12px] font-medium text-muted underline"
+        >
+          {busy === 'cancel' ? 'Cancelling…' : 'Cancel this request'}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,63 @@
+// Customer response to a chef booking (wireframe S4, annotation 9):
+// accept  — quoted → confirmed (price already fixed on the call)
+// discuss — appends a customer message to notes; status stays 'quoted' so the
+//           admin re-opens the negotiation instead of a cold cancel
+// cancel  — requested|quoted → cancelled
+// RLS + column grants (update limited to status, notes) are the DB backstop;
+// exact transitions are enforced here.
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { getSupabaseServer } from '@urban-assist/db/server';
+
+const Schema = z.object({
+  action: z.enum(['accept', 'discuss', 'cancel']),
+  message: z.string().max(1000).optional(),
+});
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  const db = await getSupabaseServer();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+
+  const parsed = Schema.safeParse(await req.json());
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+
+  const { data: row } = await db
+    .from('chef_bookings')
+    .select('id, status, notes, quoted_price_pence')
+    .eq('id', id)
+    .maybeSingle(); // RLS scopes to own rows
+  if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+
+  const { action, message } = parsed.data;
+
+  if (action === 'accept') {
+    if (row.status !== 'quoted' || row.quoted_price_pence == null) {
+      return NextResponse.json({ error: 'not_quoted' }, { status: 409 });
+    }
+    const { error } = await db.from('chef_bookings').update({ status: 'confirmed' }).eq('id', id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, status: 'confirmed' });
+  }
+
+  if (action === 'cancel') {
+    if (!['requested', 'quoted'].includes(row.status)) {
+      return NextResponse.json({ error: 'not_cancellable' }, { status: 409 });
+    }
+    const { error } = await db.from('chef_bookings').update({ status: 'cancelled' }).eq('id', id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true, status: 'cancelled' });
+  }
+
+  // discuss
+  if (row.status !== 'quoted') {
+    return NextResponse.json({ error: 'not_quoted' }, { status: 409 });
+  }
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const appended = `${row.notes ? `${row.notes}\n` : ''}[Customer, ${stamp}] Wants to discuss: ${message?.trim() || 'please call again'}`;
+  const { error } = await db.from('chef_bookings').update({ notes: appended.slice(0, 4000) }).eq('id', id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ ok: true, status: 'quoted' });
+}

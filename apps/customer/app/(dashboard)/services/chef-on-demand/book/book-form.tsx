@@ -1,0 +1,239 @@
+'use client';
+// Chef on Demand booking request (wireframe S3). Every field is a pricing
+// variable for the admin's call (annotation 6). Deliberately NO price field
+// and NO payment step (annotation 7) — the dashed note replaces the total box.
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { Minus, Plus } from 'lucide-react';
+import { Button, Card, Field, Input, Textarea } from '@urban-assist/ui';
+import { CUISINES, TIME_SLOTS, VENUES } from '@/lib/chef';
+
+const GOLD_ON = 'border-[#C9A227] bg-[#FDF3D7] font-bold text-[#8A6D12]';
+const GOLD_OFF = 'border-hairline bg-white text-muted';
+
+function Chip({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`tap rounded-full border-2 px-3.5 py-1.5 text-[12px] transition ${selected ? GOLD_ON : GOLD_OFF}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (n: number) => void;
+}) {
+  return (
+    <div
+      className="flex w-40 items-center justify-between rounded-xl border border-hairline bg-white px-3 py-2"
+      role="group"
+      aria-label={label}
+    >
+      <button
+        type="button"
+        aria-label={`Decrease ${label}`}
+        onClick={() => onChange(Math.max(min, value - 1))}
+        className="tap grid h-7 w-7 place-items-center rounded-full border border-hairline text-ink disabled:opacity-40"
+        disabled={value <= min}
+      >
+        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+      <span className="font-mono-utility text-[15px] font-extrabold text-ink">{value}</span>
+      <button
+        type="button"
+        aria-label={`Increase ${label}`}
+        onClick={() => onChange(Math.min(max, value + 1))}
+        className="tap grid h-7 w-7 place-items-center rounded-full border border-hairline text-ink disabled:opacity-40"
+        disabled={value >= max}
+      >
+        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function BookChefForm() {
+  const router = useRouter();
+  const [eventDate, setEventDate] = React.useState('');
+  const [timeSlot, setTimeSlot] = React.useState('dinner');
+  const [guests, setGuests] = React.useState(12);
+  const [cuisine, setCuisine] = React.useState<string[]>([]);
+  const [dishes, setDishes] = React.useState(6);
+  const [venue, setVenue] = React.useState('home_kitchen');
+  const [helper, setHelper] = React.useState(false);
+  const [address, setAddress] = React.useState('');
+  const [notes, setNotes] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  function toggleCuisine(c: string) {
+    setCuisine((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]));
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (cuisine.length === 0) {
+      setError('Pick at least one cuisine so our chef knows where to start.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/chef-bookings', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          event_date: eventDate,
+          time_slot: timeSlot,
+          guest_count: guests,
+          cuisine,
+          dishes_count: dishes,
+          venue_type: venue,
+          helpers_count: helper ? 1 : 0,
+          address,
+          notes: notes || undefined,
+        }),
+      });
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
+      if (!res.ok) throw new Error('Could not send your request — please check the details and try again.');
+      const { id } = await res.json();
+      router.push(`/bookings/chef/${id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card className="rounded-xl border border-hairline bg-white shadow-card">
+      <form onSubmit={submit} className="space-y-5">
+        <Field label="Event date" htmlFor="chef-date">
+          <Input
+            id="chef-date"
+            type="date"
+            required
+            min={today}
+            value={eventDate}
+            onChange={(e) => setEventDate(e.target.value)}
+            className="sm:max-w-[240px]"
+          />
+        </Field>
+
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-ink">Time slot</legend>
+          <div className="flex flex-wrap gap-2">
+            {TIME_SLOTS.map((s) => (
+              <Chip key={s.value} selected={timeSlot === s.value} onClick={() => setTimeSlot(s.value)}>
+                {s.label}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+
+        <Field label="Number of guests" htmlFor="chef-guests">
+          <Stepper label="guests" value={guests} min={1} max={500} onChange={setGuests} />
+        </Field>
+
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-ink">Cuisine (pick one or more)</legend>
+          <div className="flex flex-wrap gap-2">
+            {CUISINES.map((c) => (
+              <Chip key={c} selected={cuisine.includes(c)} onClick={() => toggleCuisine(c)}>
+                {c}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+
+        <Field label="Approx. dishes / courses" htmlFor="chef-dishes">
+          <Stepper label="dishes" value={dishes} min={1} max={30} onChange={setDishes} />
+        </Field>
+
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-ink">Venue</legend>
+          <div className="flex flex-wrap gap-2">
+            {VENUES.map((v) => (
+              <Chip key={v.value} selected={venue === v.value} onClick={() => setVenue(v.value)}>
+                {v.label}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-ink">Need helper / waiter?</legend>
+          <div className="flex flex-wrap gap-2">
+            <Chip selected={!helper} onClick={() => setHelper(false)}>No</Chip>
+            <Chip selected={helper} onClick={() => setHelper(true)}>Yes (+1 helper)</Chip>
+          </div>
+        </fieldset>
+
+        <Field label="Location" htmlFor="chef-address">
+          <Input
+            id="chef-address"
+            required
+            maxLength={300}
+            autoComplete="street-address"
+            placeholder="Flat / area / landmark…"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
+        </Field>
+
+        <Field label="Notes (occasion, dietary, veg/non-veg…)" htmlFor="chef-notes">
+          <Textarea
+            id="chef-notes"
+            rows={3}
+            maxLength={2000}
+            placeholder="e.g. Birthday dinner, 2 guests veg, one kid"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full resize-none rounded-xl border border-hairline bg-white p-3 text-sm focus:border-accent focus:outline-none"
+          />
+        </Field>
+
+        <p className="rounded-lg border border-dashed border-[#C9A227] bg-[#FDF3D7] px-3 py-2.5 text-[12px] leading-relaxed text-[#8A6D12]">
+          💬 Our team will <strong>call you within 30 min</strong> to finalize the menu &amp; exact
+          price. No payment now.
+        </p>
+
+        {error && <p className="text-xs text-danger">{error}</p>}
+
+        <Button
+          type="submit"
+          disabled={busy}
+          className="w-full border-[#C9A227] bg-[#C9A227] text-ink hover:bg-[#b8921f]"
+        >
+          {busy ? 'Sending…' : 'Submit Request'}
+        </Button>
+      </form>
+    </Card>
+  );
+}
