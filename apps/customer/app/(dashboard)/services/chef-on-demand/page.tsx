@@ -3,7 +3,7 @@
 // makes the phone call explicit so the no-price model feels deliberate.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChefHat, PhoneCall, Star } from 'lucide-react';
+import { PhoneCall, Star } from 'lucide-react';
 import { ArcticonIcon, Reveal, ServiceImage } from '@urban-assist/ui';
 import { ChefFaq } from '@/components/chef-faq';
 import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
@@ -48,36 +48,41 @@ export default async function ChefOnDemandPage() {
   const { weekCount } = await getChefSocialProof();
   return (
     <div className="bg-bg pb-24">
-      {/* Hero — ink editorial band with an ember accent and a faint chef-hat
-          watermark. Trust chips carry only true claims (Honest-V1: the old
-          fabricated "4.8 Rated" chip is gone until real ratings exist). */}
+      {/* Hero — image-led on every breakpoint. Trust chips carry only true
+          claims (Honest-V1: the old fabricated "4.8 Rated" chip is gone until
+          real ratings exist). */}
       <section className="relative overflow-hidden bg-ink">
-        {/* Desktop: the 21:9 banner (quiet left third by design) becomes the
-            hero background; an ink gradient keeps the left text column AA.
+        {/* Mobile: the 4:3 card photo goes full-bleed behind the text — the
+            photo IS the hero, not an afterthought below a text wall. It is
+            the LCP, so it stays priority. */}
+        <div aria-hidden="true" className="absolute inset-0 lg:hidden">
+          <ServiceImage slug="chef-on-demand" caption="" stripeType="B" variant="card" priority />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
+        </div>
+        {/* Desktop: the 21:9 banner (quiet left third by design) is the
+            background; an ink gradient keeps the left text column AA.
             display:none below lg, so lazy-loading skips it on mobile. */}
         <div aria-hidden="true" className="absolute inset-0 hidden lg:block">
           <ServiceImage slug="chef-on-demand" caption="" stripeType="B" variant="banner" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/25" />
         </div>
-        <ChefHat
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-12 h-64 w-64 rotate-12 text-white opacity-[0.04] lg:hidden"
-        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-[36rem] rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.16)_0%,transparent_70%)]"
+          className="pointer-events-none absolute -bottom-32 -left-24 hidden h-80 w-[36rem] rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.16)_0%,transparent_70%)] lg:block"
         />
-        <div className="relative mx-auto max-w-page px-6 py-10 lg:py-16">
+        {/* Mobile: min-height + justify-end sinks the text onto the gradient
+            foot of the photo; desktop keeps the flowing left column. */}
+        <div className="relative mx-auto flex min-h-[480px] max-w-page flex-col justify-end px-6 pb-8 pt-24 lg:block lg:min-h-0 lg:py-16">
           <Reveal>
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[3fr_2fr]">
-              <div>
+            <div>
+              <div className="max-w-xl">
                 <span className="inline-flex items-center gap-1.5 rounded bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-on-accent">
                   <Star className="h-3 w-3 fill-current" aria-hidden="true" /> Premium service
                 </span>
-                <h1 className="mt-3 text-[32px] font-extrabold leading-tight tracking-tight text-white lg:text-[44px]">
+                <h1 className="mt-3 text-[36px] font-extrabold leading-[1.05] tracking-tight text-white lg:text-[44px]">
                   Chef on Demand
                 </h1>
-                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/75">
+                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/85">
                   Pro chefs cook &amp; serve at your home — parties, birthdays, family
                   dinners. Every event is priced personally on a free call, because no
                   two menus are the same.
@@ -91,7 +96,7 @@ export default async function ChefOnDemandPage() {
                   ).map(([label, icon]) => (
                     <li
                       key={label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-bold text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-ink/45 px-3.5 py-1.5 text-[12px] font-bold text-white backdrop-blur-sm"
                     >
                       <ArcticonIcon name={icon} className="h-3.5 w-3.5 text-accent" strokeWidth={3.5} />
                       {label}
@@ -115,14 +120,9 @@ export default async function ChefOnDemandPage() {
                     View sample menus
                   </a>
                 </div>
-                <p className="mt-3 text-[12px] font-medium text-white/60">
+                <p className="mt-3 text-[12px] font-medium text-white/70">
                   Ideal for 2–20+ guests · Restaurant-style dining at home
                 </p>
-              </div>
-              {/* Mobile keeps the framed 4:3 card; on lg the banner background
-                  carries the scene, so the frame would double it. */}
-              <div className="relative h-52 overflow-hidden rounded-2xl border border-white/15 shadow-hero lg:hidden">
-                <ServiceImage slug="chef-on-demand" caption="Chef plating dishes" stripeType="B" variant="card" priority />
               </div>
             </div>
           </Reveal>
