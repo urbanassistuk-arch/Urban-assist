@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { navSections, mobileNav, isActive } from '@/components/nav-sections';
 
-export function DesktopNav({ kycPending }: { kycPending: number }) {
+export function DesktopNav({ kycPending, chefNew = 0 }: { kycPending: number; chefNew?: number }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Admin primary navigation" className="space-y-1">
@@ -33,6 +33,11 @@ export function DesktopNav({ kycPending }: { kycPending: number }) {
                   {href === '/kyc' && kycPending > 0 && (
                     <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent-deep shrink-0">
                       {kycPending}
+                    </span>
+                  )}
+                  {href === '/chef-enquiries' && chefNew > 0 && (
+                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent-deep shrink-0">
+                      {chefNew}
                     </span>
                   )}
                 </Link>

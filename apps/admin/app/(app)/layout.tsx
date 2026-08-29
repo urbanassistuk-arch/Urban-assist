@@ -32,7 +32,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
 
   // All admin application data reads use the service-role client.
   const db = createServiceRole();
-  const [{ data: profile }, kycPendingRes, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, kycPendingRes, { data: memberships }, chefNewRes] = await Promise.all([
     db.from('profiles').select('role, full_name, email').eq('id', user.id).single(),
     // Must match the /kyc list's filter exactly, or the badge promises work the
     // queue does not contain — it read 2 while the list showed 1.
@@ -46,11 +46,16 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       .from('admin_user_roles')
       .select('admin_roles!inner(code)')
       .eq('user_id', user.id),
+    db
+      .from('chef_enquiries')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'new'),
   ]);
 
   if (!profile || !memberships?.length) redirect('/login');
 
   const kycPending = kycPendingRes.count ?? 0;
+  const chefNew = chefNewRes.count ?? 0;
   const identityName = profile.full_name ?? 'Admin';
   const identityEmail = profile.email ?? user.email ?? '';
   const identityRole = memberships[0]?.admin_roles?.code?.replaceAll('_', ' ') ?? 'admin';
@@ -93,7 +98,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
         <SearchForm className="mb-3 w-full" />
 
         <div className="flex-1 overflow-y-auto min-h-0 -mr-2 pr-2">
-          <DesktopNav kycPending={kycPending} />
+          <DesktopNav kycPending={kycPending} chefNew={chefNew} />
         </div>
 
         <div className="mt-auto shrink-0">
