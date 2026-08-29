@@ -256,6 +256,91 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
   });
 });
 
+// Private Chef enquiries (20260829140653): customers own their rows, nobody
+// else's; anon sees nothing; delete is revoked outright.
+describe.skipIf(!reachable)('chef_enquiries RLS (local Supabase)', () => {
+  const CUSTOMER_A_PHONE = '447700900003';
+  const CUSTOMER_B_PHONE = '919876543210';
+
+  let anon: SupabaseClient;
+  let customerA: SupabaseClient;
+  let customerB: SupabaseClient;
+  let aId: string;
+  let enquiryId: string;
+
+  beforeAll(async () => {
+    const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+    anon = createClient(LOCAL_URL, ANON_KEY!, opts);
+    customerA = createClient(LOCAL_URL, ANON_KEY!, opts);
+    customerB = createClient(LOCAL_URL, ANON_KEY!, opts);
+
+    for (const [client, phone] of [
+      [customerA, CUSTOMER_A_PHONE],
+      [customerB, CUSTOMER_B_PHONE],
+    ] as const) {
+      await requestOtpWithBackoff(client, phone);
+      const { error } = await client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' });
+      if (error) throw error;
+    }
+    const { data } = await customerA.auth.getUser();
+    aId = data.user!.id;
+  });
+
+  afterAll(async () => {
+    // Best-effort cleanup is impossible from here (delete is revoked for
+    // authenticated on purpose); db reset clears test enquiries.
+    await customerA?.auth.signOut();
+    await customerB?.auth.signOut();
+  });
+
+  it('customer can insert an enquiry for themselves and read it back', async () => {
+    const { data, error } = await customerA
+      .from('chef_enquiries')
+      .insert({
+        customer_id: aId,
+        event_type: 'dinner_party',
+        event_date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+        guest_count: 8,
+      })
+      .select('id')
+      .single();
+    expect(error).toBeNull();
+    enquiryId = data!.id;
+
+    const { data: own } = await customerA.from('chef_enquiries').select('id').eq('id', enquiryId);
+    expect(own?.length).toBe(1);
+  });
+
+  it('customer CANNOT insert an enquiry as somebody else', async () => {
+    const { data: bUser } = await customerB.auth.getUser();
+    const { error } = await customerA.from('chef_enquiries').insert({
+      customer_id: bUser.user!.id,
+      event_type: 'other',
+      event_date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+      guest_count: 2,
+    });
+    expect(error).not.toBeNull();
+  });
+
+  it("another customer CANNOT read A's enquiry", async () => {
+    const { data } = await customerB.from('chef_enquiries').select('id').eq('id', enquiryId);
+    expect(data?.length ?? 0).toBe(0);
+  });
+
+  it('anon reads nothing', async () => {
+    const { data } = await anon.from('chef_enquiries').select('id').limit(1);
+    expect(data?.length ?? 0).toBe(0);
+  });
+
+  it('delete is revoked even for the owner', async () => {
+    const { error } = await customerA.from('chef_enquiries').delete().eq('id', enquiryId);
+    expect(error).not.toBeNull();
+
+    const { data: still } = await customerA.from('chef_enquiries').select('id').eq('id', enquiryId);
+    expect(still?.length).toBe(1);
+  });
+});
+
 if (!reachable) {
   // Visible in CI / local without Docker — suite still passes.
   console.warn(
