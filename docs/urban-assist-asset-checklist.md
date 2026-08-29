@@ -263,11 +263,41 @@ After the P0 re-encodes land: `gardening`, `handyman`, `appliance-repair`
 on request. New slugs also need adding to `LOOP_SLUGS` in
 `apps/customer/lib/media-manifest.ts` (dev).
 
+## 12. Chef on Demand art (added 2026-08-30) — 1 ⛔, 10 ⬜
+
+The flagship quote-based service. Section plan and slot wiring live in
+`docs/plans/2026-08-29-chef-on-demand-wireframe-upgrade-plan.md`. Chef section
+images are wired per-component (not through the `ServiceImage` manifest), so
+new files here also need the matching component from that plan — coordinate
+with dev.
+
+**No gold, no baked-in text/badges/prices** — chef customer UI is ink/ember.
+
+| # | Filename | Spec | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/services/chef-on-demand-card.webp` | 800×600 (4:3) webp ≤ 60 KB — chef plating, warm kitchen | ⛔ current file is a **JPEG renamed .webp, 745 KB** (12× budget) and the page's mobile LCP hero — re-export from source |
+| 2 | `images/services/chef-on-demand.webp` | same 745 KB JPEG, byte-identical to #1 | ⛔ unused by any slot — replace with a real 500×500 icon-style webp or delete (dev removes if unused) |
+| 3 | `images/services/chef/occasion-dinner-party.webp` | 800×600 ≤ 60 KB — plated multi-course table, 6–18 guests feel | ⬜ |
+| 4 | `images/services/chef/occasion-birthday.webp` | 800×600 ≤ 60 KB — festive home spread (no banners/text in shot) | ⬜ |
+| 5 | `images/services/chef/occasion-anniversary.webp` | 800×600 ≤ 60 KB — candlelit two-cover home dinner | ⬜ |
+| 6 | `images/services/chef/occasion-feast.webp` | 800×600 ≤ 60 KB — big family table, many dishes | ⬜ |
+| 7 | `images/services/chef/cuisine-bengali.webp` | 800×600 ≤ 60 KB — recognisable Bengali dishes | ⬜ |
+| 8 | `images/services/chef/cuisine-mughlai.webp` | 800×600 ≤ 60 KB | ⬜ |
+| 9 | `images/services/chef/cuisine-north-indian.webp` | 800×600 ≤ 60 KB | ⬜ |
+| 10 | `images/services/chef/cuisine-continental.webp` | 800×600 ≤ 60 KB | ⬜ |
+| 11 | `images/services/chef/cuisine-chinese.webp` | 800×600 ≤ 60 KB — Kolkata-Chinese (hakka noodles/chilli chicken reads right) | ⬜ |
+
+**Blocked on founder, not the designer:** real chef portrait photos for
+`images/chefs/<slug>.webp` (512×512 ≤ 30 KB). Honest-V1 forbids stock "chefs" —
+these must be the actual chefs, supplied with consent, alongside their names
+for `chef-content.ts`. Do not generate or source stand-ins.
+
 ## Production priorities
 
 | Batch | What | Files |
 | --- | --- | ---: |
-| **P0** | Fix failing deliveries: 3 loop re-encodes + 3 posters, 4 before/after files (§5, §6) | 10 |
+| **P0** | Fix failing deliveries: 3 loop re-encodes + 3 posters, 4 before/after files (§5, §6) + chef hero re-export (§12 #1) | 11 |
+| **P0b** | Chef occasion + cuisine photos (§12 #3–11) — unblocks the chef landing upgrade | 9 |
 | **P1** | 7 subcategory temp-crop replacements (§3) | 7 |
 | **P1b** | 2 hero collage replacements (§7) | 2 |
 | **P2** | 8 avatars + 3 step illustrations (§8, §9) | 11 |
