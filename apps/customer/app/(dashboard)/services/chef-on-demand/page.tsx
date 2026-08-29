@@ -3,8 +3,10 @@
 // makes the phone call explicit so the no-price model feels deliberate.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2, ChefHat, PhoneCall, ShieldCheck, Star } from 'lucide-react';
+import { BadgeCheck, CalendarX, CheckCircle2, ChefHat, PhoneCall, ShieldCheck, Star, Wallet } from 'lucide-react';
 import { Reveal, ServiceImage } from '@urban-assist/ui';
+import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
+import { ChefProfileCards, ChefReviewCarousel } from '@/components/chef-trust';
 
 export const metadata: Metadata = {
   title: 'Chef on Demand in Kolkata | Private Chef for Parties & Events — Urban Assist',
@@ -18,6 +20,16 @@ const STEPS = [
   { title: 'Tell us your event', body: 'Date, guests, cuisine and venue — two minutes, no payment.' },
   { title: 'We call & fix menu + price', body: 'Our team calls you, agrees the menu and fixes the exact price.' },
   { title: 'Chef cooks, serves, cleans up', body: 'Your chef arrives, cooks in your kitchen and leaves it spotless.' },
+];
+
+// Guarantees we actually honour today (spec §1D, honest variant): callback is
+// free, no payment before a fixed quote, cancellation free until confirmed.
+// Insurance / refund-guarantee badges stay OUT until those policies exist.
+const GUARANTEES = [
+  { icon: ShieldCheck, title: 'Verified chefs', body: 'Every chef vetted by our team before an event' },
+  { icon: Wallet, title: 'No advance payment', body: 'Requesting a callback is completely free' },
+  { icon: BadgeCheck, title: 'Price fixed before you confirm', body: 'Agreed on the call — no surprises on the day' },
+  { icon: CalendarX, title: 'Cancel free until you confirm', body: 'Change of plans? No charge before confirmation' },
 ];
 
 const INCLUDED = [
@@ -68,6 +80,40 @@ export default function ChefOnDemandPage() {
             </div>
           </Reveal>
         </div>
+      </section>
+
+      {/* Live social proof (spec §1A) — anonymized real bookings, auto-hidden
+          until enough confirmed events exist for it to be honest. */}
+      <ChefSocialProofBar />
+
+      {/* Trust content (spec §1B/§1C) — renders only once real founder-supplied
+          chefs/reviews land in lib/chef-content.ts (Honest-V1). */}
+      <div className="mx-auto max-w-page space-y-10 px-6 [&>*:first-child]:pt-10">
+        <ChefProfileCards />
+        <ChefReviewCarousel />
+      </div>
+
+      {/* Guarantees row (spec §1D) — true claims only. */}
+      <section aria-label="Our guarantees" className="mx-auto max-w-page px-6 pt-10">
+        <Reveal>
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            {GUARANTEES.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex items-start gap-3">
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 bg-[#FDF3D7] text-[#8A6D12]"
+                  style={{ borderColor: GOLD }}
+                  aria-hidden="true"
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-bold text-ink">{title}</p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </section>
 
       <section className="mx-auto max-w-page px-6 py-10 lg:py-14">
