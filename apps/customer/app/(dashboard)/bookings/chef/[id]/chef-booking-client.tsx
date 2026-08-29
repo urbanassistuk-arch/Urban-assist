@@ -142,11 +142,11 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
               <li key={step.key} className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 ${
+                  className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 transition-colors duration-500 ${
                     done
                       ? 'border-success-deep bg-success-deep'
                       : now
-                        ? 'border-[#C9A227] bg-[#C9A227]'
+                        ? 'gold-dot-pulse border-[#C9A227] bg-[#C9A227]'
                         : 'border-hairline bg-white'
                   }`}
                 />

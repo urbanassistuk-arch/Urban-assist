@@ -42,9 +42,16 @@ const INCLUDED = [
 export default function ChefOnDemandPage() {
   return (
     <div className="bg-bg pb-24">
-      {/* Hero */}
-      <section className="border-b-2 bg-[#FDF8EA]" style={{ borderColor: GOLD }}>
-        <div className="mx-auto max-w-page px-6 py-10 lg:py-14">
+      {/* Hero — gold gradient + faint chef-hat watermark (spec §2A) */}
+      <section
+        className="relative overflow-hidden border-b-2 bg-[linear-gradient(135deg,#FDF8EA_0%,#F7E8C3_100%)]"
+        style={{ borderColor: GOLD }}
+      >
+        <ChefHat
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-12 h-64 w-64 rotate-12 text-[#8A6D12] opacity-5 lg:h-96 lg:w-96"
+        />
+        <div className="relative mx-auto max-w-page px-6 py-10 lg:py-14">
           <Reveal>
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
               <div>
@@ -124,7 +131,7 @@ export default function ChefOnDemandPage() {
               {STEPS.map((step, i) => (
                 <li key={step.title} className="flex gap-4">
                   <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 font-extrabold text-[#8A6D12]"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 bg-[linear-gradient(135deg,#FDF8EA_0%,#F0DFAF_100%)] font-extrabold text-[#8A6D12] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]"
                     style={{ borderColor: GOLD }}
                     aria-hidden="true"
                   >
@@ -166,7 +173,7 @@ export default function ChefOnDemandPage() {
         <div className="mx-auto max-w-page">
           <Link
             href="/services/chef-on-demand/book"
-            className="tap flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A227] px-6 py-3 text-[14px] font-extrabold text-ink transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
+            className="tap gold-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A227] px-6 py-3 text-[14px] font-extrabold text-ink transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             Request Callback — Free

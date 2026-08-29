@@ -20,12 +20,19 @@ function Chip({
   onClick: () => void;
   children: React.ReactNode;
 }) {
+  // Gold ring flash on selection (spec §2D) — one-shot, reset on animation end
+  // so the next tap can replay it.
+  const [flash, setFlash] = React.useState(false);
   return (
     <button
       type="button"
       aria-pressed={selected}
-      onClick={onClick}
-      className={`tap rounded-full border-2 px-3.5 py-1.5 text-[12px] transition ${selected ? GOLD_ON : GOLD_OFF}`}
+      onClick={() => {
+        setFlash(true);
+        onClick();
+      }}
+      onAnimationEnd={() => setFlash(false)}
+      className={`tap rounded-full border-2 px-3.5 py-1.5 text-[12px] transition ${selected ? GOLD_ON : GOLD_OFF} ${flash ? 'gold-flash' : ''}`}
     >
       {children}
     </button>
@@ -45,16 +52,22 @@ function Stepper({
   max: number;
   onChange: (n: number) => void;
 }) {
+  const [flash, setFlash] = React.useState(false);
+  const change = (n: number) => {
+    setFlash(true);
+    onChange(n);
+  };
   return (
     <div
-      className="flex w-40 items-center justify-between rounded-xl border border-hairline bg-white px-3 py-2"
+      className={`flex w-40 items-center justify-between rounded-xl border border-hairline bg-white px-3 py-2 ${flash ? 'gold-flash' : ''}`}
+      onAnimationEnd={() => setFlash(false)}
       role="group"
       aria-label={label}
     >
       <button
         type="button"
         aria-label={`Decrease ${label}`}
-        onClick={() => onChange(Math.max(min, value - 1))}
+        onClick={() => change(Math.max(min, value - 1))}
         className="tap grid h-7 w-7 place-items-center rounded-full border border-hairline text-ink disabled:opacity-40"
         disabled={value <= min}
       >
@@ -64,7 +77,7 @@ function Stepper({
       <button
         type="button"
         aria-label={`Increase ${label}`}
-        onClick={() => onChange(Math.min(max, value + 1))}
+        onClick={() => change(Math.min(max, value + 1))}
         className="tap grid h-7 w-7 place-items-center rounded-full border border-hairline text-ink disabled:opacity-40"
         disabled={value >= max}
       >
