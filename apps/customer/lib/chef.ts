@@ -23,6 +23,11 @@ export type ChefStatus = (typeof CHEF_STATUSES)[number];
 // so the tel: link works the moment the number is provisioned.
 export const BOOKING_MANAGER_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '+447700900000';
 
+// WhatsApp escalation on the S4 status page. Honest-V1: no number provisioned
+// yet, so this stays empty and the WhatsApp button simply doesn't render until
+// the env var is set (digits only, international format, e.g. 919812345678).
+export const BOOKING_MANAGER_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? '';
+
 /** Columns the customer is allowed to read — chef_payout_pence and
     admin_notes are column-revoked, so select('*') would error. */
 export const CHEF_CUSTOMER_COLUMNS =

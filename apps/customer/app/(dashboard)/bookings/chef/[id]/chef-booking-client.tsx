@@ -4,11 +4,17 @@
 // subscription follows the house pattern from bookings/[id]/booking-detail.tsx
 // (channel + postgres_changes + backfill + removeChannel).
 import * as React from 'react';
-import { CalendarDays, MapPin, PhoneCall, Users } from 'lucide-react';
+import { CalendarDays, ChevronDown, MapPin, MessageCircle, PhoneCall, Users } from 'lucide-react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { pence, ukDate } from '@urban-assist/lib';
 import { Button, Card } from '@urban-assist/ui';
-import { BOOKING_MANAGER_PHONE, CHEF_CUSTOMER_COLUMNS, TIME_SLOTS, VENUES } from '@/lib/chef';
+import {
+  BOOKING_MANAGER_PHONE,
+  BOOKING_MANAGER_WHATSAPP,
+  CHEF_CUSTOMER_COLUMNS,
+  TIME_SLOTS,
+  VENUES,
+} from '@/lib/chef';
 
 interface ChefBooking {
   id: string;
@@ -224,11 +230,71 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
         </div>
       )}
 
+      {/* Live agent card (spec §4A/§4B, honest variant): a real human really is
+          on the request — the booking manager line — but we never invent a
+          named person. WhatsApp escalation renders only once a number exists. */}
       {!showQuote && !cancelled && booking.status === 'requested' && (
-        <p className="mt-5 rounded-lg border border-dashed border-[#C9A227] bg-[#FDF3D7] px-3 py-2.5 text-[12px] leading-relaxed text-[#8A6D12]">
-          💬 Our team will call you within 30 min to finalize the menu &amp; exact price.
-          Your quote will appear here.
-        </p>
+        <div className="mt-5 rounded-xl border-2 border-[#C9A227] bg-[#FDF8EA] p-4">
+          <div className="flex items-start gap-3">
+            <span
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#C9A227] text-ink"
+              aria-hidden="true"
+            >
+              <PhoneCall className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <p className="text-[13px] font-bold text-ink">
+                A booking manager has your request
+              </p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-[#8A6D12]">
+                We&rsquo;ll call you within 30 min to fix your menu &amp; exact price —
+                your quote then appears right here, live.
+              </p>
+            </div>
+          </div>
+          {BOOKING_MANAGER_WHATSAPP && (
+            <a
+              href={`https://wa.me/${BOOKING_MANAGER_WHATSAPP}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tap mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#C9A227] bg-white px-4 py-2.5 text-[13px] font-bold text-[#8A6D12] transition active:scale-[0.99]"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              No call yet? Message us on WhatsApp
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* What happens next (spec §4C) — only steps the service actually does. */}
+      {!cancelled && booking.status !== 'completed' && (
+        <details className="group mt-5 rounded-xl border border-hairline bg-white shadow-card">
+          <summary className="tap flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[13px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+            What happens after I accept the quote?
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <ol className="space-y-2.5 border-t border-hairline px-4 py-3.5">
+            {[
+              'We call you and fix the menu & exact price together',
+              'You accept the quote here — that confirms your chef',
+              'Your chef arrives, cooks fresh in your kitchen, serves and cleans up',
+              'You rate the experience so we keep quality high',
+            ].map((step, i) => (
+              <li key={step} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
+                <span
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#C9A227] bg-[#FDF3D7] text-[10px] font-extrabold text-[#8A6D12]"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
 
       {error && <p className="mt-3 text-xs text-danger">{error}</p>}
