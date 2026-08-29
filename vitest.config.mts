@@ -23,6 +23,7 @@ export default defineConfig({
       'apps/**/lib/*.test.tsx',
       'apps/**/app/api/**/*.test.ts',
       'apps/**/app/api/**/*.test.tsx',
+      'apps/customer/__tests__/**/*.ts',
       'load/**/*.test.ts',
     ],
     coverage: {
