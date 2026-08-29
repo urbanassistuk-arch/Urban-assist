@@ -299,9 +299,9 @@ map). Same global rules: no baked-in text/logos/prices, ink/ember world.
 | 12 | `images/services/chef-on-demand-banner.webp` | **1680×720 (21:9) webp ≤ 120 KB** — wide kitchen scene mid-service, left third visually quiet (ink overlay text sits there) | S2 desktop hero **background** (shipped as full-bleed hero bg with ink gradient; mobile keeps the 4:3 card and never fetches the banner) | ✅ 2026-08-30, 70 KB (16:9 source upscaled 1.22× to 21:9 — acceptable; reshoot at true 21:9 only if a designer beats it) |
 | 13 | `media/loops/chef-on-demand-loop.mp4` | **mp4 H.264, exactly 1280×720, 10–20 s, ≤ 2 MB, no audio (`-an`), faststart, seamless loop** — hands-only cooking b-roll: flame toss, plating, garnish; no faces needed, no text | S2 hero video slot (upgrades the still when present) | ⬜ |
 | 14 | `media/loops/chef-on-demand-loop-poster.webp` | 1280×720 webp ≤ 50 KB, **frame 0 of the final encode** | poster for #13 | ⬜ |
-| 15 | `images/steps/chef-step-1.webp` | 640×640 webp ≤ 40 KB, flat spot illustration, brand palette, transparent bg — motif: filling the event form (phone + form) | How-it-works step 1 | 🟡 converted webp on disk (640×640, 7 KB) but WHITE bg, not transparent — regenerate as transparent png alongside steps 2+3; rail swaps all-or-nothing |
-| 16 | `images/steps/chef-step-2.webp` | as #15 — motif: the callback (phone + menu/price agreed) | How-it-works step 2 | ⬜ |
-| 17 | `images/steps/chef-step-3.webp` | as #15 — motif: chef cooking at a home hob | How-it-works step 3 | ⬜ |
+| 15 | `images/steps/chef-step-1.webp` | 640×640 webp ≤ 40 KB, flat spot illustration, brand palette, transparent bg — motif: filling the event form (phone + form) | How-it-works step 1 | ✅ 2026-08-30, 18 KB transparent |
+| 16 | `images/steps/chef-step-2.webp` | as #15 — motif: the callback (phone + menu/price agreed) | How-it-works step 2 | ✅ 18 KB |
+| 17 | `images/steps/chef-step-3.webp` | as #15 — motif: chef cooking at a home hob | How-it-works step 3 | ✅ 24 KB |
 
 Video re-encode recipe is in `media/loops/README.md` (same ffmpeg line, chef
 slug). The three step illustrations double as the page's "infographic": the

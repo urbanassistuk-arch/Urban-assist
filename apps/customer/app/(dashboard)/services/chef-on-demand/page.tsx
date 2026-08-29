@@ -172,12 +172,22 @@ export default async function ChefOnDemandPage() {
             <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">How it works</h2>
             <ol className="mt-5 space-y-5">
               {STEPS.map((step, i) => (
-                <li key={step.title} className="flex gap-4">
-                  <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-hairline bg-bg font-extrabold text-accent-deep"
-                    aria-hidden="true"
-                  >
-                    {i + 1}
+                <li key={step.title} className="flex items-start gap-4">
+                  {/* Illustrated step tile — the ember number chip keeps the
+                      sequence explicit (the order IS the information). */}
+                  <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-hairline bg-white p-1.5 shadow-card">
+                    <img
+                      src={`/images/steps/chef-step-${i + 1}.webp`}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                    <span
+                      className="absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-[11px] font-extrabold text-on-accent"
+                      aria-hidden="true"
+                    >
+                      {i + 1}
+                    </span>
                   </span>
                   <div>
                     <h3 className="text-[15px] font-bold text-ink">{step.title}</h3>
