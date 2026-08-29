@@ -87,6 +87,28 @@ Arcticons per this table.
 `OCCASIONS` / `CUISINES` in `lib/chef.ts`, and passes defaults into
 `BookChefForm`. Invalid values silently ignored.
 
+## 4b. Media placement map (added 2026-08-30)
+
+Where every chef asset renders, its exact spec, and the dev wiring it needs.
+File specs + status are tracked in `docs/urban-assist-asset-checklist.md`
+§12/§12b — this table is the "where and how".
+
+| Placement | Asset | Size / budget | Dev wiring needed |
+|---|---|---|---|
+| S2 hero, mobile + fallback | `chef-on-demand-card.webp` | 800×600 (4:3) ≤ 60 KB | none (live; re-export pending §12 #1) |
+| S2 hero, desktop ≥ lg | `chef-on-demand-banner.webp` | 1680×720 (21:9) ≤ 120 KB, left third quiet | add slug to `BANNER_SLUGS` (`packages/ui/src/service-media.ts`) + switch the hero frame to `variant="banner"` on lg |
+| S2 hero, video upgrade | `media/loops/chef-on-demand-loop.mp4` + `-poster.webp` | 1280×720 H.264, 10–20 s, ≤ 2 MB, no audio, faststart · poster ≤ 50 KB frame 0 | add `'chef-on-demand'` to `LOOP_SLUGS` (`apps/customer/lib/media-manifest.ts`) + render `<VideoLoop>` in the hero frame when `hasLoop()` (pattern: `services/[category]/page.tsx:89`) |
+| Home flagship banner | `chef-on-demand-card.webp` | as card | none (live) |
+| Occasion cards (2×2) | `chef/occasion-*.webp` ×4 | 800×600 ≤ 60 KB | Phase B: image-led card layout |
+| Sample-menu cards | `chef/cuisine-*.webp` ×5 | 800×600 ≤ 60 KB | Phase B: image header on each menu card |
+| How-it-works rail | `steps/chef-step-{1..3}.webp` | 640×640 ≤ 40 KB, flat illustration, transparent | swap the numbered counters for illustration+number pairs once all 3 exist (all-or-nothing — a mixed rail looks broken) |
+| Chef profile cards (S2) | `images/chefs/<slug>.webp` | 512×512 ≤ 30 KB | none (chef-trust.tsx renders once `chef-content.ts` is filled) — founder-blocked, real chefs only |
+
+Rules for every asset: no baked-in text/logos/prices/badges; video is
+atmosphere b-roll (hands, flame, plating — implies nothing false); `VideoLoop`
+already respects `prefers-reduced-motion` and poster-first loading, so the
+video never costs mobile LCP.
+
 ## 5. Implementation order
 
 | Phase | Work | Blocked on |

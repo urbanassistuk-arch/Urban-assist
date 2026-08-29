@@ -292,12 +292,33 @@ with dev.
 these must be the actual chefs, supplied with consent, alongside their names
 for `chef-content.ts`. Do not generate or source stand-ins.
 
+### 12b. Chef banner, video loop, infographic steps (added 2026-08-30)
+
+Placement map + dev wiring live in the chef upgrade plan (§7 Media placement
+map). Same global rules: no baked-in text/logos/prices, ink/ember world.
+
+| # | Filename | Spec | Used at | Status |
+| ---: | --- | --- | --- | --- |
+| 12 | `images/services/chef-on-demand-banner.webp` | **1680×720 (21:9) webp ≤ 120 KB** — wide kitchen scene mid-service, left third visually quiet (ink overlay text sits there) | S2 desktop hero frame (mobile keeps the 4:3 card) | ⬜ |
+| 13 | `media/loops/chef-on-demand-loop.mp4` | **mp4 H.264, exactly 1280×720, 10–20 s, ≤ 2 MB, no audio (`-an`), faststart, seamless loop** — hands-only cooking b-roll: flame toss, plating, garnish; no faces needed, no text | S2 hero video slot (upgrades the still when present) | ⬜ |
+| 14 | `media/loops/chef-on-demand-loop-poster.webp` | 1280×720 webp ≤ 50 KB, **frame 0 of the final encode** | poster for #13 | ⬜ |
+| 15 | `images/steps/chef-step-1.webp` | 640×640 webp ≤ 40 KB, flat spot illustration, brand palette, transparent bg — motif: filling the event form (phone + form) | How-it-works step 1 | ⬜ |
+| 16 | `images/steps/chef-step-2.webp` | as #15 — motif: the callback (phone + menu/price agreed) | How-it-works step 2 | ⬜ |
+| 17 | `images/steps/chef-step-3.webp` | as #15 — motif: chef cooking at a home hob | How-it-works step 3 | ⬜ |
+
+Video re-encode recipe is in `media/loops/README.md` (same ffmpeg line, chef
+slug). The three step illustrations double as the page's "infographic": the
+numbered how-it-works rail becomes an illustrated journey once they exist —
+same style family as §8 so they can be produced in the same batch.
+
 ## Production priorities
 
 | Batch | What | Files |
 | --- | --- | ---: |
 | **P0** | Fix failing deliveries: 3 loop re-encodes + 3 posters, 4 before/after files (§5, §6) + chef hero re-export (§12 #1) | 11 |
 | **P0b** | Chef occasion + cuisine photos (§12 #3–11) — unblocks the chef landing upgrade | 9 |
+| **P1c** | Chef banner + 3 step illustrations (§12b #12, 15–17) | 4 |
+| **P2b** | Chef video loop + poster (§12b #13–14) | 2 |
 | **P1** | 7 subcategory temp-crop replacements (§3) | 7 |
 | **P1b** | 2 hero collage replacements (§7) | 2 |
 | **P2** | 8 avatars + 3 step illustrations (§8, §9) | 11 |
