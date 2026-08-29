@@ -329,8 +329,8 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
       // Timeline shows exactly one active step: "Request received"
       const steps = container.querySelectorAll('ol[aria-label="Booking progress"] li');
       expect(steps.length).toBe(4);
-      // Active step has border-[#C9A227] bg
-      const active = container.querySelector('.border-\\[\\#C9A227\\].bg-\\[\\#C9A227\\]');
+      // Active step has accent border + bg (ember retheme)
+      const active = container.querySelector('.border-accent.bg-accent');
       expect(active).toBeTruthy();
       expect(screen.getByText('Request received')).toBeTruthy();
       // No currency symbols — year 2026 is not a price
@@ -416,8 +416,8 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
         created_at: new Date().toISOString(),
       };
       const { container, unmount } = renderChef(initial);
-      // Gold card exists
-      const card = container.querySelector('.border-\\[\\#C9A227\\].bg-\\[\\#FDF8EA\\]') ?? container.querySelector('[class*="FDF8EA"]');
+      // Ink quote card exists
+      const card = container.querySelector('.bg-ink');
       // fallback: query by text
       expect(container.textContent).toContain('Your quoted price');
       // Amount: pence 450000 → £4,500.00 (allow both)
@@ -431,10 +431,10 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
       expect((accept as HTMLButtonElement).disabled).toBe(false);
       expect(discuss).toBeTruthy();
       expect(call).toBeTruthy();
-      // Quote card has gold border/background
-      expect(container.innerHTML).toContain('#C9A227');
+      // Quote card uses the ink panel treatment
+      expect(card).toBeTruthy();
       unmount();
-      pass(test, 'Gold quote card, £4,500, summary verbatim, buttons enabled');
+      pass(test, 'Ink quote card, £4,500, summary verbatim, buttons enabled');
     } catch (e) {
       fail(test, 'Quote not visible or amount wrong', e);
       throw e;
