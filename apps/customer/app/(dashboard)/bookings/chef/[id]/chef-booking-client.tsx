@@ -285,7 +285,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
             ].map((step, i) => (
               <li key={step} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
                 <span
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#C9A227] bg-[#FDF3D7] text-[11px] font-extrabold text-[#8A6D12]"
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#C9A227] bg-[#FDF3D7] text-[11px] font-extrabold text-[#755C0F]"
                   aria-hidden="true"
                 >
                   {i + 1}

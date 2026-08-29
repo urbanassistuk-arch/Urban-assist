@@ -79,7 +79,7 @@ export default async function ChefOnDemandPage() {
                   ].map(([label]) => (
                     <li
                       key={label as string}
-                      className="rounded-full border-2 border-[#C9A227] bg-[#FDF3D7] px-3.5 py-1.5 text-[12px] font-bold text-[#8A6D12]"
+                      className="rounded-full border-2 border-[#C9A227] bg-[#FDF3D7] px-3.5 py-1.5 text-[12px] font-bold text-[#755C0F]"
                     >
                       {label as string}
                     </li>

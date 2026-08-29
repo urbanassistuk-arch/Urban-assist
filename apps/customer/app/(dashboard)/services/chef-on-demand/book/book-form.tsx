@@ -8,7 +8,9 @@ import { Minus, Plus } from 'lucide-react';
 import { Button, Card, Field, Input, Textarea } from '@urban-assist/ui';
 import { CUISINES, TIME_SLOTS, VENUES } from '@/lib/chef';
 
-const GOLD_ON = 'border-[#C9A227] bg-[#FDF3D7] font-bold text-[#8A6D12]';
+// Text on gold-100 (#FDF3D7) uses #755C0F, not #8A6D12 — the lighter gold
+// lands at 4.44:1 there, a hair under WCAG AA for small text.
+const GOLD_ON = 'border-[#C9A227] bg-[#FDF3D7] font-bold text-[#755C0F]';
 const GOLD_OFF = 'border-hairline bg-white text-muted';
 
 function Chip({
@@ -248,7 +250,7 @@ export function BookChefForm({ defaultAddress = '' }: { defaultAddress?: string 
           />
         </Field>
 
-        <p className="rounded-lg border border-dashed border-[#C9A227] bg-[#FDF3D7] px-3 py-2.5 text-[12px] leading-relaxed text-[#8A6D12]">
+        <p className="rounded-lg border border-dashed border-[#C9A227] bg-[#FDF3D7] px-3 py-2.5 text-[12px] leading-relaxed text-[#755C0F]">
           💬 Our team will <strong>call you within 30 min</strong> to finalize the menu &amp; exact
           price. No payment now.
         </p>

@@ -2,6 +2,7 @@
 // occasion grid + obsidian sample-menu section. Pure server markup — the only
 // motion is CSS scroll-snap. Menus are explicitly labelled as samples and use
 // the real Kolkata cuisine list from lib/chef.ts, never fabricated proof.
+import Link from 'next/link';
 import { Cake, Heart, PartyPopper, UtensilsCrossed } from 'lucide-react';
 
 const GOLD = '#C9A227';
@@ -67,21 +68,25 @@ export function ChefOccasionGrid() {
       </h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {OCCASIONS.map(({ icon: Icon, title, body }) => (
-          <li
-            key={title}
-            className="flex items-start gap-3.5 rounded-2xl border border-[#C9A227]/40 bg-[#FDF8EA] p-4 transition hover:border-[#C9A227]"
-          >
-            <span
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 bg-white text-[#8A6D12]"
-              style={{ borderColor: GOLD }}
-              aria-hidden="true"
+          <li key={title}>
+            {/* Real interaction, not just a hover costume: every occasion leads
+                into the booking form. Hover border uses gold-600 per palette. */}
+            <Link
+              href="/services/chef-on-demand/book"
+              className="flex items-start gap-3.5 rounded-2xl border border-[#C9A227]/40 bg-[#FDF8EA] p-4 transition hover:border-[#A8861C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus-visible:ring-offset-2 active:scale-[0.99]"
             >
-              <Icon className="h-4.5 w-4.5" />
-            </span>
-            <div>
-              <h3 className="text-[14px] font-bold text-ink">{title}</h3>
-              <p className="mt-0.5 text-[12px] leading-relaxed text-[#8A6D12]">{body}</p>
-            </div>
+              <span
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 bg-white text-[#8A6D12]"
+                style={{ borderColor: GOLD }}
+                aria-hidden="true"
+              >
+                <Icon className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h3 className="text-[14px] font-bold text-ink">{title}</h3>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-[#8A6D12]">{body}</p>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>
@@ -104,7 +109,7 @@ export function ChefSampleMenus() {
         <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-[#FAF7F2]">
           What your chef might cook
         </h2>
-        <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-[#F0DFAF]">
+        <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-[#FDF3D7]">
           Illustrative sample menus — your exact menu and price are fixed
           personally on the free call.
         </p>
@@ -120,7 +125,7 @@ export function ChefSampleMenus() {
               <h3 className="mt-1 text-[16px] font-extrabold text-[#FAF7F2]">{menu.name}</h3>
               <ol className="mt-3 space-y-2">
                 {menu.courses.map((course, i) => (
-                  <li key={course} className="flex items-baseline gap-2.5 text-[12px] leading-snug text-[#F0DFAF]">
+                  <li key={course} className="flex items-baseline gap-2.5 text-[12px] leading-snug text-[#FDF3D7]">
                     <span className="font-mono-utility text-[11px] font-bold text-[#C9A227]" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </span>
