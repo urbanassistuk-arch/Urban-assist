@@ -71,17 +71,20 @@ export function Testimonials({ reviews, reviewsAreReal }: TestimonialsProps) {
           </Reveal>
 
           {hasSide && (
-          <div className="divide-y divide-hairline">
+          // Framed and vertically centred against the featured card: the old
+          // bare divide-y list read as stray fragments floating in whitespace
+          // once there were fewer than two side reviews.
+          <div className="flex flex-col gap-5 lg:self-center">
             {rest.slice(0, 2).map((r, i) => (
               <Reveal key={r.id} index={i}>
-                <figure className="py-5 first:pt-0">
+                <figure className="rounded-2xl border border-hairline bg-bg p-6">
                   <Stars rating={r.rating} size="h-3.5 w-3.5" />
-                  <blockquote className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-charcoal">
+                  <blockquote className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-charcoal">
                     {r.comment}
                   </blockquote>
-                  <figcaption className="mt-3 flex items-center gap-2.5">
-                    <ReviewAvatar name={r.authorName} src={r.avatarUrl} className="h-7 w-7 text-[10px]" />
-                    <span className="text-[12px] font-bold text-ink">{r.authorName}</span>
+                  <figcaption className="mt-4 flex items-center gap-2.5">
+                    <ReviewAvatar name={r.authorName} src={r.avatarUrl} className="h-8 w-8 text-[10px]" />
+                    <span className="text-[13px] font-bold text-ink">{r.authorName}</span>
                     <span className="text-[12px] text-muted">{r.location}</span>
                   </figcaption>
                 </figure>
