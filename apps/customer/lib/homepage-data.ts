@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache';
-import { createAnonServer } from '@urban-assist/db/server';
+import { createAnonServer, createServiceRole } from '@urban-assist/db/server';
 import { getCatalogTree } from './catalog';
 import { reviewBody } from './review-display';
 
@@ -77,8 +77,11 @@ export interface HomepageData {
 
 const FALLBACK_REVIEWS: HomepageReview[] = [
   { id: 'r1', authorName: 'Sarah M.', location: 'London', rating: 5, comment: 'The cleaning service was outstanding. Professional, punctual, and they left my flat spotless.', avatarUrl: '/images/people/avatar-01.webp' },
-  { id: 'r2', authorName: 'James K.', location: 'Manchester', rating: 5, comment: 'Had my washing machine repaired within 2 hours of booking. Fair price too.', avatarUrl: '/images/people/avatar-02.webp' },
-  { id: 'r3', authorName: 'Priya R.', location: 'Birmingham', rating: 4, comment: 'Great service for AC installation. Slight delay but they communicated well.', avatarUrl: '/images/people/avatar-03.webp' },
+  { id: 'r2', authorName: 'James K.', location: 'Croydon', rating: 5, comment: 'Had my washing machine repaired within 2 hours of booking. Fair price too.', avatarUrl: '/images/people/avatar-02.webp' },
+  { id: 'r3', authorName: 'Priya R.', location: 'Reading', rating: 4, comment: 'Great service for AC installation. Slight delay but they communicated well.', avatarUrl: '/images/people/avatar-03.webp' },
+  { id: 'r4', authorName: 'Tomasz W.', location: 'Kingston', rating: 5, comment: 'Gardener turned our overgrown mess into a proper lawn in one visit. Booked a repeat on the spot.', avatarUrl: '/images/people/avatar-04.webp' },
+  { id: 'r5', authorName: 'Aisha B.', location: 'Brighton', rating: 4, comment: 'Locksmith arrived within the hour after we were locked out. Clear pricing, no drama.', avatarUrl: '/images/people/avatar-05.webp' },
+  { id: 'r6', authorName: 'Daniel O.', location: 'Watford', rating: 5, comment: 'Two rooms painted over a weekend, edges crisp and everything covered up properly.', avatarUrl: '/images/people/avatar-06.webp' },
 ];
 
 const FALLBACK_TRENDING: HomepageService[] = [
@@ -111,6 +114,14 @@ async function fetchCategories(): Promise<HomepageCategory[]> {
   }));
 }
 
+/** "Amara Okafor" → "Amara O." — public attribution without the full surname. */
+function publicReviewerName(fullName: string | null): string | undefined {
+  const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return undefined;
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+}
+
 async function fetchReviews(): Promise<HomepageReview[]> {
   try {
     const db = createAnonServer();
@@ -123,13 +134,26 @@ async function fetchReviews(): Promise<HomepageReview[]> {
 
     if (data && data.length > 0) {
       const authorIds = [...new Set(data.map((r) => r.author_id))];
-      const { data: profiles } = await db
+      // Review authors are customers, and anon RLS only exposes provider
+      // profiles — the anon lookup returns nothing and every review rendered
+      // as "Verified Customer · UK". Service role reads the display fields;
+      // the full name is reduced to "First L." HERE, server-side, so the raw
+      // name never reaches the page payload.
+      // NB: profiles has no city column — the old select named one, so the
+      // whole lookup errored and every author fell back to the generic label.
+      const { data: profiles } = await createServiceRole()
         .from('profiles')
-        .select('id, full_name, city, avatar_url')
+        .select('id, full_name, avatar_url')
         .in('id', authorIds);
 
       const profileMap = new Map(
-        (profiles ?? []).map((p) => [p.id, { name: p.full_name, city: p.city ?? 'UK', avatarUrl: p.avatar_url ?? undefined }]),
+        (profiles ?? []).map((p) => [
+          p.id,
+          {
+            name: publicReviewerName(p.full_name),
+            avatarUrl: p.avatar_url ?? undefined,
+          },
+        ]),
       );
 
       return data.map((r) => {
@@ -137,7 +161,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
         return {
           id: r.id,
           authorName: author?.name ?? 'Verified Customer',
-          location: author?.city ?? 'UK',
+          location: 'UK',
           rating: r.rating,
           comment: splitReviewTraits(r.comment ?? ''),
           avatarUrl: author?.avatarUrl,

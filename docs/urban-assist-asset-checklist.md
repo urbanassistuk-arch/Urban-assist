@@ -219,7 +219,8 @@ them in its `sm+` tiles (mobile stays numeral-only by design).
 256 × 256 webp ≤ 15 KB each. UK-diverse, warm light, plain background,
 AI-generated. Note: only the FALLBACK demo reviews use these — real customer
 reviews keep initials circles (attaching AI faces to real people would be
-fabricated content).
+fabricated content). 2026-08-30: the demo set was expanded from 3 to 6
+reviews, wiring `avatar-01..06`; `07`/`08` stay spare.
 
 | # | Filename | Status |
 | ---: | --- | --- |
