@@ -21,9 +21,9 @@ const LOOP_SLUGS = new Set(['cleaning']);
 /** Category slugs with dedicated `<slug>-banner` art. None shipped yet. */
 const BANNER_SLUGS = new Set<string>([]);
 
-/** Step indexes with `images/steps/step-N.webp` shipped. None yet — until
-    then StepArt renders its designed fallback without firing a 404. */
-const STEP_ART = new Set<number>([]);
+/** Step indexes with `images/steps/step-N.webp` shipped (2026-08-30 batch:
+    brand-palette flat illustrations, transparent). */
+const STEP_ART = new Set<number>([1, 2, 3]);
 
 export const hasLoop = (slug: string) => LOOP_SLUGS.has(slug);
 export const hasBanner = (slug: string) => BANNER_SLUGS.has(slug);
