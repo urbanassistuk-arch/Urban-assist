@@ -42,7 +42,23 @@ const CARD_SLUGS = new Set([
   'roofing',
 ]);
 
-const BANNER_SLUGS = new Set<string>(['chef-on-demand']);
+const BANNER_SLUGS = new Set<string>([
+  'air-conditioning',
+  'appliance-repair',
+  'carpentry',
+  'chef-on-demand',
+  'cleaning',
+  'electrical',
+  'gardening',
+  'handyman',
+  'heating-gas',
+  'locksmith',
+  'moving-services',
+  'painting',
+  'pest-control',
+  'plumbing',
+  'roofing',
+]);
 
 export const hasServiceIcon = (slug: string) => ICON_SLUGS.has(slug);
 export const hasServiceCard = (slug: string) => CARD_SLUGS.has(slug);

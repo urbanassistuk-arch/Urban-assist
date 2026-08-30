@@ -145,7 +145,7 @@ temporary crops derived from other art and should be replaced with real shots.
 `plumbing-repairs` `rats-mice` `roof-repair` `roof-replacement`
 `security-upgrade` `trees` `wall-mounting` `wasps` `window-cleaning`
 
-## 4. Banner art (14 files) — ⬜ none on disk
+## 4. Banner art (14 files) — ✅ delivered + WIRED 2026-08-30 (category hero band on sm+, title overlays the quiet left third; all ≤ 108 KB)
 
 1680 × 720 (21:9) webp ≤ 120 KB, wide environmental scene, **left third
 visually quiet** for overlay text. The 2026-08-14 delivery was rejected in full
@@ -234,7 +234,7 @@ transparent background. Slot shows a designed tinted-square fallback today.
 | 2 | `images/steps/step-2.webp` | pick a time (calendar/clock) | ⬜ |
 | 3 | `images/steps/step-3.webp` | we match your pro (professional/checkmark) | ⬜ |
 
-## 9. Reviewer avatars (8 files) — ⬜ not started
+## 9. Reviewer avatars (8 files) — ✅ delivered 2026-08-30 (256×256, 6–9 KB each)
 
 256 × 256 webp ≤ 15 KB each. UK-diverse, warm light, plain background,
 AI-generated or licensed only. Slots degrade to initials circles today.
@@ -243,7 +243,7 @@ AI-generated or licensed only. Slots degrade to initials circles today.
 | ---: | --- | --- |
 | 1–8 | `images/people/avatar-01.webp` … `avatar-08.webp` | ⬜ all eight |
 
-## 10. App chrome (3 files) — ⛔ all fail
+## 10. App chrome (3 files) — ✅ complete (icons fixed earlier 2026-08-30; login-bg/OG replaced with a real 1200×630 PNG, 242 KB)
 
 Shared across customer / provider / admin apps (synced copies).
 

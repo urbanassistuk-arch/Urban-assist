@@ -68,22 +68,19 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
               beneath a transparent <video>; drop
               `media/loops/<slug>-loop-poster.webp` (+ later the
               `<slug>-loop.mp4`) and it becomes a real loop. */}
-          <div className="mt-3 mb-6 flex flex-col gap-5 lg:flex-row lg:items-start lg:pt-1">
-            <div className="flex min-w-0 flex-1 items-center gap-4">
-              <span className="h-14 w-14 shrink-0">
-                <Image src={`/images/services/${category.slug}.webp`} alt="" width={56} height={56} className="h-full w-full object-contain" />
-              </span>
-              <div>
-                <h1 className="text-[26px] font-extrabold text-ink lg:text-[32px] tracking-tight">{category.name}</h1>
-                <p className="mt-1 text-[14px] text-muted leading-relaxed max-w-2xl">{category.description}</p>
-              </div>
-            </div>
-
-            <div className="order-first w-full shrink-0 overflow-hidden rounded-2xl bg-bg lg:order-last lg:w-96">
-              {/* 16:10 at both sizes: the card art behind this slot is 4:3, and a
-                  wider crop would cut the worker and tools out of frame. */}
-              <div className="relative aspect-[16/10]">
-                <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="card" priority stripeType="B" />
+          <div className="mt-3 mb-6">
+            <div className="w-full overflow-hidden rounded-2xl bg-bg">
+              {/* Phones keep the 4:3 card in a 16:10 crop (a wide crop would
+                  cut the worker out of frame); sm+ switches to the 21:9
+                  environmental banner. Each breakpoint's image is display:none
+                  on the other, so lazy-loading fetches only the visible one. */}
+              <div className="relative aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:h-[360px]">
+                <div className="absolute inset-0 sm:hidden">
+                  <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="card" priority stripeType="B" />
+                </div>
+                <div className="absolute inset-0 hidden sm:block">
+                  <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="banner" priority stripeType="B" />
+                </div>
                 {/* media-manifest gate: categories without a shipped loop
                     404'd on the poster on every view. */}
                 {hasLoop(category.slug) && (
@@ -92,6 +89,24 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                 )}
+                {/* sm+: the banner's quiet left third carries the title — a
+                    soft white wash keeps ink text AA over any wall tone. */}
+                <div className="absolute inset-0 hidden items-end bg-gradient-to-r from-white/90 via-white/45 to-transparent sm:flex">
+                  <div className="max-w-md p-6 lg:p-8">
+                    <h1 className="text-[26px] font-extrabold tracking-tight text-ink lg:text-[32px]">{category.name}</h1>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ink/75">{category.description}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {/* Phones: title row below the art (no overlay space at 16:10). */}
+            <div className="mt-4 flex min-w-0 items-center gap-4 sm:hidden">
+              <span className="h-14 w-14 shrink-0">
+                <Image src={`/images/services/${category.slug}.webp`} alt="" width={56} height={56} className="h-full w-full object-contain" />
+              </span>
+              <div>
+                <h1 className="text-[26px] font-extrabold text-ink tracking-tight">{category.name}</h1>
+                <p className="mt-1 text-[14px] text-muted leading-relaxed max-w-2xl">{category.description}</p>
               </div>
             </div>
           </div>
