@@ -140,25 +140,12 @@ input, textarea, [contenteditable="true"] {
   &:focus-within {
     animation-play-state: paused;
   }
-  /* Touch has no hover and no focus-within to pause with, so a slow reader on
-     a phone could never hold a card still. Give pointer-coarse devices the
-     manual version instead of the loop: same cards, swipe at your own pace. */
+  /* Touch has no hover, so the loop runs there too and a press-and-hold
+     pauses it — a slow reader holds a finger on a card to keep it still.
+     Reduced motion (below) remains the full opt-out to a manual row. */
   @media (hover: none) {
-    animation: none;
-    width: auto;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
-    & > * {
-      scroll-snap-align: start;
-    }
-    /* The second half exists only to make the loop seamless; with no loop it
-       would just repeat every review to anyone who kept swiping. */
-    & > [aria-hidden='true'] {
-      display: none;
+    &:active {
+      animation-play-state: paused;
     }
   }
 }
@@ -168,6 +155,19 @@ input, textarea, [contenteditable="true"] {
     animation: none;
     width: auto;
     overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .marquee-track::-webkit-scrollbar {
+    display: none;
+  }
+  .marquee-track > * {
+    scroll-snap-align: start;
+  }
+  /* The second half exists only to make the loop seamless; with no loop it
+     would just repeat every review to anyone who kept swiping. */
+  .marquee-track > [aria-hidden='true'] {
+    display: none;
   }
 }
 

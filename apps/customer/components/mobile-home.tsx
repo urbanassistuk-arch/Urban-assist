@@ -484,14 +484,18 @@ function HowItWorks() {
 function ReviewCardItem({ review }: { review: HomepageReview }) {
   return (
     <figure className="flex h-full w-[260px] shrink-0 flex-col rounded-2xl bg-ink px-4 py-4 text-white">
-      <div className="flex items-center gap-1 text-amber" role="img" aria-label={`${review.rating} out of 5 stars`}>
-        {Array.from({ length: 5 }, (_, index) => (
-          <Star
-            key={index}
-            className={`h-3.5 w-3.5 ${index < review.rating ? 'fill-amber' : ''}`}
-            aria-hidden="true"
-          />
-        ))}
+      <div className="flex items-center gap-1" role="img" aria-label={`${review.rating} out of 5 stars`}>
+        {Array.from({ length: 5 }, (_, index) => {
+          const filled = index < review.rating;
+          return (
+            <Star
+              key={index}
+              className={`h-3.5 w-3.5 ${filled ? 'fill-amber text-amber' : 'fill-none text-white/30'}`}
+              aria-hidden="true"
+              strokeWidth={filled ? 0 : 1.5}
+            />
+          );
+        })}
       </div>
       <blockquote className="mt-2.5 line-clamp-4 flex-1 text-[13px] leading-5 text-white text-pretty">
         “{review.comment}”
@@ -506,13 +510,13 @@ function ReviewCardItem({ review }: { review: HomepageReview }) {
   );
 }
 
-/** Compact review cards. With 3+ real reviews the row becomes a slow CSS
-    marquee (pauses on hover/focus, off under reduced motion); below that a
-    marquee would loop the same card and read as fake, so it stays a static
-    swipe row that upgrades itself as reviews accumulate. */
+/** Compact review cards. With 2+ real reviews the row is a slow CSS marquee
+    (hover/focus pauses on desktop, press-and-hold pauses on touch, manual
+    swipe row under reduced motion). A single review stays a static row — a
+    one-card loop would read as fake. */
 function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
   if (reviews.length === 0) return null;
-  const marquee = reviews.length >= 3;
+  const marquee = reviews.length >= 2;
   const shown = reviews.slice(0, 6);
 
   return (
