@@ -6,9 +6,11 @@ generation completed 2026-08-30 via the Antigravity batches in
 `remaining-assets-antigravity-prompts.md`). Specs and art direction live in
 `design-asset-guide.md`.
 
-**Current state: every image class is ✅ complete. The only open work is
-video (§5 re-encodes, §11 optional loops, §12b chef loop) and the
-founder-blocked chef portraits (§12).**
+**Current state (re-audited 2026-08-30): every original image class is ✅
+complete. Open work: video (§5, §11, §12b), the founder-blocked chef
+portraits (§12), and the new trust/visual-accuracy batches added below —
+§14 photo-infographic banners, §15 empty-state illustrations, §16 promo
+art.**
 
 **Repository root:** `apps/customer/public/`
 
@@ -146,25 +148,31 @@ Wired the same day: category pages render the banner as a hero band on `sm+`
 with the title overlaid on the quiet third (phones keep the 4:3 card); slugs
 registered in `BANNER_SLUGS` (`packages/ui/src/service-media.ts`).
 
-## 5. Video loops and posters (6 files) — ⛔ all mp4s fail, 1 poster over
+## 5. Video loops and posters — 1 mp4 on disk (⛔ fails spec), 2 slots poster-only
 
 **Spec:** mp4 H.264, **exactly 1280 × 720**, 10–20 s, ≤ 2 MB, seamless loop,
 **no audio track** (`-an`), **web-optimised/faststart**. Poster webp 1280 × 720
 ≤ 50 KB from **frame 0 of the final encode**.
 
+> Updated 2026-08-30: the oversized `plumbing-loop.mp4` / `electrical-loop.mp4`
+> were **deleted from the repo** in the mobile perf pass (78dce19) — those slots
+> now render their posters as stills, and `LOOP_SLUGS` in
+> `apps/customer/lib/media-manifest.ts` lists only `cleaning`. Delivering fresh
+> spec-compliant mp4s (from the editor's source clips) re-lights them; dev
+> re-adds the slugs to the manifest.
+
 | # | Filename | Delivered | Status |
 | ---: | --- | --- | --- |
-| 1 | `media/loops/cleaning-loop.mp4` | 1920×1080, 3.5 s, 2.9 MB, audio, no faststart | ⛔ wrong size, too short, over budget, has audio |
-| 2 | `media/loops/plumbing-loop.mp4` | 1920×1080, 10 s, 9.1 MB, audio, no faststart | ⛔ wrong size, 4.6× over budget, has audio |
-| 3 | `media/loops/electrical-loop.mp4` | 1920×1080, 10 s, 9.2 MB, audio, no faststart | ⛔ wrong size, 4.6× over budget, has audio |
+| 1 | `media/loops/cleaning-loop.mp4` | 1920×1080, 3.5 s, 2.9 MB, audio, no faststart | ⛔ wrong size, too short, over budget, has audio — re-cut 10–20 s + re-encode |
+| 2 | `media/loops/plumbing-loop.mp4` | — (deleted; poster-only slot) | ⬜ deliver fresh to spec from the source clip |
+| 3 | `media/loops/electrical-loop.mp4` | — (deleted; poster-only slot) | ⬜ deliver fresh to spec from the source clip |
 | 4 | `media/loops/cleaning-loop-poster.webp` | 1280×720, 69 KB | ⛔ over the 50 KB budget |
-| 5 | `media/loops/plumbing-loop-poster.webp` | 1280×720, 50 KB | ✅ (re-export from frame 0 of the new encode) |
-| 6 | `media/loops/electrical-loop-poster.webp` | 1280×720, 49 KB | ✅ (re-export from frame 0 of the new encode) |
+| 5 | `media/loops/plumbing-loop-poster.webp` | 1280×720, 50 KB | ✅ (re-export from frame 0 once the new encode exists) |
+| 6 | `media/loops/electrical-loop-poster.webp` | 1280×720, 49 KB | ✅ (re-export from frame 0 once the new encode exists) |
 
-**Re-encode, not re-shoot** — the source clips are fine. Recipe in
-`media/loops/README.md`. Re-cut `cleaning-loop` to 10–20 s from the source
-first. Export each poster from frame 0 of the final encode so the poster→video
-handover is invisible.
+**Re-encode, not re-shoot** — the source clips are with the editor and are
+fine. Recipe in `media/loops/README.md`. Export each poster from frame 0 of
+the final encode so the poster→video handover is invisible.
 
 ## 6. Before/after pairs (6 files) — ✅ complete (cleaning + gardening regenerated 2026-08-30 as true locked-camera edit pairs, all ≤ 60 KB)
 
@@ -282,11 +290,87 @@ slug). The three step illustrations double as the page's "infographic": the
 numbered how-it-works rail becomes an illustrated journey once they exist —
 same style family as §8 so they can be produced in the same batch.
 
-## Remaining work (video only — every image batch shipped 2026-08-30)
+## 13. Why-us trust tiles (4 files) — ✅ shipped, 🟡 low-res refresh optional
+
+The home "details that build trust" row renders four transparent spot
+illustrations inside gradient cards (`images/why-us/`). They exist and work,
+but at 208 × 208 they are below the card's retina render size.
+
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/why-us/vetted.webp` | 208×208 +alpha, 6 KB | ✅ (🟡 re-export at 416×416 for retina when convenient) |
+| 2 | `images/why-us/fixed-price.webp` | 208×208 +alpha, 8 KB | ✅ (🟡 same) |
+| 3 | `images/why-us/support.webp` | 208×208 +alpha, 8 KB | ✅ (🟡 same) |
+| 4 | `images/why-us/free-changes.webp` | 208×208 +alpha, 8 KB | ✅ (🟡 same) |
+
+## 14. Photo-infographic banners (4 files) — ⬜ NEW class, the next trust upgrade
+
+A new asset class: a wide photographic scene with **flat illustrated overlay
+motifs from the step-art family** (dotted journey line, small icon nodes,
+arrows — same brand palette, same rendering style as §8) composed INTO the
+image. The photo carries warmth, the illustration carries the explanation.
+**Still zero baked-in text** — every word is overlaid by the app, so keep a
+clear text zone as specified per file. These visualise real, existing
+processes only — nothing invented (honest-V1).
+
+**Spec:** 1680 × 720 (21:9) webp ≤ 120 KB, photo + flat overlay motifs, text
+zone kept visually quiet. Slots need dev wiring after delivery — produce in
+any order.
+
+| # | Filename | Scene + overlay | Text zone |
+| ---: | --- | --- | --- |
+| 1 | `images/infographics/vetting-journey.webp` | pro at a doorstep (photo) + 3-node dotted journey: ID card → document check → checkmark shield (illustrated, no words) | left third |
+| 2 | `images/infographics/fixed-price.webp` | customer + pro reviewing a tablet at a kitchen table (photo) + illustrated price-tag → equals → receipt motif | left third |
+| 3 | `images/infographics/become-provider.webp` | pro loading a branded van, morning light (photo) + subtle upward dotted arc with calendar and coin nodes | right third |
+| 4 | `images/infographics/referral-reward.webp` | two neighbours talking over a garden fence (photo) + illustrated gift + two-way arrows motif | left third |
+
+Placements (dev wiring, after art lands): 1 → home trust band above why-us;
+2 → services catalog header band; 3 → become-provider section (replaces the
+globe-only panel's empty flank); 4 → referrals page hero.
+
+## 15. Empty-state and error illustrations (6 files) — ⬜ NEW
+
+Today every empty state and error screen is text + a lucide glyph. One flat
+spot-illustration per state, same family as §8 step art: brand palette,
+transparent background, one clear focal object, 640 × 640 webp ≤ 40 KB.
+
+| # | Filename | State it dresses | Motif |
+| ---: | --- | --- | --- |
+| 1 | `images/empty/no-bookings.webp` | bookings list, first visit | empty calendar with a small ember star |
+| 2 | `images/empty/no-saved.webp` | saved pros, none yet | outline heart + toolbox |
+| 3 | `images/empty/no-messages.webp` | messages, no conversations | two empty chat bubbles |
+| 4 | `images/empty/no-notifications.webp` | notification centre, clear | resting bell |
+| 5 | `images/empty/error.webp` | error boundary screen | unplugged cable, calm not alarming |
+| 6 | `images/empty/not-found.webp` | 404 page | magnifying glass over a floor plan |
+
+Slots need dev wiring after delivery (each state's component gains the same
+probe-fallback pattern as `StepArt`).
+
+## 16. Promo tile art (3 files) — ⬜ NEW
+
+The mobile-home promo tiles and desktop promo carousel currently reuse
+generic category card art. Dedicated scenes make the offers legible at a
+glance. Card spec: 800 × 600 (4:3) webp ≤ 60 KB, worker-in-home photo
+language, no text.
+
+| # | Filename | Promo it dresses | Scene |
+| ---: | --- | --- | --- |
+| 1 | `images/promos/end-of-tenancy.webp` | "End-of-tenancy essentials" | empty bright room, boxes by the door, pro steam-cleaning carpet |
+| 2 | `images/promos/emergency-plumbing.webp` | "Emergency plumbing" | pro kneeling at an open sink cabinet at night, torch light — urgency without alarm |
+| 3 | `images/promos/seasonal-garden.webp` | "Summer garden tidy" | sunlit lawn mid-mow, clippings bag, hedge trimmer |
+
+Dev wiring: the promo data's `artSlug` becomes an art path — small change,
+after files land.
+
+## Remaining work
 
 | Batch | What | Files |
 | --- | --- | ---: |
-| **V1** | Re-encode the 3 existing loops to spec + frame-0 posters (§5 — recipe in `media/loops/README.md`) | 6 |
+| **N1** | Photo-infographic banners (§14) | 4 |
+| **N2** | Empty-state + error illustrations (§15) | 6 |
+| **N3** | Promo tile art (§16) | 3 |
+| **N4** | Why-us retina re-exports (§13, optional) | 4 |
+| **V1** | Loops to spec: re-encode cleaning, deliver plumbing/electrical fresh, frame-0 posters (§5) | 6 |
 | **V2** | Chef hero loop + poster (§12b #13–14 — prompt in `chef-image-prompts.md` §6) | 2 |
 | **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
 

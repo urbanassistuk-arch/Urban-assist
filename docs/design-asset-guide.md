@@ -53,6 +53,9 @@ Illustrated assets follow the existing category badge style
 | Video loop | mp4 H.264, ≤2 MB | **exactly 1280×720**, 10–20 s seamless loop | **no audio track** (`-an` — it always plays muted) and **web-optimised/faststart** on; poster webp 1280×720 ≤ 50 KB exported from **frame 0 of the final encode** |
 | Before/after pair | webp q80, ≤ 60 KB each | 800×600 (4:3) | one scene, one **locked-off camera**, both frames: same position/lens/light/furniture. Only what the service changes may differ (dirt, clutter, overgrowth) — nothing added, replaced or grown. Reference: the painting pair |
 | Hero collage art | webp q80 | `home-cleaning-big` 960×1200 (4:5) · `plumbing-solution` 800×800 (1:1) | the two floating cards in the desktop home hero; frames crop hard, so match the ratio exactly |
+| Photo-infographic banner | webp q80, ≤ 120 KB | 1680×720 (21:9) | photograph + **flat illustrated overlay motifs from the step-art family composed into the image** (dotted journey lines, icon nodes, arrows — brand palette). The photo carries warmth, the illustration carries the explanation. **Zero baked-in text**; keep the specified text zone visually quiet. Only visualise real processes — nothing invented |
+| Empty-state / error illustration | webp, ≤ 40 KB | 640×640, transparent | same flat spot-illustration family as step art; one clear focal object; calm, never alarming |
+| Promo tile art | webp q80, ≤ 60 KB | 800×600 (4:3) | dedicated scene per promotional offer, same worker-in-home photo language as cards |
 
 ## 5. File naming and delivery
 
