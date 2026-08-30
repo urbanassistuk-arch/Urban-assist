@@ -1,9 +1,14 @@
 # Urban Assist — Asset Production Checklist
 
-Full inventory of every visual asset the app uses — done AND not done — with
-per-file status verified against the files on disk (audit 2026-08-22). Specs
-and art direction live in `design-asset-guide.md`. Production priorities are at
-the bottom; each batch is shippable on its own.
+Full inventory of every visual asset the app uses — with per-file status
+verified against the files on disk (original audit 2026-08-22; asset
+generation completed 2026-08-30 via the Antigravity batches in
+`remaining-assets-antigravity-prompts.md`). Specs and art direction live in
+`design-asset-guide.md`.
+
+**Current state: every image class is ✅ complete. The only open work is
+video (§5 re-encodes, §11 optional loops, §12b chef loop) and the
+founder-blocked chef portraits (§12).**
 
 **Repository root:** `apps/customer/public/`
 
@@ -65,16 +70,15 @@ referenced by nothing. All four are deletable.
 
 ## 3. Subcategory photos (48 files) — ✅ complete (final 7 replaced 2026-08-30, AI-generated, all ≤ 20 KB)
 
-512 × 512 webp, filled photographic frame. All 48 exist and render; seven are
-temporary crops derived from other art and should be replaced with real shots.
-
-**Specification:** 512 × 512 px, transparent background (app tints the tile), ≤ 20 KB, WebP, badge-illustration style, ~15% padding. Fallback = current lucide glyph.
+512 × 512 webp ≤ 20 KB, filled photographic frame (`object-cover`, renders
+24–128 px). All 48 exist, render, and pass — the last seven temp crops were
+replaced 2026-08-30 with real UK worker scenes.
 
 | # | Filename | Dimensions | Format | Status |
 | ---: | --- | ---: | --- | --- |
 | 1 | `images/services/subs/home-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
 | 2 | `images/services/subs/kitchen-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
-| 3 | `images/services/subs/bathroom-cleaning.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 3 | `images/services/subs/bathroom-cleaning.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
 | 4 | `images/services/subs/carpet-upholstery.webp` | 512 × 512 | WebP | ✅ Already done |
 | 5 | `images/services/subs/window-cleaning.webp` | 512 × 512 | WebP | ✅ Already done |
 | 6 | `images/services/subs/plumbing-repairs.webp` | 512 × 512 | WebP | ✅ Already done |
@@ -89,8 +93,8 @@ temporary crops derived from other art and should be replaced with real shots.
 | 15 | `images/services/subs/interior-painting.webp` | 512 × 512 | WebP | ✅ Already done |
 | 16 | `images/services/subs/exterior-painting.webp` | 512 × 512 | WebP | ✅ Already done |
 | 17 | `images/services/subs/carpentry-furniture.webp` | 512 × 512 | WebP | ✅ Already done |
-| 18 | `images/services/subs/carpentry-doors.webp` | 512 × 512 | WebP | ⬜ Not started |
-| 19 | `images/services/subs/carpentry-flooring.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 18 | `images/services/subs/carpentry-doors.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
+| 19 | `images/services/subs/carpentry-flooring.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
 | 20 | `images/services/subs/garden-maintenance.webp` | 512 × 512 | WebP | ✅ Already done |
 | 21 | `images/services/subs/landscaping.webp` | 512 × 512 | WebP | ✅ Already done |
 | 22 | `images/services/subs/trees.webp` | 512 × 512 | WebP | ✅ Already done |
@@ -101,39 +105,27 @@ temporary crops derived from other art and should be replaced with real shots.
 | 27 | `images/services/subs/bed-bugs.webp` | 512 × 512 | WebP | ✅ Already done |
 | 28 | `images/services/subs/fleas.webp` | 512 × 512 | WebP | ✅ Already done |
 | 29 | `images/services/subs/birds.webp` | 512 × 512 | WebP | ✅ Already done |
-| 30 | `images/services/subs/appliance-repair.webp` | 512 × 512 | WebP | ⬜ Not started |
-| 31 | `images/services/subs/appliance-installation.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 30 | `images/services/subs/appliance-repair.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
+| 31 | `images/services/subs/appliance-installation.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
 | 32 | `images/services/subs/boiler.webp` | 512 × 512 | WebP | ✅ Already done |
 | 33 | `images/services/subs/heating-services.webp` | 512 × 512 | WebP | ✅ Already done |
 | 34 | `images/services/subs/gas-services.webp` | 512 × 512 | WebP | ✅ Already done |
 | 35 | `images/services/subs/ac-installation.webp` | 512 × 512 | WebP | ✅ Already done |
 | 36 | `images/services/subs/ac-repair.webp` | 512 × 512 | WebP | ✅ Already done |
-| 37 | `images/services/subs/ac-servicing.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 37 | `images/services/subs/ac-servicing.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
 | 38 | `images/services/subs/ac-gas-recharge.webp` | 512 × 512 | WebP | ✅ Already done |
 | 39 | `images/services/subs/roof-repair.webp` | 512 × 512 | WebP | ✅ Already done |
 | 40 | `images/services/subs/roof-replacement.webp` | 512 × 512 | WebP | ✅ Already done |
 | 41 | `images/services/subs/chimney-gutter.webp` | 512 × 512 | WebP | ✅ Already done |
 | 42 | `images/services/subs/lockout-service.webp` | 512 × 512 | WebP | ✅ Already done |
-| 43 | `images/services/subs/lock-replacement.webp` | 512 × 512 | WebP | ⬜ Not started |
+| 43 | `images/services/subs/lock-replacement.webp` | 512 × 512 | WebP | ✅ Replaced 2026-08-30 |
 | 44 | `images/services/subs/door-repair-locksmith.webp` | 512 × 512 | WebP | ✅ Already done |
 | 45 | `images/services/subs/security-upgrade.webp` | 512 × 512 | WebP | ✅ Already done |
 | 46 | `images/services/subs/house-move.webp` | 512 × 512 | WebP | ✅ Already done |
 | 47 | `images/services/subs/packing-services.webp` | 512 × 512 | WebP | ✅ Already done |
 | 48 | `images/services/subs/man-van.webp` | 512 × 512 | WebP | ✅ Already done |
 
-**🟡 The 7 temporary stand-ins to replace:**
-
-| # | Filename | Wanted scene |
-| ---: | --- | --- |
-| 7 | `images/services/subs/bathroom-cleaning.webp` | pro cleaning a bathroom (tiles/shower/basin) |
-| 30 | `images/services/subs/appliance-repair.webp` | pro repairing a washing machine or oven |
-| 31 | `images/services/subs/appliance-installation.webp` | pro installing/plumbing-in an appliance (must read differently from the repair shot) |
-| 37 | `images/services/subs/ac-servicing.webp` | pro servicing a wall AC unit (filters/gauge) |
-| 18 | `images/services/subs/carpentry-doors.webp` | pro fitting or planing an internal door |
-| 19 | `images/services/subs/carpentry-flooring.webp` | pro laying wood/laminate flooring |
-| 43 | `images/services/subs/lock-replacement.webp` | pro replacing a cylinder/mortice lock (not a lockout scene) |
-
-**✅ The 41 that pass** (refresh only if the designer can beat them):
+**✅ The original 41** (refresh only if the designer can beat them):
 `ac-gas-recharge` `ac-installation` `ac-repair` `ants` `bed-bugs` `birds`
 `boiler` `carpentry-furniture` `carpet-upholstery` `chimney-gutter`
 `cockroaches` `door-repair-locksmith` `electrical-installations`
@@ -148,31 +140,11 @@ temporary crops derived from other art and should be replaced with real shots.
 ## 4. Banner art (14 files) — ✅ delivered + WIRED 2026-08-30 (category hero band on sm+, title overlays the quiet left third; all ≤ 108 KB)
 
 1680 × 720 (21:9) webp ≤ 120 KB, wide environmental scene, **left third
-visually quiet** for overlay text. The 2026-08-14 delivery was rejected in full
-(poster-style art, baked-in claims/logos/CTAs, off-brand palette, wrong
-subjects) and never wired in; nothing has shipped since.
-
-| # | Filename | Status |
-| ---: | --- | --- |
-| 1 | `images/services/cleaning-banner.webp` | ⬜ |
-| 2 | `images/services/plumbing-banner.webp` | ⬜ |
-| 3 | `images/services/electrical-banner.webp` | ⬜ |
-| 4 | `images/services/gardening-banner.webp` | ⬜ |
-| 5 | `images/services/appliance-repair-banner.webp` | ⬜ |
-| 6 | `images/services/handyman-banner.webp` | ⬜ |
-| 7 | `images/services/carpentry-banner.webp` | ⬜ |
-| 8 | `images/services/painting-banner.webp` | ⬜ |
-| 9 | `images/services/locksmith-banner.webp` | ⬜ |
-| 10 | `images/services/pest-control-banner.webp` | ⬜ |
-| 11 | `images/services/heating-gas-banner.webp` | ⬜ |
-| 12 | `images/services/air-conditioning-banner.webp` | ⬜ |
-| 13 | `images/services/roofing-banner.webp` | ⬜ |
-| 14 | `images/services/moving-services-banner.webp` | ⬜ |
-
-Re-brief (unchanged from the rejection): a single wide environmental photograph
-— a real room or exterior mid-work, or the finished result. No text, no logos,
-no badges, no icon strips, no buttons. One image per category, named for the
-category it actually depicts.
+visually quiet** for overlay text. All 14 (`<slug>-banner.webp` for every §1
+category) delivered 2026-08-30 at 31–108 KB and pass the quiet-third rule.
+Wired the same day: category pages render the banner as a hero band on `sm+`
+with the title overlaid on the quiet third (phones keep the 4:3 card); slugs
+registered in `BANNER_SLUGS` (`packages/ui/src/service-media.ts`).
 
 ## 5. Video loops and posters (6 files) — ⛔ all mp4s fail, 1 poster over
 
@@ -202,46 +174,48 @@ service changes may differ — nothing added, replaced or grown.
 
 | # | Filename | Delivered | Status |
 | ---: | --- | --- | --- |
-| 1 | `images/services/painting-before.webp` | 800×600, 31 KB | ✅ the reference pair — match this |
+| 1 | `images/services/painting-before.webp` | 800×600, 31 KB | ✅ the reference pair |
 | 2 | `images/services/painting-after.webp` | 800×600, 27 KB | ✅ |
-| 3 | `images/services/cleaning-before.webp` | 800×600, 67 KB | ⛔ frame is right, 7 KB over budget — re-export |
-| 4 | `images/services/cleaning-after.webp` | 800×600, 58 KB | ⛔ redo — swaps the sofa and rug for different ones; must be the same room with only the mess removed |
-| 5 | `images/services/gardening-before.webp` | 800×600, 158 KB | ⛔ redo — 2.6× over budget, and see the pair note |
-| 6 | `images/services/gardening-after.webp` | 800×600, 160 KB | ⛔ redo — camera moves, light changes, and a hedge/lavender/tree appear that aren't in the "before" |
+| 3 | `images/services/cleaning-before.webp` | 800×600, 57 KB | ✅ regenerated 2026-08-30 (after-frame edited to add mess — same room, same camera) |
+| 4 | `images/services/cleaning-after.webp` | 800×600, 58 KB | ✅ |
+| 5 | `images/services/gardening-before.webp` | 800×600, 55 KB | ✅ same edit workflow — same garden, camera, shed |
+| 6 | `images/services/gardening-after.webp` | 800×600, 58 KB | ✅ |
 
 Only `cleaning`, `gardening`, `painting` display this slider; more categories
 need a code change first (`TRANSFORM_CATEGORIES`).
 
 ## 7. Desktop hero collage art (2 files) — ✅ replaced 2026-08-30 at correct ratios (960×1200 + 800×800)
 
-The home-page desktop hero shows two floating polaroid-style cards. Both files
-exist but are landscape art crushed into portrait/square frames. Same
-filenames — drop-in replace, no code change.
+The home-page desktop hero shows two floating polaroid-style cards.
 
-| # | Filename | Delivered | Frame needs | Status |
-| ---: | --- | --- | --- | --- |
-| 1 | `images/services/home-cleaning-big.webp` | 1024×410, 50 KB | **portrait 4:5** → produce 960×1200 | ⛔ shows a horizontal sliver |
-| 2 | `images/services/plumbing-solution.webp` | 922×615, 37 KB | **square 1:1** → produce 800×800 | ⛔ cropped hard |
+| # | Filename | Delivered | Status |
+| ---: | --- | --- | --- |
+| 1 | `images/services/home-cleaning-big.webp` | 960×1200 (4:5), 57 KB — kitchen deep-clean, vertical composition | ✅ |
+| 2 | `images/services/plumbing-solution.webp` | 800×800 (1:1), 53 KB — tap repair, square composition | ✅ |
 
 ## 8. How-it-works step illustrations (3 files) — ✅ delivered 2026-08-30 (brand-palette flat art, transparent, ≤ 24 KB each)
 
-Square webp ~640×640, ≤ 40 KB, flat spot illustration in the brand palette,
-transparent background. Slot shows a designed tinted-square fallback today.
+Square webp 640×640, ≤ 40 KB, flat spot illustration in the brand palette,
+transparent background. Indexes 1–3 registered in `STEP_ART`
+(`apps/customer/lib/media-manifest.ts`) — the home how-it-works rail shows
+them in its `sm+` tiles (mobile stays numeral-only by design).
 
 | # | Filename | Motif | Status |
 | ---: | --- | --- | --- |
-| 1 | `images/steps/step-1.webp` | choose a service (browsing/selecting) | ⬜ |
-| 2 | `images/steps/step-2.webp` | pick a time (calendar/clock) | ⬜ |
-| 3 | `images/steps/step-3.webp` | we match your pro (professional/checkmark) | ⬜ |
+| 1 | `images/steps/step-1.webp` | choose a service (phone + category grid) | ✅ 19 KB |
+| 2 | `images/steps/step-2.webp` | pick a time (calendar + clock) | ✅ 19 KB |
+| 3 | `images/steps/step-3.webp` | we match your pro (figure + toolbox + check) | ✅ 23 KB |
 
 ## 9. Reviewer avatars (8 files) — ✅ delivered 2026-08-30 (256×256, 6–9 KB each)
 
 256 × 256 webp ≤ 15 KB each. UK-diverse, warm light, plain background,
-AI-generated or licensed only. Slots degrade to initials circles today.
+AI-generated. Note: only the FALLBACK demo reviews use these — real customer
+reviews keep initials circles (attaching AI faces to real people would be
+fabricated content).
 
 | # | Filename | Status |
 | ---: | --- | --- |
-| 1–8 | `images/people/avatar-01.webp` … `avatar-08.webp` | ⬜ all eight |
+| 1–8 | `images/people/avatar-01.webp` … `avatar-08.webp` | ✅ all eight, 6–9 KB |
 
 ## 10. App chrome (3 files) — ✅ complete (icons fixed earlier 2026-08-30; login-bg/OG replaced with a real 1200×630 PNG, 242 KB)
 
@@ -249,7 +223,7 @@ Shared across customer / provider / admin apps (synced copies).
 
 | # | Filename | Delivered | Status |
 | ---: | --- | --- | --- |
-| 1 | `login-bg.png` | actually a **JPEG** renamed `.png`; 1024×1024, 617 KB | ⛔ doubles as the Open Graph share image — re-export a real PNG (or JPEG named `.jpg` + dev updates two references) at **1200×630**, ≤ 250 KB |
+| 1 | `login-bg.png` | real PNG, 1200×630, 242 KB — UA pro arriving at a terraced front door | ✅ replaced 2026-08-30 (doubles as the OG share image) |
 | 2 | `icon-512.png` | 512×512, 81 KB | ✅ fixed 2026-08-30 (all 3 apps; webp twins added, manifests list webp + png fallback) |
 | 3 | `icon-192.png` | 192×192, 15 KB | ✅ fixed 2026-08-30 |
 
@@ -260,7 +234,7 @@ After the P0 re-encodes land: `gardening`, `handyman`, `appliance-repair`
 on request. New slugs also need adding to `LOOP_SLUGS` in
 `apps/customer/lib/media-manifest.ts` (dev).
 
-## 12. Chef on Demand art (added 2026-08-30) — 1 ⛔, 10 ⬜
+## 12. Chef on Demand art — ✅ all 11 delivered + wired 2026-08-30
 
 The flagship quote-based service. Section plan and slot wiring live in
 `docs/plans/2026-08-29-chef-on-demand-wireframe-upgrade-plan.md`. Chef section
@@ -308,21 +282,16 @@ slug). The three step illustrations double as the page's "infographic": the
 numbered how-it-works rail becomes an illustrated journey once they exist —
 same style family as §8 so they can be produced in the same batch.
 
-## Production priorities
+## Remaining work (video only — every image batch shipped 2026-08-30)
 
 | Batch | What | Files |
 | --- | --- | ---: |
-| **P0** | Fix failing deliveries: 3 loop re-encodes + 3 posters, 4 before/after files (§5, §6) + chef hero re-export (§12 #1) | 11 |
-| **P0b** | Chef occasion + cuisine photos (§12 #3–11) — unblocks the chef landing upgrade | 9 |
-| **P1c** | Chef banner + 3 step illustrations (§12b #12, 15–17) | 4 |
-| **P2b** | Chef video loop + poster (§12b #13–14) | 2 |
-| **P1** | 7 subcategory temp-crop replacements (§3) | 7 |
-| **P1b** | 2 hero collage replacements (§7) | 2 |
-| **P2** | 8 avatars + 3 step illustrations (§8, §9) | 11 |
-| **P3** | 14 category banners (§4) | 14 |
-| **P4** | App chrome: login/OG image + 2 PWA icon masters (§10) | 3 |
-| **P5** | Next 3 video loops (§11) | 6 |
-| | **Total core ask** | **53** |
+| **V1** | Re-encode the 3 existing loops to spec + frame-0 posters (§5 — recipe in `media/loops/README.md`) | 6 |
+| **V2** | Chef hero loop + poster (§12b #13–14 — prompt in `chef-image-prompts.md` §6) | 2 |
+| **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
+
+Plus, blocked on the founder (never generated): real chef portraits + names
+for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
 
 ## Delivery checklist (verify before handing over)
 
