@@ -24,6 +24,15 @@ revoke update on public.profiles from anon, authenticated;
 grant update (full_name, phone, avatar_url, bio, notification_prefs)
   on public.profiles to authenticated;
 revoke insert, delete, truncate on public.profiles from anon, authenticated;
+-- 20260831183444: the `read provider public fields` policy is qual (role='provider')
+-- with no column restriction — RLS filters rows, never columns — so anon could read
+-- every column of every provider row, including email, phone and stripe_account_id.
+-- Column grants are the only lever. This list is the union of the three
+-- anon-reachable reads: providers/[id]/page.tsx:15 and :40, homepage-data.ts:242.
+-- PostgREST needs SELECT on filter columns too, hence role/kyc_status/rating_count.
+revoke select on public.profiles from anon;
+grant select (id, role, full_name, avatar_url, rating_avg, rating_count, kyc_status, acceptance_rate)
+  on public.profiles to anon;
 
 -- 202608080007: offer responses are service-role only. Without this the blanket grant
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
