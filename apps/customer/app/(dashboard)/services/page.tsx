@@ -69,7 +69,9 @@ export default async function AllServicesPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-page px-4 pb-20 pt-5 sm:pt-8 lg:px-6 lg:pb-24">
+      {/* A div, not <main>: AppShell already renders the page's one
+          <main id="main-content"> and this sits inside it. */}
+      <div className="mx-auto max-w-page px-4 pb-20 pt-5 sm:pt-8 lg:px-6 lg:pb-24">
         <Suspense
           fallback={
             <div className="space-y-8" role="status" aria-busy="true">
@@ -88,7 +90,7 @@ export default async function AllServicesPage() {
             trending={home.trending}
           />
         </Suspense>
-      </main>
+      </div>
       <Footer />
     </>
   );
