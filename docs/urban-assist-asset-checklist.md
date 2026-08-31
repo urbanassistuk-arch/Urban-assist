@@ -362,20 +362,18 @@ language, no text.
 | 3 | `images/promos/seasonal-garden.webp` | "Summer garden tidy" | sunlit lawn mid-mow, clippings bag, hedge trimmer |
 
 Dev wiring: the promo data's `artSlug` becomes an art path — small change,
-after files land.
-
-## 17. Service-level photos (136 files) — ⬜ NEW, the biggest visual gap
+## 17. Service-level photos (136 files to produce across 14 categories) — ⬜ NEW, the biggest visual gap
 
 **The catalogue is three tiers deep — 14 categories → 48 subcategories → 146
-services — but art only exists for the top two.** Services inherit their
-subcategory's photo, so `/browse` renders its first 24 cards with **6
-distinct pictures**: four identical cleaner-with-a-vacuum shots sit in one row
+services — but art previously only existed for the top two.** Services inherited their
+subcategory's photo, so `/browse` rendered its first 24 cards with **only 6
+distinct pictures**: four identical cleaner-with-a-vacuum shots sat in one row
 above four different service names, then four identical kitchen shots, then
-three identical bathroom shots. It reads as broken and it undercuts the page's
+three identical bathroom shots. It reads as broken and undercuts the page's
 only job — showing customers what they are buying.
 
-**Spec:** 512 × 512 webp ≤ 20 KB, filled photographic frame, UK worker-in-home
-scene in the navy uniform, no text. Identical to the `subs/` spec — same
+**Spec:** 512 × 512 webp ≤ 20 KB, filled photographic frame (`object-cover`), UK worker-in-home
+scene in the navy uniform, warm natural light, no text. Identical to the `subs/` spec — same
 camera, same pipeline, same budget — so it needs no new production setup.
 
 **Drop location:** `apps/customer/public/images/services/items/<service-slug>.webp`
@@ -385,10 +383,10 @@ camera, same pipeline, same budget — so it needs no new production setup.
 | **P1** | 4+ services sharing one photo today | 19 | 85 |
 | **P2** | exactly 3 sharing | 13 | 39 |
 | **P3** | exactly 2 sharing | 6 | 12 |
-| | **Total** | **38** | **136** |
+| | **Total to produce** | **38** | **136** |
 
-The remaining 10 of the 146 services need **no file**: their subcategory holds
-exactly one service, so the existing photo already reads as theirs
+The remaining 10 of the 146 services need **no new file**: their subcategory holds
+exactly one service, so the existing subcategory photo already reads as theirs
 (`wasp-nest-removal`, `ant-treatment`, `cockroach-treatment`,
 `bed-bug-treatment`, `flea-treatment`, `bird-proofing`, `ac-repair`,
 `ac-service`, `ac-gas-recharge`, `emergency-lockout`).
@@ -400,17 +398,236 @@ filter coming out of the hood, Fridge Cleaning is an open emptied fridge. Same
 kitchen is fine; same shot is not. If two files could be swapped without a
 customer noticing, the pair fails.
 
-**The full per-service brief** — all 136 filenames grouped by category and by
-the photo they currently share, each with the scene its catalogue description
-promises — lives in
-`apps/customer/public/images/services/items/README.md`. That is the
-designer's working file; this section is the status summary.
+**The full per-service designer brief** also lives in
+`apps/customer/public/images/services/items/README.md`.
 
 **Code is ready and shipped ahead of the art** (2026-08-31): all three surfaces
 that render a service (browse card, subcategory service row, service detail
 badge) now ask for service art first and fall back to the subcategory photo, so
 files light up one at a time as they land. A dev adds each delivered slug to
 `SHIPPED_SERVICE_ART` in `apps/customer/components/subcategory-icon.tsx`.
+
+### 17.1 Cleaning Services (21 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 1 | `images/services/items/regular-house-cleaning.webp` | Home Cleaning | Regular House Cleaning | Weekly, fortnightly or monthly maintenance cleaning | P1 | ⬜ |
+| 2 | `images/services/items/deep-cleaning.webp` | Home Cleaning | Deep Cleaning | Thorough top-to-bottom clean for a fresh start | P1 | ⬜ |
+| 3 | `images/services/items/end-of-tenancy-cleaning.webp` | Home Cleaning | End of Tenancy Cleaning | Guaranteed deposit-ready clean for moving out | P1 | ⬜ |
+| 4 | `images/services/items/move-in-move-out-cleaning.webp` | Home Cleaning | Move-in/Move-out Cleaning | Fresh start or spotless handover for your new home | P1 | ⬜ |
+| 5 | `images/services/items/spring-cleaning.webp` | Home Cleaning | Spring Cleaning | Seasonal deep refresh for the whole home | P1 | ⬜ |
+| 6 | `images/services/items/deep-kitchen-cleaning.webp` | Kitchen Cleaning | Deep Kitchen Cleaning | Complete kitchen degrease and sanitise | P1 | ⬜ |
+| 7 | `images/services/items/oven-cleaning.webp` | Kitchen Cleaning | Oven Cleaning | Professional oven, hob and extractor valet | P1 | ⬜ |
+| 8 | `images/services/items/extractor-hood-cleaning.webp` | Kitchen Cleaning | Extractor Hood Cleaning | Filter replacement and deep degrease | P1 | ⬜ |
+| 9 | `images/services/items/fridge-cleaning.webp` | Kitchen Cleaning | Fridge Cleaning | Deep clean and sanitise fridge/freezer | P1 | ⬜ |
+| 10 | `images/services/items/bathroom-deep-clean.webp` | Bathroom Cleaning | Bathroom Deep Clean | Full bathroom sanitise and shine | P2 | ⬜ |
+| 11 | `images/services/items/limescale-removal.webp` | Bathroom Cleaning | Limescale Removal | Specialist treatment for taps, tiles and shower screens | P2 | ⬜ |
+| 12 | `images/services/items/tile-grout-cleaning.webp` | Bathroom Cleaning | Tile & Grout Cleaning | Steam clean and restore grout lines | P2 | ⬜ |
+| 13 | `images/services/items/carpet-cleaning.webp` | Carpet & Upholstery | Carpet Cleaning | Hot water extraction for carpets and rugs | P1 | ⬜ |
+| 14 | `images/services/items/rug-cleaning.webp` | Carpet & Upholstery | Rug Cleaning | Delicate and oriental rug specialist clean | P1 | ⬜ |
+| 15 | `images/services/items/sofa-cleaning.webp` | Carpet & Upholstery | Sofa Cleaning | Fabric and leather sofa deep clean | P1 | ⬜ |
+| 16 | `images/services/items/mattress-cleaning.webp` | Carpet & Upholstery | Mattress Cleaning | Sanitise and remove stains from mattresses | P1 | ⬜ |
+| 17 | `images/services/items/curtain-cleaning.webp` | Carpet & Upholstery | Curtain Cleaning | In-situ or removal clean for curtains and blinds | P1 | ⬜ |
+| 18 | `images/services/items/internal-windows.webp` | Window Cleaning | Internal Windows | Streak-free clean for interior glass | P1 | ⬜ |
+| 19 | `images/services/items/external-windows.webp` | Window Cleaning | External Windows | Reach-and-wash system for exterior glass | P1 | ⬜ |
+| 20 | `images/services/items/conservatory-cleaning.webp` | Window Cleaning | Conservatory Cleaning | Roof and frame clean for conservatories | P1 | ⬜ |
+| 21 | `images/services/items/gutter-cleaning.webp` | Window Cleaning | Gutter Cleaning | Clear debris and flush downpipes | P1 | ⬜ |
+
+### 17.2 Plumbing (15 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 22 | `images/services/items/tap-repair.webp` | Repairs | Tap Repair | Fix dripping, leaking or stiff taps | P1 | ⬜ |
+| 23 | `images/services/items/pipe-leak-repair.webp` | Repairs | Pipe Leak Repair | Locate and repair leaking pipes | P1 | ⬜ |
+| 24 | `images/services/items/toilet-repair.webp` | Repairs | Toilet Repair | Fix running, leaking or blocked toilets | P1 | ⬜ |
+| 25 | `images/services/items/shower-repair.webp` | Repairs | Shower Repair | Fix electric, mixer or power showers | P1 | ⬜ |
+| 26 | `images/services/items/sink-repair.webp` | Repairs | Sink Repair | Unblock, reseal or replace kitchen/bathroom sinks | P1 | ⬜ |
+| 27 | `images/services/items/tap-installation.webp` | Installations | Tap Installation | Fit new kitchen or bathroom taps | P1 | ⬜ |
+| 28 | `images/services/items/toilet-installation.webp` | Installations | Toilet Installation | Supply and fit new WC suite | P1 | ⬜ |
+| 29 | `images/services/items/basin-installation.webp` | Installations | Basin Installation | Fit pedestal, countertop or wall-hung basin | P1 | ⬜ |
+| 30 | `images/services/items/shower-installation.webp` | Installations | Shower Installation | Electric, mixer or digital shower fitting | P1 | ⬜ |
+| 31 | `images/services/items/dishwasher-installation.webp` | Installations | Dishwasher Installation | Plumb in and connect new dishwasher | P1 | ⬜ |
+| 32 | `images/services/items/washing-machine-installation.webp` | Installations | Washing Machine Installation | Connect and level new washing machine | P1 | ⬜ |
+| 33 | `images/services/items/burst-pipe.webp` | Emergency Plumbing | Burst Pipe | Emergency pipe repair and water damage mitigation | P1 | ⬜ |
+| 34 | `images/services/items/blocked-drain.webp` | Emergency Plumbing | Blocked Drain | High-pressure jetting and drain clearance | P1 | ⬜ |
+| 35 | `images/services/items/overflow.webp` | Emergency Plumbing | Overflow | Fix overflowing tanks, cisterns or gullies | P1 | ⬜ |
+| 36 | `images/services/items/water-leak.webp` | Emergency Plumbing | Water Leak | Trace and repair hidden water leaks | P1 | ⬜ |
+
+### 17.3 Electrical (13 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 37 | `images/services/items/socket-repair.webp` | Repairs | Socket Repair | Fix loose, cracked or non-working sockets | P1 | ⬜ |
+| 38 | `images/services/items/light-repair.webp` | Repairs | Light Repair | Fix faulty switches, fittings or circuits | P1 | ⬜ |
+| 39 | `images/services/items/circuit-fault.webp` | Repairs | Circuit Fault | Diagnose and repair tripping circuits | P1 | ⬜ |
+| 40 | `images/services/items/fuse-box-repair.webp` | Repairs | Fuse Box Repair | Repair or upgrade consumer units | P1 | ⬜ |
+| 41 | `images/services/items/light-fitting-installation.webp` | Installations | Light Fitting Installation | Fit pendant, spotlights, ceiling lights | P1 | ⬜ |
+| 42 | `images/services/items/ceiling-fan-installation.webp` | Installations | Ceiling Fan | Supply and install ceiling fan with light | P1 | ⬜ |
+| 43 | `images/services/items/smart-doorbell-installation.webp` | Installations | Smart Doorbell | Wire and configure video doorbell | P1 | ⬜ |
+| 44 | `images/services/items/cctv-installation.webp` | Installations | CCTV Installation | Multi-camera security system setup | P1 | ⬜ |
+| 45 | `images/services/items/ev-charger-installation.webp` | Installations | EV Charger Installation | Home EV charge point supply and fit | P1 | ⬜ |
+| 46 | `images/services/items/additional-sockets.webp` | Installations | Additional Sockets | Add new power points or USB sockets | P1 | ⬜ |
+| 47 | `images/services/items/electrical-inspection.webp` | Testing & Certification | Electrical Inspection (EICR) | Full electrical condition report for landlords/homeowners | P2 | ⬜ |
+| 48 | `images/services/items/pat-testing.webp` | Testing & Certification | PAT Testing | Portable appliance testing for businesses/landlords | P2 | ⬜ |
+| 49 | `images/services/items/smoke-alarm-installation.webp` | Testing & Certification | Smoke Alarm Installation | Fit and test mains/battery smoke and heat alarms | P2 | ⬜ |
+
+### 17.4 Handyman (12 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 50 | `images/services/items/ikea-furniture-assembly.webp` | Furniture Assembly | IKEA Furniture Assembly | Wardrobes, beds, desks, shelving units | P1 | ⬜ |
+| 51 | `images/services/items/wardrobe-assembly.webp` | Furniture Assembly | Wardrobe Assembly | Sliding door, hinged or walk-in wardrobes | P1 | ⬜ |
+| 52 | `images/services/items/bed-assembly.webp` | Furniture Assembly | Bed Assembly | Bed frames, divans, ottoman storage beds | P1 | ⬜ |
+| 53 | `images/services/items/office-furniture-assembly.webp` | Furniture Assembly | Office Furniture | Desks, chairs, filing cabinets, workstations | P1 | ⬜ |
+| 54 | `images/services/items/tv-mounting.webp` | Wall Mounting | TV Mounting | Bracket supply and wall mount with cable management | P1 | ⬜ |
+| 55 | `images/services/items/shelf-installation.webp` | Wall Mounting | Shelf Installation | Floating, bracketed or built-in shelving | P1 | ⬜ |
+| 56 | `images/services/items/mirror-hanging.webp` | Wall Mounting | Mirror Hanging | Heavy mirror and artwork installation | P1 | ⬜ |
+| 57 | `images/services/items/curtain-pole-installation.webp` | Wall Mounting | Curtain Pole Installation | Track, pole or tension wire fitting | P1 | ⬜ |
+| 58 | `images/services/items/door-handle-repair.webp` | General Repairs | Door Handle Repair | Fix loose, broken or stiff handles | P1 | ⬜ |
+| 59 | `images/services/items/lock-replacement.webp` | General Repairs | Lock Replacement | Change cylinder, mortice or digital locks | P1 | ⬜ |
+| 60 | `images/services/items/minor-repairs.webp` | General Repairs | Minor Repairs | Loose hinges, squeaky floors, small plaster patches | P1 | ⬜ |
+| 61 | `images/services/items/picture-hanging.webp` | General Repairs | Picture Hanging | Art, photos and gallery wall arrangement | P1 | ⬜ |
+
+### 17.5 Painting & Decorating (8 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 62 | `images/services/items/room-painting.webp` | Interior Painting | Room Painting | Single room walls, ceiling and woodwork | P1 | ⬜ |
+| 63 | `images/services/items/whole-house-painting.webp` | Interior Painting | Whole House Painting | Complete interior redecoration | P1 | ⬜ |
+| 64 | `images/services/items/wallpaper-installation.webp` | Interior Painting | Wallpaper Installation | Hang paste-the-wall or traditional wallpaper | P1 | ⬜ |
+| 65 | `images/services/items/wallpaper-removal.webp` | Interior Painting | Wallpaper Removal | Strip old paper and prep walls for paint | P1 | ⬜ |
+| 66 | `images/services/items/exterior-house-painting.webp` | Exterior Painting | Exterior House Painting | Full exterior masonry, render and woodwork | P1 | ⬜ |
+| 67 | `images/services/items/fence-painting.webp` | Exterior Painting | Fence Painting | Stain or paint garden fencing | P1 | ⬜ |
+| 68 | `images/services/items/deck-painting.webp` | Exterior Painting | Deck Painting | Oil, stain or paint wooden decking | P1 | ⬜ |
+| 69 | `images/services/items/garage-painting.webp` | Exterior Painting | Garage Painting | Interior/exterior garage doors and walls | P1 | ⬜ |
+
+### 17.6 Carpentry (9 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 70 | `images/services/items/custom-shelves.webp` | Custom Furniture | Custom Shelves | Floating, alcove or floor-to-ceiling shelving | P2 | ⬜ |
+| 71 | `images/services/items/wardrobes.webp` | Custom Furniture | Wardrobes | Fitted sliding or hinged door wardrobes | P2 | ⬜ |
+| 72 | `images/services/items/cabinets.webp` | Custom Furniture | Cabinets | Kitchen, bathroom or utility cupboards | P2 | ⬜ |
+| 73 | `images/services/items/door-hanging.webp` | Doors | Door Hanging | Fit new internal or external doors | P2 | ⬜ |
+| 74 | `images/services/items/door-repair.webp` | Doors | Door Repair | Plane, adjust hinges, fix sticking doors | P2 | ⬜ |
+| 75 | `images/services/items/lock-installation.webp` | Doors | Lock Installation | Mortice, cylinder or smart lock fitting | P2 | ⬜ |
+| 76 | `images/services/items/laminate-flooring.webp` | Flooring | Laminate Flooring | Click-lock laminate supply and fit | P2 | ⬜ |
+| 77 | `images/services/items/hardwood-flooring.webp` | Flooring | Hardwood Flooring | Solid or engineered wood floor fitting | P2 | ⬜ |
+| 78 | `images/services/items/skirting-boards.webp` | Flooring | Skirting Boards | Supply, fit and finish new skirting | P2 | ⬜ |
+
+### 17.7 Gardening & Outdoor (11 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 79 | `images/services/items/grass-cutting.webp` | Garden Maintenance | Grass Cutting | Lawn mowing, edging and clippings removal | P1 | ⬜ |
+| 80 | `images/services/items/hedge-trimming.webp` | Garden Maintenance | Hedge Trimming | Shape and reduce hedges of all sizes | P1 | ⬜ |
+| 81 | `images/services/items/weed-removal.webp` | Garden Maintenance | Weed Removal | Clear weeds from beds, paths and drives | P1 | ⬜ |
+| 82 | `images/services/items/garden-clearance.webp` | Garden Maintenance | Garden Clearance | Full garden tidy and green waste removal | P1 | ⬜ |
+| 83 | `images/services/items/turf-installation.webp` | Landscaping | Turf Installation | New lawn preparation and turf laying | P1 | ⬜ |
+| 84 | `images/services/items/patio-installation.webp` | Landscaping | Patio Installation | Slab, porcelain or stone patio laying | P1 | ⬜ |
+| 85 | `images/services/items/decking.webp` | Landscaping | Decking | Timber or composite deck construction | P1 | ⬜ |
+| 86 | `images/services/items/fencing.webp` | Landscaping | Fencing | Panel, closeboard or post-and-rail fencing | P1 | ⬜ |
+| 87 | `images/services/items/tree-pruning.webp` | Tree Surgery | Tree Pruning | Crown reduction, thinning and deadwood removal | P2 | ⬜ |
+| 88 | `images/services/items/tree-removal.webp` | Tree Surgery | Tree Removal | Sectional felling or straight drop | P2 | ⬜ |
+| 89 | `images/services/items/stump-grinding.webp` | Tree Surgery | Stump Grinding | Grind out tree stumps below ground level | P2 | ⬜ |
+
+### 17.8 Pest Control (2 files to produce · 6 covered by subcategory photos)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 90 | `images/services/items/rat-treatment.webp` | Rats & Mice | Rat Treatment | Baiting, trapping and entry point proofing | P3 | ⬜ |
+| 91 | `images/services/items/mouse-treatment.webp` | Rats & Mice | Mouse Treatment | Rapid eradication and prevention | P3 | ⬜ |
+
+*Single-service subcategories in Pest Control (already covered 1:1, no new item file needed):*
+- `wasps` → `wasp-nest-removal` (uses `images/services/subs/wasps.webp` ✅)
+- `ants` → `ant-treatment` (uses `images/services/subs/ants.webp` ✅)
+- `cockroaches` → `cockroach-treatment` (uses `images/services/subs/cockroaches.webp` ✅)
+- `bed-bugs` → `bed-bug-treatment` (uses `images/services/subs/bed-bugs.webp` ✅)
+- `fleas` → `flea-treatment` (uses `images/services/subs/fleas.webp` ✅)
+- `birds` → `bird-proofing` (uses `images/services/subs/birds.webp` ✅)
+
+### 17.9 Appliance Services (10 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 92 | `images/services/items/washing-machine-repair.webp` | Repair | Washing Machine | Drum, pump, motor, control board faults | P1 | ⬜ |
+| 93 | `images/services/items/dishwasher-repair.webp` | Repair | Dishwasher | Drain, heating, spray arm, electronics | P1 | ⬜ |
+| 94 | `images/services/items/tumble-dryer-repair.webp` | Repair | Tumble Dryer | Heating, belt, sensor, condenser issues | P1 | ⬜ |
+| 95 | `images/services/items/oven-repair.webp` | Repair | Oven | Element, thermostat, fan, door seal faults | P1 | ⬜ |
+| 96 | `images/services/items/fridge-freezer-repair.webp` | Repair | Fridge Freezer | Cooling, defrost, compressor, seals | P1 | ⬜ |
+| 97 | `images/services/items/microwave-repair.webp` | Repair | Microwave | Magnetron, turntable, control panel | P1 | ⬜ |
+| 98 | `images/services/items/washing-machine-install.webp` | Installation | Washing Machine | Plumb in, level and test new machine | P1 | ⬜ |
+| 99 | `images/services/items/dishwasher-install.webp` | Installation | Dishwasher | Connect water, waste and power | P1 | ⬜ |
+| 100 | `images/services/items/electric-cooker-install.webp` | Installation | Electric Cooker | Hardwire and commission cooker/oven | P1 | ⬜ |
+| 101 | `images/services/items/integrated-appliances.webp` | Installation | Integrated Appliances | Built-in fridge, freezer, wine cooler fitting | P1 | ⬜ |
+
+### 17.10 Heating & Gas (9 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 102 | `images/services/items/boiler-repair.webp` | Boiler Services | Boiler Repair | Fault diagnosis and repair for all brands | P2 | ⬜ |
+| 103 | `images/services/items/boiler-installation.webp` | Boiler Services | Boiler Installation | New combi, system or heat-only boiler | P2 | ⬜ |
+| 104 | `images/services/items/boiler-service.webp` | Boiler Services | Boiler Service | Annual Gas Safe service and safety check | P2 | ⬜ |
+| 105 | `images/services/items/radiator-installation.webp` | Central Heating | Radiator Installation | New or replacement radiator fitting | P2 | ⬜ |
+| 106 | `images/services/items/radiator-bleeding.webp` | Central Heating | Radiator Bleeding | Remove air from heating system | P2 | ⬜ |
+| 107 | `images/services/items/thermostat-installation.webp` | Central Heating | Thermostat Installation | Smart or programmable thermostat fitting | P2 | ⬜ |
+| 108 | `images/services/items/gas-safety-certificate.webp` | Gas Safety | Gas Safety Certificate (CP12) | Landlord annual gas safety check | P2 | ⬜ |
+| 109 | `images/services/items/gas-leak-inspection.webp` | Gas Safety | Gas Leak Inspection | Emergency leak detection and repair | P2 | ⬜ |
+| 110 | `images/services/items/cooker-installation.webp` | Gas Safety | Gas Cooker Installation | Connect and commission gas hob/oven | P2 | ⬜ |
+
+### 17.11 Air Conditioning (3 files to produce · 3 covered by subcategory photos)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 111 | `images/services/items/ac-split-install.webp` | Installation | Split System Installation | Wall-mounted unit with outdoor condenser | P2 | ⬜ |
+| 112 | `images/services/items/ac-multi-install.webp` | Installation | Multi-Split Installation | Multiple indoor units from one outdoor | P2 | ⬜ |
+| 113 | `images/services/items/ac-ducted-install.webp` | Installation | Ducted Installation | Concealed central air conditioning | P2 | ⬜ |
+
+*Single-service subcategories in Air Conditioning (already covered 1:1, no new item file needed):*
+- `ac-repair` → `ac-repair` (uses `images/services/subs/ac-repair.webp` ✅)
+- `ac-servicing` → `ac-service` (uses `images/services/subs/ac-servicing.webp` ✅)
+- `ac-gas-recharge` → `ac-gas-recharge` (uses `images/services/subs/ac-gas-recharge.webp` ✅)
+
+### 17.12 Roofing (8 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 114 | `images/services/items/roof-leak-repair.webp` | Roof Repair | Roof Leak Repair | Trace and fix roof leaks | P1 | ⬜ |
+| 115 | `images/services/items/tile-replacement.webp` | Roof Repair | Tile/Slate Replacement | Replace broken or missing roof tiles | P1 | ⬜ |
+| 116 | `images/services/items/flashing-repair.webp` | Roof Repair | Lead Flashing Repair | Chimney, valley and abutment flashing | P1 | ⬜ |
+| 117 | `images/services/items/repointing.webp` | Roof Repair | Ridge Repointing | Re-bed and point ridge tiles | P1 | ⬜ |
+| 118 | `images/services/items/full-roof-replacement.webp` | Roof Replacement | Full Roof Replacement | Strip and re-cover complete roof | P3 | ⬜ |
+| 119 | `images/services/items/flat-roof.webp` | Roof Replacement | Flat Roof | EPDM, GRP or felt flat roof systems | P3 | ⬜ |
+| 120 | `images/services/items/chimney-repair.webp` | Chimney & Guttering | Chimney Repair | Repoint, flaunch, pot and cowl work | P3 | ⬜ |
+| 121 | `images/services/items/gutter-replacement.webp` | Chimney & Guttering | Gutter Replacement | uPVC, aluminium or cast iron gutters | P3 | ⬜ |
+
+### 17.13 Locksmith (8 files to produce · 1 covered by subcategory photo)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 122 | `images/services/items/cylinder-change.webp` | Lock Replacement | Euro Cylinder Change | Anti-snap, 3-star security cylinders | P2 | ⬜ |
+| 123 | `images/services/items/mortice-lock-change.webp` | Lock Replacement | Mortice Lock Change | 5-lever BS3621 insurance-approved locks | P2 | ⬜ |
+| 124 | `images/services/items/smart-lock-install.webp` | Lock Replacement | Smart Lock Installation | Keyless entry with app control | P2 | ⬜ |
+| 125 | `images/services/items/door-alignment.webp` | Door Repair | Door Alignment | Adjust hinges, strikers and closers | P3 | ⬜ |
+| 126 | `images/services/items/door-frame-repair.webp` | Door Repair | Door Frame Repair | Repair split or damaged frames | P3 | ⬜ |
+| 127 | `images/services/items/security-assessment.webp` | Security Upgrade | Security Assessment | Home security survey and recommendations | P2 | ⬜ |
+| 128 | `images/services/items/door-reinforcement.webp` | Security Upgrade | Door Reinforcement | London bars, hinge bolts, viewers | P2 | ⬜ |
+| 129 | `images/services/items/window-locks.webp` | Security Upgrade | Window Locks | Keyed and push-button window locks | P2 | ⬜ |
+
+*Single-service subcategory in Locksmith (already covered 1:1, no new item file needed):*
+- `lockout-service` → `emergency-lockout` (uses `images/services/subs/lockout-service.webp` ✅)
+
+### 17.14 Moving Services (7 files)
+
+| # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
+| ---: | --- | --- | --- | --- | :---: | :---: |
+| 130 | `images/services/items/local-move.webp` | House Move | Local Move | Same city/town house removal | P3 | ⬜ |
+| 131 | `images/services/items/long-distance-move.webp` | House Move | Long Distance Move | UK-wide relocation service | P3 | ⬜ |
+| 132 | `images/services/items/packing-service.webp` | Packing | Packing Service | Full or part packing with materials | P3 | ⬜ |
+| 133 | `images/services/items/unpacking-service.webp` | Packing | Unpacking Service | Unpack and organise at new home | P3 | ⬜ |
+| 134 | `images/services/items/single-item.webp` | Man & Van | Single Item | Sofa, bed, appliance or large item | P2 | ⬜ |
+| 135 | `images/services/items/student-move.webp` | Man & Van | Student Move | Budget move for student accommodation | P2 | ⬜ |
+| 136 | `images/services/items/furniture-transport.webp` | Man & Van | Furniture Transport | Delivery/collection for purchased items | P2 | ⬜ |
 
 ## Remaining work
 
