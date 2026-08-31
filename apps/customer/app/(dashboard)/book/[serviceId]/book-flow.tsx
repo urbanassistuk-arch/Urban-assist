@@ -14,8 +14,9 @@ import {
   PriceSummary,
 } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
-import { londonWallTimeToUtc } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, londonWallTimeToUtc } from '@urban-assist/utils';
 import { priceBreakdown, walletToApply } from '@urban-assist/domain/pricing';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { CreditCard, Banknote, MapPin, Plus, CheckCircle2, ChevronLeft, ChevronUp } from 'lucide-react';
@@ -901,6 +902,13 @@ export function BookFlow({
                     </div>
                   )}
                 />
+
+                <p className="pt-2 text-center text-xs text-muted">
+                  {CANCELLATION_POLICY}{' '}
+                  <Link href="/cancellation" className="font-medium text-accent-deep underline underline-offset-2">
+                    Cancellation policy
+                  </Link>
+                </p>
 
                 {bookingError && <p className="text-center text-sm font-medium text-danger">{bookingError}</p>}
               </section>

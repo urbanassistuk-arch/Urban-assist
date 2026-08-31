@@ -90,7 +90,7 @@ export function LoginForm() {
     setError(null);
 
     if (!selectedCountry.validate(phoneVal)) {
-      setError(`Invalid mobile number format for ${selectedCountry.name}.`);
+      setError(`Enter a valid mobile number for ${selectedCountry.name}.`);
       return;
     }
 
@@ -215,12 +215,12 @@ export function LoginForm() {
               {error && <p className="text-xs text-danger font-semibold">{error}</p>}
 
               <Button size="block" type="submit" disabled={loading || !selectedCountry.validate(phoneVal)}>
-                {loading ? 'Sending…' : 'SEND OTP'}
+                {loading ? 'Sending…' : 'Send code'}
               </Button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <Field label="6-digit code" hint={`Sent to ${selectedCountry.dial} ${phoneVal}`}>
+              <Field label="Enter code" hint={`Sent to ${selectedCountry.dial} ${phoneVal}.`}>
                 <Input
                   autoFocus
                   required
@@ -235,7 +235,7 @@ export function LoginForm() {
               {error && <p className="text-xs text-danger font-semibold">{error}</p>}
 
               <Button size="block" type="submit" disabled={loading || otp.length < 6}>
-                {loading ? 'Verifying…' : 'VERIFY & CONTINUE'}
+                {loading ? 'Verifying…' : 'Verify and continue'}
               </Button>
 
               <div className="flex items-center justify-between">
@@ -264,11 +264,10 @@ export function LoginForm() {
         </Card>
       </Skeleton>
 
-      {/* Professional Apply Footer (Only Customer login) */}
       <div className="text-center text-xs text-muted">
         Are you a professional?{' '}
         <a href={`${PROVIDER_APP_URL}/register`} className="inline-flex min-h-11 items-center px-1 text-accent-deep font-bold hover:underline">
-          Apply Here
+          Apply here
         </a>
       </div>
 

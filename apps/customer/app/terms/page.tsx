@@ -43,17 +43,18 @@ export default function Terms() {
         </p>
         <p>
           Your contract for the work itself is with the professional who carries it out, not with
-          Urban Assist. We act as their agent: we arrange the booking, set the price they charge,
-          and collect payment on their behalf, and they pay us a commission for that. Your contract
-          with us is for the platform and the payment handling.
+          Urban Assist. We act as their disclosed agent: we facilitate the booking, show the price
+          applicable to that professional, and collect payment on their behalf, and they pay us a
+          commission for that service. Your contract with us is for the platform and the payment
+          handling.
         </p>
       </Section>
 
       <Section title="How a booking works">
         <p>
           You choose a service and a two-hour arrival window. Those windows are platform
-          availability, not a live view of any one professional&rsquo;s diary. Our team then assigns
-          a vetted professional to your booking and confirms it in the app. Until that confirmation
+          availability, not a live view of any one professional&rsquo;s diary. A vetted professional
+          is then assigned to your booking and it is confirmed in the app. Until that confirmation
           the booking is a request, not an agreement.
         </p>
         <p>
@@ -65,13 +66,15 @@ export default function Terms() {
 
       <Section title="Prices and payment">
         <p>
-          Prices are shown in pounds sterling and are the full amount you pay — there is no VAT or
-          booking fee added on top. Most of our professionals are sole traders trading below the UK
-          VAT registration threshold, so no VAT is charged on their work. Some areas and time slots
-          carry an adjustment on the catalogue rate; where one applies it is named as its own line
-          in your price breakdown before you confirm. If the job turns out to need materially more
-          work than you described, your professional will tell you before continuing and any change
-          is agreed with you first.
+          The price shown is the total you pay — shown in pounds sterling with no booking fee added on
+          top. Some areas and time slots carry an adjustment on the catalogue rate; where one applies
+          it is named as its own line in your price breakdown before you confirm. Prices in the
+          catalogue are stored net of any applicable tax; the checkout total is what you are charged.
+          For the supply itself, your contract is with the professional (see &ldquo;Who you are
+          contracting with&rdquo;), so any question about VAT on the work is between you and them —
+          ask your professional if you need a VAT invoice. If the job turns out to need materially
+          more work than you described, your professional will tell you before continuing and any
+          change is agreed with you first.
         </p>
         <p>
           You can pay by card in the app or in cash directly to the professional on completion. Card

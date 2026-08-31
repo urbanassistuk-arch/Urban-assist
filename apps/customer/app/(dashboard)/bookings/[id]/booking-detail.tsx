@@ -472,15 +472,14 @@ export function BookingDetail({
           <div className="lg:w-2/3">
             <Card className="p-0 overflow-hidden h-64 lg:h-96 relative skeleton-shimmer">
               {providerLoc ? (
-                <iframe
-                  title="Map of the job address"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
+                <img
+                  alt="Map of the job address"
+                  width={640}
+                  height={400}
                   loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&q=${providerLoc.lat},${providerLoc.lng}&zoom=15`}
+                  className="h-full w-full object-cover"
+                  referrerPolicy="no-referrer"
+                  src={`https://maps.googleapis.com/maps/api/staticmap?center=${providerLoc.lat},${providerLoc.lng}&zoom=15&size=640x400&scale=2&markers=color:red%7C${providerLoc.lat},${providerLoc.lng}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`}
                 />
               ) : (
                 <div className="h-full w-full bg-hairline/30 flex items-center justify-center text-muted text-sm">

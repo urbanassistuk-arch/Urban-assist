@@ -14,11 +14,11 @@ export function getCustomerSignInError(reason: unknown, status?: number): string
   if (message === 'wrong_app') return PROFESSIONAL_ACCOUNT_MESSAGE;
   if (status === 429) return 'Too many attempts. Wait a few minutes and try again.';
   if (SMS_PROVIDER_ERROR.test(message)) {
-    return "We couldn't send a code to this number. Check it and try again.";
+    return "We could not send a code to this number. Check the number and try again.";
   }
   if (INVALID_OTP_ERROR.test(message)) {
-    return 'That code is invalid or has expired. Check it and try again.';
+    return 'That code is incorrect or has expired. Enter the latest code and try again.';
   }
 
-  return "We couldn't complete sign-in. Please try again.";
+  return "We could not complete sign-in. Check your connection and try again.";
 }

@@ -33,8 +33,12 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
     notFound();
   }
 
-  const payLabel =
-    booking.payment_method === 'card' ? 'Paid by card (or pending card confirmation)' : 'Pay after service (cash)';
+  const isCard = booking.payment_method === 'card';
+  const payLabel = isCard ? 'Paid by card' : 'Pay with cash after service';
+  const heading = 'Booking received';
+  const subheading = isCard
+    ? 'Payment received. We are matching a verified professional for your slot — track status below.'
+    : 'We are matching a verified professional. Pay with cash after the job and confirm in the app.';
 
   return (
     <div className="space-y-6 py-6 pb-24 lg:pb-6 max-w-xl mx-auto text-center">
@@ -43,19 +47,14 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
       </div>
 
       <div className="space-y-2">
-        <h1 className="font-display text-2xl font-bold text-ink">
-          Booking received
-        </h1>
-        <p className="text-sm text-muted">
-          We&apos;re matching a verified professional for your slot. Track status and chat once
-          someone is assigned.
-        </p>
+        <h1 className="font-display text-2xl font-bold text-ink">{heading}</h1>
+        <p className="text-sm text-muted">{subheading}</p>
       </div>
 
       <Card className="animate-pop-in border border-hairline bg-white p-5 rounded-xl shadow-card text-left space-y-4">
         <div className="flex items-center justify-between border-b border-hairline pb-3">
           <span className="font-mono-utility text-xs text-muted uppercase tracking-wider">
-            Order ID: #{booking.short_code}
+            Booking #{booking.short_code}
           </span>
           <StatusPill status={booking.status} />
         </div>
@@ -71,7 +70,7 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
           <li className="flex items-start gap-3">
             <Calendar className="h-4.5 w-4.5 text-muted mt-0.5" />
             <div>
-              <span className="text-muted block text-xs">Date & Time</span>
+              <span className="text-muted block text-xs">Date and time</span>
               <span className="font-bold text-ink">
                 {ukDateTime(booking.scheduled_at)}
               </span>

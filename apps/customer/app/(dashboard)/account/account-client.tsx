@@ -232,10 +232,10 @@ export function AccountClient({
       }
 
       setPhone(normalisedPhone ?? '');
-      setProfileOk('Profile updated successfully.');
+      setProfileOk('Profile saved.');
       setProfile({ ...profile, full_name: fullName.trim(), phone: normalisedPhone, email: savedEmail });
     } catch (err: any) {
-      setProfileError(err.message);
+      setProfileError(err.message ?? 'Could not save profile. Check your connection and try again.');
     } finally {
       setProfileBusy(false);
     }
@@ -244,7 +244,7 @@ export function AccountClient({
   async function handleAvatarUpload(file: File) {
     if (!file || !user) return;
     if (file.size > 5 * 1024 * 1024) {
-      setProfileError('Image too large (max 5 MB).');
+      setProfileError('Image too large. Choose an image under 5 MB.');
       return;
     }
     setAvatarBusy(true);
@@ -272,7 +272,7 @@ export function AccountClient({
   }
 
   async function triggerGdprExport() {
-    setGdprProgress('Preparing your data export…');
+    setGdprProgress('Preparing your export…');
     try {
       const res = await fetch('/api/account/export', { method: 'POST' });
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Export failed');
@@ -283,9 +283,9 @@ export function AccountClient({
       a.download = 'urban-assist-data.json';
       a.click();
       URL.revokeObjectURL(url);
-      setGdprProgress('Your data has been downloaded.');
+      setGdprProgress('Export ready. Download started.');
     } catch (err: any) {
-      setGdprProgress(err.message ?? 'Export failed. Please try again.');
+      setGdprProgress(err.message ?? 'Could not export. Check your connection and try again.');
     } finally {
       setTimeout(() => setGdprProgress(null), 4000);
     }
@@ -293,21 +293,21 @@ export function AccountClient({
 
   async function triggerGdprDeletion() {
     const ok = await confirm({
-      title: 'Delete your account permanently?',
+      title: 'Delete account?',
       description:
-        'This erases your profile, addresses and booking history. It cannot be undone, and you will need to register again to use Urban Assist.',
-      confirmLabel: 'Delete permanently',
+        'This deletes your profile, addresses and booking history. You will need to create a new account to use Urban Assist again.',
+      confirmLabel: 'Delete account',
       destructive: true,
     });
     if (!ok) return;
-    setGdprProgress('Deleting your account…');
+    setGdprProgress('Deleting account…');
     try {
       const res = await fetch('/api/account/delete', { method: 'POST' });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Deletion failed');
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Could not delete account');
       await supabase().auth.signOut();
       window.location.href = '/login';
     } catch (err: any) {
-      setGdprProgress(err.message ?? 'Deletion failed. Please try again.');
+      setGdprProgress(err.message ?? 'Could not delete account. Check your connection and try again.');
       setTimeout(() => setGdprProgress(null), 6000);
     }
   }
@@ -325,7 +325,7 @@ export function AccountClient({
     <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card">
       <form onSubmit={handleProfileUpdate} className="space-y-4">
         <h3 className="font-display text-base font-bold text-ink flex items-center gap-2">
-          <User className="h-5 w-5 text-muted" /> Profile Settings
+          <User className="h-5 w-5 text-muted" /> Profile
         </h3>
         <div className="flex items-center gap-4">
           <div className="h-16 w-16 overflow-hidden rounded-full bg-accent/10 flex items-center justify-center text-xl font-bold text-accent-deep-hover">
@@ -363,7 +363,7 @@ export function AccountClient({
             />
           </Field>
         </div>
-        <Field label="Email Address">
+        <Field label="Email address">
           <Input
             type="email"
             placeholder="e.g. you@example.com"
@@ -374,7 +374,7 @@ export function AccountClient({
         {profileError && <p className="text-xs text-danger font-medium">{profileError}</p>}
         {profileOk && <p className="text-xs text-success-deep font-medium">{profileOk}</p>}
         <Button type="submit" disabled={profileBusy}>
-          {profileBusy ? 'Saving…' : 'Save profile'}
+          {profileBusy ? 'Saving…' : 'Save'}
         </Button>
       </form>
     </Card>
@@ -389,7 +389,7 @@ export function AccountClient({
         <div className="hidden lg:block">
           {!addingAddress && (
             <Button variant="outline" onClick={() => setAddingAddress(true)} className="flex items-center gap-1.5 text-xs">
-              <Plus className="h-4 w-4" /> ADD NEW ADDRESS
+              <Plus className="h-4 w-4" /> Add address
             </Button>
           )}
         </div>
@@ -427,19 +427,19 @@ export function AccountClient({
                     if (!error) setAddresses((cur) => cur.filter((x) => x.id !== a.id));
                   }}
                 >
-                  REMOVE
+                  Remove
                 </Button>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted">No saved addresses yet.</p>
+        <p className="text-xs text-muted">No saved addresses yet. Add one to speed up checkout.</p>
       )}
 
       {addingAddress && (
         <div className="mt-6 border-t border-hairline pt-6">
-          <h3 className="font-display text-base mb-3">Add New Address</h3>
+          <h3 className="font-display text-base mb-3">Add address</h3>
           <AddressForm
             onAdded={async () => {
               setAddingAddress(false);
@@ -460,7 +460,7 @@ export function AccountClient({
           <div aria-hidden className="h-24 lg:hidden" />
           <div className="lg:hidden fixed above-tabbar left-0 right-0 p-4 bg-white border-t border-hairline z-sticky">
             <Button className="w-full shadow-lg" onClick={() => setAddingAddress(true)}>
-              + ADD NEW ADDRESS
+              Add address
             </Button>
           </div>
         </>
@@ -471,10 +471,10 @@ export function AccountClient({
   const renderPayments = () => (
     <Card className="space-y-2 border border-hairline bg-white p-5 rounded-xl shadow-card">
       <h3 className="font-display text-base font-bold text-ink flex items-center gap-2">
-        <CreditCard className="h-5 w-5 text-muted" /> Wallet Balance
+        <CreditCard className="h-5 w-5 text-muted" /> Credit
       </h3>
       <div className="font-mono-utility font-display text-3xl font-bold text-ink">{pence(walletBalancePence)}</div>
-      <p className="text-xs text-muted">Wallet credit is applied automatically to eligible bookings.</p>
+      <p className="text-xs text-muted">Applied at checkout when available.</p>
     </Card>
   );
 
@@ -505,7 +505,7 @@ export function AccountClient({
         ))}
       </ul>
       ) : (
-        <p className="text-xs text-muted">No promo codes are currently available or redeemed.</p>
+        <p className="text-xs text-muted">No promo codes available. Enter a code at checkout to save.</p>
       )}
     </Card>
   );
@@ -519,29 +519,29 @@ export function AccountClient({
       <div className="space-y-2 mt-4 max-w-sm mx-auto">
         <h4 className="font-display text-xl font-bold text-ink">Invite friends to Urban Assist</h4>
         <p className="text-xs text-muted leading-relaxed">
-          Give a friend your code - when their first booking completes, you get £5 wallet credit.
+          Give a friend your code - when their first booking completes, you get £5 credit.
         </p>
       </div>
       {referralCode && (
         <div className="flex items-center justify-between gap-3 bg-bg/25 border border-hairline p-3.5 rounded-xl max-w-sm mx-auto mt-4">
           <span className="font-mono-utility text-sm font-bold text-ink select-all">{referralCode}</span>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              navigator.clipboard.writeText(referralCode);
-              toast.success('Referral code copied');
-            }}
-          >
-            Copy Code
-          </Button>
+              <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                navigator.clipboard.writeText(referralCode);
+                toast.success('Code copied');
+              }}
+            >
+              Copy code
+            </Button>
         </div>
       )}
       <div className="flex gap-2 justify-center max-w-sm mx-auto mt-4">
         <Button
           className="w-full py-2.5 text-xs"
           onClick={() => {
-            const msg = `Give a friend your code - when their first booking completes, you get £5 wallet credit. My referral code is ${referralCode ?? ''}. https://urbanassist.co.uk`;
+            const msg = `Give a friend your code - when their first booking completes, you get £5 credit. My referral code is ${referralCode ?? ''}. https://urbanassist.co.uk`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
           }}
         >
@@ -551,7 +551,7 @@ export function AccountClient({
           variant="outline"
           className="w-full py-2.5 text-xs"
           onClick={() => {
-            const msg = `Give a friend your code - when their first booking completes, you get £5 wallet credit. My referral code is ${referralCode ?? ''}. https://urbanassist.co.uk`;
+            const msg = `Give a friend your code - when their first booking completes, you get £5 credit. My referral code is ${referralCode ?? ''}. https://urbanassist.co.uk`;
             window.location.href = `mailto:?subject=${encodeURIComponent('Take a look at Urban Assist')}&body=${encodeURIComponent(msg)}`;
           }}
         >
@@ -602,17 +602,17 @@ export function AccountClient({
           Get booking updates even when Urban Assist is closed.
         </p>
         {pushState === 'granted' ? (
-          <p className="text-xs font-medium text-success-deep">Enabled on this device.</p>
+              <p className="text-xs font-medium text-success-deep">Enabled on this device</p>
         ) : pushState === 'denied' ? (
           <p className="text-xs text-muted">
-            Blocked in your browser settings — allow notifications for this site to turn them on.
+            Blocked in your browser settings. Allow notifications for this site to turn them on.
           </p>
         ) : pushState === 'unsupported' ? (
-          <p className="text-xs text-muted">This browser does not support push notifications.</p>
+          <p className="text-xs text-muted">This browser cannot show push notifications.</p>
         ) : (
           <Button size="sm" variant="outline" onClick={enablePush} disabled={pushBusy}>
             {pushBusy && <Spinner />}
-            {pushBusy ? 'Enabling…' : 'Enable push notifications'}
+            {pushBusy ? 'Enabling…' : 'Enable notifications'}
           </Button>
         )}
       </div>
@@ -625,15 +625,14 @@ export function AccountClient({
         <Shield className="h-5 w-5 text-muted" /> GDPR Data Controls
       </h3>
       <p className="text-xs text-muted leading-relaxed">
-        Under UK GDPR legislation, you can request an export of all your transaction and chat histories, or request
-        permanent account erasure.
+        Download your data or delete your account. Deleting removes your profile and addresses — financial records are retained without contact details as required by law.
       </p>
       <div className="flex gap-3">
         <Button variant="outline" size="sm" onClick={triggerGdprExport}>
-          Export My Data
+          Export data
         </Button>
         <Button variant="ghost" size="sm" className="text-danger" onClick={triggerGdprDeletion}>
-          Delete Account
+          Delete account
         </Button>
       </div>
       {gdprProgress && <p className="text-xs text-accent-deep font-semibold mt-2">{gdprProgress}</p>}
@@ -669,8 +668,8 @@ export function AccountClient({
         <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
           Your account
         </p>
-        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Account Settings</h1>
-        <p className="mt-1 text-sm text-muted">Manage your profile, payments, addresses, and preferences.</p>
+        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Account</h1>
+        <p className="mt-1 text-sm text-muted">Manage profile, addresses, payments and preferences.</p>
       </header>
 
       {/* DESKTOP SPLIT-PANE VIEW */}
@@ -701,12 +700,12 @@ export function AccountClient({
               <CalendarDays className="h-4 w-4" /> My Bookings
             </Link>
             {[
-              { id: 'profile', label: 'Profile Settings', icon: <User className="h-4 w-4" /> },
-              { id: 'addresses', label: 'Manage Addresses', icon: <MapPin className="h-4 w-4" /> },
-              { id: 'payments', label: 'Wallet', icon: <CreditCard className="h-4 w-4" /> },
-              { id: 'coupons', label: 'Promos & Coupons', icon: <Tag className="h-4 w-4" /> },
-              { id: 'referrals', label: 'Refer a Friend', icon: <Gift className="h-4 w-4" /> },
-              { id: 'gdpr', label: 'GDPR Privacy', icon: <Shield className="h-4 w-4" /> },
+              { id: 'profile', label: 'Profile', icon: <User className="h-4 w-4" /> },
+              { id: 'addresses', label: 'Addresses', icon: <MapPin className="h-4 w-4" /> },
+              { id: 'payments', label: 'Credit', icon: <CreditCard className="h-4 w-4" /> },
+              { id: 'coupons', label: 'Promos', icon: <Tag className="h-4 w-4" /> },
+              { id: 'referrals', label: 'Refer a friend', icon: <Gift className="h-4 w-4" /> },
+              { id: 'gdpr', label: 'Privacy', icon: <Shield className="h-4 w-4" /> },
               { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
             ].map((link) => (
               <button
@@ -728,7 +727,7 @@ export function AccountClient({
               onClick={handleLogout}
               className="tap w-full flex items-center gap-3 px-3 py-2 text-sm text-danger font-medium rounded-xl hover:bg-danger/10 transition"
             >
-              <LogOut className="h-4 w-4" /> Log Out
+              <LogOut className="h-4 w-4" /> Log out
             </button>
           </nav>
         </aside>
@@ -798,8 +797,8 @@ export function AccountClient({
                   <ChevronRight className="h-4 w-4 text-muted" />
                 </Link>
                 {[
-                  { id: 'addresses', label: 'Manage Addresses', icon: <MapPin className="h-4 w-4" /> },
-                  { id: 'payments', label: 'Wallet', icon: <CreditCard className="h-4 w-4" /> },
+                  { id: 'addresses', label: 'Addresses', icon: <MapPin className="h-4 w-4" /> },
+                  { id: 'payments', label: 'Credit', icon: <CreditCard className="h-4 w-4" /> },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -860,7 +859,7 @@ export function AccountClient({
 
             {/* Log Out */}
             <Button variant="outline" size="block" onClick={handleLogout} className="mt-4">
-              Log Out
+              Log out
             </Button>
           </div>
         )}
