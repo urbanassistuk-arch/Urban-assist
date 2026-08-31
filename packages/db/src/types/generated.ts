@@ -1479,7 +1479,6 @@ export type Database = {
           date_of_birth: string | null
           nino: string | null
           provider_id: string
-          stripe_account_id: string | null
           updated_at: string
           utr_number: string | null
         }
@@ -1491,7 +1490,6 @@ export type Database = {
           date_of_birth?: string | null
           nino?: string | null
           provider_id: string
-          stripe_account_id?: string | null
           updated_at?: string
           utr_number?: string | null
         }
@@ -1503,7 +1501,6 @@ export type Database = {
           date_of_birth?: string | null
           nino?: string | null
           provider_id?: string
-          stripe_account_id?: string | null
           updated_at?: string
           utr_number?: string | null
         }

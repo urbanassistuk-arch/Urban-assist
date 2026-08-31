@@ -45,20 +45,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'no_provider_assigned' }, { status: 400 });
     }
 
+    // profiles.stripe_account_id is the system of record: payouts.ts writes it
+    // there on Connect onboarding and reads it back for login links and payout
+    // claims. The old provider_sensitive_details lookup this replaced was never
+    // written by anything, so it always returned null and fell through to here.
     const admin = createServiceRole();
-    const { data: sensitive } = await (admin as any)
-      .from('provider_sensitive_details')
-      .select('stripe_account_id')
-      .eq('provider_id', booking.provider_id)
-      .maybeSingle();
-
     const { data: profile } = await admin
       .from('profiles')
       .select('stripe_account_id')
       .eq('id', booking.provider_id)
       .maybeSingle();
 
-    const providerStripeAccountId = sensitive?.stripe_account_id || (profile as any)?.stripe_account_id;
+    const providerStripeAccountId = profile?.stripe_account_id;
     if (!providerStripeAccountId) {
       return NextResponse.json({ error: 'provider_not_setup_for_payouts' }, { status: 400 });
     }

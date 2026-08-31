@@ -1,0 +1,28 @@
+-- Drop the orphan provider_sensitive_details.stripe_account_id.
+--
+-- 202608170001 moved provider PII into provider_sensitive_details and nulled the
+-- source columns on profiles -- but deliberately stopped short of
+-- stripe_account_id, because profiles is where the payout code reads and writes
+-- it:
+--   packages/integrations/src/stripe/payouts.ts:60  writes profiles.stripe_account_id
+--                                                   on Connect onboarding
+--   payouts.ts:16, :35, :106                        read it back for login links,
+--                                                   onboarding and payout claims
+--   apps/provider/.../earnings/page.tsx:189, settings/page.tsx:22 read it
+--   apps/admin/lib/admin-providers.ts:267           reads it for the payout screen
+--
+-- So profiles stayed canonical and the copy here was only ever populated by that
+-- one migration's backfill, which matched 0 rows. Nothing has written it since --
+-- apps/provider/app/api/register/route.ts:106 upserts nino, utr_number, bank_*
+-- and date_of_birth, but not this column. Verified: 0 non-null in
+-- provider_sensitive_details, 2 non-null in profiles.
+--
+-- It had exactly one reader, apps/customer/app/api/tips/route.ts, which tried
+-- here first and fell back to profiles -- so it silently took the fallback on
+-- every call. That fallback is removed in the same commit.
+--
+-- Dropping rather than backfilling: a backfill would create a second copy of a
+-- live value with nothing keeping the two in sync, and the next Connect
+-- onboarding would write profiles only. One column, one source.
+
+alter table public.provider_sensitive_details drop column stripe_account_id;
