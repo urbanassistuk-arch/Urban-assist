@@ -155,11 +155,23 @@ const SHIPPED_SUB_ART = new Set([
   'window-cleaning',
 ]);
 
+// Service-level art. 146 services share only 48 subcategory photos, so a
+// browse page renders the same cleaner-with-a-vacuum four cards in a row.
+// Dropping `public/images/services/items/<service-slug>.webp` and adding the
+// slug here gives that one service its own scene; everything without a file
+// keeps falling back to its subcategory photo, so the set can land in batches.
+const SHIPPED_SERVICE_ART = new Set<string>([]);
+
 // Subcategory icon slot with a build-time manifest. When adding
 // `public/images/services/subs/<sub-slug>.webp`, add its slug to
 // SHIPPED_SUB_ART so SSR selects the photo on the first render. Unknown slugs
 // keep the line-icon fallback and never request a broken image.
 interface SubcategoryIconProps {
+  /**
+   * Kebab-case service slug → `/images/services/items/<slug>.webp`. Wins over
+   * `subSlug` when that file has shipped: the specific scene beats the shared one.
+   */
+  serviceSlug?: string;
   /** Kebab-case subcategory slug → `/images/services/subs/<slug>.webp`. */
   subSlug?: string;
   /** Glyph name rendered until the art exists (e.g. `subcategory.icon`). */
@@ -172,6 +184,7 @@ interface SubcategoryIconProps {
 }
 
 export function SubcategoryIcon({
+  serviceSlug,
   subSlug,
   fallbackIcon,
   fallbackNode,
@@ -182,8 +195,13 @@ export function SubcategoryIcon({
   // The shipped-art manifest is known at build time, so choose the visual on
   // the first render. A client-side Image probe would SSR the line icon and
   // swap to the photo after hydration, which creates a visible flash.
+  // Chain: this service's own scene → its subcategory's photo → line icon.
   const artUrl =
-    subSlug && SHIPPED_SUB_ART.has(subSlug) ? `/images/services/subs/${subSlug}.webp` : null;
+    serviceSlug && SHIPPED_SERVICE_ART.has(serviceSlug)
+      ? `/images/services/items/${serviceSlug}.webp`
+      : subSlug && SHIPPED_SUB_ART.has(subSlug)
+        ? `/images/services/subs/${subSlug}.webp`
+        : null;
 
   if (artUrl) {
     return (

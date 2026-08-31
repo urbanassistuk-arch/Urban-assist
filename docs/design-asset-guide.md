@@ -48,6 +48,7 @@ Illustrated assets follow the existing category badge style
 | Category card photo | webp q80 | 800×600 (4:3) | worker-in-home scene; used on catalog and home cards |
 | Category banner | webp q80 | 1680×720 (21:9) | wide environmental scene; **left third kept visually quiet** for overlay text |
 | Subcategory photo | webp q80 | 512×512 (1:1) | fills the frame edge-to-edge (`object-cover`); renders 24–128 px, one clear subject near centre |
+| Service photo | webp q80, ≤ 20 KB | 512×512 (1:1) | one per **service** (the tier below subcategory, 146 of them). Same camera and pipeline as the subcategory photo, but each must be a recognisably **different job** — within a subcategory vary the subject of the work, not the angle. Renders `object-cover` in a 4:3 browse card, a 96–128 px square row, and a small badge, so keep the subject centred with margin on all four sides. Full per-service brief: `public/images/services/items/README.md` |
 | Reviewer avatar | webp, ≤15 KB | 256×256 | believable UK-diverse faces, warm light, plain background |
 | How-it-works step art | webp | square, ~640×640 | flat spot illustration in the palette above, transparent background |
 | Video loop | mp4 H.264, ≤2 MB | **exactly 1280×720**, 10–20 s seamless loop | **no audio track** (`-an` — it always plays muted) and **web-optimised/faststart** on; poster webp 1280×720 ≤ 50 KB exported from **frame 0 of the final encode** |
@@ -64,6 +65,8 @@ Illustrated assets follow the existing category badge style
 - Drop-in locations (for the dev who installs them):
   - Category art: `apps/customer/public/images/services/`
   - Subcategory art: `apps/customer/public/images/services/subs/`
+  - Service art: `apps/customer/public/images/services/items/`
+    (per-service photos — see that folder's README for the full 136-file brief)
   - Avatars: `apps/customer/public/images/people/`
   - Step art: `apps/customer/public/images/steps/`
   - Loops + posters: `apps/customer/public/media/loops/`
@@ -79,3 +82,8 @@ An asset is accepted when:
    avatars at 32 px).
 3. No embedded text, no borders, no drop shadows baked in.
 4. File size within spec (webp q~80; avatars ≤15 KB; loops ≤2 MB).
+5. **It is not interchangeable with its neighbours.** Any set that renders side
+   by side — service photos within a subcategory, subcategory photos within a
+   category — must be tellable apart at a glance. If two files could be swapped
+   without a customer noticing, the pair is rejected: vary the subject of the
+   work, not just the camera angle.

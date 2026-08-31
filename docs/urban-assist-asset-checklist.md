@@ -6,11 +6,12 @@ generation completed 2026-08-30 via the Antigravity batches in
 `remaining-assets-antigravity-prompts.md`). Specs and art direction live in
 `design-asset-guide.md`.
 
-**Current state (re-audited 2026-08-30): every original image class is ✅
-complete. Open work: video (§5, §11, §12b), the founder-blocked chef
-portraits (§12), and the new trust/visual-accuracy batches added below —
-§14 photo-infographic banners, §15 empty-state illustrations, §16 promo
-art.**
+**Current state (re-audited 2026-08-31): every original image class is ✅
+complete at the category and subcategory tiers. Open work: **§17
+service-level photos — the largest remaining gap, 136 files**, video (§5,
+§11, §12b), the founder-blocked chef portraits (§12), and the
+trust/visual-accuracy batches — §14 photo-infographic banners, §15
+empty-state illustrations, §16 promo art.**
 
 **Repository root:** `apps/customer/public/`
 
@@ -363,10 +364,61 @@ language, no text.
 Dev wiring: the promo data's `artSlug` becomes an art path — small change,
 after files land.
 
+## 17. Service-level photos (136 files) — ⬜ NEW, the biggest visual gap
+
+**The catalogue is three tiers deep — 14 categories → 48 subcategories → 146
+services — but art only exists for the top two.** Services inherit their
+subcategory's photo, so `/browse` renders its first 24 cards with **6
+distinct pictures**: four identical cleaner-with-a-vacuum shots sit in one row
+above four different service names, then four identical kitchen shots, then
+three identical bathroom shots. It reads as broken and it undercuts the page's
+only job — showing customers what they are buying.
+
+**Spec:** 512 × 512 webp ≤ 20 KB, filled photographic frame, UK worker-in-home
+scene in the navy uniform, no text. Identical to the `subs/` spec — same
+camera, same pipeline, same budget — so it needs no new production setup.
+
+**Drop location:** `apps/customer/public/images/services/items/<service-slug>.webp`
+
+| Tier | What | Subcategories | Files |
+| --- | --- | ---: | ---: |
+| **P1** | 4+ services sharing one photo today | 19 | 85 |
+| **P2** | exactly 3 sharing | 13 | 39 |
+| **P3** | exactly 2 sharing | 6 | 12 |
+| | **Total** | **38** | **136** |
+
+The remaining 10 of the 146 services need **no file**: their subcategory holds
+exactly one service, so the existing photo already reads as theirs
+(`wasp-nest-removal`, `ant-treatment`, `cockroach-treatment`,
+`bed-bug-treatment`, `flea-treatment`, `bird-proofing`, `ac-repair`,
+`ac-service`, `ac-gas-recharge`, `emergency-lockout`).
+
+**The acceptance rule:** each photo must be recognisably a *different job*, not
+the same scene re-cropped. Within one subcategory, vary the subject of the work
+— Oven Cleaning is hands in an open oven cavity, Extractor Hood Cleaning is a
+filter coming out of the hood, Fridge Cleaning is an open emptied fridge. Same
+kitchen is fine; same shot is not. If two files could be swapped without a
+customer noticing, the pair fails.
+
+**The full per-service brief** — all 136 filenames grouped by category and by
+the photo they currently share, each with the scene its catalogue description
+promises — lives in
+`apps/customer/public/images/services/items/README.md`. That is the
+designer's working file; this section is the status summary.
+
+**Code is ready and shipped ahead of the art** (2026-08-31): all three surfaces
+that render a service (browse card, subcategory service row, service detail
+badge) now ask for service art first and fall back to the subcategory photo, so
+files light up one at a time as they land. A dev adds each delivered slug to
+`SHIPPED_SERVICE_ART` in `apps/customer/components/subcategory-icon.tsx`.
+
 ## Remaining work
 
 | Batch | What | Files |
 | --- | --- | ---: |
+| **S1** | Service photos P1 — 4+ services per shared photo (§17) | 85 |
+| **S2** | Service photos P2 — 3 per shared photo (§17) | 39 |
+| **S3** | Service photos P3 — 2 per shared photo (§17) | 12 |
 | **N1** | Photo-infographic banners (§14) | 4 |
 | **N2** | Empty-state + error illustrations (§15) | 6 |
 | **N3** | Promo tile art (§16) | 3 |
@@ -374,6 +426,7 @@ after files land.
 | **V1** | Loops to spec: re-encode cleaning, deliver plumbing/electrical fresh, frame-0 posters (§5) | 6 |
 | **V2** | Chef hero loop + poster (§12b #13–14 — prompt in `chef-image-prompts.md` §6) | 2 |
 | **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
+| | **Total** — 136 service photos + 17 other images + 14 video | **167** |
 
 Plus, blocked on the founder (never generated): real chef portraits + names
 for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
@@ -386,13 +439,20 @@ for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
       branding decision says otherwise).
 - [ ] File extension matches the actual format (no JPEGs named `.png`).
 - [ ] Cards 800×600 ≤ 60 KB · banners 1680×720 ≤ 120 KB · subs 512×512 ·
-      avatars 256×256 ≤ 15 KB · steps ≤ 40 KB.
+      service photos 512×512 ≤ 20 KB · avatars 256×256 ≤ 15 KB · steps ≤ 40 KB.
+- [ ] Service photos are tellable apart: no two files within one subcategory
+      could be swapped without a customer noticing (§17).
 - [ ] Videos exactly 1280×720, H.264, 10–20 s, ≤ 2 MB, seamless.
 - [ ] Videos carry **no audio track** (`-an`) and are **web-optimised**
       (faststart).
 - [ ] Loop posters are frame 0 of the final encode, ≤ 50 KB.
 - [ ] Before/after pairs: one locked-off camera, identical light and props;
       only what the service changes differs.
-- [ ] Run `pnpm sync:images` after adding or changing category/subcategory art.
-- [ ] Check `/services/<slug>`, a subcategory page, and the home page on
-      mobile and desktop; no subject, face, hand, or tool cropped.
+- [ ] Run `pnpm sync:images` after adding or changing category/subcategory art
+      (service photos in `items/` are customer-only — no sync needed).
+- [ ] Register each delivered service slug in `SHIPPED_SERVICE_ART`
+      (`apps/customer/components/subcategory-icon.tsx`) — an unlisted file is
+      never requested and silently does nothing.
+- [ ] Check `/services/<slug>`, a subcategory page, `/browse`, and the home
+      page on mobile and desktop; no subject, face, hand, or tool cropped, and
+      no two cards in one viewport carrying the same picture.

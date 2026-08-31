@@ -360,6 +360,7 @@ export function SubcategoryClient({
                           <div className="flex items-start gap-3">
                             <span className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-sunk text-accent-deep sm:h-32 sm:w-32">
                               <SubcategoryIcon
+                                serviceSlug={service.slug}
                                 subSlug={subcategory.slug}
                                 fallbackIcon={subcategory.icon ?? category.icon}
                                 imgClassName="h-full w-full object-cover"
