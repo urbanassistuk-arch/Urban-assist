@@ -95,7 +95,6 @@ describe('POST /api/tips boundary', () => {
         provider_id: 'provider-1',
       },
     ]);
-    tables.set('provider_sensitive_details', []);
     tables.set('profiles', [{ id: 'provider-1', stripe_account_id: null }]);
 
     const res = await post({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 });
@@ -105,7 +104,10 @@ describe('POST /api/tips boundary', () => {
     expect(createTipIntent).not.toHaveBeenCalled();
   });
 
-  it('routes the intent to the provider account found in sensitive details', async () => {
+  // profiles.stripe_account_id is the system of record — payouts.ts writes it there
+  // on Connect onboarding. The provider_sensitive_details copy this test used to
+  // assert was never written by anything and was dropped in 20260831192630.
+  it('routes the intent to the provider account on the profile', async () => {
     tables.set('bookings', [
       {
         id: 'b0000000-0000-4000-8000-000000000001',
@@ -113,9 +115,7 @@ describe('POST /api/tips boundary', () => {
         provider_id: 'provider-1',
       },
     ]);
-    tables.set('provider_sensitive_details', [
-      { provider_id: 'provider-1', stripe_account_id: 'acct_123' },
-    ]);
+    tables.set('profiles', [{ id: 'provider-1', stripe_account_id: 'acct_123' }]);
 
     const res = await post({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 });
 

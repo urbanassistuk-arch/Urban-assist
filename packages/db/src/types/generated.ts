@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.5"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       addresses: {
@@ -139,7 +114,7 @@ export type Database = {
           {
             foreignKeyName: "admin_permissions_profile_id_fkey"
             columns: ["profile_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -378,6 +353,7 @@ export type Database = {
           offered_at: string
           provider_id: string
           rank: number
+          resolved_by_system: boolean
           responded_at: string | null
           responds_by: string
           status: Database["public"]["Enums"]["offer_status"]
@@ -389,6 +365,7 @@ export type Database = {
           offered_at?: string
           provider_id: string
           rank: number
+          resolved_by_system?: boolean
           responded_at?: string | null
           responds_by: string
           status?: Database["public"]["Enums"]["offer_status"]
@@ -400,6 +377,7 @@ export type Database = {
           offered_at?: string
           provider_id?: string
           rank?: number
+          resolved_by_system?: boolean
           responded_at?: string | null
           responds_by?: string
           status?: Database["public"]["Enums"]["offer_status"]
@@ -550,6 +528,7 @@ export type Database = {
         Row: {
           address_id: string
           arrived_at: string | null
+          base_price_pence: number | null
           cancellation_reason: string | null
           cancelled_at: string | null
           category_id: string
@@ -557,10 +536,15 @@ export type Database = {
           completion_report: string | null
           created_at: string
           customer_id: string
+          discount_pence: number
+          duration_mins: number
+          ends_at: string
           id: string
           matched_at: string | null
           notes: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
+          payout_held_at: string | null
+          payout_hold_reason: string | null
           preferred_provider_id: string | null
           price_pence: number
           promo_code_id: string | null
@@ -578,6 +562,7 @@ export type Database = {
         Insert: {
           address_id: string
           arrived_at?: string | null
+          base_price_pence?: number | null
           cancellation_reason?: string | null
           cancelled_at?: string | null
           category_id: string
@@ -585,10 +570,15 @@ export type Database = {
           completion_report?: string | null
           created_at?: string
           customer_id: string
+          discount_pence?: number
+          duration_mins?: number
+          ends_at: string
           id?: string
           matched_at?: string | null
           notes?: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
+          payout_held_at?: string | null
+          payout_hold_reason?: string | null
           preferred_provider_id?: string | null
           price_pence: number
           promo_code_id?: string | null
@@ -606,6 +596,7 @@ export type Database = {
         Update: {
           address_id?: string
           arrived_at?: string | null
+          base_price_pence?: number | null
           cancellation_reason?: string | null
           cancelled_at?: string | null
           category_id?: string
@@ -613,10 +604,15 @@ export type Database = {
           completion_report?: string | null
           created_at?: string
           customer_id?: string
+          discount_pence?: number
+          duration_mins?: number
+          ends_at?: string
           id?: string
           matched_at?: string | null
           notes?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"]
+          payout_held_at?: string | null
+          payout_hold_reason?: string | null
           preferred_provider_id?: string | null
           price_pence?: number
           promo_code_id?: string | null
@@ -686,6 +682,105 @@ export type Database = {
             columns: ["service_sku_id"]
             isOneToOne: false
             referencedRelation: "service_skus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chef_bookings: {
+        Row: {
+          address: string
+          admin_notes: string | null
+          assigned_chef: string | null
+          booking_id: string | null
+          budget_indication: string | null
+          chef_payout_pence: number | null
+          created_at: string
+          cuisine: string[]
+          cuisine_preferences: string | null
+          customer_id: string
+          dietary_requirements: string | null
+          dishes_count: number
+          event_date: string
+          event_type: string
+          guest_count: number
+          helpers_count: number
+          id: string
+          notes: string | null
+          postcode: string | null
+          quote_summary: string | null
+          quoted_price_pence: number | null
+          status: string
+          time_slot: string
+          updated_at: string
+          venue_type: string
+        }
+        Insert: {
+          address?: string
+          admin_notes?: string | null
+          assigned_chef?: string | null
+          booking_id?: string | null
+          budget_indication?: string | null
+          chef_payout_pence?: number | null
+          created_at?: string
+          cuisine?: string[]
+          cuisine_preferences?: string | null
+          customer_id: string
+          dietary_requirements?: string | null
+          dishes_count?: number
+          event_date: string
+          event_type: string
+          guest_count: number
+          helpers_count?: number
+          id?: string
+          notes?: string | null
+          postcode?: string | null
+          quote_summary?: string | null
+          quoted_price_pence?: number | null
+          status?: string
+          time_slot?: string
+          updated_at?: string
+          venue_type?: string
+        }
+        Update: {
+          address?: string
+          admin_notes?: string | null
+          assigned_chef?: string | null
+          booking_id?: string | null
+          budget_indication?: string | null
+          chef_payout_pence?: number | null
+          created_at?: string
+          cuisine?: string[]
+          cuisine_preferences?: string | null
+          customer_id?: string
+          dietary_requirements?: string | null
+          dishes_count?: number
+          event_date?: string
+          event_type?: string
+          guest_count?: number
+          helpers_count?: number
+          id?: string
+          notes?: string | null
+          postcode?: string | null
+          quote_summary?: string | null
+          quoted_price_pence?: number | null
+          status?: string
+          time_slot?: string
+          updated_at?: string
+          venue_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chef_enquiries_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chef_enquiries_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1129,14 +1224,10 @@ export type Database = {
         Row: {
           acceptance_rate: number
           avatar_url: string | null
-          bank_account_holder_name: string | null
-          bank_account_number: string | null
-          bank_sort_code: string | null
           bg_consent: boolean
           bio: string | null
           business_name: string | null
           created_at: string
-          date_of_birth: string | null
           email: string | null
           full_name: string | null
           id: string
@@ -1144,7 +1235,6 @@ export type Database = {
           is_online: boolean
           kyc_status: Database["public"]["Enums"]["kyc_status"]
           last_seen_at: string | null
-          nino: string | null
           notification_prefs: Json
           phone: string | null
           rating_avg: number
@@ -1153,20 +1243,15 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           stripe_account_id: string | null
           travel_radius_miles: number
-          utr_number: string | null
           years_experience: number
         }
         Insert: {
           acceptance_rate?: number
           avatar_url?: string | null
-          bank_account_holder_name?: string | null
-          bank_account_number?: string | null
-          bank_sort_code?: string | null
           bg_consent?: boolean
           bio?: string | null
           business_name?: string | null
           created_at?: string
-          date_of_birth?: string | null
           email?: string | null
           full_name?: string | null
           id: string
@@ -1174,7 +1259,6 @@ export type Database = {
           is_online?: boolean
           kyc_status?: Database["public"]["Enums"]["kyc_status"]
           last_seen_at?: string | null
-          nino?: string | null
           notification_prefs?: Json
           phone?: string | null
           rating_avg?: number
@@ -1183,20 +1267,15 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"]
           stripe_account_id?: string | null
           travel_radius_miles?: number
-          utr_number?: string | null
           years_experience?: number
         }
         Update: {
           acceptance_rate?: number
           avatar_url?: string | null
-          bank_account_holder_name?: string | null
-          bank_account_number?: string | null
-          bank_sort_code?: string | null
           bg_consent?: boolean
           bio?: string | null
           business_name?: string | null
           created_at?: string
-          date_of_birth?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
@@ -1204,7 +1283,6 @@ export type Database = {
           is_online?: boolean
           kyc_status?: Database["public"]["Enums"]["kyc_status"]
           last_seen_at?: string | null
-          nino?: string | null
           notification_prefs?: Json
           phone?: string | null
           rating_avg?: number
@@ -1213,7 +1291,6 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"]
           stripe_account_id?: string | null
           travel_radius_miles?: number
-          utr_number?: string | null
           years_experience?: number
         }
         Relationships: []
@@ -1386,6 +1463,50 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "provider_location_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_sensitive_details: {
+        Row: {
+          bank_account_holder_name: string | null
+          bank_account_number: string | null
+          bank_sort_code: string | null
+          created_at: string
+          date_of_birth: string | null
+          nino: string | null
+          provider_id: string
+          updated_at: string
+          utr_number: string | null
+        }
+        Insert: {
+          bank_account_holder_name?: string | null
+          bank_account_number?: string | null
+          bank_sort_code?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          nino?: string | null
+          provider_id: string
+          updated_at?: string
+          utr_number?: string | null
+        }
+        Update: {
+          bank_account_holder_name?: string | null
+          bank_account_number?: string | null
+          bank_sort_code?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          nino?: string | null
+          provider_id?: string
+          updated_at?: string
+          utr_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_sensitive_details_provider_id_fkey"
             columns: ["provider_id"]
             isOneToOne: true
             referencedRelation: "profiles"
@@ -1937,6 +2058,27 @@ export type Database = {
         }
         Relationships: []
       }
+      stripe_webhook_events: {
+        Row: {
+          event_id: string
+          processed_at: string | null
+          received_at: string
+          type: string
+        }
+        Insert: {
+          event_id: string
+          processed_at?: string | null
+          received_at?: string
+          type: string
+        }
+        Update: {
+          event_id?: string
+          processed_at?: string | null
+          received_at?: string
+          type?: string
+        }
+        Relationships: []
+      }
       support_tickets: {
         Row: {
           assigned_to: string | null
@@ -2429,6 +2571,16 @@ export type Database = {
         Returns: number
       }
       booking_customer_name: { Args: { p_booking_id: string }; Returns: string }
+      chef_social_proof: { Args: never; Returns: Json }
+      claim_booking_for_provider: {
+        Args: { p_booking_id: string; p_provider_id: string }
+        Returns: {
+          customer_id: string
+          id: string
+          provider_id: string
+          status: Database["public"]["Enums"]["booking_status"]
+        }[]
+      }
       claim_booking_payout: {
         Args: { p_booking_id: string }
         Returns: {
@@ -2438,6 +2590,10 @@ export type Database = {
           provider_id: string
           stripe_account_id: string
         }[]
+      }
+      clear_booking_payout_hold: {
+        Args: { p_booking_id: string; p_reason?: string }
+        Returns: undefined
       }
       commission_bps: { Args: { p_category_id: string }; Returns: number }
       disablelongtransactions: { Args: never; Returns: string }
@@ -2609,7 +2765,7 @@ export type Database = {
           is_available: boolean
           is_preferred: boolean
           jobs_today: number
-          last_job_ends_at: string | null
+          last_job_ends_at: string
           last_seen_at: string
           provider_id: string
           rating: number
@@ -2667,6 +2823,20 @@ export type Database = {
       }
       postgis_version: { Args: never; Returns: string }
       postgis_wagyu_version: { Args: never; Returns: string }
+      provider_has_conflicting_booking: {
+        Args: {
+          p_ends_at: string
+          p_exclude_booking_id?: string
+          p_provider_id: string
+          p_scheduled_at: string
+        }
+        Returns: boolean
+      }
+      provider_is_training_eligible: {
+        Args: { p_category_id: string; p_provider_id: string }
+        Returns: boolean
+      }
+      prune_stripe_webhook_events: { Args: never; Returns: undefined }
       record_booking_status_sync: {
         Args: {
           p_actor_user_id: string
@@ -2688,6 +2858,8 @@ export type Database = {
         Args: { p_provider_id: string }
         Returns: undefined
       }
+      release_promo_code: { Args: { p_promo_id: string }; Returns: undefined }
+      role_for_phone: { Args: { p_phone: string }; Returns: string }
       set_admin_user_roles: {
         Args: {
           p_actor_user_id: string
@@ -2695,6 +2867,10 @@ export type Database = {
           p_target_user_id: string
         }
         Returns: string[]
+      }
+      set_booking_payout_hold: {
+        Args: { p_booking_id: string; p_reason: string }
+        Returns: undefined
       }
       st_3dclosestpoint: {
         Args: { geom1: unknown; geom2: unknown }
@@ -3288,10 +3464,15 @@ export type Database = {
         }
         Returns: string
       }
+      user_has_offer_on_booking: {
+        Args: { p_booking_id: string }
+        Returns: boolean
+      }
       user_role: {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
       }
+      user_serves_address: { Args: { p_address_id: string }; Returns: boolean }
       verify_booking_start_code: {
         Args: { p_booking_id: string; p_code: string; p_provider_id: string }
         Returns: string
@@ -3455,9 +3636,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       booking_status: [
