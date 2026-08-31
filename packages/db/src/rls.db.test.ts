@@ -245,11 +245,16 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
     if (count !== null) expect(count).toBe(0);
 
     // Confirm via service-role-equivalent: re-read as authed provider (has SELECT)
-    const { data: after } = await authed
+    const { data: after, error: readErr } = await authed
       .from('payments')
       .select('status')
       .eq('id', 'f2000000-0000-4000-8000-000000000004')
       .single();
+    // Asserted before the value: `payments provider read` sub-selects bookings, whose own
+    // policy calls user_has_offer_on_booking(). Revoke EXECUTE from authenticated and this
+    // read 42501s — which used to surface only as "expected undefined to be 'pending'",
+    // pointing at the UPDATE this test is named for rather than at the grant that broke.
+    expect(readErr).toBeNull();
     expect(after?.status).toBe('pending');
     void before;
     void error;
