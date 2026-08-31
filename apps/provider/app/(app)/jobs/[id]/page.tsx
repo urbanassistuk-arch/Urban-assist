@@ -753,9 +753,14 @@ export default function JobDetailPage() {
 
               {booking.status === 'arrived' && (
                 <Card className="p-4 border border-hairline bg-bg/10 rounded-2xl space-y-3">
-                  <Field label="Enter 4-Digit Customer Verification Code">
+                  {/* The error goes THROUGH Field, not beside it: Field already
+                      wires aria-invalid on the control and aria-describedby to
+                      the message it renders. Rendered as a sibling, the input
+                      stayed valid and unlabelled to assistive tech. */}
+                  <Field label="Enter 4-Digit Customer Verification Code" error={otpError ?? undefined}>
                     <Input
                       type="text"
+                      inputMode="numeric"
                       maxLength={4}
                       placeholder="e.g. 1234"
                       value={enteredOtp}
@@ -766,7 +771,6 @@ export default function JobDetailPage() {
                       className="text-center font-display text-lg tracking-widest"
                     />
                   </Field>
-                  {otpError && <p className="text-xs text-danger">{otpError}</p>}
                   <Button
                     size="block"
                     disabled={busy || enteredOtp.length !== 4}

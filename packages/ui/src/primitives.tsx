@@ -220,7 +220,14 @@ export function Field({
       <Label htmlFor={controlId}>{label}</Label>
       {content}
       {hint && !error && <p id={hintId} className="text-xs text-muted">{hint}</p>}
-      {error && <p id={errorId} className="text-xs text-danger">{error}</p>}
+      {/* role="alert" so the message is spoken when it appears. aria-describedby
+          alone only reads it if focus returns to the control, which it does not
+          after a failed submit. */}
+      {error && (
+        <p id={errorId} role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

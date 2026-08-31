@@ -624,7 +624,16 @@ export function BookFlow({
                   render={({ field }) => (
                     <div className="space-y-2">
                       {addresses.length > 0 && !adding && (
-                        <div className="grid gap-2">
+                        // The label/radio pairs below are a single choice, so
+                        // the group carries the name and the error link; the
+                        // inputs carry aria-invalid, which is not valid on the
+                        // group itself.
+                        <div
+                          role="radiogroup"
+                          aria-label="Choose an address"
+                          aria-describedby={errors.addressId ? 'addressId-error' : undefined}
+                          className="grid gap-2"
+                        >
                           {addresses.map((a) => (
                             <label
                               key={a.id}
@@ -638,6 +647,7 @@ export function BookFlow({
                                 type="radio"
                                 checked={field.value === a.id}
                                 onChange={() => field.onChange(a.id)}
+                                aria-invalid={errors.addressId ? true : undefined}
                                 className="mt-1 h-5 w-5 accent-[rgb(var(--accent))]"
                               />
                               <div className="flex-1">
@@ -672,7 +682,9 @@ export function BookFlow({
                         </div>
                       )}
                       {errors.addressId && (
-                        <p className="mt-1 text-xs text-danger">{errors.addressId.message}</p>
+                        <p id="addressId-error" role="alert" className="mt-1 text-xs text-danger">
+                          {errors.addressId.message}
+                        </p>
                       )}
                     </div>
                   )}
@@ -682,7 +694,15 @@ export function BookFlow({
 
             {step === 'schedule' && (
               <section className="step-in divide-y divide-hairline rounded-2xl border border-hairline bg-white p-4 shadow-card">
-                <div className="pb-4">
+                {/* The day and window pickers are buttons rather than inputs,
+                    so the group carries the error link. aria-invalid is not
+                    valid on role="group" and is deliberately absent. */}
+                <div
+                  role="group"
+                  aria-label="Pick a date and window"
+                  aria-describedby={errors.scheduledAt ? 'scheduledAt-error' : undefined}
+                  className="pb-4"
+                >
                   <h2 className="text-base font-bold text-ink">Pick a date &amp; window</h2>
                   <p className="mt-1 text-xs text-muted">
                     These are platform booking windows, not live diary slots. We match a verified pro after you
@@ -757,7 +777,9 @@ export function BookFlow({
                     })}
                   </div>
                   {errors.scheduledAt && (
-                    <p className="mt-2 text-xs text-danger">{errors.scheduledAt.message}</p>
+                    <p id="scheduledAt-error" role="alert" className="mt-2 text-xs text-danger">
+                      {errors.scheduledAt.message}
+                    </p>
                   )}
                 </div>
 
@@ -914,8 +936,12 @@ export function BookFlow({
               </section>
             )}
 
+            {/* The step-level blocker. Without role="alert" a screen-reader user
+                pressed Continue, nothing moved, and nothing was said. */}
             {(stepError || (step === 'address' && errors.addressId)) && step !== 'confirm' && (
-              <p className="text-center text-sm text-danger">{stepError}</p>
+              <p role="alert" className="text-center text-sm text-danger">
+                {stepError}
+              </p>
             )}
 
             {/* Desktop inline: Back / Next / Confirm (mobile uses the sticky bar) */}
