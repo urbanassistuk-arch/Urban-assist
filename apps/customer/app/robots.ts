@@ -17,7 +17,6 @@ export default function robots(): MetadataRoute.Robots {
         '/bookings',
         '/cart',
         '/chat',
-        '/help',
         '/login',
         '/messages',
         '/notifications',

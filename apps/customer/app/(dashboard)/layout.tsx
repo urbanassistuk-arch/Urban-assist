@@ -27,7 +27,7 @@ const nav: NavItem[] = [
 // ~460px of content width at 1440: provider names truncated to one letter and
 // the VIEW PROFILE button sat on top of the rate.
 const WIDE_ROUTES = ['/', '/services', '/browse'];
-const PUBLIC_PREFIXES = ['/about', '/services', '/browse', '/providers'];
+const PUBLIC_PREFIXES = ['/about', '/help', '/services', '/browse', '/providers'];
 const isPublicPath = (pathname: string) =>
   pathname === '/' ||
   PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
