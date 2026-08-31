@@ -239,9 +239,11 @@ const badgeStyles = cva(
     variants: {
       tone: {
         // -deep text variants: accent/success/amber pass AA only as fills or
-        // large bold text, and badge text is 11px.
+        // large bold text, and badge text is 11px. success goes one step past
+        // that to -deeper: -deep clears 4.5:1 on white and --bg but only
+        // manages 4.34 on the sage tint this badge actually sits on.
         accent: 'bg-accent/15 text-accent-deep-hover',
-        success: 'bg-success/15 text-success-deep',
+        success: 'bg-success/15 text-success-deeper',
         danger: 'bg-danger/15 text-[color:rgb(var(--danger))]',
         muted: 'bg-hairline/60 text-muted',
         ink: 'bg-ink text-bg',

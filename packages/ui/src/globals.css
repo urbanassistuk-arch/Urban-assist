@@ -41,6 +41,10 @@
     /* AA-safe text variants. accent/success/amber only clear 4.5:1 as fills or
      * ≥18px bold; these clear it on white and --bg at any size. */
     --success-deep: 78 112 80;   /* #4E7050 */
+    /* --success-deep clears 4.5:1 on white and --bg, but not on its own hue's
+     * tint, which is exactly where Badge tone="success" puts it: 4.34 on
+     * #E4E3DC. One step darker to 5.79 there, 7.08 on --bg. */
+    --success-deeper: 63 92 65;  /* #3F5C41 */
     --amber-deep: 138 101 22;    /* #8A6516 */
   /* Ramp shades the DESIGN doc defines but never tokenised - promoted 2026-08-23
      so components stop hand-carrying raw hex (32 off-token sites at audit). */

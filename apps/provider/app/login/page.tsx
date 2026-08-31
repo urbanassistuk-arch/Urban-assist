@@ -20,7 +20,7 @@ export default function Page() {
           <div className="flex items-center gap-2">
             <Logo className="h-7 w-7" />
             <span className="font-display font-bold text-ink">Urban Assist</span>
-            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[10px] uppercase tracking-[0.14em] text-accent-deep">
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[11px] uppercase tracking-[0.14em] text-accent-deep-hover">
               Pro
             </span>
           </div>
