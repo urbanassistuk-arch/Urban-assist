@@ -10,10 +10,18 @@ import { PostcodeGate } from './postcode-gate';
 import { ServiceSearch } from './services/service-search';
 import { Logo, cn } from '@urban-assist/ui';
 
+// Mirrors the `nav` array in app/(dashboard)/layout.tsx, which drives the
+// lg:hidden tab bar. The two must stay in step: while this list was the shorter
+// of the two, /messages and /account had no desktop entry point at all and were
+// reachable only by typing the URL — tablet, which gets the tab bar, kept them.
+// Protected hrefs are listed for guests too; /bookings already was, and the
+// login card is the intended prompt.
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/services', label: 'Services' },
   { href: '/bookings', label: 'Bookings' },
+  { href: '/messages', label: 'Chat' },
+  { href: '/account', label: 'Account' },
 ];
 
 export function SiteHeader({ right }: { right?: React.ReactNode }) {
