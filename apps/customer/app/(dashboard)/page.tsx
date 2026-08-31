@@ -58,16 +58,26 @@ export default async function LandingPage() {
     ? Math.min(...data.categories.map((c) => c.minPricePence))
     : 0;
 
-  // Review structured data — real DB reviews only, never demo fallbacks
-  // (fabricated schema.org markup is both a Google-penalty and an
-  // Honest-V1 violation). Emitted for both trees.
-  const reviewsJson =
-    data.reviewsAreReal && data.reviews.length > 0
+  // The identity half of this node — who we are, where to reach us, which
+  // country we trade in — is what makes the homepage eligible for a knowledge
+  // panel, and it does not depend on having any reviews. It used to ride along
+  // with them, so a site with no real reviews emitted no structured data at all.
+  //
+  // Only `review` stays gated: real DB reviews only, never demo fallbacks.
+  // Fabricated schema.org markup is both a Google penalty and an Honest-V1
+  // violation.
+  const hasRealReviews = data.reviewsAreReal && data.reviews.length > 0;
+
+  const businessJson = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: 'Urban Assist',
+    description:
+      'Book trusted home services across the UK — cleaning, repair, installation, and more. Verified professionals, transparent pricing.',
+    url: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
+    areaServed: 'GB',
+    ...(hasRealReviews
       ? {
-          '@context': 'https://schema.org',
-          '@type': 'LocalBusiness',
-          name: 'Urban Assist',
-          url: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
           review: data.reviews.slice(0, 6).map((r) => ({
             '@type': 'Review',
             reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
@@ -75,12 +85,13 @@ export default async function LandingPage() {
             reviewBody: r.comment,
           })),
         }
-      : null;
+      : {}),
+  };
 
-  const jsonLdScript = reviewsJson && (
+  const jsonLdScript = (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJson) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJson) }}
     />
   );
 

@@ -13,9 +13,12 @@ import { ChefOccasionGrid, ChefSampleMenus } from '@/components/chef-showcase';
 import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 
 export const metadata: Metadata = {
-  title: 'Chef on Demand in Kolkata | Private Chef for Parties & Events — Urban Assist',
+  // The root layout template already appends ' — Urban Assist'; the old title
+  // carried its own copy and ran 79 chars, so the SERP truncated it mid-phrase.
+  title: 'Private Chef Hire for Parties & Events',
   description:
     'Book a professional chef for parties, birthdays and dinners. Verified chefs cook and serve in your kitchen — menu and price fixed personally on a free callback.',
+  alternates: { canonical: '/services/chef-on-demand' },
 };
 
 const STEPS = [

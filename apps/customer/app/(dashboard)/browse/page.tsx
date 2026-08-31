@@ -1,6 +1,15 @@
 import { getAllServices, getCatalogTree } from '@/lib/catalog';
 import { BrowseClient } from '../../../components/services/browse-client';
 
+export const metadata = {
+  title: 'Browse Home Services',
+  description:
+    'Browse every home service Urban Assist covers -- cleaning, repairs, installation and more -- with upfront prices and verified professionals.',
+  // ?q= and ?category= produce an unbounded set of near-duplicate URLs. One
+  // canonical collapses them all onto the bare page.
+  alternates: { canonical: '/browse' },
+};
+
 export const dynamic = 'force-dynamic';
 
 interface PageProps {

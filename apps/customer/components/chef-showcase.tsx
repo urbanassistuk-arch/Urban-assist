@@ -1,7 +1,7 @@
 // Chef on Demand landing showcase: occasion grid + dark sample-menu section.
 // Standard app theme (ink / ember accent / hairline) — no gold. Pure server
 // markup; the only motion is CSS scroll-snap. Menus are explicitly labelled
-// as samples and use the real Kolkata cuisine list from lib/chef.ts, never
+// as samples and use the real cuisine list from lib/chef.ts, never
 // fabricated proof.
 import Link from 'next/link';
 import { ArcticonIcon } from '@urban-assist/ui';
@@ -45,7 +45,7 @@ const cuisineImg = (cuisine: string) =>
   `/images/services/chef/cuisine-${cuisine.toLowerCase().replace(/\s+/g, '-')}.webp`;
 
 // Sample menus only — composed from the cuisines our chefs actually cook
-// (lib/chef.ts Kolkata list). The real menu is fixed personally on the call.
+// (lib/chef.ts). The real menu is fixed personally on the call.
 const SAMPLE_MENUS = [
   {
     cuisine: 'Bengali',
@@ -69,7 +69,7 @@ const SAMPLE_MENUS = [
   },
   {
     cuisine: 'Chinese',
-    name: 'Kolkata Chinese Night',
+    name: 'Hakka Chinese Night',
     courses: ['Golden fried prawns', 'Chilli chicken', 'Mixed hakka noodles', 'Darsaan'],
   },
 ];

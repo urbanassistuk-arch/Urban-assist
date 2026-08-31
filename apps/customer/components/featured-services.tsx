@@ -24,6 +24,11 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
   );
   const displayed = [...byCategory, ...unique.filter((s) => !byCategory.includes(s))].slice(0, 8);
 
+  // Absolute, not relative: Next resolves the relative paths we hand to
+  // `alternates.canonical` against metadataBase, but it never touches a raw
+  // JSON-LD blob, and a relative `url` is silently dropped from the graph.
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+
   // ItemList of real bookable services — honest structured data (names and
   // prices come straight from the catalog), plus crawlable internal links.
   const itemListJson =
@@ -36,7 +41,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
             '@type': 'ListItem',
             position: i + 1,
             name: s.title,
-            url: `/services/${s.categorySlug}`,
+            url: `${base}/services/${s.categorySlug}`,
           })),
         }
       : null;

@@ -7,7 +7,12 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { CUISINES, OCCASIONS } from '@/lib/chef';
 import { BookChefForm } from './book-form';
 
-export const metadata: Metadata = { title: 'Book Your Chef | Urban Assist' };
+export const metadata: Metadata = {
+  title: 'Book Your Chef',
+  // Thin conversion form with nothing to rank for. robots.txt disallows /book,
+  // not this path, so the exclusion has to live here.
+  robots: { index: false, follow: true },
+};
 
 export const dynamic = 'force-dynamic';
 

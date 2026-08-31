@@ -49,8 +49,8 @@ export function makeChefBookingOverrides(partial: Record<string, unknown> = {}) 
     dishes_count: 6,
     venue_type: 'home_kitchen',
     helpers_count: 1,
-    address: 'Flat 4B, Salt Lake, Kolkata',
-    postcode: '700091',
+    address: 'Flat 4B, 12 Wharf Road, London',
+    postcode: 'N1 7GS',
     notes: '2 guests veg, one kid',
     cuisine_preferences: 'Less oil, no beef',
     dietary_requirements: 'Vegetarian options required',
@@ -262,7 +262,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
       expect(row.dishes_count).toBe(6);
       expect(row.venue_type).toBe('home_kitchen');
       expect(row.helpers_count).toBe(1);
-      expect(row.address).toBe('Flat 4B, Salt Lake, Kolkata');
+      expect(row.address).toBe('Flat 4B, 12 Wharf Road, London');
 
       // DOM: timeline only "Request received" active, no price, no Accept
       const initial = {
@@ -320,7 +320,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
         cuisine: ['Bengali', 'North Indian'],
         dishes_count: 6,
         venue_type: 'home_kitchen',
-        address: 'Flat 4B, Salt Lake, Kolkata',
+        address: 'Flat 4B, 12 Wharf Road, London',
         notes: null,
         quoted_price_pence: row!.quoted_price_pence,
         quote_summary: row!.quote_summary ?? null,
@@ -410,7 +410,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
         cuisine: ['Bengali', 'North Indian'],
         dishes_count: 6,
         venue_type: 'home_kitchen',
-        address: 'Flat 4B, Salt Lake, Kolkata',
+        address: 'Flat 4B, 12 Wharf Road, London',
         notes: null,
         quoted_price_pence: row!.quoted_price_pence,
         quote_summary: row!.quote_summary,
@@ -473,7 +473,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
         cuisine: ['Bengali', 'North Indian'],
         dishes_count: 6,
         venue_type: 'home_kitchen',
-        address: 'Flat 4B, Salt Lake, Kolkata',
+        address: 'Flat 4B, 12 Wharf Road, London',
         notes: null,
         quoted_price_pence: row!.quoted_price_pence,
         quote_summary: 'Chef + 1 helper · 6 dishes · ~4 hrs · incl. cleanup',
@@ -521,7 +521,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
         cuisine: ['Bengali', 'North Indian'],
         dishes_count: 6,
         venue_type: 'home_kitchen',
-        address: 'Flat 4B, Salt Lake, Kolkata',
+        address: 'Flat 4B, 12 Wharf Road, London',
         notes: null,
         quoted_price_pence: row!.quoted_price_pence,
         quote_summary: 'Chef + 1 helper · 6 dishes · ~4 hrs · incl. cleanup',

@@ -3,12 +3,21 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 
 /**
  * Auth is required at the point of commitment, not at discovery (PRODUCT.md
- * principle 2). `/browse` and `/providers` are deliberately absent: every public
- * "Book now" CTA routes to them, so gating them put a login wall between the
- * visitor and the catalogue they came to look at.
+ * principle 2). `/browse` and `/providers` are deliberately absent: every
+ * public "Book now" CTA routes to them, so gating them put a login wall
+ * between the visitor and the catalogue they came to look at.
+ *
+ * `/about` is absent for the same reason plus a second one: it is the page
+ * every trust CTA on the site links to, and gating it meant Googlebot got a
+ * 307 to /login instead of the content. A `noindex` cannot fix that -- a
+ * crawler never reaches the page to read it.
+ *
+ * Anything added here must also be kept OUT of PUBLIC_PREFIXES in
+ * app/(dashboard)/layout.tsx, and vice versa. The layout runs its own check
+ * and shows guests a login card, so a route un-gated in only one of the two
+ * places is still gated.
  */
 const PROTECTED_PREFIXES = [
-  '/about',
   '/account',
   '/book',
   '/bookings',

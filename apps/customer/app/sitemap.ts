@@ -7,7 +7,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const urls: MetadataRoute.Sitemap = [
     { url: base, priority: 1 },
     { url: `${base}/services`, priority: 0.9 },
+    { url: `${base}/about`, priority: 0.6 },
     { url: `${base}/browse`, priority: 0.8 },
+    // Bespoke landing page, not a catalogue SKU: the getCatalogTree() walk
+    // below will never emit it.
+    { url: `${base}/services/chef-on-demand`, priority: 0.7 },
     { url: `${base}/privacy`, priority: 0.3 },
     { url: `${base}/terms`, priority: 0.3 },
   ];

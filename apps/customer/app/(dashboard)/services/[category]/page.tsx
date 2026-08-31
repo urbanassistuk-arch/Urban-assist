@@ -6,6 +6,7 @@ import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../lib/media-manifest';
 import { Footer } from '@/components/footer';
 import { getCategoryBySlug } from '@/lib/catalog';
+import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,18 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Services', path: '/services' },
+              { name: category.name, path: `/services/${params.category}` },
+            ]),
+          ),
+        }}
+      />
       <div className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6">
         {/* A breadcrumb trail is a pointer-era affordance and duplicated the back
             link below it. It stays from sm up for orientation; mobile gets the

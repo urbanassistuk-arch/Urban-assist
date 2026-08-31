@@ -3,6 +3,16 @@ import Link from 'next/link';
 import { Card, Button } from '@urban-assist/ui';
 import { ArrowLeft, ShieldCheck, BadgePoundSterling, MapPin, Briefcase } from 'lucide-react';
 
+// Honest-V1: the page deliberately promises the model (vetting, fixed prices,
+// where we actually operate) rather than the job/rating/city counts it used to
+// claim, so the description promises the same and nothing more.
+export const metadata = {
+  title: 'About Us',
+  description:
+    'How Urban Assist works: ID-checked, background-verified professionals and fixed prices agreed upfront, for homes across London and the South East.',
+  alternates: { canonical: '/about' },
+};
+
 /*
   Marine → Ink, not Ember → Marine. The old gradient ran across two hues whose
   text requirements are opposites, so no single foreground worked along its

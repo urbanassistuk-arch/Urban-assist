@@ -7,7 +7,9 @@ export const TIME_SLOTS = [
   { value: 'dinner', label: 'Dinner (8–11)' },
 ] as const;
 
-// Kolkata-market list — edit if target market changes
+// UK-market list. These are cuisines, not places: Bengali, Mughlai and North
+// Indian are all mainstream UK restaurant cuisines, so the catalogue stands on
+// its own. Edit if the offer changes.
 export const CUISINES = ['Bengali', 'North Indian', 'Chinese', 'Continental', 'Mughlai'];
 
 // Values must match the chef_bookings event_type check constraint; labels
@@ -40,7 +42,7 @@ export const HAS_BOOKING_MANAGER_PHONE = Boolean(process.env.NEXT_PUBLIC_SUPPORT
 
 // WhatsApp escalation on the S4 status page. Honest-V1: no number provisioned
 // yet, so this stays empty and the WhatsApp button simply doesn't render until
-// the env var is set (digits only, international format, e.g. 919812345678).
+// the env var is set (digits only, international format, e.g. 447700900000).
 export const BOOKING_MANAGER_WHATSAPP = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? '';
 
 /** Columns the customer is allowed to read — chef_payout_pence and

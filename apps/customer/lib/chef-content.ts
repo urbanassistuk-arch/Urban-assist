@@ -9,7 +9,7 @@
 
 export interface ChefReviewQuote {
   quote: string;
-  author: string; // e.g. "Anindya G., Salt Lake"
+  author: string; // e.g. "Priya G., Islington"
 }
 
 export interface ChefProfile {
@@ -24,7 +24,7 @@ export interface ChefProfile {
 export interface CustomerReview {
   rating: number; // 1–5
   quote: string;
-  author: string; // e.g. "Anindya G., Salt Lake"
+  author: string; // e.g. "Priya G., Islington"
   photo?: string; // real dish/party photo if the customer shared one
 }
 

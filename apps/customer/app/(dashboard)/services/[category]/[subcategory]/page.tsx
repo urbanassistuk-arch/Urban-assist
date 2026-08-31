@@ -5,6 +5,7 @@ import {
     getSubcategoryBySlug,
 } from '@/lib/catalog';
 import { Footer } from '@/components/footer';
+import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryClient } from './subcategory-client';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
 
@@ -104,6 +105,22 @@ export default async function SubcategoryPage(
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Services', path: '/services' },
+              { name: category.name, path: `/services/${params.category}` },
+              {
+                name: subcategory.name,
+                path: `/services/${params.category}/${params.subcategory}`,
+              },
+            ]),
+          ),
+        }}
+      />
       <SubcategoryClient
         category={{
           id: category.id,

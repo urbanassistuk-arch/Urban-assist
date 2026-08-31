@@ -6,6 +6,7 @@ import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../../../lib/media-manifest';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
 import { Footer } from '@/components/footer';
+import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
 import { ServiceCard } from '@/components/services/service-card';
 import { HowItWorks } from '@/components/how-it-works';
@@ -60,11 +61,28 @@ export default async function ServiceDetailPage(
     },
   };
 
+  // One top-level array rather than a second <script>: JSON-LD allows it and
+  // Google merges the nodes either way, so the Service and the breadcrumb trail
+  // ship in the block that already exists.
+  const graph = [
+    jsonLd,
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Services', path: '/services' },
+      { name: category.name, path: `/services/${params.category}` },
+      { name: subcategory.name, path: `/services/${params.category}/${params.subcategory}` },
+      {
+        name: service.name,
+        path: `/services/${params.category}/${params.subcategory}/${params.service}`,
+      },
+    ]),
+  ];
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
       />
       <div className="mx-auto max-w-page px-4 pb-28 pt-6 lg:px-6 lg:pb-16">
         {/* Breadcrumb */}
