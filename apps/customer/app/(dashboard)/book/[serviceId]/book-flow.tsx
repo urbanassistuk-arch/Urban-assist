@@ -514,12 +514,12 @@ export function BookFlow({
         </p>
       )}
       {walletBalance > 0 && (
-        <label className="mt-2 flex min-h-11 items-center gap-2 text-xs text-ink">
+        <label className="mt-2 flex tap items-center gap-2 text-xs text-ink">
           <input
             type="checkbox"
             checked={applyWallet}
             onChange={(e) => setApplyWallet(e.target.checked)}
-            className="h-4 w-4 rounded border-hairline accent-[rgb(var(--accent))]"
+            className="h-5 w-5 rounded border-hairline accent-[rgb(var(--accent))]"
             disabled={Boolean(paymentSecret)}
           />
           Apply wallet credit ({pence(walletBalance)} available)
@@ -638,7 +638,7 @@ export function BookFlow({
                                 type="radio"
                                 checked={field.value === a.id}
                                 onChange={() => field.onChange(a.id)}
-                                className="mt-1 accent-[rgb(var(--accent))]"
+                                className="mt-1 h-5 w-5 accent-[rgb(var(--accent))]"
                               />
                               <div className="flex-1">
                                 <div className="flex items-center gap-1.5 text-sm font-bold text-ink">

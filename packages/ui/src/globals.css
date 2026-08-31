@@ -110,6 +110,61 @@ input, textarea, [contenteditable="true"] {
   min-width: 48px;
 }
 
+/* Range inputs: the element IS the touch target, and a 4px-tall track gave the
+   price slider a 198×4 hit area. The input is now 48px tall and transparent,
+   with the visible 4px track and the thumb painted by the pseudo-elements — so
+   the target meets the floor without the control looking like a 48px slab.
+   Both vendor prefixes are required; they cannot be combined into one rule,
+   because a selector list containing an unknown pseudo-element is dropped
+   whole. */
+@layer base {
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 48px;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type='range']:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: rgb(var(--hairline));
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 20px;
+    width: 20px;
+    border: 2px solid #fff;
+    border-radius: 9999px;
+    background: rgb(var(--accent-deep));
+    box-shadow: 0 1px 3px rgba(9, 38, 52, 0.25);
+    /* Centres the 20px thumb on the 4px track. */
+    margin-top: -8px;
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: rgb(var(--hairline));
+  }
+  input[type='range']::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border: 2px solid #fff;
+    border-radius: 9999px;
+    background: rgb(var(--accent-deep));
+    box-shadow: 0 1px 3px rgba(9, 38, 52, 0.25);
+  }
+}
+
 @utility above-tabbar {
   /* Sticky bottom bars: clear the tab bar (when shown) + the home indicator. */
   bottom: calc(var(--tabbar-clearance) + env(safe-area-inset-bottom));
