@@ -54,6 +54,63 @@ grant insert (
 ) on public.chef_bookings to authenticated;
 grant update (status, notes) on public.chef_bookings to authenticated;
 
+-- 20260831060000: revoke anon execute granted by default ACL. Hosted default ACL
+-- grants every new function in public to anon/authenticated; local CLI does the same.
+-- Without this, `supabase db reset` silently reopens the 43 SECURITY DEFINER
+-- anon-executable hole that the migration closes. Keepers are the only functions
+-- RLS policies evaluate as the calling role, plus the two intentional public RPCs.
+revoke insert, update, delete on public.spatial_ref_sys from anon, authenticated;
+
+do $$
+declare
+  r record;
+  v_keeper text[] := array[
+    'user_role','admin_has_permission','has_admin_role','is_admin_user',
+    'chef_social_proof','wallet_balance','booking_customer_name','st_estimatedextent'
+  ];
+begin
+  for r in
+    select p.oid, p.proname, pg_get_function_identity_arguments(p.oid) as args
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    -- deptype='e' excludes extension-owned functions: PostGIS and pg_net live in
+    -- public, and revoking their 718 functions breaks geometry under a user session.
+    left join pg_depend d on d.objid = p.oid and d.deptype = 'e'
+    where n.nspname='public' and d.objid is null and p.prokind in ('f','p')
+      and not p.proname = any(v_keeper)
+      and has_function_privilege('anon', p.oid, 'EXECUTE')
+  loop
+    -- Must name all three. Postgres grants EXECUTE to PUBLIC on every new function,
+    -- and Supabase's default ACL grants it to anon/authenticated as named roles.
+    -- Revoking only one source leaves has_function_privilege('anon',...) true.
+    execute format('revoke execute on function public.%I(%s) from public, anon, authenticated', r.proname, r.args);
+  end loop;
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and p.proname='wallet_balance'
+      and has_function_privilege('anon', p.oid, 'EXECUTE')
+  ) then
+    execute 'revoke execute on function public.wallet_balance(uuid) from anon';
+  end if;
+end;
+$$;
+-- Ensure booking_customer_name stays authenticated-only (anon revoked above, but
+-- explicit grant ensures a fresh local DB matches production 20260831045534)
+grant execute on function public.booking_customer_name(uuid) to authenticated;
+revoke execute on function public.booking_customer_name(uuid) from anon;
+-- wallet_balance: authenticated + service_role, anon revoked
+grant execute on function public.wallet_balance(uuid) to authenticated, service_role;
+revoke execute on function public.wallet_balance(uuid) from anon;
+-- RLS helpers must be executable by the calling role (anon and authenticated both hit RLS)
+grant execute on function public.user_role() to anon, authenticated, service_role;
+grant execute on function public.is_admin_user(uuid) to anon, authenticated, service_role;
+grant execute on function public.has_admin_role(uuid, text) to anon, authenticated, service_role;
+grant execute on function public.admin_has_permission(text) to anon, authenticated, service_role;
+grant execute on function public.chef_social_proof() to anon, authenticated;
+-- Fix default ACL for any objects created later in this same seed transaction
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+
 -- ── Fixed IDs (stable across resets) ────────────────────────────────────────
 -- providers: approved online + pending KYC
 -- customers: two London addresses with real lat/lng
