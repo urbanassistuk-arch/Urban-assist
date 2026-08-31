@@ -2428,6 +2428,7 @@ export type Database = {
         }
         Returns: number
       }
+      booking_customer_name: { Args: { p_booking_id: string }; Returns: string }
       claim_booking_payout: {
         Args: { p_booking_id: string }
         Returns: {

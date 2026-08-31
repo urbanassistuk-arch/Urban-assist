@@ -10,10 +10,12 @@ import { splitCommission } from '../../../../../lib/provider-data';
 
 export function InvoiceView({
   booking,
+  customerName,
   payment,
   commissionBps,
 }: {
   booking: any;
+  customerName: string | null;
   payment: any;
   commissionBps: number;
 }) {
@@ -64,7 +66,7 @@ export function InvoiceView({
             <dt className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
               Customer
             </dt>
-            <dd className="text-ink mt-0.5">{booking.customer?.full_name ?? '—'}</dd>
+            <dd className="text-ink mt-0.5">{customerName ?? '—'}</dd>
           </div>
           <div>
             <dt className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">

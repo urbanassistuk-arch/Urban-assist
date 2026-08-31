@@ -22,7 +22,6 @@ export default async function InvoicePage(props: { params: Promise<{ id: string 
          category_id,
          category:service_categories(name),
          address:addresses(line1, line2, city, postcode),
-         customer:profiles!bookings_customer_id_fkey(full_name),
          sku:service_skus(name, duration_mins)`,
       )
       .eq('id', params.id)
@@ -38,9 +37,20 @@ export default async function InvoicePage(props: { params: Promise<{ id: string 
 
   if (!booking) notFound();
 
+  // Not an embedded join: `authenticated` holds SELECT on every profiles
+  // column (nino, bank details, DOB), so the RLS policy that would make
+  // `customer:profiles!...(full_name)` resolve would expose all of them in the
+  // same row. booking_customer_name() is security definer and returns the
+  // masked name alone. Before it existed the join was silently filtered by RLS
+  // and the statement printed "—" for every customer.
+  const { data: customerName } = await db.rpc('booking_customer_name', {
+    p_booking_id: params.id,
+  });
+
   return (
     <InvoiceView
       booking={booking}
+      customerName={customerName ?? null}
       payment={payment}
       commissionBps={commissionFor((booking as any).category_id)}
     />
