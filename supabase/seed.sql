@@ -76,7 +76,7 @@ declare
   v_keeper text[] := array[
     'user_role','admin_has_permission','has_admin_role','is_admin_user',
     'chef_social_proof','wallet_balance','booking_customer_name','st_estimatedextent',
-    -- 20260901090000: policy helpers as well. Authenticated-only, but the loop must not
+    -- 20260831202812: policy helpers as well. Authenticated-only, but the loop must not
     -- take them if a future default ACL ever hands anon EXECUTE.
     'user_has_offer_on_booking','user_serves_address'
   ];
