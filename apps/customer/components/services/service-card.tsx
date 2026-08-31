@@ -23,6 +23,7 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
     >
       <div className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-surface-sunk">
         <SubcategoryIcon
+          serviceSlug={service.slug}
           subSlug={subcategorySlug}
           fallbackIcon={service.icon ?? icon ?? 'sparkles'}
           imgClassName="h-full w-full object-cover"

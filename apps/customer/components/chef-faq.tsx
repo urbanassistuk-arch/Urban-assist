@@ -3,7 +3,10 @@
 // component: accessible, keyboard-correct, zero client state.
 import { ChevronDown } from 'lucide-react';
 
-const FAQS = [
+// Exported so the page can build its FAQPage JSON-LD from the same array it
+// renders. Google treats schema that does not match the visible answers as a
+// manual-action offence, so these must never be two lists.
+export const FAQS = [
   {
     q: 'Do chefs bring the ingredients?',
     a: 'Either works: shop yourself from the chef’s curated checklist, or ask the chef to handle the shopping — billed at the actual grocery cost, agreed on your call.',

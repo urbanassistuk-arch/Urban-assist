@@ -27,6 +27,7 @@ const PROTECTED_PREFIXES = [
   '/book',
   '/bookings',
   '/cart',
+  '/chat',
   '/messages',
   '/notifications',
   '/referrals',

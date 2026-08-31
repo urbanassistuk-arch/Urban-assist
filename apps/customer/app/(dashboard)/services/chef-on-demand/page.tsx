@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PhoneCall, Star } from 'lucide-react';
 import { ArcticonIcon, Reveal, ServiceImage } from '@urban-assist/ui';
-import { ChefFaq } from '@/components/chef-faq';
+import { ChefFaq, FAQS as CHEF_FAQS } from '@/components/chef-faq';
 import { ChefSocialProofBar } from '@/components/chef-social-proof-bar';
 import { getChefSocialProof } from '@/lib/chef-social-proof';
 import { ChefProfileCards, ChefReviewCarousel } from '@/components/chef-trust';
@@ -19,6 +19,12 @@ export const metadata: Metadata = {
   description:
     'Book a professional chef for parties, birthdays and dinners. Verified chefs cook and serve in your kitchen — menu and price fixed personally on a free callback.',
   alternates: { canonical: '/services/chef-on-demand' },
+  openGraph: {
+    title: 'Private Chef Hire for Parties & Events — Urban Assist',
+    description:
+      'Pro chefs cook & serve at your home — parties, birthdays, dinners. Menu and price fixed on a free call, London & the South East.',
+    url: '/services/chef-on-demand',
+  },
 };
 
 const STEPS = [
@@ -49,8 +55,46 @@ export default async function ChefOnDemandPage() {
   // Real request volume only (spec §3B, honest variant): shown once there are
   // enough this-week requests to be worth saying; never a made-up stat.
   const { weekCount } = await getChefSocialProof();
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: `${base}/services` },
+      { '@type': 'ListItem', position: 3, name: 'Chef on Demand', item: `${base}/services/chef-on-demand` },
+    ],
+  };
+  const serviceJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Chef on Demand',
+    description:
+      'Private chef hire for parties, birthdays and dinners — verified chefs cook and serve in your kitchen across London and the South East. Menu and price fixed on a free callback.',
+    provider: { '@type': 'Organization', name: 'Urban Assist' },
+    areaServed: [
+      { '@type': 'City', name: 'London' },
+      { '@type': 'AdministrativeArea', name: 'South East England' },
+    ],
+    url: `${base}/services/chef-on-demand`,
+  };
+  // Derived from the array <ChefFaq> renders, never retyped — see the note on
+  // FAQS in components/chef-faq.tsx.
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: CHEF_FAQS.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
   return (
-    <div className="bg-bg pb-24">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <div className="bg-bg pb-24">
       {/* Hero — image-led on every breakpoint. Trust chips carry only true
           claims (Honest-V1: the old fabricated "4.8 Rated" chip is gone until
           real ratings exist). */}
@@ -278,6 +322,7 @@ export default async function ChefOnDemandPage() {
           </p>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

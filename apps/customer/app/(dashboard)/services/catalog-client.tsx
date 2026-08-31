@@ -194,15 +194,15 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                 className="h-12 w-full rounded-2xl border border-input-border bg-bg pl-12 pr-4 text-base text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
               />
             </label>
-            <button
-              type="button"
-              onClick={() =>
-                document.getElementById('category-grid')?.scrollIntoView({ behavior: 'smooth' })
-              }
+            {/* This said "Browse all" but only scrolled to the category grid
+                already visible below it, so the full filterable catalogue at
+                /browse had no entry point above the fold on any viewport. */}
+            <Link
+              href="/browse"
               className="tap inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-6 text-sm font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98]"
             >
-              Browse all <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+              Browse all services <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

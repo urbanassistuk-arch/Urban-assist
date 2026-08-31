@@ -103,6 +103,16 @@ export default async function SubcategoryPage(
   const siblingSubcategories = category.subcategories.filter((s) => s.slug !== subcategory.slug);
   const faqs = getDefaultFaqs(subcategory.name);
 
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  };
+
   return (
     <>
       <script
@@ -120,6 +130,10 @@ export default async function SubcategoryPage(
             ]),
           ),
         }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <SubcategoryClient
         category={{

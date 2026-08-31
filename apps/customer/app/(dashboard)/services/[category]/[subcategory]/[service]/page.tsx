@@ -112,6 +112,7 @@ export default async function ServiceDetailPage(
               <div className="flex min-w-0 flex-1 items-start gap-4">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl" style={{ background: `${catColor}14` }}>
                   <SubcategoryIcon
+                    serviceSlug={service.slug}
                     subSlug={subcategory.slug}
                     fallbackIcon={service.icon ?? subcategory.icon}
                     imgClassName="h-full w-full rounded-[inherit] object-cover"

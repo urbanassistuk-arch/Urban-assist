@@ -7,6 +7,11 @@ export const metadata = {
   alternates: { canonical: '/terms' },
   description:
     'The terms on which you book home services through Urban Assist: pricing, payment, cancellation and your consumer rights.',
+  openGraph: {
+    title: 'Terms of Use — Urban Assist',
+    description: 'The terms for booking home services through Urban Assist: pricing, payment, cancellation and consumer rights.',
+    url: '/terms',
+  },
 };
 
 /**
