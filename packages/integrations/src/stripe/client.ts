@@ -19,7 +19,7 @@ export function stripe(): Stripe {
     // so it cannot be left behind without lying to the compiler. This is a two-year jump in
     // API version, which changes server-side response shapes as well as types — see the
     // migration notes on PR #20 for what was checked.
-    apiVersion: '2026-07-29.dahlia',
+    apiVersion: '2026-08-26.dahlia',
     typescript: true,
   });
   return _stripe;

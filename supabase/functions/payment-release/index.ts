@@ -20,7 +20,7 @@ const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 // imports its own Stripe from esm.sh rather than the npm package, so Dependabot cannot bump it
 // and a version drift between the two transfers.create() callers is silent until it isn't.
 const stripe = new Stripe(STRIPE_SECRET_KEY || 'sk_test_placeholder', {
-  apiVersion: '2026-07-29.dahlia',
+  apiVersion: '2026-08-26.dahlia',
 });
 
 interface PayoutClaim {

@@ -17,18 +17,18 @@
     "lint": "echo 'lint OK'"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.4",
-    "@supabase/supabase-js": "^2.112.3"
+    "@supabase/ssr": "^0.12.5",
+    "@supabase/supabase-js": "^2.112.4"
   },
   "peerDependencies": {
-    "next": "15.5.23",
+    "next": "15.5.24",
     "react": ">=18"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "next": "15.5.23",
+    "next": "15.5.24",
     "typescript": "^5.4.5"
   }
 }
