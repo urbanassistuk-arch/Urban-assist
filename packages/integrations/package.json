@@ -22,16 +22,16 @@
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.0.0",
-    "@upstash/redis": "^1.38.2",
+    "@upstash/redis": "^1.38.3",
     "@urban-assist/db": "workspace:*",
     "@urban-assist/types": "workspace:*",
     "@urban-assist/utils": "workspace:*",
     "firebase": "^12.18.0",
     "firebase-admin": "^14.3.0",
-    "stripe": "^22.5.0"
+    "stripe": "^22.6.0"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.112.3",
+    "@supabase/supabase-js": "^2.112.4",
     "typescript": "^5.4.5"
   }
 }
