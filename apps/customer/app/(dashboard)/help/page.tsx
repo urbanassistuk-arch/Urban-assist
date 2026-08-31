@@ -52,7 +52,11 @@ const ticketTone: Record<string, 'accent' | 'success' | 'muted' | 'danger'> = {
 };
 
 export default function HelpPage() {
-  const [loading, setLoading] = React.useState(true);
+  // null while the auth check is in flight. The FAQ renders regardless — this
+  // page is the one answering "Who are the professionals?" and "How do refunds
+  // work?" for prospects, so gating the whole render on a browser-side
+  // getUser() would serve a crawler a skeleton and nothing else.
+  const [authed, setAuthed] = React.useState<boolean | null>(null);
   const [tickets, setTickets] = React.useState<Ticket[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
 
@@ -62,9 +66,10 @@ export default function HelpPage() {
         const sb = supabase();
         const { data: { user: authUser } } = await sb.auth.getUser();
         if (!authUser) {
-          window.location.href = '/login';
+          setAuthed(false);
           return;
         }
+        setAuthed(true);
 
         const { data: t } = await sb
           .from('support_tickets')
@@ -75,8 +80,7 @@ export default function HelpPage() {
         setTickets(t ?? []);
       } catch (err) {
         console.error('Failed to load tickets', err);
-      } finally {
-        setLoading(false);
+        setAuthed(false);
       }
     }
     loadData();
@@ -92,10 +96,6 @@ export default function HelpPage() {
         f.category.toLowerCase().includes(q)
     );
   }, [searchQuery]);
-
-  if (loading) {
-    return <PageSkeleton variant="list" rows={4} />;
-  }
 
   return (
     <div className="space-y-6 py-2">
@@ -232,6 +232,24 @@ export default function HelpPage() {
         </div>
       </section>
 
+      {/* Raising a ticket and reading your own history both need an account.
+          Guests get the FAQ and the email route above; the skeleton covers the
+          auth check so the section does not pop in for a signed-in customer. */}
+      {authed === null ? (
+        <div className="pt-4 pb-12 border-t border-hairline mt-6">
+          <PageSkeleton variant="list" rows={3} />
+        </div>
+      ) : !authed ? (
+        <section className="pt-4 pb-12 border-t border-hairline mt-6 space-y-3">
+          <h2 className="font-display text-lg font-bold text-ink">How can we help?</h2>
+          <p className="text-sm text-muted">
+            Sign in to raise a support ticket and track its progress.
+          </p>
+          <Link href="/login?redirectTo=/help" className="inline-block">
+            <Button size="sm" variant="outline">Sign in</Button>
+          </Link>
+        </section>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-4 pb-12 border-t border-hairline mt-6">
         {/* Left Column: Form */}
         <section className="space-y-4">
@@ -262,6 +280,7 @@ export default function HelpPage() {
           )}
         </section>
       </div>
+      )}
     </div>
   );
 }

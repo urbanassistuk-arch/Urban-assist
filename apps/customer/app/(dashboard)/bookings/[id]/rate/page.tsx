@@ -45,7 +45,8 @@ export default async function RateBookingPage(props: { params: Promise<{ id: str
   return (
     <div className="py-2">
       <div className="mb-2 lg:mb-4">
-        <Link href={`/bookings/${params.id}`} className="text-sm font-semibold text-accent">
+        {/* Raw --accent is a fill colour: as 14px text on --bg it is 2.63:1. */}
+        <Link href={`/bookings/${params.id}`} className="text-sm font-semibold text-accent-deep-hover">
           ← Booking details
         </Link>
       </div>

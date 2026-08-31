@@ -89,7 +89,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <span className="flex items-center gap-2">
           <Logo className="h-7 w-7" />
           <span className="font-display">Urban Assist</span>
-          <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[10px] uppercase tracking-[0.14em] text-accent-deep">
+          {/* accent-deep on the 10% ember tint is 4.18:1, and at 10px it is not
+              large text — accent-deep-hover takes it to 5.82:1 at 11px. */}
+          <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[11px] uppercase tracking-[0.14em] text-accent-deep-hover">
             Pro
           </span>
         </span>

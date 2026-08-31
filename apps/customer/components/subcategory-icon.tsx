@@ -188,7 +188,14 @@ export function SubcategoryIcon({
   if (artUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={artUrl} alt="" draggable={false} className={imgClassName} />
+      <img
+        src={artUrl}
+        alt=""
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        className={imgClassName}
+      />
     );
   }
 

@@ -13,6 +13,7 @@ import {
   AnimatedIcon,
 } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
+import { parseCompletionReport } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import {
   Call02Icon,
@@ -74,23 +75,6 @@ function JobTimeline({ status }: { status: string }) {
       })}
     </ol>
   );
-}
-
-type CompletionReport = {
-  notes: string;
-  storage_path: string | null;
-};
-
-function parseCompletionReport(value: unknown): CompletionReport | null {
-  if (typeof value !== 'string') return null;
-  try {
-    const parsed = JSON.parse(value) as Partial<CompletionReport>;
-    if (typeof parsed.notes !== 'string') return null;
-    if (parsed.storage_path !== null && typeof parsed.storage_path !== 'string') return null;
-    return { notes: parsed.notes, storage_path: parsed.storage_path ?? null };
-  } catch {
-    return null;
-  }
 }
 
 // SwipeToConfirm component for native-feeling mobile transitions

@@ -46,7 +46,7 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
             From {pence(service.minPricePence)}
           </span>
           {service.isPopular ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep-hover">
               <Flame className="h-3 w-3" aria-hidden="true" />
               Popular
             </span>

@@ -220,7 +220,7 @@ function Section({
                           href={item.content_url}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="tap group flex items-center gap-1 text-xs text-accent-deep hover:underline"
+                          className="tap group flex items-center gap-1 text-xs text-accent-deep-hover hover:underline"
                         >
                           Open <AnimatedIcon icon={ExternalLinkIcon} size={12} variant="pop" />
                         </a>
@@ -232,7 +232,7 @@ function Section({
                       )}
                       <Link
                         href={`/training/${item.id}`}
-                        className="tap group ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-accent-deep"
+                        className="tap group ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-accent-deep-hover"
                       >
                         Details <AnimatedIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.25} variant="slide-right" />
                       </Link>

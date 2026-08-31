@@ -12,6 +12,11 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
  * 307 to /login instead of the content. A `noindex` cannot fix that -- a
  * crawler never reaches the page to read it.
  *
+ * `/help` is absent on the /about argument exactly: its FAQ answers "Who are
+ * the professionals?", "When am I charged?" and "How do refunds work?" -- the
+ * questions a prospect asks before signing up, so they cannot sit behind a
+ * login. The page itself hides the ticket form and history from guests.
+ *
  * Anything added here must also be kept OUT of PUBLIC_PREFIXES in
  * app/(dashboard)/layout.tsx, and vice versa. The layout runs its own check
  * and shows guests a login card, so a route un-gated in only one of the two
@@ -22,7 +27,6 @@ const PROTECTED_PREFIXES = [
   '/book',
   '/bookings',
   '/cart',
-  '/help',
   '/messages',
   '/notifications',
   '/referrals',

@@ -6,6 +6,10 @@ import { Button, EmptyState, BottomSheet } from '@urban-assist/ui';
 import type { FlatService } from '../../lib/catalog';
 import { ServiceCard } from './service-card';
 
+// Divisible by 2, 3 and 4 so the last row before the button is never ragged at
+// any grid breakpoint.
+const PAGE_SIZE = 24;
+
 interface CategoryItem {
   id: string;
   name: string;
@@ -51,6 +55,16 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
       }),
     [services, selectedCats, maxPrice, popularOnly],
   );
+
+  // ponytail: slice, not virtualisation. 147 cards in a responsive grid would
+  // need column-count and row-height measurement, would break Ctrl+F, and
+  // remounting rows partly undoes the lazy-loading of the card art. Reach for a
+  // windowing lib only if the catalogue passes a few thousand SKUs.
+  const [visible, setVisible] = React.useState(PAGE_SIZE);
+
+  // Any filter change collapses back to one page — otherwise a customer who
+  // paged to 96 and then cleared the filters lands on the full DOM again.
+  React.useEffect(() => setVisible(PAGE_SIZE), [selectedCats, maxPrice, popularOnly]);
 
   const toggleCategory = (id: string) =>
     setSelectedCats((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
@@ -207,16 +221,32 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
               }
             />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {filtered.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  categorySlug={service.categorySlug}
-                  subcategorySlug={service.subcategorySlug}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+                {filtered.slice(0, visible).map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    categorySlug={service.categorySlug}
+                    subcategorySlug={service.subcategorySlug}
+                  />
+                ))}
+              </div>
+              {filtered.length > visible && (
+                <div className="mt-6 flex justify-center">
+                  <Button
+                    variant="outline"
+                    onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                    className="min-w-56"
+                  >
+                    Show {Math.min(PAGE_SIZE, filtered.length - visible)} more
+                    <span className="ml-2 font-mono-utility text-xs tabular-nums text-muted">
+                      {filtered.length - visible} left
+                    </span>
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </section>
       </div>

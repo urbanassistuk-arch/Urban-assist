@@ -4,15 +4,18 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Badge, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDate, ukDateTime } from '@urban-assist/lib';
+import { parseCompletionReport } from '@urban-assist/utils';
 import { ArrowLeft01Icon, PrinterIcon } from '@hugeicons/core-free-icons';
 import { splitCommission } from '../../../../../lib/provider-data';
 
 export function InvoiceView({
   booking,
+  customerName,
   payment,
   commissionBps,
 }: {
   booking: any;
+  customerName: string | null;
   payment: any;
   commissionBps: number;
 }) {
@@ -29,6 +32,8 @@ export function InvoiceView({
   const paid =
     payment?.status === 'succeeded' ||
     (payment?.method === 'cash' && !!payment?.cash_collected_at);
+
+  const completionReport = parseCompletionReport(booking.completion_report);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-4 sm:px-6 lg:max-w-3xl lg:px-10 lg:py-8 space-y-4 printable-container">
@@ -61,7 +66,7 @@ export function InvoiceView({
             <dt className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
               Customer
             </dt>
-            <dd className="text-ink mt-0.5">{booking.customer?.full_name ?? '—'}</dd>
+            <dd className="text-ink mt-0.5">{customerName ?? '—'}</dd>
           </div>
           <div>
             <dt className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
@@ -163,16 +168,15 @@ export function InvoiceView({
           </section>
         )}
 
-        {booking.completion_report && (
+        {/* Guarded on the parsed notes, not on the raw column: an unparseable
+            or empty report should print no heading at all rather than an
+            orphaned "Completion report" label. */}
+        {completionReport?.notes && (
           <section className="space-y-1">
             <h2 className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
               Completion report
             </h2>
-            <p className="text-sm text-charcoal whitespace-pre-wrap">
-              {typeof booking.completion_report === 'string'
-                ? booking.completion_report
-                : booking.completion_report?.notes ?? ''}
-            </p>
+            <p className="text-sm text-charcoal whitespace-pre-wrap">{completionReport.notes}</p>
           </section>
         )}
       </Card>
