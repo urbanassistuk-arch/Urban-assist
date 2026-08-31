@@ -102,8 +102,21 @@ export default function Privacy() {
             <strong>Supabase</strong> — our database and authentication host.
           </li>
           <li>
-            <strong>Google Firebase</strong> — delivery of push notifications, only if you have
-            enabled them.
+            <strong>Google Firebase / Firestore</strong> — push notifications (only if you enable
+            them) and chat messages. Chat content is stored in Firestore in the US. See our{' '}
+            <Link href="/dpa">DPA</Link> for transfers.
+          </li>
+          <li>
+            <strong>Twilio (via Supabase Auth)</strong> — delivers one-time SMS codes for sign-in.
+            Twilio sees the phone number you enter and delivery metadata.
+          </li>
+          <li>
+            <strong>Sentry</strong> — error monitoring for the apps. Error reports are scrubbed of
+            personal data where possible.
+          </li>
+          <li>
+            <strong>Vercel</strong> — hosting for the web apps. Vercel logs include IP address and
+            request metadata.
           </li>
           <li>
             <strong>Postcodes.io and getAddress.io</strong> — turning a postcode into an address

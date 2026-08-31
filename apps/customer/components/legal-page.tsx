@@ -49,16 +49,62 @@ export function LegalPage({
             </a>
             .
           </p>
-          <nav className="mt-4 flex gap-5">
-            <Link href="/privacy" className="hover:text-ink">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-ink">
-              Terms
-            </Link>
-            <Link href="/" className="hover:text-ink">
-              Home
-            </Link>
+          <nav className="mt-5">
+            <p className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+              Legal policies
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+              <Link href="/privacy" className="hover:text-ink">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-ink">
+                Terms
+              </Link>
+              <Link href="/cookies" className="hover:text-ink">
+                Cookies
+              </Link>
+              <Link href="/cookie-reference" className="hover:text-ink">
+                Cookie Reference
+              </Link>
+              <Link href="/refund" className="hover:text-ink">
+                Refund
+              </Link>
+              <Link href="/cancellation" className="hover:text-ink">
+                Cancellation
+              </Link>
+              <Link href="/shipping" className="hover:text-ink">
+                Service fulfilment
+              </Link>
+              <Link href="/disclaimer" className="hover:text-ink">
+                Disclaimer
+              </Link>
+              <Link href="/accessibility" className="hover:text-ink">
+                Accessibility
+              </Link>
+              <Link href="/dpa" className="hover:text-ink">
+                DPA
+              </Link>
+              <Link href="/acceptable-use" className="hover:text-ink">
+                Acceptable Use
+              </Link>
+              <Link href="/security" className="hover:text-ink">
+                Security
+              </Link>
+              <Link href="/responsible-disclosure" className="hover:text-ink">
+                Responsible Disclosure
+              </Link>
+              <Link href="/community" className="hover:text-ink">
+                Community
+              </Link>
+            </div>
+            <div className="mt-4 flex gap-5 border-t border-hairline pt-4">
+              <Link href="/" className="hover:text-ink">
+                Home
+              </Link>
+              <Link href="/help" className="hover:text-ink">
+                Help Centre
+              </Link>
+            </div>
           </nav>
         </footer>
       </article>

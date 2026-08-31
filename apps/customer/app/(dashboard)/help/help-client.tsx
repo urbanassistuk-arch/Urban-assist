@@ -77,13 +77,13 @@ export default function HelpClient() {
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <h1 className="font-display text-base font-bold text-ink lg:mt-2 lg:text-[26px] lg:font-extrabold lg:tracking-tight">
-          Help &amp; Support
+          Help and support
         </h1>
         <div className="w-10 lg:hidden" />
         <p className="hidden font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep lg:block">
           Support
         </p>
-        <p className="mt-1 hidden text-sm text-muted lg:block">Find answers to common questions or reach our support team.</p>
+        <p className="mt-1 hidden text-sm text-muted lg:block">Find answers or get in touch with the team.</p>
       </header>
 
       {/* Search Help Articles */}
@@ -93,7 +93,7 @@ export default function HelpClient() {
         </span>
         <input
           type="text"
-          aria-label="Search help articles" placeholder="Search help articles (e.g. 'Cancel booking', 'Refund')..."
+          aria-label="Search help articles" placeholder="Search help articles (e.g. Cancel booking, Refund)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="tap w-full rounded-xl border border-hairline bg-white pl-10 pr-4 py-3 text-base text-ink focus:border-ink focus:outline-none shadow-card"
@@ -102,7 +102,7 @@ export default function HelpClient() {
 
       {/* Common Topics Grid */}
       <section className="space-y-3">
-        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Common Topics</h2>
+        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Common topics</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card
             onClick={() => setSearchQuery('Booking')}
@@ -110,8 +110,8 @@ export default function HelpClient() {
           >
             <CalendarClock className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-ink">Booking Issues</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Reschedule, Cancel, & manage booking flows.</p>
+              <h3 className="font-bold text-sm text-ink">Booking issues</h3>
+              <p className="text-xs text-muted mt-1 leading-normal">Reschedule, cancel and manage bookings.</p>
             </div>
           </Card>
 
@@ -121,8 +121,8 @@ export default function HelpClient() {
           >
             <CreditCard className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-ink">Payment &amp; Refunds</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Invoices, refund timing, & billing help.</p>
+              <h3 className="font-bold text-sm text-ink">Payment and refunds</h3>
+              <p className="text-xs text-muted mt-1 leading-normal">Card and cash payments, refunds and receipts.</p>
             </div>
           </Card>
 
@@ -132,8 +132,8 @@ export default function HelpClient() {
           >
             <ShieldAlert className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-ink">Trust &amp; Safety</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Vetting processes, coverage, & secure codes.</p>
+              <h3 className="font-bold text-sm text-ink">Trust and safety</h3>
+              <p className="text-xs text-muted mt-1 leading-normal">Vetting, secure start codes and safety.</p>
             </div>
           </Card>
 
@@ -143,8 +143,8 @@ export default function HelpClient() {
           >
             <ThumbsUp className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-ink">Provider Feedback</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Leave reviews & rate your professionals.</p>
+              <h3 className="font-bold text-sm text-ink">Provider feedback</h3>
+              <p className="text-xs text-muted mt-1 leading-normal">Leave reviews and rate your professional.</p>
             </div>
           </Card>
 
@@ -154,8 +154,8 @@ export default function HelpClient() {
           >
             <Settings className="h-5 w-5 text-accent shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-ink">Account Settings</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Profile, addresses, payments, & privacy.</p>
+              <h3 className="font-bold text-sm text-ink">Account settings</h3>
+              <p className="text-xs text-muted mt-1 leading-normal">Profile, addresses, payments and privacy.</p>
             </div>
           </Card>
         </div>
@@ -163,9 +163,9 @@ export default function HelpClient() {
 
       {/* Frequently Asked Questions */}
       <section className="space-y-3">
-        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Frequently Asked Questions</h2>
+        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Frequently asked questions</h2>
         {filteredFaqs.length === 0 ? (
-          <p className="text-xs text-muted py-4 pl-0.5">No articles match your search.</p>
+          <p className="text-xs text-muted py-4 pl-0.5">No articles match “{searchQuery}”. Try refund or cancel.</p>
         ) : (
           <Card className="divide-y divide-hairline p-0 bg-white border border-hairline rounded-xl shadow-card overflow-hidden">
             {filteredFaqs.map((f) => (
@@ -185,7 +185,7 @@ export default function HelpClient() {
 
       {/* Still Stuck? Contact Support */}
       <section className="space-y-3">
-        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Still Need Help?</h2>
+        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Still need help?</h2>
         <div className="grid grid-cols-1 gap-4">
           {/* Live chat is not built, and the old Call Support card listed a
               dummy 0800 number a customer could actually dial. Email is the
@@ -193,11 +193,11 @@ export default function HelpClient() {
               number. */}
           <Card className="border border-hairline p-4 rounded-xl bg-white shadow-card text-center space-y-2">
             <Mail className="h-5 w-5 text-accent-deep mx-auto" />
-            <h3 className="font-bold text-sm text-ink">Email Us</h3>
-            <p className="text-xs text-muted">support@urbanassist.co.uk</p>
+            <h3 className="font-bold text-sm text-ink">Email us</h3>
+            <p className="text-xs text-muted">support@urbanassist.co.uk — we reply within a day</p>
             <a href="mailto:support@urbanassist.co.uk" className="block w-full mt-2 md:mx-auto md:max-w-xs">
               <Button size="sm" variant="outline" className="w-full">
-                Send Email
+                Send email
               </Button>
             </a>
           </Card>
@@ -231,9 +231,9 @@ export default function HelpClient() {
 
         {/* Right Column: Ticket History */}
         <section className="space-y-4">
-          <h2 className="font-display text-lg font-bold text-ink">Your Support History</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Your support history</h2>
           {!tickets?.length ? (
-            <p className="text-sm text-muted">No past support tickets.</p>
+            <p className="text-sm text-muted">No tickets yet. Send a request and it will appear here.</p>
           ) : (
             <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-white shadow-card">
               {tickets.map((t) => (

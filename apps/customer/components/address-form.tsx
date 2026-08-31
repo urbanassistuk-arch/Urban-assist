@@ -237,14 +237,14 @@ export function AddressForm({
       {lat && lng && (
         <div className="relative mt-2 h-48 overflow-hidden rounded-xl border border-hairline skeleton-shimmer">
           {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
-            <iframe
-              title={`Map of ${pc.toUpperCase()}`}
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
+            <img
+              alt={`Map of ${pc.toUpperCase()}`}
+              width={640}
+              height={320}
               loading="lazy"
-              allowFullScreen
-              src={`https://www.google.com/maps/embed/v1/view?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&center=${lat},${lng}&zoom=16`}
+              className="h-full w-full object-cover"
+              referrerPolicy="no-referrer"
+              src={`https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=16&size=640x320&scale=2&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`}
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-bg p-4 text-center">

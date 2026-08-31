@@ -9,12 +9,12 @@ import { ArrowLeft, ShieldCheck, BadgePoundSterling, MapPin, Briefcase } from 'l
 export const metadata = {
   title: 'About Us',
   description:
-    'How Urban Assist works: ID-checked, background-verified professionals and fixed prices agreed upfront, for homes across London and the South East.',
+    'How Urban Assist works: ID-checked, vetted professionals and fixed prices agreed upfront, for homes across London and the South East.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: 'About Urban Assist — Vetted Professionals, Fixed Prices',
     description:
-      'ID-checked, background-verified professionals and fixed upfront prices for homes across London and the South East.',
+      'ID-checked, vetted professionals and fixed upfront prices for homes across London and the South East.',
     url: '/about',
   },
 };
@@ -71,8 +71,8 @@ export default function AboutPage() {
             To bring reliable, vetted home services to homes across London and the South East.
           </p>
           <p className="text-xs text-muted mt-2 leading-relaxed">
-            You book a fixed-price time window; we match you with an ID-checked, background-verified
-            professional. No phone-tag, no callout surprises, and a real person accountable for every job.
+            You book a fixed-price time window; we match you with an ID-checked, vetted professional.
+            No phone-tag, no callout surprises, and a real person accountable for every job.
           </p>
         </Card>
       </section>
@@ -96,7 +96,7 @@ export default function AboutPage() {
             <div>
               <div className="font-display text-sm font-extrabold text-ink">The price is the price</div>
               <p className="text-xs text-muted mt-1 leading-relaxed">
-                Fixed upfront pricing, shown in full before you book. No VAT or callout fees added on top, ever.
+                The price shown is the total you pay — shown in full before you book. No hidden fees on top.
               </p>
             </div>
           </Card>

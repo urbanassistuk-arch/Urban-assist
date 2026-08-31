@@ -26,7 +26,12 @@ export const OFFER_TTL_LABEL = durationLabel(OFFER_TTL_SECONDS);
  * cancel dialog claiming a 24-hour window with a £10 charge that nothing in the
  * codebase can levy. Any change to the rule belongs in booking-service.ts first
  * and here second.
+ *
+ * Only the first two sentences are code-backed. The access clause is an
+ * operational rule support applies by hand — `cancelBooking` has no concept of
+ * access — so it is stated here to keep the customer-facing wording in one
+ * place, not because anything enforces it.
  */
 export const CANCELLATION_POLICY =
-  'Free to cancel any time before your professional sets off. Card payments are refunded in full.';
+  'Free to cancel any time before your professional sets off. Card payments are refunded in full. If your professional cannot get access at the agreed time, the visit is treated as completed.';
 

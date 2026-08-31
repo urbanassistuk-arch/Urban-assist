@@ -32,7 +32,7 @@ export function ReferralClient({
   const [copied, setCopied] = React.useState(false);
 
   const rewardCopy =
-    'Give a friend your code - when their first booking completes, you get £5 wallet credit.';
+    'Give a friend your code - when their first booking completes, you get £5 credit.';
   const shareText = `${rewardCopy} My referral code is ${referralCode}.`;
   const shareUrl = 'https://urbanassist.co.uk';
 

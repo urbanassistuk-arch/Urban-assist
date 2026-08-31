@@ -9,28 +9,46 @@ import { ChevronDown, Minus, Plus, Smartphone } from 'lucide-react';
 // provider CTA to /coming-soon instead was the only dead end on the path.
 const PROVIDER_APP_URL = process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
 
-// UC-style taxonomy: legal lives inside Company (UC has no separate legal
-// column); Services + For customers give the footer real navigation value.
+// Legal is split out from Company for compliance: 14 policies must be
+// discoverable from the footer for Stripe/ICO checks. UC merges legal into
+// Company, but Urban Assist opts for explicit LEGAL column.
+// Headings are stored in sentence case and uppercased by CSS: an all-caps
+// literal is read letter-by-letter by some screen readers and does not survive
+// translation.
 const footerLinks = {
-  COMPANY: [
+  Company: [
     { label: 'About Us', href: '/about' },
     { label: 'Terms of Use', href: '/terms' },
     { label: 'Privacy Notice', href: '/privacy' },
   ],
-  SERVICES: [
+  Legal: [
+    { label: 'Cookies Policy', href: '/cookies' },
+    { label: 'Cookie Reference', href: '/cookie-reference' },
+    { label: 'Refund Policy', href: '/refund' },
+    { label: 'Cancellation Policy', href: '/cancellation' },
+    { label: 'Service Fulfilment', href: '/shipping' },
+    { label: 'Disclaimer', href: '/disclaimer' },
+    { label: 'Accessibility', href: '/accessibility' },
+    { label: 'DPA', href: '/dpa' },
+    { label: 'Acceptable Use', href: '/acceptable-use' },
+    { label: 'Security', href: '/security' },
+    { label: 'Responsible Disclosure', href: '/responsible-disclosure' },
+    { label: 'Community Guidelines', href: '/community' },
+  ],
+  Services: [
     { label: 'Home cleaning', href: '/services/cleaning' },
     { label: 'Plumbing', href: '/services/plumbing' },
     { label: 'Electrical', href: '/services/electrical' },
     { label: 'Gardening', href: '/services/gardening' },
     { label: 'All services', href: '/services' },
   ],
-  'FOR CUSTOMERS': [
+  'For customers': [
     { label: 'Browse all services', href: '/browse' },
     { label: 'Reviews', href: '/reviews' },
     { label: 'Refer a friend', href: '/referrals' },
     { label: 'Help Centre', href: '/help' },
   ],
-  'FOR PROVIDERS': [
+  'For providers': [
     { label: 'Join as a Pro', href: `${PROVIDER_APP_URL}/register` },
     { label: 'Partner Login', href: `${PROVIDER_APP_URL}/login` },
   ],
@@ -85,7 +103,7 @@ export function Footer() {
 
       <div className="mx-auto max-w-page px-6 py-12">
         {/* DESKTOP VIEW: Link Columns (lg and up) */}
-        <div className="hidden lg:grid grid-cols-5 gap-8">
+        <div className="hidden lg:grid grid-cols-6 gap-6 xl:gap-8">
           <div>
             <div className="flex items-center gap-2.5">
               <Logo inverted />
