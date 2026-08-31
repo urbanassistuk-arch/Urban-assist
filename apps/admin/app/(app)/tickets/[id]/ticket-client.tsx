@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Badge, Button, Card, Field } from '@urban-assist/ui';
 import { Clock, DollarSign, MessageSquare, AlertOctagon, Wallet } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
+import { userFacingError } from '@urban-assist/utils';
 import {
   REFUND_REASON_PRESETS,
   TICKET_NOTE_MACROS,
@@ -106,7 +107,7 @@ export function TicketClient({
       setSuccess(`Ticket status updated to ${newStatus}`);
       router.refresh();
     } catch (e: any) {
-      setError(e.message);
+      setError(userFacingError(e, 'That could not be saved. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -129,7 +130,7 @@ export function TicketClient({
       router.refresh();
     } catch (e: any) {
       setAssignedTo(previous);
-      setError(e.message);
+      setError(userFacingError(e, 'That could not be saved. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -163,7 +164,7 @@ export function TicketClient({
       if (action === 'credit') setShowCreditForm(false);
       router.refresh();
     } catch (e: any) {
-      setError(e.message);
+      setError(userFacingError(e, 'That could not be saved. Please try again.'));
     } finally {
       setBusy(false);
     }

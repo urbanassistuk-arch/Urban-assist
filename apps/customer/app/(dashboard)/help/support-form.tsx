@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Paperclip } from 'lucide-react';
 import { ukDate } from '@urban-assist/lib';
+import { userFacingError } from '@urban-assist/utils';
 
 const CATEGORIES = ['Booking issue', 'Payment or refund', 'Service quality', 'Account', 'Other'];
 
@@ -66,7 +67,7 @@ export function SupportForm() {
       setEvidenceFile(null);
       router.refresh(); // re-fetch the server-rendered ticket list
     } catch (e: any) {
-      setError(e.message);
+      setError(userFacingError(e, 'Your ticket could not be sent. Please try again.'));
     } finally {
       setBusy(false);
     }

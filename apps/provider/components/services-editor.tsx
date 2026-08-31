@@ -5,6 +5,7 @@ import { pence } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Add01Icon, Delete02Icon, PencilEdit01Icon, Tick02Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { useRouter } from 'next/navigation';
+import { userFacingError } from '@urban-assist/utils';
 
 interface Category {
   id: string;
@@ -178,7 +179,7 @@ export function ServicesEditor({
       setAdding(false);
       setDuration('60');
     } catch (err: any) {
-      setError(err.message);
+      setError(userFacingError(err, 'Your services could not be saved. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -196,7 +197,7 @@ export function ServicesEditor({
       if (error) throw error;
       setMine(mine.map((m) => (m.id === service.id ? { ...m, is_active: nextActive } : m)));
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(userFacingError(err, 'Your service could not be saved. Please try again.'));
     }
   }
 
@@ -215,7 +216,7 @@ export function ServicesEditor({
       setMine(mine.filter((m) => m.id !== id));
       toast.success('Service removed');
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(userFacingError(err, 'That service could not be removed. Please try again.'));
     }
   }
 

@@ -8,6 +8,7 @@ import { CalendarDays, ChevronDown, MapPin, MessageCircle, PhoneCall, Users } fr
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { pence, ukDate } from '@urban-assist/lib';
 import { Button, Card } from '@urban-assist/ui';
+import { userFacingError } from '@urban-assist/utils';
 import {
   BOOKING_MANAGER_PHONE,
   BOOKING_MANAGER_WHATSAPP,
@@ -94,7 +95,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
         setDiscussMsg('');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.');
+      setError(userFacingError(err, 'That could not be saved. Please try again.'));
     } finally {
       setBusy(null);
     }

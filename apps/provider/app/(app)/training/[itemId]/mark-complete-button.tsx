@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@urban-assist/ui';
+import { userFacingError } from '@urban-assist/utils';
 
 export function MarkCompleteButton({
   itemId,
@@ -40,7 +41,7 @@ export function MarkCompleteButton({
       router.refresh();
     } catch (e: any) {
       setDone(!next);
-      setError(e.message);
+      setError(userFacingError(e, 'That could not be marked complete. Please try again.'));
     } finally {
       setBusy(false);
     }

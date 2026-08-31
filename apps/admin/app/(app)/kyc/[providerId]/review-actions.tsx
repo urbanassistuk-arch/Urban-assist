@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { ZoomIn, ZoomOut, Check, X, FileText, Download } from 'lucide-react';
 import { Button, Card, Field } from '@urban-assist/ui';
+import { userFacingError } from '@urban-assist/utils';
 
 interface Doc {
   id: string;
@@ -53,7 +54,7 @@ export function ReviewActions({
       router.refresh();
       router.push('/kyc');
     } catch (e: any) {
-      setError(e.message);
+      setError(userFacingError(e, 'That review action could not be saved. Please try again.'));
       setBusy(false);
     }
   };

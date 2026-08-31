@@ -5,6 +5,7 @@ import { Button, Field, RatingInput } from '@urban-assist/ui';
 import { getStripe } from '../lib/stripe-client';
 import { useRouter } from 'next/navigation';
 import { StickyActionBar } from './sticky-action-bar';
+import { userFacingError } from '@urban-assist/utils';
 
 const TAGS = ['On time', 'Professional', 'Clean work', 'Friendly', 'Went above & beyond'] as const;
 
@@ -131,7 +132,7 @@ export function RatingPrompt({
       setDone(true);
       onDone?.();
     } catch (e: any) {
-      setError(e.message ?? 'Something went wrong');
+      setError(userFacingError(e, 'Your review could not be saved. Please try again.'));
     } finally {
       setBusy(false);
     }
