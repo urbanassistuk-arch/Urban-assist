@@ -19,6 +19,9 @@ import { Logo, cn } from '@urban-assist/ui';
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/services', label: 'Services' },
+  // The full filterable catalogue. It is not in the mobile tab bar (five is
+  // the ceiling there), so the desktop header is its only persistent entry.
+  { href: '/browse', label: 'Browse' },
   { href: '/bookings', label: 'Bookings' },
   { href: '/messages', label: 'Chat' },
   { href: '/account', label: 'Account' },
