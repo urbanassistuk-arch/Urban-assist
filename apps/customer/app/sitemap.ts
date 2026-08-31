@@ -5,7 +5,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 
   const urls: MetadataRoute.Sitemap = [
-    { url: base, priority: 1 },
+    { url: `${base}/`, priority: 1 },
     { url: `${base}/services`, priority: 0.9 },
     { url: `${base}/about`, priority: 0.6 },
     { url: `${base}/help`, priority: 0.6 },

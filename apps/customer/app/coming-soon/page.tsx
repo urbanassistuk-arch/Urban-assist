@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { MapPin, Bell } from 'lucide-react';
 
+export const metadata = {
+  title: 'Coming Soon',
+  robots: { index: false, follow: false },
+};
+
 interface Props {
   searchParams: Promise<{ postcode?: string }>;
 }

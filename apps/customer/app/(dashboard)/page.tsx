@@ -35,6 +35,16 @@ async function getCustomerLocation() {
   return data?.lat != null && data.lng != null ? { lat: data.lat, lng: data.lng } : null;
 }
 
+export const metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Urban Assist — Trusted Home Services in London & the South East',
+    description:
+      'Book trusted home services across London and the South East — cleaning, repairs, installation and more. Verified professionals, upfront pricing.',
+    url: '/',
+  },
+};
+
 export const dynamic = 'force-dynamic';
 
 export default async function LandingPage() {
@@ -68,14 +78,26 @@ export default async function LandingPage() {
   // violation.
   const hasRealReviews = data.reviewsAreReal && data.reviews.length > 0;
 
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
   const businessJson = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'Urban Assist',
     description:
-      'Book trusted home services across the UK — cleaning, repair, installation, and more. Verified professionals, transparent pricing.',
-    url: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-    areaServed: 'GB',
+      'Book trusted home services across London and the South East — cleaning, repair, installation, and more. Verified professionals, transparent pricing.',
+    url: base,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '128 City Road',
+      addressLocality: 'London',
+      addressRegion: 'England',
+      postalCode: 'EC1V 2NX',
+      addressCountry: 'GB',
+    },
+    areaServed: [
+      { '@type': 'City', name: 'London' },
+      { '@type': 'AdministrativeArea', name: 'South East England' },
+    ],
     ...(hasRealReviews
       ? {
           review: data.reviews.slice(0, 6).map((r) => ({

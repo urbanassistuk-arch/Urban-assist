@@ -112,7 +112,13 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                 </div>
               </div>
             </div>
-            {/* Phones: title row below the art (no overlay space at 16:10). */}
+            {/* Phones: title row below the art (no overlay space at 16:10).
+                Both headings are in the DOM but exactly one is display:none at
+                any breakpoint, so only one ever reaches the a11y tree — and
+                Google has said repeatedly that multiple H1s are fine. Do NOT
+                aria-hidden this row to "deduplicate": the desktop overlay is
+                `hidden sm:flex`, so on a phone that leaves the page with no
+                accessible heading and no description at all. */}
             <div className="mt-4 flex min-w-0 items-center gap-4 sm:hidden">
               <span className="h-14 w-14 shrink-0">
                 <Image src={`/images/services/${category.slug}.webp`} alt="" width={56} height={56} className="h-full w-full object-contain" />

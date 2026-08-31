@@ -6,6 +6,11 @@ export const metadata = {
   alternates: { canonical: '/privacy' },
   description:
     'How Urban Assist collects, uses and protects your personal data, and the rights you have under UK GDPR.',
+  openGraph: {
+    title: 'Privacy Notice — Urban Assist',
+    description: 'How Urban Assist collects, uses and protects your personal data under UK GDPR.',
+    url: '/privacy',
+  },
 };
 
 /**

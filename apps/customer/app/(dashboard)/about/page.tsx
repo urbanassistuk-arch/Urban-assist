@@ -11,6 +11,12 @@ export const metadata = {
   description:
     'How Urban Assist works: ID-checked, background-verified professionals and fixed prices agreed upfront, for homes across London and the South East.',
   alternates: { canonical: '/about' },
+  openGraph: {
+    title: 'About Urban Assist — Vetted Professionals, Fixed Prices',
+    description:
+      'ID-checked, background-verified professionals and fixed upfront prices for homes across London and the South East.',
+    url: '/about',
+  },
 };
 
 /*
