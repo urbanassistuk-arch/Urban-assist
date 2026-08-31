@@ -27,7 +27,7 @@ describe('customer auth boundary', () => {
         'Twilio trial accounts can only send messages to verified numbers. Configure a confirmation OTP.',
         400,
       ),
-    ).toBe("We couldn't send a code to this number. Check it and try again.");
+    ).toBe('We could not send a code to this number. Check the number and try again.');
   });
 
   it('uses stable rate-limit and generic messages', () => {
@@ -35,7 +35,7 @@ describe('customer auth boundary', () => {
       'Too many attempts. Wait a few minutes and try again.',
     );
     expect(getCustomerSignInError('private upstream detail', 500)).toBe(
-      "We couldn't complete sign-in. Please try again.",
+      'We could not complete sign-in. Check your connection and try again.',
     );
   });
 });
