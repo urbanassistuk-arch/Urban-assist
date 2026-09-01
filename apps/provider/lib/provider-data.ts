@@ -375,3 +375,26 @@ export async function loadEarnings(db: SupabaseClient, providerId: string) {
 
   return { profile, transactions };
 }
+
+/**
+ * Profile, reviews received and support tickets for /account, in one batch.
+ * Three sequential queries in a client effect became one Promise.all.
+ */
+export async function loadAccount(db: SupabaseClient, providerId: string) {
+  const [{ data: profile }, { data: reviews }, { data: tickets }] = await Promise.all([
+    db.from('profiles').select('*').eq('id', providerId).single(),
+    db
+      .from('reviews')
+      .select('id, rating, comment, created_at, author:profiles!reviews_author_id_fkey(full_name)')
+      .eq('target_id', providerId)
+      .eq('direction', 'customer_to_provider')
+      .order('created_at', { ascending: false }),
+    db
+      .from('support_tickets')
+      .select('*')
+      .eq('raised_by', providerId)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  return { profile, reviews: reviews ?? [], tickets: tickets ?? [] };
+}
