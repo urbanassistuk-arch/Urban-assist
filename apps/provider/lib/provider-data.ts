@@ -398,3 +398,74 @@ export async function loadAccount(db: SupabaseClient, providerId: string) {
 
   return { profile, reviews: reviews ?? [], tickets: tickets ?? [] };
 }
+
+export type ScheduleDayWindow = { enabled: boolean; start: string; end: string };
+
+/** DB convention: weekday 0 = Sunday, matching JS getDay(). */
+export function defaultScheduleWeek(): Record<number, ScheduleDayWindow> {
+  const wk: Record<number, ScheduleDayWindow> = {};
+  for (let d = 0; d < 7; d++) wk[d] = { enabled: false, start: '09:00', end: '17:00' };
+  return wk;
+}
+
+/**
+ * Upcoming jobs, recent history, the availability week and booked time off for
+ * /schedule.
+ *
+ * This is where server rendering actually buys something: the four queries ran
+ * one after another inside a client effect, so the page waited on four
+ * round-trips in series. Promise.all makes them one.
+ */
+export async function loadSchedule(db: SupabaseClient, providerId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const jobColumns =
+    'id, short_code, scheduled_at, status, price_pence, total_pence, category:service_categories(name), address:addresses(line1,postcode)';
+
+  const [{ data: jobs }, { data: history }, { data: slots }, { data: timeOff }] =
+    await Promise.all([
+      db
+        .from('bookings')
+        .select(jobColumns)
+        .eq('provider_id', providerId)
+        .gte('scheduled_at', today.toISOString())
+        .in('status', ['assigned', 'on_the_way', 'arrived', 'in_progress'])
+        .order('scheduled_at'),
+      db
+        .from('bookings')
+        .select(jobColumns)
+        .eq('provider_id', providerId)
+        .in('status', ['completed', 'cancelled', 'disputed'])
+        .order('scheduled_at', { ascending: false })
+        .limit(20),
+      db
+        .from('availability_slots')
+        .select('*')
+        .eq('provider_id', providerId)
+        .order('weekday')
+        .order('start_time'),
+      db
+        .from('time_off')
+        .select('*')
+        .eq('provider_id', providerId)
+        .gte('end_date', today.toISOString().split('T')[0])
+        .order('start_date'),
+    ]);
+
+  // ponytail: one window per day; multi-slot days collapse to first — extend to
+  // multi-window when a provider asks. The Set stays here: it cannot cross the
+  // server/client boundary.
+  const week = defaultScheduleWeek();
+  const claimed = new Set<number>();
+  for (const s of slots ?? []) {
+    if (claimed.has(s.weekday)) continue;
+    claimed.add(s.weekday);
+    week[s.weekday] = {
+      enabled: true,
+      start: s.start_time.slice(0, 5),
+      end: s.end_time.slice(0, 5),
+    };
+  }
+
+  return { jobs: jobs ?? [], history: history ?? [], week, timeOff: timeOff ?? [] };
+}
