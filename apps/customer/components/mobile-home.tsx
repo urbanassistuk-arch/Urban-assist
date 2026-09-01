@@ -10,7 +10,6 @@ import {
   ArrowRight,
   BadgePoundSterling,
   CalendarCheck2,
-  ChevronDown,
   Grid3X3,
   Hammer,
   LifeBuoy,
@@ -25,7 +24,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArcticonIcon, Logo, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
+import { ArcticonIcon, PromoBanner, Reveal, ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import type {
   HomepageCategory,
@@ -602,83 +601,6 @@ function HelpPreview() {
   );
 }
 
-function MobileFooter() {
-  const [open, setOpen] = useState<string | null>(null);
-  const sections = [
-    {
-      heading: 'Urban Assist',
-      links: [
-        { label: 'About us', href: '/about' },
-        { label: 'Help centre', href: '/help' },
-      ],
-    },
-    {
-      heading: 'For customers',
-      links: [
-        { label: 'All services', href: '/services' },
-        { label: 'My bookings', href: '/bookings' },
-      ],
-    },
-    {
-      heading: 'Legal',
-      links: [
-        { label: 'Privacy policy', href: '/privacy' },
-        { label: 'Terms of service', href: '/terms' },
-      ],
-    },
-  ];
-
-  return (
-    // bottom padding = tab-bar clearance + 1.75rem breathing room, derived not hardcoded
-    <footer className="bg-ink pb-[calc(var(--tabbar-clearance)+1.75rem+env(safe-area-inset-bottom))] text-white">
-      <div className="px-4 py-6">
-        <div className="mb-5 flex items-center gap-2.5">
-          <Logo inverted />
-          <div>
-            <p className="text-[15px] font-extrabold">Urban Assist</p>
-            <p className="text-[11px] text-footer-muted">Trusted help for your home.</p>
-          </div>
-        </div>
-
-        {sections.map(({ heading, links }) => {
-          const isOpen = open === heading;
-          return (
-            <div key={heading} className="border-t border-white/15">
-              <button
-                type="button"
-                className="tap flex w-full items-center justify-between py-3 text-left text-[13px] font-bold"
-                onClick={() => setOpen(isOpen ? null : heading)}
-                aria-expanded={isOpen}
-              >
-                {heading}
-                <ChevronDown
-                  className={`h-4 w-4 text-footer-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                  aria-hidden="true"
-                />
-              </button>
-              {isOpen && (
-                <ul className="space-y-1 pb-3">
-                  {links.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="tap inline-flex items-center text-[12px] text-footer-muted hover:text-white">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          );
-        })}
-
-        <p className="mt-5 border-t border-white/15 pt-5 text-[11px] leading-5 text-footer-muted">
-          © 2026 Urban Assist Services Ltd. Registered in England &amp; Wales.
-        </p>
-      </div>
-    </footer>
-  );
-}
-
 /** The desktop "Why Urban Assist" grid had no mobile counterpart, so the four
     promises never reached a phone at all. Same four cards, one rail.
 
@@ -870,7 +792,6 @@ export function MobileHome({ data, nearYou = false }: MobileHomeProps) {
         <BecomeProviderSection />
         <HelpPreview />
       </div>
-      <MobileFooter />
     </div>
   );
 }

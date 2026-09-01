@@ -4,7 +4,6 @@ import {
     getCategoryBySlug,
     getSubcategoryBySlug,
 } from '@/lib/catalog';
-import { Footer } from '@/components/footer';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryClient } from './subcategory-client';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
@@ -149,7 +148,6 @@ export default async function SubcategoryPage(
         faqs={faqs}
         ratings={ratings}
       />
-      <Footer />
     </>
   );
 }

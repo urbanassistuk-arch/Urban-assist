@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { Footer } from '@/components/footer';
 import { CatalogClient } from './catalog-client';
 import { getCatalogTree } from '@/lib/catalog';
 import { getHomepageData } from '@/lib/homepage-data';
@@ -91,7 +90,6 @@ export default async function AllServicesPage() {
           />
         </Suspense>
       </div>
-      <Footer />
     </>
   );
 }

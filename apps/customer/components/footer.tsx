@@ -2,7 +2,35 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Logo } from '@urban-assist/ui';
-import { ChevronDown, Minus, Plus, Smartphone } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
+import { AppStoreButton } from '@/components/ui/app-store-button';
+import { PlayStoreButton } from '@/components/ui/play-store-button';
+import {
+  FacebookIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  TwitterIcon,
+} from '@/components/ui/brand-icons';
+
+// shadcn's stock neutral `.dark` palette, verbatim from the shadcn theming
+// docs. It is scoped to <footer> rather than added to the shared Tailwind
+// preset on purpose: the preset carries the Ink-on-Ember palette (--on-accent
+// and the contrast rules built on it), and injecting shadcn's --foreground /
+// --card / --primary globally would collide with it. Every colour below is a
+// token from that palette, so the footer renders the 21st.dev component's dark
+// mode exactly.
+const SHADCN_DARK = {
+  '--f-bg': 'oklch(0.145 0 0)', // --background
+  '--f-fg': 'oklch(0.985 0 0)', // --foreground
+  '--f-card': 'oklch(0.205 0 0)', // --card
+  '--f-muted': 'oklch(0.708 0 0)', // --muted-foreground
+  '--f-border': 'oklch(1 0 0 / 10%)', // --border
+  '--f-input': 'oklch(1 0 0 / 15%)', // --input
+  '--f-accent': 'oklch(0.269 0 0)', // --accent
+  '--f-primary': 'oklch(0.922 0 0)', // --primary
+  '--f-primary-fg': 'oklch(0.205 0 0)', // --primary-foreground
+  '--f-ring': 'oklch(0.556 0 0)', // --ring
+} as React.CSSProperties;
 
 // The provider app is live on its own origin and is already the destination
 // of the login page's "sign up as a pro" link; sending the footer's headline
@@ -54,6 +82,21 @@ const footerLinks = {
   ],
 };
 
+// Placeholder destinations, matching the 21st.dev reference. Urban Assist has
+// no social accounts and no published apps yet -- swap these five hrefs when
+// the real URLs exist.
+const socialLinks = [
+  { icon: FacebookIcon, href: '#', label: 'Facebook' },
+  { icon: InstagramIcon, href: '#', label: 'Instagram' },
+  { icon: LinkedinIcon, href: '#', label: 'LinkedIn' },
+  { icon: TwitterIcon, href: '#', label: 'Twitter' },
+];
+
+// shadcn buttonVariants({ variant: 'outline', size: 'icon' }), with
+// border-input / bg-background / accent resolved through the scoped vars.
+const outlineIconButton =
+  'inline-flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-[0.5rem] border border-[var(--f-input)] bg-[var(--f-bg)] transition-colors hover:bg-[var(--f-accent)] hover:text-[var(--f-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--f-bg)]';
+
 export function Footer() {
   // Mobile accordion state
   const [openSection, setOpenSection] = React.useState<string | null>(null);
@@ -63,138 +106,142 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-ink border-t border-white/10">
-      {/* The install path is useful after booking discovery, but it stays a
-          compact utility rather than competing with the page's primary CTA. */}
-      <div className="mx-auto max-w-page px-6 pt-10">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-5">
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-amber">
-              <Smartphone className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-[14px] font-bold text-bg">
-                Keep Urban Assist on your home screen
-              </h3>
-              <p className="mt-1 max-w-xl text-[12px] leading-5 text-footer-muted">
-                Get back to bookings and provider updates with one tap. No app store download.
-              </p>
-            </div>
-          </div>
-          <details className="group relative mt-3 shrink-0 sm:mt-0">
-            <summary className="tap flex min-h-11 cursor-pointer list-none items-center gap-2 text-[12px] font-bold text-amber">
-              How to install
-              <ChevronDown
-                className="h-4 w-4 transition-transform group-open:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <div className="mt-2 space-y-1 text-[11px] leading-5 text-footer-muted sm:absolute sm:right-6 sm:w-72 sm:rounded-xl sm:border sm:border-white/10 sm:bg-ink sm:p-3 sm:shadow-hero">
-              <p>
-                <strong className="text-bg">iPhone:</strong> Share → Add to Home Screen.
-              </p>
-              <p>
-                <strong className="text-bg">Android:</strong> Browser menu → Install app.
-              </p>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-page px-6 py-12">
-        {/* DESKTOP VIEW: Link Columns (lg and up) */}
-        <div className="hidden lg:grid grid-cols-6 gap-6 xl:gap-8">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <Logo inverted />
-              <span className="text-[15px] font-extrabold text-bg">Urban Assist</span>
-            </div>
-            <p className="mt-4 text-[13px] leading-relaxed text-footer-muted">
-              Your trusted platform for home services across the UK. We connect you with verified
-              professionals for cleaning, repairs, installations, and more.
-            </p>
-            <p className="mt-4 text-[12px] leading-relaxed text-footer-muted">
-              128 City Road, London EC1V 2NX
-              <br />
-              Company No. 14892337
-            </p>
-          </div>
-
-          {Object.entries(footerLinks).map(([heading, links]) => (
-            <div key={heading}>
-              <h4 className="mb-4 text-[13px] font-bold text-bg uppercase tracking-wider">
-                {heading}
-              </h4>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="inline-flex min-h-12 items-center text-[13px] text-footer-muted hover:text-amber transition"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* MOBILE VIEW: Collapsible Accordion Columns (lg:hidden) */}
-        <div className="lg:hidden space-y-3">
-          {/* Brand Row */}
-          <div className="pb-4">
-            <div className="flex items-center gap-2.5">
-              <Logo inverted />
-              <span className="text-[15px] font-extrabold text-bg">Urban Assist</span>
-            </div>
-          </div>
-
-          {Object.entries(footerLinks).map(([heading, links]) => {
-            const isOpen = openSection === heading;
-            return (
-              <div key={heading} className="border-b border-white/10 pb-3">
-                <button
-                  onClick={() => toggleSection(heading)}
-                  aria-expanded={isOpen}
-                  className="w-full flex min-h-[44px] items-center justify-between text-left text-sm font-bold text-bg uppercase tracking-wider py-1"
-                >
-                  <span>{heading}</span>
-                  {isOpen ? (
-                    <Minus className="h-4 w-4 text-footer-muted" aria-hidden="true" />
-                  ) : (
-                    <Plus className="h-4 w-4 text-footer-muted" aria-hidden="true" />
-                  )}
-                </button>
-                {isOpen && (
-                  <ul className="mt-3 pl-1 space-y-2.5">
-                    {links.map((link) => (
-                      <li key={link.label}>
-                        <Link
-                          href={link.href}
-                          className="inline-flex min-h-12 items-center text-xs text-footer-muted hover:text-amber transition"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+    <footer
+      style={SHADCN_DARK}
+      className="bg-[var(--f-bg)] text-[var(--f-fg)] border-t border-[var(--f-border)]"
+    >
+      {/* The reference's `bg-card/60` assumes a dark page behind it. This page
+          is light, so the translucent card sits on an explicit --f-bg ground
+          rather than letting the page bleed through. */}
+      {/* The mobile tab bar is `fixed`, and this footer renders from the root
+          layout -- outside AppShell's <main> and so outside its clearance
+          padding. Without this the copyright line sits under the tab bar.
+          Same derived expression mobile-home.tsx used before it was folded in. */}
+      <div className="bg-[var(--f-card)]/60 pb-[calc(var(--tabbar-clearance)+env(safe-area-inset-bottom))] lg:pb-0">
+        {/* Full-bleed: no max-w-page cap, so the footer spans the browser at
+            any width rather than stopping at 1440. */}
+        <div className="w-full px-6 py-12 lg:px-10">
+          {/* DESKTOP VIEW: Link Columns (lg and up)
+              Brand sits in a fixed-width flex cell rather than a grid track so the
+              link groups can be counted independently of it: adding a group used
+              to silently steal the brand's column. Legal carries 12 compliance
+              links against 2-5 elsewhere, so it takes a double-width cell and
+              splits its list into two CSS columns -- at one link per row it
+              towered ~570px over every neighbour. */}
+          <div className="hidden lg:flex gap-8 xl:gap-12">
+            <div className="w-72 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <Logo inverted />
+                <span className="text-[15px] font-extrabold text-[var(--f-fg)]">Urban Assist</span>
               </div>
-            );
-          })}
-        </div>
+              <p className="mt-4 text-[13px] leading-relaxed text-[var(--f-muted)]">
+                Your trusted platform for home services across the UK. We connect you with verified
+                professionals for cleaning, repairs, installations, and more.
+              </p>
+            </div>
 
-        {/* Divider */}
-        <hr className="my-8 border-0 h-[1px] bg-white/10" />
+            <div className="grid flex-1 grid-cols-6 gap-6 xl:gap-8">
+              {Object.entries(footerLinks).map(([heading, links]) => {
+                const wide = heading === 'Legal';
+                return (
+                  <div key={heading} className={wide ? 'col-span-2' : undefined}>
+                    <h4 className="mb-4 text-[13px] font-bold text-[var(--f-fg)] uppercase tracking-wider">
+                      {heading}
+                    </h4>
+                    <ul className={wide ? 'columns-2 gap-6' : 'space-y-2.5'}>
+                      {links.map((link) => (
+                        <li key={link.label}>
+                          <Link
+                            href={link.href}
+                            className="inline-flex min-h-12 items-center text-[13px] text-[var(--f-muted)] hover:text-[var(--f-fg)] transition-colors"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
-        {/* Bottom copyright & socials */}
-        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <p className="font-mono-utility text-[12px] text-footer-muted text-center sm:text-left">
-            &copy; 2026 Urban Assist Services Ltd. Registered in England &amp; Wales. All rights
-            reserved.
-          </p>
+          {/* MOBILE VIEW: Collapsible Accordion Columns (lg:hidden) */}
+          <div className="lg:hidden space-y-3">
+            {/* Brand Row */}
+            <div className="pb-4">
+              <div className="flex items-center gap-2.5">
+                <Logo inverted />
+                <span className="text-[15px] font-extrabold text-[var(--f-fg)]">Urban Assist</span>
+              </div>
+            </div>
+
+            {Object.entries(footerLinks).map(([heading, links]) => {
+              const isOpen = openSection === heading;
+              return (
+                <div key={heading} className="border-b border-[var(--f-border)] pb-3">
+                  <button
+                    onClick={() => toggleSection(heading)}
+                    aria-expanded={isOpen}
+                    className="w-full flex min-h-[44px] items-center justify-between text-left text-sm font-bold text-[var(--f-fg)] uppercase tracking-wider py-1"
+                  >
+                    <span>{heading}</span>
+                    {isOpen ? (
+                      <Minus className="h-4 w-4 text-[var(--f-muted)]" aria-hidden="true" />
+                    ) : (
+                      <Plus className="h-4 w-4 text-[var(--f-muted)]" aria-hidden="true" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <ul className="mt-3 pl-1 space-y-2.5">
+                      {links.map((link) => (
+                        <li key={link.label}>
+                          <Link
+                            href={link.href}
+                            className="inline-flex min-h-12 items-center text-xs text-[var(--f-muted)] hover:text-[var(--f-fg)] transition-colors"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-8 h-px bg-[var(--f-border)]" />
+
+          {/* Social buttons + app links */}
+          <div className="py-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex gap-2 items-center">
+              {socialLinks.map(({ icon: Icon, href, label }) => (
+                <a key={label} href={href} aria-label={label} className={outlineIconButton}>
+                  <Icon className="size-5 text-[var(--f-muted)]" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+
+            <div className="flex gap-4">
+              <AppStoreButton href="#" />
+              <PlayStoreButton href="#" />
+            </div>
+          </div>
+
+          <div className="h-px bg-[var(--f-border)]" />
+
+          {/* The registered address and company number used to live in the
+              desktop-only brand column, so mobile never rendered them at all. */}
+          <div className="py-4 text-center text-xs text-[var(--f-muted)]">
+            <p className="font-mono-utility">
+              &copy; 2026 Urban Assist Services Ltd. Registered in England &amp; Wales. All rights
+              reserved.
+            </p>
+            <p className="font-mono-utility mt-1">
+              128 City Road, London EC1V 2NX &middot; Company No. 14892337
+            </p>
+          </div>
         </div>
       </div>
     </footer>

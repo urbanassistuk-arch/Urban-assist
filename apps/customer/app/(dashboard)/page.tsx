@@ -8,7 +8,6 @@ import { WhyUs } from '@/components/why-us';
 import { BecomeProviderSection } from '@/components/become-provider-section';
 import { Testimonials } from '@/components/testimonials';
 import { HowItWorks } from '@/components/how-it-works';
-import { Footer } from '@/components/footer';
 import { MobileHome } from '@/components/mobile-home';
 import { getHomepageData } from '@/lib/homepage-data';
 import { getRebookServices } from '@/lib/rebook';
@@ -147,7 +146,6 @@ export default async function LandingPage() {
         <BecomeProviderSection />
         <Testimonials reviews={data.reviews} reviewsAreReal={data.reviewsAreReal} />
       </div>
-      <Footer />
     </>
   );
 }

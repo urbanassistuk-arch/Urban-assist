@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from './providers';
+import { Footer } from '@/components/footer';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Outfit, JetBrains_Mono } from 'next/font/google';
 
@@ -60,7 +61,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" suppressHydrationWarning className={`${outfit.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {/* One footer for every route -- dashboard, legal pages, login and
+              coming-soon alike. It lives here rather than in (dashboard)/layout
+              so the standalone legal routes get it too. The flex column keeps it
+              at the bottom of short pages instead of below a blank viewport. */}
+          <div className="flex min-h-dvh flex-col">
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
+        </Providers>
         <SpeedInsights />
       </body>
     </html>

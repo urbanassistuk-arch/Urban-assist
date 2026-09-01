@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../lib/media-manifest';
-import { Footer } from '@/components/footer';
 import { getCategoryBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -172,7 +171,6 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
           </p>
         </section>
       </div>
-      <Footer />
     </>
   );
 }

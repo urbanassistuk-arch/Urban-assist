@@ -5,7 +5,6 @@ import { pence } from '@urban-assist/lib';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
 import { hasLoop } from '../../../../../../lib/media-manifest';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
-import { Footer } from '@/components/footer';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
 import { ServiceCard } from '@/components/services/service-card';
@@ -241,7 +240,6 @@ export default async function ServiceDetailPage(
 
       <HowItWorks />
 
-      <Footer />
     </>
   );
 }
