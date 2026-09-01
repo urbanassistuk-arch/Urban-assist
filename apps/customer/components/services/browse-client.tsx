@@ -85,6 +85,9 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
           £{maxPrice}
         </span>
       </div>
+      {/* Height, track and thumb come from the base input[type=range] rule in
+          globals.css — a 48px touch target with a 4px visible track. It used
+          to be `h-1`, i.e. a 198×4px target. */}
       <input
         id="max-price"
         type="range"
@@ -93,7 +96,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
         step={5}
         value={maxPrice}
         onChange={(e) => setMaxPrice(Number(e.target.value))}
-        className="h-1 w-full appearance-none rounded-lg bg-hairline accent-accent"
+        className="w-full"
       />
       <div className="flex justify-between font-mono-utility text-[11px] tabular-nums text-muted">
         <span>£10</span>
@@ -109,13 +112,13 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
         {categories.map((cat) => (
           <label
             key={cat.id}
-            className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink"
+            className="tap flex cursor-pointer items-center gap-2 text-sm text-ink"
           >
             <input
               type="checkbox"
               checked={selectedCats.includes(cat.id)}
               onChange={() => toggleCategory(cat.id)}
-              className="h-4 w-4 rounded border-input-border accent-[rgb(var(--accent))]"
+              className="h-5 w-5 rounded border-input-border accent-[rgb(var(--accent))]"
             />
             <span>{cat.name}</span>
           </label>
@@ -153,7 +156,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
           type="button"
           onClick={() => setShowFilters(true)}
           aria-haspopup="dialog"
-          className="tap flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 py-1 text-xs font-medium text-ink transition hover:border-ink"
+          className="tap flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 py-1 text-xs font-medium text-ink transition hover:border-ink"
         >
           <SlidersHorizontal className="h-3 w-3" aria-hidden="true" /> Filters
         </button>
@@ -161,7 +164,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
           type="button"
           onClick={() => setPopularOnly((v) => !v)}
           aria-pressed={popularOnly}
-          className={`tap min-h-11 shrink-0 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
+          className={`tap shrink-0 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
             popularOnly
               ? 'border-accent bg-accent/10 text-accent-deep-hover'
               : 'border-hairline bg-white text-muted'
@@ -177,7 +180,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
             type="button"
             onClick={() => toggleCategory(cat.id)}
             aria-pressed={selectedCats.includes(cat.id)}
-            className={`tap min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-bold transition ${
+            className={`tap shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-bold transition ${
               selectedCats.includes(cat.id)
                 ? 'border-accent bg-accent/10 text-accent-deep-hover'
                 : 'border-hairline bg-white text-muted'
@@ -195,12 +198,12 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
           </div>
           {categoryFilter}
           {priceFilter}
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+          <label className="flex tap cursor-pointer items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
               checked={popularOnly}
               onChange={(e) => setPopularOnly(e.target.checked)}
-              className="h-4 w-4 rounded border-input-border accent-[rgb(var(--accent))]"
+              className="h-5 w-5 rounded border-input-border accent-[rgb(var(--accent))]"
             />
             <span>Popular only</span>
           </label>

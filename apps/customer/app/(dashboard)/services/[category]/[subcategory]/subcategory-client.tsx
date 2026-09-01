@@ -131,7 +131,9 @@ export function SubcategoryClient({
   };
 
   return (
-    <main className="min-h-dvh bg-bg pb-32 xl:pb-20">
+    // A div, not <main>: AppShell already renders the page's one
+    // <main id="main-content"> and this sits inside it.
+    <div className="min-h-dvh bg-bg pb-32 xl:pb-20">
       <div className="mx-auto max-w-page px-4 pt-4 lg:px-6 lg:pt-6">
         <nav aria-label="Breadcrumb" className="hidden sm:block">
           <ol className="flex items-center gap-2 text-xs font-medium text-muted">
@@ -615,6 +617,6 @@ export function SubcategoryClient({
       </div>
 
       <MobileBookingSummary />
-    </main>
+    </div>
   );
 }

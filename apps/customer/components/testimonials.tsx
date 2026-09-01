@@ -11,7 +11,10 @@ interface TestimonialsProps {
 
 function Stars({ rating, size }: { rating: number; size: string }) {
   return (
-    <div className="flex items-center gap-0.5" aria-label={`Rated ${rating} out of 5`}>
+    // role="img" is what makes the aria-label legal here: aria-label is
+    // prohibited on a generic element, so without it the whole star row was
+    // announced as five nameless icons.
+    <div role="img" className="flex items-center gap-0.5" aria-label={`Rated ${rating} out of 5`}>
       {Array.from({ length: 5 }, (_, i) => {
         const filled = i < rating;
         return (

@@ -75,9 +75,11 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
           <p className="text-[13px] text-muted">No services available yet.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {/* Reveal IS the <li>: a div between the <ul> and its items drops
+                list semantics, so the grid stopped being announced as a list
+                of N services. */}
             {displayed.map((s, i) => (
-              <Reveal key={s.id} index={i}>
-                <li className="h-full">
+              <Reveal key={s.id} index={i} as="li" className="h-full">
                   {/* Card anatomy per DESIGN §7 Cards — same as the mobile rail:
                       4:3 scene art, title, category line, mono price. */}
                   <Link
@@ -103,7 +105,6 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                       </span>
                     </span>
                   </Link>
-                </li>
               </Reveal>
             ))}
           </ul>

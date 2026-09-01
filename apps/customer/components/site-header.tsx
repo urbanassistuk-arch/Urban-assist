@@ -165,7 +165,14 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
     {/* Mobile sticky search band — UC pattern: the one element that stays
         pinned while the row above scrolls away. display:none from sm up, so
         the hidden duplicate never reaches the accessibility tree. */}
-    <div className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden">
+    {/* role="search" rather than a bare <search>: this band sits OUTSIDE
+        <header> (sticky inside it would only stick within the header's own
+        height), so on mobile it was the one chunk of content in no landmark at
+        all — every page inherited the resulting `region` violation. */}
+    <div
+      role="search"
+      className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden"
+    >
       <ServiceSearch inputClassName="bg-bg" />
     </div>
     </>

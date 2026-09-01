@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Minus, Plus } from 'lucide-react';
 import { Button, Card, Field, Input, Textarea } from '@urban-assist/ui';
 import { CUISINES, OCCASIONS, TIME_SLOTS, VENUES } from '@/lib/chef';
+import { userFacingError } from '@urban-assist/utils';
 
 const SELECTED = 'border-ink bg-ink font-bold text-white';
 const UNSELECTED = 'border-hairline bg-white text-muted';
@@ -159,7 +160,7 @@ export function BookChefForm({
       const { id } = await res.json();
       router.push(`/bookings/chef/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.');
+      setError(userFacingError(err, 'Your request could not be sent. Please try again.'));
       setBusy(false);
     }
   }

@@ -34,9 +34,15 @@ export function HowItWorks() {
           </div>
 
           <ol className="divide-y divide-hairline">
+            {/* Reveal IS the <li>. Wrapping one in a div put a non-li between
+                the <ol> and its items, which drops list semantics. */}
             {STEPS.map((step, i) => (
-              <Reveal key={step.title} index={i}>
-                <li className="group flex items-center gap-6 py-6 first:pt-0">
+              <Reveal
+                key={step.title}
+                index={i}
+                as="li"
+                className="group flex items-center gap-6 py-6 first:pt-0"
+              >
                   {/* ink/[0.08] measured 1.15:1 — the numeral carries the step
                       order, so it is not "pure decoration" and needs contrast.
                       Measured against --ink over --bg, /60 is the first step that
@@ -54,7 +60,6 @@ export function HowItWorks() {
                       className="h-full w-full object-cover transition-transform duration-base ease-out-soft group-hover:scale-105"
                     />
                   </span>
-                </li>
               </Reveal>
             ))}
           </ol>

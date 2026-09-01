@@ -6,26 +6,11 @@ import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { OfferCard } from './offer-card';
-import dynamic from 'next/dynamic';
 import type { WeeklyEarning } from '../../lib/weekly-earnings';
-
-// three.js + R3F stay out of the dashboard's initial bundle; the chart chunk
-// only downloads when this mounts client-side.
-const WeeklyEarningsChart3D = dynamic(
-  () =>
-    import('../../components/weekly-earnings-chart-3d').then(
-      (m) => m.WeeklyEarningsChart3D,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <Card className="p-4">
-        <div className="h-4 w-32 animate-pulse rounded bg-hairline" />
-        <div className="mt-4 h-32 animate-pulse rounded-xl bg-bg" />
-      </Card>
-    ),
-  },
-);
+// Plain DOM chart, so no dynamic({ssr:false}) wrapper: that existed only to
+// keep three.js/R3F out of the initial bundle. It now renders server-side with
+// no loading skeleton to flash through.
+import { WeeklyEarningsChart } from '../../components/weekly-earnings-chart';
 import { commissionResolver, type CommissionTable } from '../../lib/provider-data';
 import { postCurrentLocation } from '../../lib/post-location';
 
@@ -162,8 +147,8 @@ export function Dashboard({
         <Stat label="Accept rate" value={`${Math.round(Number(profile.acceptance_rate ?? 1) * 100)}%`} />
       </div>
 
-      {/* Weekly Earnings Chart 3D */}
-      <WeeklyEarningsChart3D data={weeklyEarnings} />
+      {/* Weekly earnings */}
+      <WeeklyEarningsChart data={weeklyEarnings} />
 
       {profile.kyc_status !== 'approved' && (
         <Card className="border-accent/50 bg-accent/5">

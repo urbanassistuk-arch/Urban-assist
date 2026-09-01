@@ -220,7 +220,14 @@ export function Field({
       <Label htmlFor={controlId}>{label}</Label>
       {content}
       {hint && !error && <p id={hintId} className="text-xs text-muted">{hint}</p>}
-      {error && <p id={errorId} className="text-xs text-danger">{error}</p>}
+      {/* role="alert" so the message is spoken when it appears. aria-describedby
+          alone only reads it if focus returns to the control, which it does not
+          after a failed submit. */}
+      {error && (
+        <p id={errorId} role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -269,11 +276,18 @@ export function EmptyState({
   description,
   action,
   icon,
+  as: TitleTag = 'h3',
 }: {
   title: string;
   description?: string;
   action?: React.ReactNode;
   icon?: React.ReactNode;
+  /**
+   * Heading level for the title. Defaults to h3, which is right when the page
+   * already has an h1. On a page whose only content IS the empty state, pass
+   * `as="h1"` — otherwise the page ships with no h1 at all.
+   */
+  as?: 'h1' | 'h2' | 'h3';
 }) {
   return (
     <div className="card flex flex-col items-center justify-center gap-5 py-12 text-center border border-hairline bg-white rounded-xl shadow-card">
@@ -292,7 +306,7 @@ export function EmptyState({
         <span className="absolute bottom-1.5 h-1.5 w-12 rounded-full bg-ink/5 blur-[2px] animate-pulse" />
       </div>
       <div className="space-y-1">
-        <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
+        <TitleTag className="font-display text-lg font-bold text-ink">{title}</TitleTag>
         {description && <p className="max-w-sm text-sm text-muted">{description}</p>}
       </div>
       {action && <div className="mt-2">{action}</div>}

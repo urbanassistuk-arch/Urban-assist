@@ -19,7 +19,11 @@ export function RatingStars({
   showValue?: boolean;
 }) {
   return (
-    <span className={cn('inline-flex items-center gap-0.5', className)} aria-label={`Rated ${value.toFixed(1)} of 5`}>
+    <span
+      role="img"
+      className={cn('inline-flex items-center gap-0.5', className)}
+      aria-label={`Rated ${value.toFixed(1)} of 5`}
+    >
       {[1, 2, 3, 4, 5].map((n) => {
         const filled = n <= Math.round(value);
         return (

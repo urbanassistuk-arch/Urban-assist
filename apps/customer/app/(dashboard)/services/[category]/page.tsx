@@ -81,7 +81,9 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
               beneath a transparent <video>; drop
               `media/loops/<slug>-loop-poster.webp` (+ later the
               `<slug>-loop.mp4`) and it becomes a real loop. */}
-          <div className="mt-3 mb-6">
+          {/* `relative` so the single title block below can lift itself onto
+              the banner at sm+ without being a second copy of the heading. */}
+          <div className="relative mt-3 mb-6">
             <div className="w-full overflow-hidden rounded-2xl bg-bg">
               {/* Phones keep the 4:3 card in a 16:10 crop (a wide crop would
                   cut the worker out of frame); sm+ switches to the 21:9
@@ -102,30 +104,29 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                 )}
-                {/* sm+: the banner's quiet left third carries the title — a
-                    soft white wash keeps ink text AA over any wall tone. */}
-                <div className="absolute inset-0 hidden items-end bg-gradient-to-r from-white/90 via-white/45 to-transparent sm:flex">
-                  <div className="max-w-md p-6 lg:p-8">
-                    <h1 className="text-[26px] font-extrabold tracking-tight text-ink lg:text-[32px]">{category.name}</h1>
-                    <p className="mt-1 text-[14px] leading-relaxed text-ink/75">{category.description}</p>
-                  </div>
-                </div>
+                {/* sm+: soft white wash over the banner's quiet left third, so
+                    the ink title laid over it stays AA on any wall tone. Wash
+                    only — the title itself lives outside this crop. */}
+                <div className="absolute inset-0 hidden bg-gradient-to-r from-white/90 via-white/45 to-transparent sm:block" />
               </div>
             </div>
-            {/* Phones: title row below the art (no overlay space at 16:10).
-                Both headings are in the DOM but exactly one is display:none at
-                any breakpoint, so only one ever reaches the a11y tree — and
-                Google has said repeatedly that multiple H1s are fine. Do NOT
-                aria-hidden this row to "deduplicate": the desktop overlay is
-                `hidden sm:flex`, so on a phone that leaves the page with no
-                accessible heading and no description at all. */}
-            <div className="mt-4 flex min-w-0 items-center gap-4 sm:hidden">
-              <span className="h-14 w-14 shrink-0">
+            {/* ONE title block, moved rather than duplicated. Phones get it as a
+                row below the art (a 16:10 crop leaves no room to overlay);
+                sm+ lifts the same node onto the banner's washed left third.
+                It used to be two blocks, one display:none per breakpoint —
+                only ever one in the a11y tree, but two <h1>s in the DOM.
+                Whatever replaces this must keep a heading at EVERY width: an
+                earlier attempt aria-hidden'd the mobile row and left phones
+                with no heading and no description at all. */}
+            <div className="mt-4 flex min-w-0 items-center gap-4 sm:absolute sm:bottom-0 sm:left-0 sm:mt-0 sm:max-w-md sm:p-6 lg:p-8">
+              <span className="h-14 w-14 shrink-0 sm:hidden">
                 <Image src={`/images/services/${category.slug}.webp`} alt="" width={56} height={56} className="h-full w-full object-contain" />
               </span>
-              <div>
-                <h1 className="text-[26px] font-extrabold text-ink tracking-tight">{category.name}</h1>
-                <p className="mt-1 text-[14px] text-muted leading-relaxed max-w-2xl">{category.description}</p>
+              <div className="min-w-0">
+                <h1 className="text-[26px] font-extrabold tracking-tight text-ink lg:text-[32px]">{category.name}</h1>
+                <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-muted sm:max-w-none sm:text-ink/75">
+                  {category.description}
+                </p>
               </div>
             </div>
           </div>

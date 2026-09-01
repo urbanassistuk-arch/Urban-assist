@@ -15,7 +15,7 @@ import {
   ChatThreadSkeleton,
 } from '@urban-assist/ui';
 import { pence, ukDateTime } from '@urban-assist/lib';
-import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime, userFacingError } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { getStripe } from '../../../../lib/stripe-client';
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
@@ -254,7 +254,7 @@ export function BookingDetail({
       }
     } catch (err: any) {
       setDraft(body);
-      toast.error(err.message ?? 'Your message could not be sent. Please try again.');
+      toast.error(userFacingError(err, 'Your message could not be sent. Please try again.'));
     }
   }
 
@@ -360,7 +360,7 @@ export function BookingDetail({
       if (!res.ok) throw new Error('Retry failed');
       window.location.reload();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(userFacingError(e, 'That payment could not be retried. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -387,7 +387,7 @@ export function BookingDetail({
       }
       window.location.reload();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(userFacingError(e, 'Your booking could not be cancelled. Please try again.'));
     } finally {
       setBusy(false);
       setCancelOpen(false);
@@ -415,7 +415,7 @@ export function BookingDetail({
       }
       window.location.reload();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(userFacingError(e, 'Your booking could not be rescheduled. Please try again.'));
     } finally {
       setBusy(false);
     }

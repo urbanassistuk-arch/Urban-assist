@@ -4,26 +4,10 @@ import { Card, Button, ErrorState, PageSkeleton, AnimatedIcon } from '@urban-ass
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { pence, ukDate } from '@urban-assist/lib';
 import { PrinterIcon } from '@hugeicons/core-free-icons';
-import dynamic from 'next/dynamic';
 import { buildWeeklyEarnings, weeklyWindow } from '../../../lib/weekly-earnings';
-
-// three.js + R3F stay out of the page's initial bundle; the chart chunk only
-// downloads when this mounts client-side.
-const WeeklyEarningsChart3D = dynamic(
-  () =>
-    import('../../../components/weekly-earnings-chart-3d').then(
-      (m) => m.WeeklyEarningsChart3D,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <Card className="!p-6">
-        <div className="h-4 w-32 animate-pulse rounded bg-hairline" />
-        <div className="mt-4 h-48 animate-pulse rounded-xl bg-bg" />
-      </Card>
-    ),
-  },
-);
+// Plain DOM chart, so no dynamic({ssr:false}) wrapper: that existed only to
+// keep three.js/R3F out of the initial bundle.
+import { WeeklyEarningsChart } from '../../../components/weekly-earnings-chart';
 
 /** Stripe payout states, in the provider's words. */
 const PAYOUT_STATUS: Record<string, string> = {
@@ -293,8 +277,8 @@ export default function EarningsPage() {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
             
-            {/* Earnings History Chart 3D */}
-            <WeeklyEarningsChart3D
+            {/* Earnings history */}
+            <WeeklyEarningsChart
               data={weeklyEarnings}
               variant="full"
               maxPence={weekMax}

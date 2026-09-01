@@ -20,10 +20,16 @@ interface RevealProps {
   className?: string;
   /** Stagger index — delay = min(60ms × index, 300ms). */
   index?: number;
+  /**
+   * Element to render. Defaults to a div; pass `as="li"` inside an <ol>/<ul>.
+   * A <div> between a list and its items breaks list semantics outright — the
+   * items stop being counted and the list stops being announced as one.
+   */
+  as?: 'div' | 'li' | 'section' | 'article';
 }
 
-export function Reveal({ children, className, index = 0 }: RevealProps) {
-  const ref = React.useRef<HTMLDivElement | null>(null);
+export function Reveal({ children, className, index = 0, as: Tag = 'div' }: RevealProps) {
+  const ref = React.useRef<HTMLElement | null>(null);
   const [phase, setPhase] = React.useState<'initial' | 'hidden' | 'shown'>('initial');
 
   React.useEffect(() => {
@@ -79,8 +85,8 @@ export function Reveal({ children, className, index = 0 }: RevealProps) {
   const delay = Math.min(60 * index, 300);
 
   return (
-    <div
-      ref={ref}
+    <Tag
+      ref={ref as React.Ref<never>}
       style={phase === 'shown' ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
         phase !== 'initial' && 'transition-[opacity,transform] duration-base ease-out-soft',
@@ -90,6 +96,6 @@ export function Reveal({ children, className, index = 0 }: RevealProps) {
       )}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
