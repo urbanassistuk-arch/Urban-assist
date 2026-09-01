@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, EmptyState, RatingStars } from '@urban-assist/ui';
+import { Button, Card, EmptyState, RatingStars } from '@urban-assist/ui';
 import { ArrowLeft, ChevronDown, ChevronUp, Filter } from 'lucide-react';
 
 export interface CustomerReview {
@@ -123,6 +123,12 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
               <EmptyState
                 title="No reviews yet"
                 description="After a completed booking, rate your professional from the booking details page."
+                // The copy already names where to go; this saves finding it.
+                action={
+                  <Link href="/bookings">
+                    <Button size="sm">View bookings</Button>
+                  </Link>
+                }
               />
             </Card>
           ) : (

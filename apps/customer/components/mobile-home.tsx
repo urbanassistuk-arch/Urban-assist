@@ -505,7 +505,7 @@ function ReviewCardItem({ review }: { review: HomepageReview }) {
         “{review.comment}”
       </blockquote>
       <figcaption className="mt-3 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
-        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-[10px]" />
+        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-[11px]" />
         <span className="truncate">
           {review.authorName} · {review.location}
         </span>

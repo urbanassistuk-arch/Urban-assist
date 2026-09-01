@@ -60,14 +60,14 @@ export function BeforeAfter({ slug, beforeLabel = 'Before', afterLabel = 'After'
         {/* Before layer (full) */}
         <PairImage
           candidates={[`${base}-before.webp`, ...chain]}
-          alt={`${beforeLabel} photo`}
+          alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
         {/* After layer (clipped) */}
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
           <PairImage
             candidates={[`${base}-after.webp`, ...chain]}
-            alt={`${afterLabel} photo`}
+            alt=""
             className="absolute inset-0 h-full w-full object-cover"
           />
         </div>

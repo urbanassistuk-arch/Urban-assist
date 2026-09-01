@@ -111,7 +111,7 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
                 </div>
               </div>
               <div className="absolute bottom-24 right-0 animate-float-late rounded-xl bg-ink px-4 py-2.5 shadow-card">
-                <p className="text-[10px] uppercase tracking-wider text-footer-muted">From</p>
+                <p className="text-[11px] uppercase tracking-wider text-footer-muted">From</p>
                 <p className="flex items-center gap-1.5 font-mono-utility text-[18px] font-extrabold text-white">
                   {pence(fromPence)}
                   <Star className="h-4 w-4 fill-amber text-amber" aria-hidden="true" />

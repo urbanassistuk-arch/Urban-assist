@@ -74,7 +74,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
           <div className="flex items-center gap-2">
             <Logo className="h-6 w-6" />
             <span className="font-display text-sm font-bold text-ink">Urban Assist</span>
-            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[9px] font-bold uppercase tracking-widest text-accent-deep">
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[11px] font-bold uppercase tracking-widest text-accent-deep">
               Admin
             </span>
           </div>
@@ -89,7 +89,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
           <Logo className="h-7 w-7" />
           <div className="flex items-center gap-1.5">
             <span className="font-display text-base font-bold tracking-tight text-ink">Urban Assist</span>
-            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[9px] font-bold uppercase tracking-widest text-accent-deep">
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[11px] font-bold uppercase tracking-widest text-accent-deep">
               Admin
             </span>
           </div>

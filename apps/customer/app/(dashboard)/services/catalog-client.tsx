@@ -74,7 +74,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
             <span className="relative ml-3 aspect-[4/3] w-[38%] shrink-0 self-center overflow-hidden rounded-xl bg-surface-sunk">
               <ServiceImage
                 slug={item.categorySlug}
-                caption={`${item.categoryName} service`}
+                caption=""
                 variant="card"
               />
             </span>
@@ -265,7 +265,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                   <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunk">
                     <ServiceImage
                       slug={category.slug}
-                      caption={`${category.name} services`}
+                      caption=""
                       variant="card"
                     />
                   </div>

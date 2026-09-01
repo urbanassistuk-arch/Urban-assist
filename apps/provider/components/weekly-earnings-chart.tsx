@@ -57,7 +57,7 @@ export function WeeklyEarningsChart({
                 {/* Tooltip positioned safely above the bar without clipping */}
                 <div
                   role="tooltip"
-                  className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 font-mono-utility text-[10px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-fast group-hover:opacity-100"
+                  className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 font-mono-utility text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-fast group-hover:opacity-100"
                 >
                   {pence(bar.amountPence)}
                 </div>

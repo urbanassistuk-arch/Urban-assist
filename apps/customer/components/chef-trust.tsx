@@ -49,7 +49,7 @@ export function ChefProfileCards() {
           >
             <img
               src={chef.photo}
-              alt={chef.name}
+              alt=""
               loading="lazy"
               className="h-16 w-16 rounded-full border-2 border-hairline object-cover"
             />

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Badge, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
+import { Button, Card, Badge, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
 import { Clock01Icon, Location01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { commissionNote, offerEarnings } from '../../../lib/provider-data';
@@ -87,6 +87,15 @@ export function OffersList({
             filter === 'live'
               ? 'Go online from your dashboard so new jobs reach you.'
               : 'Offers you receive will be listed here, including ones you declined.'
+          }
+          // The copy already names the action; without this the provider had
+          // to find the dashboard themselves.
+          action={
+            filter === 'live' ? (
+              <Link href="/">
+                <Button size="sm">Go to dashboard</Button>
+              </Link>
+            ) : undefined
           }
         />
       ) : (
