@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
-import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
+import { getSupabaseBrowser as supabase, OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
 import { downscaleImage, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
@@ -152,7 +152,15 @@ export function AccountClient({
         setUser(authUser);
 
         // Fetch profile
-        const { data: p } = await sb.from('profiles').select('*').eq('id', authUser.id).single();
+        // No email column: it left the authenticated grant in #98, and
+        // select('*') fails outright on a column-granted table. The server
+        // render supplies email via initialProfile; authUser.email covers the
+        // cold-start fallback below.
+        const { data: p } = await sb
+          .from('profiles')
+          .select(OWN_PROFILE_COLUMNS)
+          .eq('id', authUser.id)
+          .single();
         if (p) {
           setProfile(p);
           // Only seed the form fields when the server render had no profile —
@@ -160,7 +168,8 @@ export function AccountClient({
           if (!initialProfile) {
             setFullName(p.full_name ?? '');
             setPhone(p.phone ?? '');
-            setEmail(p.email ?? authUser.email ?? '');
+            // p carries no email (#98) — the auth user is the only client-side source.
+            setEmail(authUser.email ?? '');
           }
         }
 

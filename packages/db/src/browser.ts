@@ -30,3 +30,6 @@ export function getSupabaseBrowser() {
   return _client;
 }
 
+
+// Client-safe re-export: the session-readable profiles column list (#98).
+export { OWN_PROFILE_COLUMNS } from './profile-columns';

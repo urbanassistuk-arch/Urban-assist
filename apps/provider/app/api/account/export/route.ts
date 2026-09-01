@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { exportUserData } from '@urban-assist/domain';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,10 @@ export async function POST() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  const data = await exportUserData(db, user.id);
+  // Service role, session-validated: a GDPR export must include email, which
+  // left the authenticated column grant in #98 (and select('*') fails on a
+  // column-granted table). Every query inside is pinned to user.id.
+  const data = await exportUserData(createServiceRole(), user.id);
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {
       'Content-Type': 'application/json',

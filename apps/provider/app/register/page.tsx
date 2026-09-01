@@ -2,7 +2,7 @@
 // Lives outside the (app) route group so the dashboard layout guard can
 // redirect here without looping.
 import { redirect } from 'next/navigation';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { RegisterForm } from './register-form';
 import { stepLabel, ONBOARDING_STEPS } from '../../lib/provider-data';
 
@@ -15,7 +15,10 @@ export default async function RegisterPage() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
 
-  const { data: profile } = await db
+  // Service role: this prefills the provider's own email, which left the
+  // authenticated column grant in #98. Session validated above, query pinned
+  // to user.id.
+  const { data: profile } = await createServiceRole()
     .from('profiles')
     .select('role, registration_completed, full_name, email')
     .eq('id', user.id)

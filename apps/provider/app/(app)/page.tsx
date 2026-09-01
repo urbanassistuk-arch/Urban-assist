@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { OWN_PROFILE_COLUMNS } from '@urban-assist/db';
 import { Dashboard } from './dashboard';
 import { buildWeeklyEarnings, weeklyWindow } from '../../lib/weekly-earnings';
 import { commissionResolver, loadCommissionTable } from '../../lib/provider-data';
@@ -29,7 +30,7 @@ export default async function Home() {
     { data: completedBookings },
     { data: terminalBookings },
   ] = await Promise.all([
-    db.from('profiles').select('*').eq('id', user.id).single(),
+    db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', user.id).single(),
     db.from('provider_services').select('id, title').eq('provider_id', user.id),
     db
       .from('bookings')

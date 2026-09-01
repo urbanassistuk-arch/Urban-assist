@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { OWN_PROFILE_COLUMNS } from '@urban-assist/db';
 import { summarizeTraining } from '@urban-assist/domain';
 import { loadJobs, computePerformance } from '../../../lib/provider-data';
 import { PerformanceView } from './performance-view';
@@ -22,7 +23,7 @@ export default async function PerformancePage() {
 
   const [{ data: profile }, jobs, { data: reviews }, { data: items }, { data: done }, { data: mine }, { data: eligibility }] =
     await Promise.all([
-      db.from('profiles').select('*').eq('id', user.id).single(),
+      db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', user.id).single(),
       loadJobs(db, user.id),
       db
         .from('reviews')

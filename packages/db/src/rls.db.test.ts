@@ -226,6 +226,40 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
     }
   });
 
+  it('authenticated cannot read profiles.email (#98)', async () => {
+    // Even on their OWN row — grants are per-role, and the provider-fields
+    // policy exposes provider rows to every signed-in user, so email had to
+    // leave the grant entirely. Own-email flows use service_role.
+    const { error } = await authed
+      .from('profiles')
+      .select('email')
+      .eq('id', PROVIDER_APPROVED)
+      .single();
+    expect(error?.code).toBe('42501');
+  });
+
+  it('anon holds no grant on non-public tables (#97)', async () => {
+    // One probe per class: admin-gated read, owner-only read, write-path table.
+    for (const table of ['audit_log', 'wallet_ledger', 'bookings'] as const) {
+      const { data, error } = await anon.from(table).select('id').limit(1);
+      if (error) expect(error.code).toBe('42501');
+      else expect(data).toEqual([]);
+    }
+  });
+
+  it('promo_codes are not readable via anon key (#95)', async () => {
+    const { data, error } = await anon.from('promo_codes').select('code');
+    // Grant revoked -> 42501; if the grant ever comes back, the authenticated-only
+    // policy still yields 0 rows. Either way nothing leaks.
+    if (error) expect(error.code).toBe('42501');
+    else expect(data).toEqual([]);
+  });
+
+  it('promo_codes ARE readable when signed in (account/saved pages)', async () => {
+    const { error } = await authed.from('promo_codes').select('code').limit(1);
+    expect(error).toBeNull();
+  });
+
   it('payments UPDATE via anon key affects 0 rows', async () => {
     const { data: before } = await anon
       .from('payments')

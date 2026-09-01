@@ -8,8 +8,17 @@ begin;
 -- Hosted Supabase grants anon/authenticated full DML by default; local roles.sql
 -- (CLI 2.109) only leaves Truncate/References/Trigger/Maintain on tables created
 -- by postgres. Without this, RLS policies exist but PostgREST returns 42501.
-grant select on all tables in schema public to anon, authenticated;
+grant select on all tables in schema public to authenticated;
 grant insert, update, delete on all tables in schema public to authenticated;
+-- 20260901100200 (#97): anon never gets the blanket grant. Its whole surface is
+-- the catalog, public browse tables, and the profiles column list below.
+grant select on public.service_categories,
+                public.service_subcategories,
+                public.service_skus,
+                public.service_attributes,
+                public.provider_services,
+                public.reviews
+  to anon;
 
 -- service_role is affected by the same local default. Hosted grants it full DML on
 -- every public table; locally it was left with only Truncate/References/Trigger, so
@@ -33,11 +42,27 @@ revoke insert, delete, truncate on public.profiles from anon, authenticated;
 revoke select on public.profiles from anon;
 grant select (id, role, full_name, avatar_url, rating_avg, rating_count, kyc_status, acceptance_rate)
   on public.profiles to anon;
+-- 20260901100300 (#98): authenticated reads every column EXCEPT email — the
+-- provider-fields policy exposes provider rows to all signed-in users and RLS
+-- cannot filter columns. Email flows go through service_role.
+revoke select on public.profiles from authenticated;
+grant select (
+  id, role, full_name, phone, avatar_url, kyc_status,
+  rating_avg, rating_count, acceptance_rate, is_online, last_seen_at,
+  created_at, stripe_account_id, business_name, years_experience, bio,
+  travel_radius_miles, registration_completed, is_blocked, bg_consent,
+  notification_prefs
+) on public.profiles to authenticated;
 
 -- 202608080007: offer responses are service-role only. Without this the blanket grant
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
+
+-- 20260901100000 (#95): promo codes are not enumerable pre-auth. The blanket
+-- SELECT grant above re-opens them to anon; the homepage banner reads via
+-- service_role instead.
+revoke all on public.promo_codes from anon;
 
 revoke insert, update, delete, truncate on public.service_categories from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_subcategories from anon, authenticated;
