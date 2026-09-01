@@ -145,7 +145,7 @@ export default async function ServiceDetailPage(
                 <div className="relative aspect-[4/3]">
                   <ServiceImage
                     slug={category.slug}
-                    caption={`${category.name} service`}
+                    caption=""
                     variant="card"
                     priority
                     stripeType="B"

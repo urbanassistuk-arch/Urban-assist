@@ -91,10 +91,10 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                   on the other, so lazy-loading fetches only the visible one. */}
               <div className="relative aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:h-[360px]">
                 <div className="absolute inset-0 sm:hidden">
-                  <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="card" priority stripeType="B" />
+                  <ServiceImage slug={category.slug} caption="" variant="card" priority stripeType="B" />
                 </div>
                 <div className="absolute inset-0 hidden sm:block">
-                  <ServiceImage slug={category.slug} caption={`${category.name} services`} variant="banner" priority stripeType="B" />
+                  <ServiceImage slug={category.slug} caption="" variant="banner" priority stripeType="B" />
                 </div>
                 {/* media-manifest gate: categories without a shipped loop
                     404'd on the poster on every view. */}

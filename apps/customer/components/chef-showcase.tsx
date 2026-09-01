@@ -146,7 +146,7 @@ export function ChefSampleMenus() {
               <div className="relative h-28">
                 <img
                   src={cuisineImg(menu.cuisine)}
-                  alt={`${menu.cuisine} dishes`}
+                  alt=""
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
