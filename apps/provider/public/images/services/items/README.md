@@ -156,28 +156,28 @@ Grouped by category, then by the subcategory photo they currently share.
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
 | 37 | `socket-repair.webp` | Socket Repair | Fix loose, cracked or non-working sockets | [x] |
-| 38 | `light-repair.webp` | Light Repair | Fix faulty switches, fittings or circuits | [ ] |
-| 39 | `circuit-fault.webp` | Circuit Fault | Diagnose and repair tripping circuits | [ ] |
-| 40 | `fuse-box-repair.webp` | Fuse Box Repair | Repair or upgrade consumer units | [ ] |
+| 38 | `light-repair.webp` | Light Repair | Fix faulty switches, fittings or circuits | [x] |
+| 39 | `circuit-fault.webp` | Circuit Fault | Diagnose and repair tripping circuits | [x] |
+| 40 | `fuse-box-repair.webp` | Fuse Box Repair | Repair or upgrade consumer units | [x] |
 
 **Installations** · 6 services share `subs/electrical-installations.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 41 | `light-fitting-installation.webp` | Light Fitting Installation | Fit pendant, spotlights, ceiling lights | [ ] |
-| 42 | `ceiling-fan-installation.webp` | Ceiling Fan | Supply and install ceiling fan with light | [ ] |
-| 43 | `smart-doorbell-installation.webp` | Smart Doorbell | Wire and configure video doorbell | [ ] |
-| 44 | `cctv-installation.webp` | CCTV Installation | Multi-camera security system setup | [ ] |
-| 45 | `ev-charger-installation.webp` | EV Charger Installation | Home EV charge point supply and fit | [ ] |
-| 46 | `additional-sockets.webp` | Additional Sockets | Add new power points or USB sockets | [ ] |
+| 41 | `light-fitting-installation.webp` | Light Fitting Installation | Fit pendant, spotlights, ceiling lights | [x] |
+| 42 | `ceiling-fan-installation.webp` | Ceiling Fan | Supply and install ceiling fan with light | [x] |
+| 43 | `smart-doorbell-installation.webp` | Smart Doorbell | Wire and configure video doorbell | [x] |
+| 44 | `cctv-installation.webp` | CCTV Installation | Multi-camera security system setup | [x] |
+| 45 | `ev-charger-installation.webp` | EV Charger Installation | Home EV charge point supply and fit | [x] |
+| 46 | `additional-sockets.webp` | Additional Sockets | Add new power points or USB sockets | [x] |
 
 **Testing & Certification** · 3 services share `subs/electrical-testing.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 47 | `electrical-inspection.webp` | Electrical Inspection (EICR) | Full electrical condition report for landlords/homeowners | [ ] |
-| 48 | `pat-testing.webp` | PAT Testing | Portable appliance testing for businesses/landlords | [ ] |
-| 49 | `smoke-alarm-installation.webp` | Smoke Alarm Installation | Fit and test mains/battery smoke and heat alarms | [ ] |
+| 47 | `electrical-inspection.webp` | Electrical Inspection (EICR) | Full electrical condition report for landlords/homeowners | [x] |
+| 48 | `pat-testing.webp` | PAT Testing | Portable appliance testing for businesses/landlords | [x] |
+| 49 | `smoke-alarm-installation.webp` | Smoke Alarm Installation | Fit and test mains/battery smoke and heat alarms | [x] |
 
 
 ### 4. Handyman — 12 files
@@ -186,7 +186,7 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 50 | `ikea-furniture-assembly.webp` | IKEA Furniture Assembly | Wardrobes, beds, desks, shelving units | [ ] |
+| 50 | `ikea-furniture-assembly.webp` | IKEA Furniture Assembly | Wardrobes, beds, desks, shelving units | [x] |
 | 51 | `wardrobe-assembly.webp` | Wardrobe Assembly | Sliding door, hinged or walk-in wardrobes | [ ] |
 | 52 | `bed-assembly.webp` | Bed Assembly | Bed frames, divans, ottoman storage beds | [ ] |
 | 53 | `office-furniture-assembly.webp` | Office Furniture | Desks, chairs, filing cabinets, workstations | [ ] |

@@ -138,28 +138,28 @@ Photo style block + THE rule + conversion rule apply.
 | File | Scene | Status |
 |---|---|:---:|
 | `socket-repair.webp` | Socket Repair — Fix loose, cracked or non-working sockets | [x] Completed |
-| `light-repair.webp` | Light Repair — Fix faulty switches, fittings or circuits | [ ] Pending |
-| `circuit-fault.webp` | Circuit Fault — Diagnose and repair tripping circuits | [ ] Pending |
-| `fuse-box-repair.webp` | Fuse Box Repair — Repair or upgrade consumer units | [ ] Pending |
+| `light-repair.webp` | Light Repair — Fix faulty switches, fittings or circuits | [x] Completed |
+| `circuit-fault.webp` | Circuit Fault — Diagnose and repair tripping circuits | [x] Completed |
+| `fuse-box-repair.webp` | Fuse Box Repair — Repair or upgrade consumer units | [x] Completed |
 
 **Group: Installations** — these 6 currently all show `subs/electrical-installations.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `light-fitting-installation.webp` | Light Fitting Installation — Fit pendant, spotlights, ceiling lights | [ ] Pending |
-| `ceiling-fan-installation.webp` | Ceiling Fan — Supply and install ceiling fan with light | [ ] Pending |
-| `smart-doorbell-installation.webp` | Smart Doorbell — Wire and configure video doorbell | [ ] Pending |
-| `cctv-installation.webp` | CCTV Installation — Multi-camera security system setup | [ ] Pending |
-| `ev-charger-installation.webp` | EV Charger Installation — Home EV charge point supply and fit | [ ] Pending |
-| `additional-sockets.webp` | Additional Sockets — Add new power points or USB sockets | [ ] Pending |
+| `light-fitting-installation.webp` | Light Fitting Installation — Fit pendant, spotlights, ceiling lights | [x] Completed |
+| `ceiling-fan-installation.webp` | Ceiling Fan — Supply and install ceiling fan with light | [x] Completed |
+| `smart-doorbell-installation.webp` | Smart Doorbell — Wire and configure video doorbell | [x] Completed |
+| `cctv-installation.webp` | CCTV Installation — Multi-camera security system setup | [x] Completed |
+| `ev-charger-installation.webp` | EV Charger Installation — Home EV charge point supply and fit | [x] Completed |
+| `additional-sockets.webp` | Additional Sockets — Add new power points or USB sockets | [x] Completed |
 
 **Group: Testing & Certification** — these 3 currently all show `subs/electrical-testing.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `electrical-inspection.webp` | Electrical Inspection (EICR) — Full electrical condition report for landlords/homeowners | [ ] Pending |
-| `pat-testing.webp` | PAT Testing — Portable appliance testing for businesses/landlords | [ ] Pending |
-| `smoke-alarm-installation.webp` | Smoke Alarm Installation — Fit and test mains/battery smoke and heat alarms | [ ] Pending |
+| `electrical-inspection.webp` | Electrical Inspection (EICR) — Full electrical condition report for landlords/homeowners | [x] Completed |
+| `pat-testing.webp` | PAT Testing — Portable appliance testing for businesses/landlords | [x] Completed |
+| `smoke-alarm-installation.webp` | Smoke Alarm Installation — Fit and test mains/battery smoke and heat alarms | [x] Completed |
 
 
 ## Batch S4 — Handyman (12 files)
@@ -168,30 +168,30 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Furniture Assembly** — these 4 currently all show `subs/furniture-assembly.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `ikea-furniture-assembly.webp` | IKEA Furniture Assembly — Wardrobes, beds, desks, shelving units |
-| `wardrobe-assembly.webp` | Wardrobe Assembly — Sliding door, hinged or walk-in wardrobes |
-| `bed-assembly.webp` | Bed Assembly — Bed frames, divans, ottoman storage beds |
-| `office-furniture-assembly.webp` | Office Furniture — Desks, chairs, filing cabinets, workstations |
+| File | Scene | Status |
+|---|---|:---:|
+| `ikea-furniture-assembly.webp` | IKEA Furniture Assembly — Wardrobes, beds, desks, shelving units | [x] Completed |
+| `wardrobe-assembly.webp` | Wardrobe Assembly — Sliding door, hinged or walk-in wardrobes | [ ] Pending |
+| `bed-assembly.webp` | Bed Assembly — Bed frames, divans, ottoman storage beds | [ ] Pending |
+| `office-furniture-assembly.webp` | Office Furniture — Desks, chairs, filing cabinets, workstations | [ ] Pending |
 
 **Group: Wall Mounting** — these 4 currently all show `subs/wall-mounting.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `tv-mounting.webp` | TV Mounting — Bracket supply and wall mount with cable management |
-| `shelf-installation.webp` | Shelf Installation — Floating, bracketed or built-in shelving |
-| `mirror-hanging.webp` | Mirror Hanging — Heavy mirror and artwork installation |
-| `curtain-pole-installation.webp` | Curtain Pole Installation — Track, pole or tension wire fitting |
+| File | Scene | Status |
+|---|---|:---:|
+| `tv-mounting.webp` | TV Mounting — Bracket supply and wall mount with cable management | [ ] Pending |
+| `shelf-installation.webp` | Shelf Installation — Floating, bracketed or built-in shelving | [ ] Pending |
+| `mirror-hanging.webp` | Mirror Hanging — Heavy mirror and artwork installation | [ ] Pending |
+| `curtain-pole-installation.webp` | Curtain Pole Installation — Track, pole or tension wire fitting | [ ] Pending |
 
 **Group: General Repairs** — these 4 currently all show `subs/general-handyman.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `door-handle-repair.webp` | Door Handle Repair — Fix loose, broken or stiff handles |
-| `lock-replacement.webp` | Lock Replacement — Change cylinder, mortice or digital locks |
-| `minor-repairs.webp` | Minor Repairs — Loose hinges, squeaky floors, small plaster patches |
-| `picture-hanging.webp` | Picture Hanging — Art, photos and gallery wall arrangement |
+| File | Scene | Status |
+|---|---|:---:|
+| `door-handle-repair.webp` | Door Handle Repair — Fix loose, broken or stiff handles | [ ] Pending |
+| `lock-replacement.webp` | Lock Replacement — Change cylinder, mortice or digital locks | [ ] Pending |
+| `minor-repairs.webp` | Minor Repairs — Loose hinges, squeaky floors, small plaster patches | [ ] Pending |
+| `picture-hanging.webp` | Picture Hanging — Art, photos and gallery wall arrangement | [ ] Pending |
 
 
 ## Batch S5 — Painting & Decorating (8 files)
