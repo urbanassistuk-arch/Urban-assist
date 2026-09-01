@@ -8,8 +8,17 @@ begin;
 -- Hosted Supabase grants anon/authenticated full DML by default; local roles.sql
 -- (CLI 2.109) only leaves Truncate/References/Trigger/Maintain on tables created
 -- by postgres. Without this, RLS policies exist but PostgREST returns 42501.
-grant select on all tables in schema public to anon, authenticated;
+grant select on all tables in schema public to authenticated;
 grant insert, update, delete on all tables in schema public to authenticated;
+-- 20260901100200 (#97): anon never gets the blanket grant. Its whole surface is
+-- the catalog, public browse tables, and the profiles column list below.
+grant select on public.service_categories,
+                public.service_subcategories,
+                public.service_skus,
+                public.service_attributes,
+                public.provider_services,
+                public.reviews
+  to anon;
 
 -- service_role is affected by the same local default. Hosted grants it full DML on
 -- every public table; locally it was left with only Truncate/References/Trigger, so

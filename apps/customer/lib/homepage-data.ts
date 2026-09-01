@@ -237,7 +237,10 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
   // approved pros with reviews exist; a fabricated pro on a trust surface is
   // worse than an absent section.
   try {
-    const db = createAnonServer();
+    // Service role: #97 revoked anon SELECT on provider_location (a pro's live
+    // lat/lng is not a pre-auth surface), and an embedded join against a
+    // revoked table fails the whole query rather than returning nulls.
+    const db = createServiceRole();
     const { data } = await db
       .from('profiles')
       .select('id, full_name, avatar_url, rating_avg, rating_count, location:provider_location(lat,lng)')

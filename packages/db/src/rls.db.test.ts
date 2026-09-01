@@ -226,6 +226,15 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
     }
   });
 
+  it('anon holds no grant on non-public tables (#97)', async () => {
+    // One probe per class: admin-gated read, owner-only read, write-path table.
+    for (const table of ['audit_log', 'wallet_ledger', 'bookings'] as const) {
+      const { data, error } = await anon.from(table).select('id').limit(1);
+      if (error) expect(error.code).toBe('42501');
+      else expect(data).toEqual([]);
+    }
+  });
+
   it('promo_codes are not readable via anon key (#95)', async () => {
     const { data, error } = await anon.from('promo_codes').select('code');
     // Grant revoked -> 42501; if the grant ever comes back, the authenticated-only
