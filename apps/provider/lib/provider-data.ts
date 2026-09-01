@@ -314,3 +314,64 @@ export async function loadNotifications(db: SupabaseClient, providerId: string) 
     .limit(50);
   return data ?? [];
 }
+
+export type EarningsTransaction = {
+  id: string;
+  type: 'booking' | 'payout';
+  title: string;
+  short_code?: string;
+  date: string;
+  amount_pence: number;
+  status: string;
+  method?: string;
+};
+
+/**
+ * Completed bookings + payouts, merged into one dated ledger for /earnings.
+ *
+ * The three queries ran sequentially inside a client effect; Promise.all makes
+ * them one wall-clock wait. The commission-net balance is NOT here — that comes
+ * from /api/earnings/balance because commission rules are service-role-only,
+ * and it keeps its own inline retry on the client.
+ */
+export async function loadEarnings(db: SupabaseClient, providerId: string) {
+  const [{ data: profile }, { data: bookings }, { data: payouts }] = await Promise.all([
+    db.from('profiles').select('*').eq('id', providerId).single(),
+    db
+      .from('bookings')
+      .select(
+        'id, short_code, completed_at, created_at, price_pence, payment_method, category:service_categories(name)',
+      )
+      .eq('provider_id', providerId)
+      .eq('status', 'completed')
+      .order('completed_at', { ascending: false }),
+    db
+      .from('payouts')
+      .select('*')
+      .eq('provider_id', providerId)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  const transactions: EarningsTransaction[] = [
+    ...(bookings ?? []).map((b: any) => ({
+      id: b.id,
+      type: 'booking' as const,
+      title: b.category?.name || 'Service',
+      short_code: b.short_code,
+      date: b.completed_at || b.created_at,
+      amount_pence: b.price_pence,
+      status: 'succeeded',
+      method: b.payment_method,
+    })),
+    ...(payouts ?? []).map((po: any) => ({
+      id: po.id,
+      type: 'payout' as const,
+      title: 'Stripe Payout',
+      date: po.created_at,
+      amount_pence: po.amount_pence,
+      status: po.status,
+    })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  return { profile, transactions };
+}
