@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { OWN_PROFILE_COLUMNS } from '@urban-assist/db';
 import { OnboardingClient } from '../../../components/onboarding-client';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export default async function DocumentsPage() {
   if (!user) redirect('/login');
   const admin = createServiceRole();
   const [{ data: profile }, { data: docs }, { data: adminNote }] = await Promise.all([
-    db.from('profiles').select('*').eq('id', user.id).single(),
+    db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', user.id).single(),
     db.from('provider_documents').select('*').eq('provider_id', user.id),
     admin
       .from('provider_admin_notes')

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { OWN_PROFILE_COLUMNS } from '@urban-assist/db';
 
 /**
  * Server-side loaders shared by the onboarding pages and their post-onboarding twins.
@@ -50,7 +51,7 @@ export async function loadServiceCatalog(db: SupabaseClient, providerId: string)
 export async function loadProviderDocuments(db: SupabaseClient, providerId: string) {
   const [{ data: profile, error: profileErr }, { data: docs, error: docsErr }] =
     await Promise.all([
-      db.from('profiles').select('*').eq('id', providerId).single(),
+      db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', providerId).single(),
       db.from('provider_documents').select('*').eq('provider_id', providerId),
     ]);
   if (profileErr) throw profileErr;
@@ -336,7 +337,7 @@ export type EarningsTransaction = {
  */
 export async function loadEarnings(db: SupabaseClient, providerId: string) {
   const [{ data: profile }, { data: bookings }, { data: payouts }] = await Promise.all([
-    db.from('profiles').select('*').eq('id', providerId).single(),
+    db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', providerId).single(),
     db
       .from('bookings')
       .select(
@@ -382,7 +383,7 @@ export async function loadEarnings(db: SupabaseClient, providerId: string) {
  */
 export async function loadAccount(db: SupabaseClient, providerId: string) {
   const [{ data: profile }, { data: reviews }, { data: tickets }] = await Promise.all([
-    db.from('profiles').select('*').eq('id', providerId).single(),
+    db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', providerId).single(),
     db
       .from('reviews')
       .select('id, rating, comment, created_at, author:profiles!reviews_author_id_fkey(full_name)')

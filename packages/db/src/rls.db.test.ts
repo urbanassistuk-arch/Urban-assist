@@ -226,6 +226,18 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
     }
   });
 
+  it('authenticated cannot read profiles.email (#98)', async () => {
+    // Even on their OWN row — grants are per-role, and the provider-fields
+    // policy exposes provider rows to every signed-in user, so email had to
+    // leave the grant entirely. Own-email flows use service_role.
+    const { error } = await authed
+      .from('profiles')
+      .select('email')
+      .eq('id', PROVIDER_APPROVED)
+      .single();
+    expect(error?.code).toBe('42501');
+  });
+
   it('anon holds no grant on non-public tables (#97)', async () => {
     // One probe per class: admin-gated read, owner-only read, write-path table.
     for (const table of ['audit_log', 'wallet_ledger', 'bookings'] as const) {

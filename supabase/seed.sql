@@ -42,6 +42,17 @@ revoke insert, delete, truncate on public.profiles from anon, authenticated;
 revoke select on public.profiles from anon;
 grant select (id, role, full_name, avatar_url, rating_avg, rating_count, kyc_status, acceptance_rate)
   on public.profiles to anon;
+-- 20260901100300 (#98): authenticated reads every column EXCEPT email — the
+-- provider-fields policy exposes provider rows to all signed-in users and RLS
+-- cannot filter columns. Email flows go through service_role.
+revoke select on public.profiles from authenticated;
+grant select (
+  id, role, full_name, phone, avatar_url, kyc_status,
+  rating_avg, rating_count, acceptance_rate, is_online, last_seen_at,
+  created_at, stripe_account_id, business_name, years_experience, bio,
+  travel_radius_miles, registration_completed, is_blocked, bg_consent,
+  notification_prefs
+) on public.profiles to authenticated;
 
 -- 202608080007: offer responses are service-role only. Without this the blanket grant
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
