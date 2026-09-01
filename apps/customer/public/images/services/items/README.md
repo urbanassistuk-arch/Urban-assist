@@ -126,27 +126,27 @@ Grouped by category, then by the subcategory photo they currently share.
 | 23 | `pipe-leak-repair.webp` | Pipe Leak Repair | Locate and repair leaking pipes | [x] |
 | 24 | `toilet-repair.webp` | Toilet Repair | Fix running, leaking or blocked toilets | [x] |
 | 25 | `shower-repair.webp` | Shower Repair | Fix electric, mixer or power showers | [x] |
-| 26 | `sink-repair.webp` | Sink Repair | Unblock, reseal or replace kitchen/bathroom sinks | [ ] |
+| 26 | `sink-repair.webp` | Sink Repair | Unblock, reseal or replace kitchen/bathroom sinks | [x] |
 
 **Installations** · 6 services share `subs/plumbing-installations.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 27 | `tap-installation.webp` | Tap Installation | Fit new kitchen or bathroom taps | [ ] |
-| 28 | `toilet-installation.webp` | Toilet Installation | Supply and fit new WC suite | [ ] |
-| 29 | `basin-installation.webp` | Basin Installation | Fit pedestal, countertop or wall-hung basin | [ ] |
-| 30 | `shower-installation.webp` | Shower Installation | Electric, mixer or digital shower fitting | [ ] |
-| 31 | `dishwasher-installation.webp` | Dishwasher Installation | Plumb in and connect new dishwasher | [ ] |
-| 32 | `washing-machine-installation.webp` | Washing Machine Installation | Connect and level new washing machine | [ ] |
+| 27 | `tap-installation.webp` | Tap Installation | Fit new kitchen or bathroom taps | [x] |
+| 28 | `toilet-installation.webp` | Toilet Installation | Supply and fit new WC suite | [x] |
+| 29 | `basin-installation.webp` | Basin Installation | Fit pedestal, countertop or wall-hung basin | [x] |
+| 30 | `shower-installation.webp` | Shower Installation | Electric, mixer or digital shower fitting | [x] |
+| 31 | `dishwasher-installation.webp` | Dishwasher Installation | Plumb in and connect new dishwasher | [x] |
+| 32 | `washing-machine-installation.webp` | Washing Machine Installation | Connect and level new washing machine | [x] |
 
 **Emergency Plumbing** · 4 services share `subs/emergency-plumbing.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 33 | `burst-pipe.webp` | Burst Pipe | Emergency pipe repair and water damage mitigation | [ ] |
-| 34 | `blocked-drain.webp` | Blocked Drain | High-pressure jetting and drain clearance | [ ] |
-| 35 | `overflow.webp` | Overflow | Fix overflowing tanks, cisterns or gullies | [ ] |
-| 36 | `water-leak.webp` | Water Leak | Trace and repair hidden water leaks | [ ] |
+| 33 | `burst-pipe.webp` | Burst Pipe | Emergency pipe repair and water damage mitigation | [x] |
+| 34 | `blocked-drain.webp` | Blocked Drain | High-pressure jetting and drain clearance | [x] |
+| 35 | `overflow.webp` | Overflow | Fix overflowing tanks, cisterns or gullies | [x] |
+| 36 | `water-leak.webp` | Water Leak | Trace and repair hidden water leaks | [x] |
 
 
 ### 3. Electrical — 13 files
@@ -155,7 +155,7 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 37 | `socket-repair.webp` | Socket Repair | Fix loose, cracked or non-working sockets | [ ] |
+| 37 | `socket-repair.webp` | Socket Repair | Fix loose, cracked or non-working sockets | [x] |
 | 38 | `light-repair.webp` | Light Repair | Fix faulty switches, fittings or circuits | [ ] |
 | 39 | `circuit-fault.webp` | Circuit Fault | Diagnose and repair tripping circuits | [ ] |
 | 40 | `fuse-box-repair.webp` | Fuse Box Repair | Repair or upgrade consumer units | [ ] |

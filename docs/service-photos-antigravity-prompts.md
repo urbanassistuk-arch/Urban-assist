@@ -106,27 +106,27 @@ Photo style block + THE rule + conversion rule apply.
 | `pipe-leak-repair.webp` | Pipe Leak Repair — Locate and repair leaking pipes | [x] Completed |
 | `toilet-repair.webp` | Toilet Repair — Fix running, leaking or blocked toilets | [x] Completed |
 | `shower-repair.webp` | Shower Repair — Fix electric, mixer or power showers | [x] Completed |
-| `sink-repair.webp` | Sink Repair — Unblock, reseal or replace kitchen/bathroom sinks | [ ] Pending |
+| `sink-repair.webp` | Sink Repair — Unblock, reseal or replace kitchen/bathroom sinks | [x] Completed |
 
 **Group: Installations** — these 6 currently all show `subs/plumbing-installations.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `tap-installation.webp` | Tap Installation — Fit new kitchen or bathroom taps | [ ] Pending |
-| `toilet-installation.webp` | Toilet Installation — Supply and fit new WC suite | [ ] Pending |
-| `basin-installation.webp` | Basin Installation — Fit pedestal, countertop or wall-hung basin | [ ] Pending |
-| `shower-installation.webp` | Shower Installation — Electric, mixer or digital shower fitting | [ ] Pending |
-| `dishwasher-installation.webp` | Dishwasher Installation — Plumb in and connect new dishwasher | [ ] Pending |
-| `washing-machine-installation.webp` | Washing Machine Installation — Connect and level new washing machine | [ ] Pending |
+| `tap-installation.webp` | Tap Installation — Fit new kitchen or bathroom taps | [x] Completed |
+| `toilet-installation.webp` | Toilet Installation — Supply and fit new WC suite | [x] Completed |
+| `basin-installation.webp` | Basin Installation — Fit pedestal, countertop or wall-hung basin | [x] Completed |
+| `shower-installation.webp` | Shower Installation — Electric, mixer or digital shower fitting | [x] Completed |
+| `dishwasher-installation.webp` | Dishwasher Installation — Plumb in and connect new dishwasher | [x] Completed |
+| `washing-machine-installation.webp` | Washing Machine Installation — Connect and level new washing machine | [x] Completed |
 
 **Group: Emergency Plumbing** — these 4 currently all show `subs/emergency-plumbing.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `burst-pipe.webp` | Burst Pipe — Emergency pipe repair and water damage mitigation | [ ] Pending |
-| `blocked-drain.webp` | Blocked Drain — High-pressure jetting and drain clearance | [ ] Pending |
-| `overflow.webp` | Overflow — Fix overflowing tanks, cisterns or gullies | [ ] Pending |
-| `water-leak.webp` | Water Leak — Trace and repair hidden water leaks | [ ] Pending |
+| `burst-pipe.webp` | Burst Pipe — Emergency pipe repair and water damage mitigation | [x] Completed |
+| `blocked-drain.webp` | Blocked Drain — High-pressure jetting and drain clearance | [x] Completed |
+| `overflow.webp` | Overflow — Fix overflowing tanks, cisterns or gullies | [x] Completed |
+| `water-leak.webp` | Water Leak — Trace and repair hidden water leaks | [x] Completed |
 
 
 ## Batch S3 — Electrical (13 files)
@@ -135,31 +135,31 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Repairs** — these 4 currently all show `subs/electrical-repairs.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `socket-repair.webp` | Socket Repair — Fix loose, cracked or non-working sockets |
-| `light-repair.webp` | Light Repair — Fix faulty switches, fittings or circuits |
-| `circuit-fault.webp` | Circuit Fault — Diagnose and repair tripping circuits |
-| `fuse-box-repair.webp` | Fuse Box Repair — Repair or upgrade consumer units |
+| File | Scene | Status |
+|---|---|:---:|
+| `socket-repair.webp` | Socket Repair — Fix loose, cracked or non-working sockets | [x] Completed |
+| `light-repair.webp` | Light Repair — Fix faulty switches, fittings or circuits | [ ] Pending |
+| `circuit-fault.webp` | Circuit Fault — Diagnose and repair tripping circuits | [ ] Pending |
+| `fuse-box-repair.webp` | Fuse Box Repair — Repair or upgrade consumer units | [ ] Pending |
 
 **Group: Installations** — these 6 currently all show `subs/electrical-installations.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `light-fitting-installation.webp` | Light Fitting Installation — Fit pendant, spotlights, ceiling lights |
-| `ceiling-fan-installation.webp` | Ceiling Fan — Supply and install ceiling fan with light |
-| `smart-doorbell-installation.webp` | Smart Doorbell — Wire and configure video doorbell |
-| `cctv-installation.webp` | CCTV Installation — Multi-camera security system setup |
-| `ev-charger-installation.webp` | EV Charger Installation — Home EV charge point supply and fit |
-| `additional-sockets.webp` | Additional Sockets — Add new power points or USB sockets |
+| File | Scene | Status |
+|---|---|:---:|
+| `light-fitting-installation.webp` | Light Fitting Installation — Fit pendant, spotlights, ceiling lights | [ ] Pending |
+| `ceiling-fan-installation.webp` | Ceiling Fan — Supply and install ceiling fan with light | [ ] Pending |
+| `smart-doorbell-installation.webp` | Smart Doorbell — Wire and configure video doorbell | [ ] Pending |
+| `cctv-installation.webp` | CCTV Installation — Multi-camera security system setup | [ ] Pending |
+| `ev-charger-installation.webp` | EV Charger Installation — Home EV charge point supply and fit | [ ] Pending |
+| `additional-sockets.webp` | Additional Sockets — Add new power points or USB sockets | [ ] Pending |
 
 **Group: Testing & Certification** — these 3 currently all show `subs/electrical-testing.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `electrical-inspection.webp` | Electrical Inspection (EICR) — Full electrical condition report for landlords/homeowners |
-| `pat-testing.webp` | PAT Testing — Portable appliance testing for businesses/landlords |
-| `smoke-alarm-installation.webp` | Smoke Alarm Installation — Fit and test mains/battery smoke and heat alarms |
+| File | Scene | Status |
+|---|---|:---:|
+| `electrical-inspection.webp` | Electrical Inspection (EICR) — Full electrical condition report for landlords/homeowners | [ ] Pending |
+| `pat-testing.webp` | PAT Testing — Portable appliance testing for businesses/landlords | [ ] Pending |
+| `smoke-alarm-installation.webp` | Smoke Alarm Installation — Fit and test mains/battery smoke and heat alarms | [ ] Pending |
 
 
 ## Batch S4 — Handyman (12 files)

@@ -161,12 +161,16 @@ const SHIPPED_SUB_ART = new Set([
 // slug here gives that one service its own scene; everything without a file
 // keeps falling back to its subcategory photo, so the set can land in batches.
 const SHIPPED_SERVICE_ART = new Set<string>([
+  'basin-installation',
   'bathroom-deep-clean',
+  'blocked-drain',
+  'burst-pipe',
   'carpet-cleaning',
   'conservatory-cleaning',
   'curtain-cleaning',
   'deep-cleaning',
   'deep-kitchen-cleaning',
+  'dishwasher-installation',
   'end-of-tenancy-cleaning',
   'external-windows',
   'extractor-hood-cleaning',
@@ -177,15 +181,23 @@ const SHIPPED_SERVICE_ART = new Set<string>([
   'mattress-cleaning',
   'move-in-move-out-cleaning',
   'oven-cleaning',
+  'overflow',
   'pipe-leak-repair',
   'regular-house-cleaning',
   'rug-cleaning',
+  'shower-installation',
   'shower-repair',
+  'sink-repair',
+  'socket-repair',
   'sofa-cleaning',
   'spring-cleaning',
+  'tap-installation',
   'tap-repair',
   'tile-grout-cleaning',
+  'toilet-installation',
   'toilet-repair',
+  'washing-machine-installation',
+  'water-leak',
 ]);
 
 // Subcategory icon slot with a build-time manifest. When adding
