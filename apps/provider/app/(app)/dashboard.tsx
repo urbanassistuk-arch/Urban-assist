@@ -107,44 +107,43 @@ export function Dashboard({
         </div>
       </header>
 
-      {/* Prominent stats */}
+      {/* All five stats in ONE grid. They used to be a 3-up followed by a
+          separate 2-up, so the two rows sized their columns independently and
+          the cards never lined up at 810px or 1440px. One grid, one column
+          track, and `items-stretch` (the default) keeps equal heights. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card className="flex flex-col gap-1 border border-hairline p-4 bg-white shadow-card rounded-xl">
-          <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">Today's Earnings</span>
-          <span className="font-mono-utility text-2xl font-extrabold tabular-nums text-ink">{pence(earningsToday)}</span>
-        </Card>
-        <Card className="flex flex-col gap-1 border border-hairline p-4 bg-white shadow-card rounded-xl">
-          <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">Completion Rate</span>
-          <span className="font-display text-2xl font-extrabold text-success-deep">
-            {completionRate === null ? '-' : `${completionRate}%`}
-          </span>
-        </Card>
+        <Stat label="Today's Earnings" value={pence(earningsToday)} />
+        <Stat
+          label="Completion Rate"
+          value={completionRate === null ? '—' : `${completionRate}%`}
+          tone="success"
+        />
         {/* Links to the offers list — otherwise the only way to see an offer is to
             catch the realtime modal while the app happens to be open. */}
         <Link href="/offers" className="tap col-span-2 sm:col-span-1">
-          <Card className="h-full flex flex-col gap-1 border border-hairline p-4 bg-white shadow-card rounded-xl transition hover:border-ink">
-            <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">New Requests</span>
-            <span className="font-display text-2xl font-extrabold text-ink">
-              {offer ? '1 Pending' : '0 Pending'}
-            </span>
-            <span className="text-[11px] text-accent-deep flex items-center gap-1 font-semibold">
-              View all offers <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" />
-            </span>
-          </Card>
+          <Stat
+            label="New Requests"
+            value={offer ? '1 Pending' : '0 Pending'}
+            sub={
+              <span className="flex items-center gap-1 font-semibold text-accent-deep">
+                View all offers <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" />
+              </span>
+            }
+          />
         </Link>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Card className="!p-3 flex flex-col justify-between bg-white border border-hairline rounded-xl">
-          <div className="font-mono-utility text-xs text-muted">Rating</div>
-          <div className="mt-1 flex items-center gap-1.5">
-            <span className="font-display text-lg font-bold">{Number(profile.rating_avg ?? 0).toFixed(1)}</span>
+        <Stat label="Rating" sub={`${profile.rating_count ?? 0} reviews`}>
+          <span className="flex items-center gap-1.5">
+            <span className="font-mono-utility text-2xl font-extrabold tabular-nums text-ink">
+              {Number(profile.rating_avg ?? 0).toFixed(1)}
+            </span>
             {/* showValue off: the bold numeral on the left already prints it. */}
             <RatingStars value={Number(profile.rating_avg ?? 0)} showValue={false} />
-          </div>
-          <div className="text-[11px] text-muted mt-1">{profile.rating_count ?? 0} reviews</div>
-        </Card>
-        <Stat label="Accept rate" value={`${Math.round(Number(profile.acceptance_rate ?? 1) * 100)}%`} />
+          </span>
+        </Stat>
+        <Stat
+          label="Accept rate"
+          value={`${Math.round(Number(profile.acceptance_rate ?? 1) * 100)}%`}
+        />
       </div>
 
       {/* Weekly earnings */}
@@ -216,12 +215,43 @@ export function Dashboard({
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+/**
+ * The one stat card. Every dashboard figure goes through this so the label and
+ * value typography cannot drift apart again — before this the five stats used
+ * three different value fonts at two different sizes, and `Rating` was the only
+ * one in display type while its neighbour was mono.
+ *
+ * Values are numbers, so they are mono + tabular-nums: the column does not
+ * jiggle as figures change. `tone` colours the value only.
+ */
+function Stat({
+  label,
+  value,
+  sub,
+  tone = 'ink',
+  children,
+}: {
+  label: string;
+  value?: string;
+  sub?: React.ReactNode;
+  tone?: 'ink' | 'success';
+  children?: React.ReactNode;
+}) {
   return (
-    <Card className="!p-3">
-      <div className="font-mono-utility text-muted">{label}</div>
-      <div className="font-display text-lg">{value}</div>
-      {sub && <div className="text-[11px] text-muted">{sub}</div>}
+    <Card className="flex h-full flex-col gap-1 rounded-xl border border-hairline bg-white p-4 shadow-card">
+      <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+        {label}
+      </span>
+      {children ?? (
+        <span
+          className={`font-mono-utility text-2xl font-extrabold tabular-nums ${
+            tone === 'success' ? 'text-success-deep' : 'text-ink'
+          }`}
+        >
+          {value}
+        </span>
+      )}
+      {sub && <span className="text-[11px] text-muted">{sub}</span>}
     </Card>
   );
 }
