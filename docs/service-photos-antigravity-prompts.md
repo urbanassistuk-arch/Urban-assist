@@ -171,17 +171,17 @@ Photo style block + THE rule + conversion rule apply.
 | File | Scene | Status |
 |---|---|:---:|
 | `ikea-furniture-assembly.webp` | IKEA Furniture Assembly — Wardrobes, beds, desks, shelving units | [x] Completed |
-| `wardrobe-assembly.webp` | Wardrobe Assembly — Sliding door, hinged or walk-in wardrobes | [ ] Pending |
-| `bed-assembly.webp` | Bed Assembly — Bed frames, divans, ottoman storage beds | [ ] Pending |
-| `office-furniture-assembly.webp` | Office Furniture — Desks, chairs, filing cabinets, workstations | [ ] Pending |
+| `wardrobe-assembly.webp` | Wardrobe Assembly — Sliding door, hinged or walk-in wardrobes | [x] Completed |
+| `bed-assembly.webp` | Bed Assembly — Bed frames, divans, ottoman storage beds | [x] Completed |
+| `office-furniture-assembly.webp` | Office Furniture — Desks, chairs, filing cabinets, workstations | [x] Completed |
 
 **Group: Wall Mounting** — these 4 currently all show `subs/wall-mounting.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `tv-mounting.webp` | TV Mounting — Bracket supply and wall mount with cable management | [ ] Pending |
-| `shelf-installation.webp` | Shelf Installation — Floating, bracketed or built-in shelving | [ ] Pending |
-| `mirror-hanging.webp` | Mirror Hanging — Heavy mirror and artwork installation | [ ] Pending |
+| `tv-mounting.webp` | TV Mounting — Bracket supply and wall mount with cable management | [x] Completed |
+| `shelf-installation.webp` | Shelf Installation — Floating, bracketed or built-in shelving | [x] Completed |
+| `mirror-hanging.webp` | Mirror Hanging — Heavy mirror and artwork installation | [x] Completed |
 | `curtain-pole-installation.webp` | Curtain Pole Installation — Track, pole or tension wire fitting | [ ] Pending |
 
 **Group: General Repairs** — these 4 currently all show `subs/general-handyman.webp`; every shot below must be distinct from the others in this group.

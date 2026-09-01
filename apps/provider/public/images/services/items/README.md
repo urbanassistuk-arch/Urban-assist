@@ -187,17 +187,17 @@ Grouped by category, then by the subcategory photo they currently share.
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
 | 50 | `ikea-furniture-assembly.webp` | IKEA Furniture Assembly | Wardrobes, beds, desks, shelving units | [x] |
-| 51 | `wardrobe-assembly.webp` | Wardrobe Assembly | Sliding door, hinged or walk-in wardrobes | [ ] |
-| 52 | `bed-assembly.webp` | Bed Assembly | Bed frames, divans, ottoman storage beds | [ ] |
-| 53 | `office-furniture-assembly.webp` | Office Furniture | Desks, chairs, filing cabinets, workstations | [ ] |
+| 51 | `wardrobe-assembly.webp` | Wardrobe Assembly | Sliding door, hinged or walk-in wardrobes | [x] |
+| 52 | `bed-assembly.webp` | Bed Assembly | Bed frames, divans, ottoman storage beds | [x] |
+| 53 | `office-furniture-assembly.webp` | Office Furniture | Desks, chairs, filing cabinets, workstations | [x] |
 
 **Wall Mounting** · 4 services share `subs/wall-mounting.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 54 | `tv-mounting.webp` | TV Mounting | Bracket supply and wall mount with cable management | [ ] |
-| 55 | `shelf-installation.webp` | Shelf Installation | Floating, bracketed or built-in shelving | [ ] |
-| 56 | `mirror-hanging.webp` | Mirror Hanging | Heavy mirror and artwork installation | [ ] |
+| 54 | `tv-mounting.webp` | TV Mounting | Bracket supply and wall mount with cable management | [x] |
+| 55 | `shelf-installation.webp` | Shelf Installation | Floating, bracketed or built-in shelving | [x] |
+| 56 | `mirror-hanging.webp` | Mirror Hanging | Heavy mirror and artwork installation | [x] |
 | 57 | `curtain-pole-installation.webp` | Curtain Pole Installation | Track, pole or tension wire fitting | [ ] |
 
 **General Repairs** · 4 services share `subs/general-handyman.webp` today · **P1**
