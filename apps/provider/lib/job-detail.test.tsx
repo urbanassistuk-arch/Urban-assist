@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import JobDetailPage from '../app/(app)/jobs/[id]/page';
+import { JobDetailClient } from '../app/(app)/jobs/[id]/job-detail-client';
 
 // The firebase mock captures the onMessages callback so a test can deliver the
 // chat snapshot on demand — the same way firebase's onSnapshot fires with the
@@ -10,8 +10,8 @@ const h = vi.hoisted(() => ({
   onMessagesHandlers: [] as Array<(incoming: unknown[]) => void>,
 }));
 
-// The page loads its booking through the supabase client before rendering the
-// chat card, so the mock hands back a booked job for the single() queries.
+// The booking the server would have loaded. Also still handed to the supabase
+// mock below, which now only serves the realtime channel and the actions.
 const job = vi.hoisted(() => ({
   booking: {
     id: 'job-1',
@@ -60,9 +60,8 @@ vi.mock('@urban-assist/integrations/firebase/status-client', () => ({
   subscribeToBookingStatus: async () => () => {},
 }));
 
-// The router must be a stable identity — the page's loadData effect depends on
-// it, and a fresh object per render would re-trigger the effect (and the
-// message backfill) on every render.
+// Stable identity: several effects depend on the router, and a fresh object per
+// render would re-trigger them.
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 
 vi.mock('next/navigation', () => ({
@@ -100,14 +99,24 @@ beforeEach(() => {
   });
 });
 
+// The page is a server component now, so the test drives the client half
+// directly with the props the server would have fetched — same component tree
+// and same chat behaviour, without needing a server render in jsdom.
 function renderPage() {
-  return render(<JobDetailPage />);
+  return render(
+    <JobDetailClient
+      id={job.booking.id}
+      booking={job.booking}
+      payment={null}
+      messages={[]}
+      reviewed={false}
+    />,
+  );
 }
 
 function skeletonCount() {
-  // The route-level PageSkeleton also carries role="status" + aria-busy, but it
-  // unmounts as soon as loadData resolves — by the time the chat card is on
-  // screen, any remaining match is the chat skeleton.
+  // With the booking arriving as a prop there is no page-level skeleton left,
+  // so every match here is the chat skeleton.
   return document.querySelectorAll('[role="status"][aria-busy="true"]').length;
 }
 
@@ -131,7 +140,6 @@ describe('Provider job page chat pending state', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
     renderPage();
 
-    // The page skeleton gives way to the job card (PageSkeleton unmounts)…
     await screen.findByText(/Chat with Customer/);
     // …and the chat pane shows its skeleton while firebase chat is pending.
     await waitFor(() => expect(skeletonCount()).toBeGreaterThan(0));

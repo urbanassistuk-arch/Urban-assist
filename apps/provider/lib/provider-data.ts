@@ -299,3 +299,208 @@ export const ONBOARDING_STEPS = {
 
 export const stepLabel = (step: number, name: string) =>
   `Step ${step} of ${ONBOARDING_STEPS.total}: ${name}`;
+
+/**
+ * The provider's 50 most recent notifications, for the server render of
+ * /notifications. Clearing them as read stays on the client — that is a write,
+ * and a server component render must not mutate.
+ */
+export async function loadNotifications(db: SupabaseClient, providerId: string) {
+  const { data } = await db
+    .from('notifications')
+    .select('id, type, payload, read_at, created_at')
+    .eq('profile_id', providerId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  return data ?? [];
+}
+
+export type EarningsTransaction = {
+  id: string;
+  type: 'booking' | 'payout';
+  title: string;
+  short_code?: string;
+  date: string;
+  amount_pence: number;
+  status: string;
+  method?: string;
+};
+
+/**
+ * Completed bookings + payouts, merged into one dated ledger for /earnings.
+ *
+ * The three queries ran sequentially inside a client effect; Promise.all makes
+ * them one wall-clock wait. The commission-net balance is NOT here — that comes
+ * from /api/earnings/balance because commission rules are service-role-only,
+ * and it keeps its own inline retry on the client.
+ */
+export async function loadEarnings(db: SupabaseClient, providerId: string) {
+  const [{ data: profile }, { data: bookings }, { data: payouts }] = await Promise.all([
+    db.from('profiles').select('*').eq('id', providerId).single(),
+    db
+      .from('bookings')
+      .select(
+        'id, short_code, completed_at, created_at, price_pence, payment_method, category:service_categories(name)',
+      )
+      .eq('provider_id', providerId)
+      .eq('status', 'completed')
+      .order('completed_at', { ascending: false }),
+    db
+      .from('payouts')
+      .select('*')
+      .eq('provider_id', providerId)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  const transactions: EarningsTransaction[] = [
+    ...(bookings ?? []).map((b: any) => ({
+      id: b.id,
+      type: 'booking' as const,
+      title: b.category?.name || 'Service',
+      short_code: b.short_code,
+      date: b.completed_at || b.created_at,
+      amount_pence: b.price_pence,
+      status: 'succeeded',
+      method: b.payment_method,
+    })),
+    ...(payouts ?? []).map((po: any) => ({
+      id: po.id,
+      type: 'payout' as const,
+      title: 'Stripe Payout',
+      date: po.created_at,
+      amount_pence: po.amount_pence,
+      status: po.status,
+    })),
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  return { profile, transactions };
+}
+
+/**
+ * Profile, reviews received and support tickets for /account, in one batch.
+ * Three sequential queries in a client effect became one Promise.all.
+ */
+export async function loadAccount(db: SupabaseClient, providerId: string) {
+  const [{ data: profile }, { data: reviews }, { data: tickets }] = await Promise.all([
+    db.from('profiles').select('*').eq('id', providerId).single(),
+    db
+      .from('reviews')
+      .select('id, rating, comment, created_at, author:profiles!reviews_author_id_fkey(full_name)')
+      .eq('target_id', providerId)
+      .eq('direction', 'customer_to_provider')
+      .order('created_at', { ascending: false }),
+    db
+      .from('support_tickets')
+      .select('*')
+      .eq('raised_by', providerId)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  return { profile, reviews: reviews ?? [], tickets: tickets ?? [] };
+}
+
+export type ScheduleDayWindow = { enabled: boolean; start: string; end: string };
+
+/** DB convention: weekday 0 = Sunday, matching JS getDay(). */
+export function defaultScheduleWeek(): Record<number, ScheduleDayWindow> {
+  const wk: Record<number, ScheduleDayWindow> = {};
+  for (let d = 0; d < 7; d++) wk[d] = { enabled: false, start: '09:00', end: '17:00' };
+  return wk;
+}
+
+/**
+ * Upcoming jobs, recent history, the availability week and booked time off for
+ * /schedule.
+ *
+ * This is where server rendering actually buys something: the four queries ran
+ * one after another inside a client effect, so the page waited on four
+ * round-trips in series. Promise.all makes them one.
+ */
+export async function loadSchedule(db: SupabaseClient, providerId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const jobColumns =
+    'id, short_code, scheduled_at, status, price_pence, total_pence, category:service_categories(name), address:addresses(line1,postcode)';
+
+  const [{ data: jobs }, { data: history }, { data: slots }, { data: timeOff }] =
+    await Promise.all([
+      db
+        .from('bookings')
+        .select(jobColumns)
+        .eq('provider_id', providerId)
+        .gte('scheduled_at', today.toISOString())
+        .in('status', ['assigned', 'on_the_way', 'arrived', 'in_progress'])
+        .order('scheduled_at'),
+      db
+        .from('bookings')
+        .select(jobColumns)
+        .eq('provider_id', providerId)
+        .in('status', ['completed', 'cancelled', 'disputed'])
+        .order('scheduled_at', { ascending: false })
+        .limit(20),
+      db
+        .from('availability_slots')
+        .select('*')
+        .eq('provider_id', providerId)
+        .order('weekday')
+        .order('start_time'),
+      db
+        .from('time_off')
+        .select('*')
+        .eq('provider_id', providerId)
+        .gte('end_date', today.toISOString().split('T')[0])
+        .order('start_date'),
+    ]);
+
+  // ponytail: one window per day; multi-slot days collapse to first — extend to
+  // multi-window when a provider asks. The Set stays here: it cannot cross the
+  // server/client boundary.
+  const week = defaultScheduleWeek();
+  const claimed = new Set<number>();
+  for (const s of slots ?? []) {
+    if (claimed.has(s.weekday)) continue;
+    claimed.add(s.weekday);
+    week[s.weekday] = {
+      enabled: true,
+      start: s.start_time.slice(0, 5),
+      end: s.end_time.slice(0, 5),
+    };
+  }
+
+  return { jobs: jobs ?? [], history: history ?? [], week, timeOff: timeOff ?? [] };
+}
+
+/**
+ * Booking, payment, message history and "have I already reviewed this
+ * customer" for a provider's job detail page.
+ *
+ * Returns null when the booking is missing or not this provider's, so the page
+ * can 404 on the server instead of rendering and redirecting after hydration.
+ * The completion-photo signed URL is deliberately NOT generated here: it is
+ * time-limited, so its clock should start when the client asks for it.
+ */
+export async function loadJobDetail(db: SupabaseClient, bookingId: string, providerId: string) {
+  const { data: booking } = await db
+    .from('bookings')
+    .select(
+      '*, category:service_categories(name,slug), address:addresses(*), customer:profiles!bookings_customer_id_fkey(id,full_name,phone,avatar_url)',
+    )
+    .eq('id', bookingId)
+    .eq('provider_id', providerId)
+    .maybeSingle();
+
+  if (!booking) return null;
+
+  const [{ data: payment }, { data: messages }, { data: review }] = await Promise.all([
+    db.from('payments').select('*').eq('booking_id', bookingId).maybeSingle(),
+    db.from('messages').select('*').eq('booking_id', bookingId).order('created_at'),
+    db
+      .from('reviews')
+      .select('id')
+      .eq('booking_id', bookingId)
+      .eq('direction', 'provider_to_customer')
+      .maybeSingle(),
+  ]);
+
+  return { booking, payment, messages: messages ?? [], reviewed: !!review };
+}
