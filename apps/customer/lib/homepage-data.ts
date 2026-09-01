@@ -266,7 +266,10 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
 
 async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
   try {
-    const db = createAnonServer();
+    // Service role, not anon: #95 revoked anon SELECT on promo_codes so codes
+    // can't be enumerated from the browser. This runs server-side only and
+    // reads just the banner fields.
+    const db = createServiceRole();
     const { data } = await db
       .from('promo_codes')
       .select('code, discount_type, discount_value')

@@ -39,6 +39,11 @@ grant select (id, role, full_name, avatar_url, rating_avg, rating_count, kyc_sta
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
 
+-- 20260901100000 (#95): promo codes are not enumerable pre-auth. The blanket
+-- SELECT grant above re-opens them to anon; the homepage banner reads via
+-- service_role instead.
+revoke all on public.promo_codes from anon;
+
 revoke insert, update, delete, truncate on public.service_categories from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_subcategories from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_skus from anon, authenticated;
