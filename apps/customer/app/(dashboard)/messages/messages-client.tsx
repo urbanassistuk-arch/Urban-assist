@@ -3,6 +3,7 @@
 // ponytail: no attach button (no attachment schema/storage) and no unread badges (no read_at column) — add schema first.
 
 import * as React from 'react';
+import Link from 'next/link';
 import { Button, ChatThreadSkeleton, EmptyState } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ArrowLeft, Phone } from 'lucide-react';
@@ -135,6 +136,13 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
         <EmptyState
           title="No conversations yet"
           description="Once a provider is matched to your booking, you'll be able to chat with them here."
+          // A chat only exists off the back of a booking, so bookings is the
+          // real next step rather than a dead end.
+          action={
+            <Link href="/bookings">
+              <Button size="sm">View bookings</Button>
+            </Link>
+          }
         />
       </div>
     );

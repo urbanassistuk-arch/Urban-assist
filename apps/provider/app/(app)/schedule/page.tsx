@@ -1,8 +1,10 @@
 'use client';
 import * as React from 'react';
+import Link from 'next/link';
 import { Card, Button, Badge, EmptyState, PageSkeleton, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate, ukDateTime } from '@urban-assist/lib';
+import { userFacingError } from '@urban-assist/utils';
 import {
   Calendar03Icon,
   CheckmarkCircle02Icon,
@@ -209,7 +211,7 @@ export default function SchedulePage() {
       }
       setSaved(true);
     } catch (err: any) {
-      setScheduleError(err.message);
+      setScheduleError(userFacingError(err, 'Your availability could not be saved. Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -247,7 +249,7 @@ export default function SchedulePage() {
       setNewEndOff('');
       setTimeOffSaved(true);
     } catch (err: any) {
-      setTimeOffError(err.message);
+      setTimeOffError(userFacingError(err, 'That time off could not be saved. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -262,7 +264,7 @@ export default function SchedulePage() {
       if (error) throw error;
       setTimeOffList(timeOffList.filter((t) => t.id !== id));
     } catch (err: any) {
-      setTimeOffError(err.message);
+      setTimeOffError(userFacingError(err, 'That time off could not be removed. Please try again.'));
     }
   }
 
@@ -320,6 +322,11 @@ export default function SchedulePage() {
           <EmptyState
             title="No upcoming jobs"
             description="Your upcoming assigned bookings will be listed here. Go online on the dashboard to accept new offers."
+            action={
+              <Link href="/">
+                <Button size="sm">Go to dashboard</Button>
+              </Link>
+            }
           />
         ) : (
           <ul className="space-y-2.5">

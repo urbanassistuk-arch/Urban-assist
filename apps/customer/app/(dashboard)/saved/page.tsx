@@ -1,5 +1,6 @@
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { Card, Badge, EmptyState } from '@urban-assist/ui';
+import Link from 'next/link';
+import { Button, Card, Badge, EmptyState } from '@urban-assist/ui';
 import { pence, ukDate } from '@urban-assist/lib';
 
 export default async function SavedPage() {
@@ -28,6 +29,11 @@ export default async function SavedPage() {
                 <EmptyState
                   title="No active offers"
                   description="There are no live promo codes available right now."
+                  action={
+                    <Link href="/browse">
+                      <Button size="sm">Browse services</Button>
+                    </Link>
+                  }
                 />
               </div>
             ) : (
