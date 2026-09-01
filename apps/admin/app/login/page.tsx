@@ -81,7 +81,7 @@ export default function AdminLoginPage() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-display text-lg font-bold text-ink">Urban Assist</span>
-              <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[10px] font-bold uppercase tracking-widest text-accent-deep">
+              <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[11px] font-bold uppercase tracking-widest text-accent-deep">
                 Admin
               </span>
             </div>

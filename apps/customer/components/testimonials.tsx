@@ -62,7 +62,7 @@ function ReviewCard({
         {review.comment}
       </blockquote>
       <figcaption className="mt-4 flex items-center gap-2.5">
-        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-8 w-8 text-[10px]" />
+        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-8 w-8 text-[11px]" />
         <div>
           <span className="block text-[13px] font-bold text-ink">{review.authorName}</span>
           <span className="text-[12px] text-muted">{review.location}</span>

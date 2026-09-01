@@ -10,7 +10,7 @@ export function DesktopNav({ kycPending, chefNew = 0 }: { kycPending: number; ch
     <nav aria-label="Admin primary navigation" className="space-y-1">
       {navSections.map((section) => (
         <div key={section.label}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted px-3 mt-4 mb-1.5 first:mt-0">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted px-3 mt-4 mb-1.5 first:mt-0">
             {section.label}
           </p>
           <div className="space-y-0.5">
