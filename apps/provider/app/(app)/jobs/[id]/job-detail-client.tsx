@@ -29,7 +29,6 @@ import {
   Invoice01Icon,
 } from '@hugeicons/core-free-icons';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import {
   canProviderCancel,
@@ -203,7 +202,6 @@ export function JobDetailClient({
   messages: DisplayMessage[];
   reviewed: boolean;
 }) {
-  const router = useRouter();
   // Local: realtime UPDATEs and the status actions both mutate the booking, and
   // messages arrive over the channel.
   const [booking, setBooking] = React.useState<any>(initialBooking);

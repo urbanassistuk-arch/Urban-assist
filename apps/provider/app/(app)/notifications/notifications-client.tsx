@@ -95,9 +95,8 @@ export function NotificationsClient({
     return () => {
       if (channel) sb.removeChannel(channel);
     };
-    // initialNotifications is the server snapshot for this render; re-running
-    // on a new one would re-issue the read-clearing write.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Keyed on userId alone, not initialNotifications: re-running on a new
+    // server snapshot would re-issue the read-clearing write.
   }, [userId]);
 
   async function markAllRead() {
