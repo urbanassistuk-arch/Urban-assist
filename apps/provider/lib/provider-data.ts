@@ -469,3 +469,38 @@ export async function loadSchedule(db: SupabaseClient, providerId: string) {
 
   return { jobs: jobs ?? [], history: history ?? [], week, timeOff: timeOff ?? [] };
 }
+
+/**
+ * Booking, payment, message history and "have I already reviewed this
+ * customer" for a provider's job detail page.
+ *
+ * Returns null when the booking is missing or not this provider's, so the page
+ * can 404 on the server instead of rendering and redirecting after hydration.
+ * The completion-photo signed URL is deliberately NOT generated here: it is
+ * time-limited, so its clock should start when the client asks for it.
+ */
+export async function loadJobDetail(db: SupabaseClient, bookingId: string, providerId: string) {
+  const { data: booking } = await db
+    .from('bookings')
+    .select(
+      '*, category:service_categories(name,slug), address:addresses(*), customer:profiles!bookings_customer_id_fkey(id,full_name,phone,avatar_url)',
+    )
+    .eq('id', bookingId)
+    .eq('provider_id', providerId)
+    .maybeSingle();
+
+  if (!booking) return null;
+
+  const [{ data: payment }, { data: messages }, { data: review }] = await Promise.all([
+    db.from('payments').select('*').eq('booking_id', bookingId).maybeSingle(),
+    db.from('messages').select('*').eq('booking_id', bookingId).order('created_at'),
+    db
+      .from('reviews')
+      .select('id')
+      .eq('booking_id', bookingId)
+      .eq('direction', 'provider_to_customer')
+      .maybeSingle(),
+  ]);
+
+  return { booking, payment, messages: messages ?? [], reviewed: !!review };
+}
