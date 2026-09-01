@@ -11,7 +11,19 @@ const buttonStyles = cva(
   // emits min-h-* AFTER tap's min-height, so the smaller value silently won
   // (every Button rendered 44px). Deliberate per-call-site overrides via twMerge
   // keep working; do not reintroduce a height class into this base string.
-  'tap inline-flex items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 disabled:pointer-events-none',
+  // Disabled is a designed state, not a faded one. `opacity-40` measured 1.61:1
+  // for the primary label against its own fill, and simply raising the opacity
+  // does not fix it — fading composites label and fill toward the same
+  // background, so their contrast collapses together (60% only reaches 2.34).
+  // An explicit muted-on-sunk pair measures 5.59:1 and looks the same on every
+  // variant, which is what "disabled" should read as.
+  //
+  // `pointer-events-none` stays deliberately: it is what suppresses hover and
+  // active. Every variant changes background on hover, so without it a disabled
+  // primary brightens under the pointer and promises a click it will not
+  // honour. That false affordance is worse than the not-allowed cursor it
+  // costs, which pointer-events:none cannot show anyway.
+  'tap inline-flex items-center justify-center gap-2 rounded-xl text-sm font-bold transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:border-transparent disabled:bg-surface-sunk disabled:text-muted disabled:shadow-none disabled:pointer-events-none',
   {
     variants: {
       variant: {
@@ -119,6 +131,7 @@ export const Input = React.forwardRef<
     ref={ref}
     className={cn(
       'tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base placeholder:text-muted',
+      'disabled:cursor-not-allowed disabled:border-hairline disabled:bg-surface-sunk disabled:text-muted disabled:placeholder:text-muted/70',
       'focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
       className,
     )}
@@ -136,6 +149,7 @@ export const Textarea = React.forwardRef<
     ref={ref}
     className={cn(
       'w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
+      'disabled:cursor-not-allowed disabled:border-hairline disabled:bg-surface-sunk disabled:text-muted disabled:placeholder:text-muted/70',
       className,
     )}
     {...p}
@@ -152,6 +166,7 @@ export const Select = React.forwardRef<
     ref={ref}
     className={cn(
       'tap w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm text-ink',
+      'disabled:cursor-not-allowed disabled:border-hairline disabled:bg-surface-sunk disabled:text-muted disabled:placeholder:text-muted/70',
       'focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
       className,
     )}
