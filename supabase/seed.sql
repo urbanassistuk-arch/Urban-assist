@@ -10,7 +10,7 @@ begin;
 -- by postgres. Without this, RLS policies exist but PostgREST returns 42501.
 grant select on all tables in schema public to authenticated;
 grant insert, update, delete on all tables in schema public to authenticated;
--- 20260901100200 (#97): anon never gets the blanket grant. Its whole surface is
+-- 20260901091209 (#97): anon never gets the blanket grant. Its whole surface is
 -- the catalog, public browse tables, and the profiles column list below.
 grant select on public.service_categories,
                 public.service_subcategories,
@@ -42,7 +42,7 @@ revoke insert, delete, truncate on public.profiles from anon, authenticated;
 revoke select on public.profiles from anon;
 grant select (id, role, full_name, avatar_url, rating_avg, rating_count, kyc_status, acceptance_rate)
   on public.profiles to anon;
--- 20260901100300 (#98): authenticated reads every column EXCEPT email — the
+-- 20260901091221 (#98): authenticated reads every column EXCEPT email — the
 -- provider-fields policy exposes provider rows to all signed-in users and RLS
 -- cannot filter columns. Email flows go through service_role.
 revoke select on public.profiles from authenticated;
@@ -59,7 +59,7 @@ grant select (
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
 
--- 20260901100000 (#95): promo codes are not enumerable pre-auth. The blanket
+-- 20260901091125 (#95): promo codes are not enumerable pre-auth. The blanket
 -- SELECT grant above re-opens them to anon; the homepage banner reads via
 -- service_role instead.
 revoke all on public.promo_codes from anon;
