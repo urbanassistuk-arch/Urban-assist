@@ -49,49 +49,49 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Home Cleaning** — these 5 currently all show `subs/home-cleaning.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `regular-house-cleaning.webp` | Regular House Cleaning — Weekly, fortnightly or monthly maintenance cleaning |
-| `deep-cleaning.webp` | Deep Cleaning — Thorough top-to-bottom clean for a fresh start |
-| `end-of-tenancy-cleaning.webp` | End of Tenancy Cleaning — Guaranteed deposit-ready clean for moving out |
-| `move-in-move-out-cleaning.webp` | Move-in/Move-out Cleaning — Fresh start or spotless handover for your new home |
-| `spring-cleaning.webp` | Spring Cleaning — Seasonal deep refresh for the whole home |
+| File | Scene | Status |
+|---|---|:---:|
+| `regular-house-cleaning.webp` | Regular House Cleaning — Weekly, fortnightly or monthly maintenance cleaning | [x] Completed |
+| `deep-cleaning.webp` | Deep Cleaning — Thorough top-to-bottom clean for a fresh start | [x] Completed |
+| `end-of-tenancy-cleaning.webp` | End of Tenancy Cleaning — Guaranteed deposit-ready clean for moving out | [x] Completed |
+| `move-in-move-out-cleaning.webp` | Move-in/Move-out Cleaning — Fresh start or spotless handover for your new home | [x] Completed |
+| `spring-cleaning.webp` | Spring Cleaning — Seasonal deep refresh for the whole home | [x] Completed |
 
 **Group: Kitchen Cleaning** — these 4 currently all show `subs/kitchen-cleaning.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `deep-kitchen-cleaning.webp` | Deep Kitchen Cleaning — Complete kitchen degrease and sanitise |
-| `oven-cleaning.webp` | Oven Cleaning — Professional oven, hob and extractor valet |
-| `extractor-hood-cleaning.webp` | Extractor Hood Cleaning — Filter replacement and deep degrease |
-| `fridge-cleaning.webp` | Fridge Cleaning — Deep clean and sanitise fridge/freezer |
+| File | Scene | Status |
+|---|---|:---:|
+| `deep-kitchen-cleaning.webp` | Deep Kitchen Cleaning — Complete kitchen degrease and sanitise | [x] Completed |
+| `oven-cleaning.webp` | Oven Cleaning — Professional oven, hob and extractor valet | [x] Completed |
+| `extractor-hood-cleaning.webp` | Extractor Hood Cleaning — Filter replacement and deep degrease | [x] Completed |
+| `fridge-cleaning.webp` | Fridge Cleaning — Deep clean and sanitise fridge/freezer | [x] Completed |
 
 **Group: Bathroom Cleaning** — these 3 currently all show `subs/bathroom-cleaning.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `bathroom-deep-clean.webp` | Bathroom Deep Clean — Full bathroom sanitise and shine |
-| `limescale-removal.webp` | Limescale Removal — Specialist treatment for taps, tiles and shower screens |
-| `tile-grout-cleaning.webp` | Tile & Grout Cleaning — Steam clean and restore grout lines |
+| File | Scene | Status |
+|---|---|:---:|
+| `bathroom-deep-clean.webp` | Bathroom Deep Clean — Full bathroom sanitise and shine | [x] Completed |
+| `limescale-removal.webp` | Limescale Removal — Specialist treatment for taps, tiles and shower screens | [x] Completed |
+| `tile-grout-cleaning.webp` | Tile & Grout Cleaning — Steam clean and restore grout lines | [x] Completed |
 
 **Group: Carpet & Upholstery** — these 5 currently all show `subs/carpet-upholstery.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `carpet-cleaning.webp` | Carpet Cleaning — Hot water extraction for carpets and rugs |
-| `rug-cleaning.webp` | Rug Cleaning — Delicate and oriental rug specialist clean |
-| `sofa-cleaning.webp` | Sofa Cleaning — Fabric and leather sofa deep clean |
-| `mattress-cleaning.webp` | Mattress Cleaning — Sanitise and remove stains from mattresses |
-| `curtain-cleaning.webp` | Curtain Cleaning — In-situ or removal clean for curtains and blinds |
+| File | Scene | Status |
+|---|---|:---:|
+| `carpet-cleaning.webp` | Carpet Cleaning — Hot water extraction for carpets and rugs | [x] Completed |
+| `rug-cleaning.webp` | Rug Cleaning — Delicate and oriental rug specialist clean | [x] Completed |
+| `sofa-cleaning.webp` | Sofa Cleaning — Fabric and leather sofa deep clean | [x] Completed |
+| `mattress-cleaning.webp` | Mattress Cleaning — Sanitise and remove stains from mattresses | [x] Completed |
+| `curtain-cleaning.webp` | Curtain Cleaning — In-situ or removal clean for curtains and blinds | [x] Completed |
 
 **Group: Window Cleaning** — these 4 currently all show `subs/window-cleaning.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `internal-windows.webp` | Internal Windows — Streak-free clean for interior glass |
-| `external-windows.webp` | External Windows — Reach-and-wash system for exterior glass |
-| `conservatory-cleaning.webp` | Conservatory Cleaning — Roof and frame clean for conservatories |
-| `gutter-cleaning.webp` | Gutter Cleaning — Clear debris and flush downpipes |
+| File | Scene | Status |
+|---|---|:---:|
+| `internal-windows.webp` | Internal Windows — Streak-free clean for interior glass | [x] Completed |
+| `external-windows.webp` | External Windows — Reach-and-wash system for exterior glass | [x] Completed |
+| `conservatory-cleaning.webp` | Conservatory Cleaning — Roof and frame clean for conservatories | [x] Completed |
+| `gutter-cleaning.webp` | Gutter Cleaning — Clear debris and flush downpipes | [x] Completed |
 
 
 ## Batch S2 — Plumbing (15 files)
@@ -100,33 +100,33 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Repairs** — these 5 currently all show `subs/plumbing-repairs.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `tap-repair.webp` | Tap Repair — Fix dripping, leaking or stiff taps |
-| `pipe-leak-repair.webp` | Pipe Leak Repair — Locate and repair leaking pipes |
-| `toilet-repair.webp` | Toilet Repair — Fix running, leaking or blocked toilets |
-| `shower-repair.webp` | Shower Repair — Fix electric, mixer or power showers |
-| `sink-repair.webp` | Sink Repair — Unblock, reseal or replace kitchen/bathroom sinks |
+| File | Scene | Status |
+|---|---|:---:|
+| `tap-repair.webp` | Tap Repair — Fix dripping, leaking or stiff taps | [x] Completed |
+| `pipe-leak-repair.webp` | Pipe Leak Repair — Locate and repair leaking pipes | [x] Completed |
+| `toilet-repair.webp` | Toilet Repair — Fix running, leaking or blocked toilets | [x] Completed |
+| `shower-repair.webp` | Shower Repair — Fix electric, mixer or power showers | [x] Completed |
+| `sink-repair.webp` | Sink Repair — Unblock, reseal or replace kitchen/bathroom sinks | [ ] Pending |
 
 **Group: Installations** — these 6 currently all show `subs/plumbing-installations.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `tap-installation.webp` | Tap Installation — Fit new kitchen or bathroom taps |
-| `toilet-installation.webp` | Toilet Installation — Supply and fit new WC suite |
-| `basin-installation.webp` | Basin Installation — Fit pedestal, countertop or wall-hung basin |
-| `shower-installation.webp` | Shower Installation — Electric, mixer or digital shower fitting |
-| `dishwasher-installation.webp` | Dishwasher Installation — Plumb in and connect new dishwasher |
-| `washing-machine-installation.webp` | Washing Machine Installation — Connect and level new washing machine |
+| File | Scene | Status |
+|---|---|:---:|
+| `tap-installation.webp` | Tap Installation — Fit new kitchen or bathroom taps | [ ] Pending |
+| `toilet-installation.webp` | Toilet Installation — Supply and fit new WC suite | [ ] Pending |
+| `basin-installation.webp` | Basin Installation — Fit pedestal, countertop or wall-hung basin | [ ] Pending |
+| `shower-installation.webp` | Shower Installation — Electric, mixer or digital shower fitting | [ ] Pending |
+| `dishwasher-installation.webp` | Dishwasher Installation — Plumb in and connect new dishwasher | [ ] Pending |
+| `washing-machine-installation.webp` | Washing Machine Installation — Connect and level new washing machine | [ ] Pending |
 
 **Group: Emergency Plumbing** — these 4 currently all show `subs/emergency-plumbing.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `burst-pipe.webp` | Burst Pipe — Emergency pipe repair and water damage mitigation |
-| `blocked-drain.webp` | Blocked Drain — High-pressure jetting and drain clearance |
-| `overflow.webp` | Overflow — Fix overflowing tanks, cisterns or gullies |
-| `water-leak.webp` | Water Leak — Trace and repair hidden water leaks |
+| File | Scene | Status |
+|---|---|:---:|
+| `burst-pipe.webp` | Burst Pipe — Emergency pipe repair and water damage mitigation | [ ] Pending |
+| `blocked-drain.webp` | Blocked Drain — High-pressure jetting and drain clearance | [ ] Pending |
+| `overflow.webp` | Overflow — Fix overflowing tanks, cisterns or gullies | [ ] Pending |
+| `water-leak.webp` | Water Leak — Trace and repair hidden water leaks | [ ] Pending |
 
 
 ## Batch S3 — Electrical (13 files)

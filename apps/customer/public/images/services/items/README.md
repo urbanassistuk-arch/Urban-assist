@@ -73,47 +73,47 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 1 | `regular-house-cleaning.webp` | Regular House Cleaning | Weekly, fortnightly or monthly maintenance cleaning | [ ] |
-| 2 | `deep-cleaning.webp` | Deep Cleaning | Thorough top-to-bottom clean for a fresh start | [ ] |
-| 3 | `end-of-tenancy-cleaning.webp` | End of Tenancy Cleaning | Guaranteed deposit-ready clean for moving out | [ ] |
-| 4 | `move-in-move-out-cleaning.webp` | Move-in/Move-out Cleaning | Fresh start or spotless handover for your new home | [ ] |
-| 5 | `spring-cleaning.webp` | Spring Cleaning | Seasonal deep refresh for the whole home | [ ] |
+| 1 | `regular-house-cleaning.webp` | Regular House Cleaning | Weekly, fortnightly or monthly maintenance cleaning | [x] |
+| 2 | `deep-cleaning.webp` | Deep Cleaning | Thorough top-to-bottom clean for a fresh start | [x] |
+| 3 | `end-of-tenancy-cleaning.webp` | End of Tenancy Cleaning | Guaranteed deposit-ready clean for moving out | [x] |
+| 4 | `move-in-move-out-cleaning.webp` | Move-in/Move-out Cleaning | Fresh start or spotless handover for your new home | [x] |
+| 5 | `spring-cleaning.webp` | Spring Cleaning | Seasonal deep refresh for the whole home | [x] |
 
 **Kitchen Cleaning** · 4 services share `subs/kitchen-cleaning.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 6 | `deep-kitchen-cleaning.webp` | Deep Kitchen Cleaning | Complete kitchen degrease and sanitise | [ ] |
-| 7 | `oven-cleaning.webp` | Oven Cleaning | Professional oven, hob and extractor valet | [ ] |
-| 8 | `extractor-hood-cleaning.webp` | Extractor Hood Cleaning | Filter replacement and deep degrease | [ ] |
-| 9 | `fridge-cleaning.webp` | Fridge Cleaning | Deep clean and sanitise fridge/freezer | [ ] |
+| 6 | `deep-kitchen-cleaning.webp` | Deep Kitchen Cleaning | Complete kitchen degrease and sanitise | [x] |
+| 7 | `oven-cleaning.webp` | Oven Cleaning | Professional oven, hob and extractor valet | [x] |
+| 8 | `extractor-hood-cleaning.webp` | Extractor Hood Cleaning | Filter replacement and deep degrease | [x] |
+| 9 | `fridge-cleaning.webp` | Fridge Cleaning | Deep clean and sanitise fridge/freezer | [x] |
 
 **Bathroom Cleaning** · 3 services share `subs/bathroom-cleaning.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 10 | `bathroom-deep-clean.webp` | Bathroom Deep Clean | Full bathroom sanitise and shine | [ ] |
-| 11 | `limescale-removal.webp` | Limescale Removal | Specialist treatment for taps, tiles and shower screens | [ ] |
-| 12 | `tile-grout-cleaning.webp` | Tile & Grout Cleaning | Steam clean and restore grout lines | [ ] |
+| 10 | `bathroom-deep-clean.webp` | Bathroom Deep Clean | Full bathroom sanitise and shine | [x] |
+| 11 | `limescale-removal.webp` | Limescale Removal | Specialist treatment for taps, tiles and shower screens | [x] |
+| 12 | `tile-grout-cleaning.webp` | Tile & Grout Cleaning | Steam clean and restore grout lines | [x] |
 
 **Carpet & Upholstery** · 5 services share `subs/carpet-upholstery.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 13 | `carpet-cleaning.webp` | Carpet Cleaning | Hot water extraction for carpets and rugs | [ ] |
-| 14 | `rug-cleaning.webp` | Rug Cleaning | Delicate and oriental rug specialist clean | [ ] |
-| 15 | `sofa-cleaning.webp` | Sofa Cleaning | Fabric and leather sofa deep clean | [ ] |
-| 16 | `mattress-cleaning.webp` | Mattress Cleaning | Sanitise and remove stains from mattresses | [ ] |
-| 17 | `curtain-cleaning.webp` | Curtain Cleaning | In-situ or removal clean for curtains and blinds | [ ] |
+| 13 | `carpet-cleaning.webp` | Carpet Cleaning | Hot water extraction for carpets and rugs | [x] |
+| 14 | `rug-cleaning.webp` | Rug Cleaning | Delicate and oriental rug specialist clean | [x] |
+| 15 | `sofa-cleaning.webp` | Sofa Cleaning | Fabric and leather sofa deep clean | [x] |
+| 16 | `mattress-cleaning.webp` | Mattress Cleaning | Sanitise and remove stains from mattresses | [x] |
+| 17 | `curtain-cleaning.webp` | Curtain Cleaning | In-situ or removal clean for curtains and blinds | [x] |
 
 **Window Cleaning** · 4 services share `subs/window-cleaning.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 18 | `internal-windows.webp` | Internal Windows | Streak-free clean for interior glass | [ ] |
-| 19 | `external-windows.webp` | External Windows | Reach-and-wash system for exterior glass | [ ] |
-| 20 | `conservatory-cleaning.webp` | Conservatory Cleaning | Roof and frame clean for conservatories | [ ] |
-| 21 | `gutter-cleaning.webp` | Gutter Cleaning | Clear debris and flush downpipes | [ ] |
+| 18 | `internal-windows.webp` | Internal Windows | Streak-free clean for interior glass | [x] |
+| 19 | `external-windows.webp` | External Windows | Reach-and-wash system for exterior glass | [x] |
+| 20 | `conservatory-cleaning.webp` | Conservatory Cleaning | Roof and frame clean for conservatories | [x] |
+| 21 | `gutter-cleaning.webp` | Gutter Cleaning | Clear debris and flush downpipes | [x] |
 
 
 ### 2. Plumbing — 15 files
@@ -122,10 +122,10 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 22 | `tap-repair.webp` | Tap Repair | Fix dripping, leaking or stiff taps | [ ] |
-| 23 | `pipe-leak-repair.webp` | Pipe Leak Repair | Locate and repair leaking pipes | [ ] |
-| 24 | `toilet-repair.webp` | Toilet Repair | Fix running, leaking or blocked toilets | [ ] |
-| 25 | `shower-repair.webp` | Shower Repair | Fix electric, mixer or power showers | [ ] |
+| 22 | `tap-repair.webp` | Tap Repair | Fix dripping, leaking or stiff taps | [x] |
+| 23 | `pipe-leak-repair.webp` | Pipe Leak Repair | Locate and repair leaking pipes | [x] |
+| 24 | `toilet-repair.webp` | Toilet Repair | Fix running, leaking or blocked toilets | [x] |
+| 25 | `shower-repair.webp` | Shower Repair | Fix electric, mixer or power showers | [x] |
 | 26 | `sink-repair.webp` | Sink Repair | Unblock, reseal or replace kitchen/bathroom sinks | [ ] |
 
 **Installations** · 6 services share `subs/plumbing-installations.webp` today · **P1**

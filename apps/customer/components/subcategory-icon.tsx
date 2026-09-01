@@ -160,7 +160,33 @@ const SHIPPED_SUB_ART = new Set([
 // Dropping `public/images/services/items/<service-slug>.webp` and adding the
 // slug here gives that one service its own scene; everything without a file
 // keeps falling back to its subcategory photo, so the set can land in batches.
-const SHIPPED_SERVICE_ART = new Set<string>([]);
+const SHIPPED_SERVICE_ART = new Set<string>([
+  'bathroom-deep-clean',
+  'carpet-cleaning',
+  'conservatory-cleaning',
+  'curtain-cleaning',
+  'deep-cleaning',
+  'deep-kitchen-cleaning',
+  'end-of-tenancy-cleaning',
+  'external-windows',
+  'extractor-hood-cleaning',
+  'fridge-cleaning',
+  'gutter-cleaning',
+  'internal-windows',
+  'limescale-removal',
+  'mattress-cleaning',
+  'move-in-move-out-cleaning',
+  'oven-cleaning',
+  'pipe-leak-repair',
+  'regular-house-cleaning',
+  'rug-cleaning',
+  'shower-repair',
+  'sofa-cleaning',
+  'spring-cleaning',
+  'tap-repair',
+  'tile-grout-cleaning',
+  'toilet-repair',
+]);
 
 // Subcategory icon slot with a build-time manifest. When adding
 // `public/images/services/subs/<sub-slug>.webp`, add its slug to
