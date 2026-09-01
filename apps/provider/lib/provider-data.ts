@@ -299,3 +299,18 @@ export const ONBOARDING_STEPS = {
 
 export const stepLabel = (step: number, name: string) =>
   `Step ${step} of ${ONBOARDING_STEPS.total}: ${name}`;
+
+/**
+ * The provider's 50 most recent notifications, for the server render of
+ * /notifications. Clearing them as read stays on the client — that is a write,
+ * and a server component render must not mutate.
+ */
+export async function loadNotifications(db: SupabaseClient, providerId: string) {
+  const { data } = await db
+    .from('notifications')
+    .select('id, type, payload, read_at, created_at')
+    .eq('profile_id', providerId)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  return data ?? [];
+}
