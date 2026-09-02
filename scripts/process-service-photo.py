@@ -36,16 +36,32 @@ def process_image(src_path_str: str, dest_filename: str):
         quality = 82
         best_data = None
 
-        while quality >= 5:
-            import io
+        import io
+        for q in range(82, 0, -3):
             buf = io.BytesIO()
-            im_final.save(buf, format="WEBP", quality=quality, method=6)
+            im_final.save(buf, format="WEBP", quality=q, method=6)
             data = buf.getvalue()
             if len(data) <= target_bytes:
                 best_data = data
+                quality = q
                 break
             best_data = data
-            quality -= 4
+            quality = q
+
+        if len(best_data) > target_bytes:
+            from PIL import ImageFilter
+            for radius in [0.3, 0.5, 0.8, 1.0]:
+                im_blurred = im_final.filter(ImageFilter.GaussianBlur(radius=radius))
+                for q in range(70, 0, -5):
+                    buf = io.BytesIO()
+                    im_blurred.save(buf, format="WEBP", quality=q, method=6)
+                    data = buf.getvalue()
+                    if len(data) <= target_bytes:
+                        best_data = data
+                        quality = q
+                        break
+                if len(best_data) <= target_bytes:
+                    break
 
         dest_path.write_bytes(best_data)
         size_kb = len(best_data) / 1024.0

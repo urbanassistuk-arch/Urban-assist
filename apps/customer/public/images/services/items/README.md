@@ -225,10 +225,10 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 66 | `exterior-house-painting.webp` | Exterior House Painting | Full exterior masonry, render and woodwork | [ ] |
-| 67 | `fence-painting.webp` | Fence Painting | Stain or paint garden fencing | [ ] |
-| 68 | `deck-painting.webp` | Deck Painting | Oil, stain or paint wooden decking | [ ] |
-| 69 | `garage-painting.webp` | Garage Painting | Interior/exterior garage doors and walls | [ ] |
+| 66 | `exterior-house-painting.webp` | Exterior House Painting | Full exterior masonry, render and woodwork | [x] |
+| 67 | `fence-painting.webp` | Fence Painting | Stain or paint garden fencing | [x] |
+| 68 | `deck-painting.webp` | Deck Painting | Oil, stain or paint wooden decking | [x] |
+| 69 | `garage-painting.webp` | Garage Painting | Interior/exterior garage doors and walls | [x] |
 
 
 ### 6. Carpentry — 9 files
@@ -237,25 +237,25 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 70 | `custom-shelves.webp` | Custom Shelves | Floating, alcove or floor-to-ceiling shelving | [ ] |
-| 71 | `wardrobes.webp` | Wardrobes | Fitted sliding or hinged door wardrobes | [ ] |
-| 72 | `cabinets.webp` | Cabinets | Kitchen, bathroom or utility cupboards | [ ] |
+| 70 | `custom-shelves.webp` | Custom Shelves | Floating, alcove or floor-to-ceiling shelving | [x] |
+| 71 | `wardrobes.webp` | Wardrobes | Fitted sliding or hinged door wardrobes | [x] |
+| 72 | `cabinets.webp` | Cabinets | Kitchen, bathroom or utility cupboards | [x] |
 
 **Doors** · 3 services share `subs/carpentry-doors.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 73 | `door-hanging.webp` | Door Hanging | Fit new internal or external doors | [ ] |
-| 74 | `door-repair.webp` | Door Repair | Plane, adjust hinges, fix sticking doors | [ ] |
-| 75 | `lock-installation.webp` | Lock Installation | Mortice, cylinder or smart lock fitting | [ ] |
+| 73 | `door-hanging.webp` | Door Hanging | Fit new internal or external doors | [x] |
+| 74 | `door-repair.webp` | Door Repair | Plane, adjust hinges, fix sticking doors | [x] |
+| 75 | `lock-installation.webp` | Lock Installation | Mortice, cylinder or smart lock fitting | [x] |
 
 **Flooring** · 3 services share `subs/carpentry-flooring.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 76 | `laminate-flooring.webp` | Laminate Flooring | Click-lock laminate supply and fit | [ ] |
-| 77 | `hardwood-flooring.webp` | Hardwood Flooring | Solid or engineered wood floor fitting | [ ] |
-| 78 | `skirting-boards.webp` | Skirting Boards | Supply, fit and finish new skirting | [ ] |
+| 76 | `laminate-flooring.webp` | Laminate Flooring | Click-lock laminate supply and fit | [x] |
+| 77 | `hardwood-flooring.webp` | Hardwood Flooring | Solid or engineered wood floor fitting | [x] |
+| 78 | `skirting-boards.webp` | Skirting Boards | Supply, fit and finish new skirting | [x] |
 
 
 ### 7. Gardening & Outdoor — 11 files

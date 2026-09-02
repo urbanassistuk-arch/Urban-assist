@@ -211,10 +211,10 @@ Photo style block + THE rule + conversion rule apply.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `exterior-house-painting.webp` | Exterior House Painting — Full exterior masonry, render and woodwork | [ ] Pending |
-| `fence-painting.webp` | Fence Painting — Stain or paint garden fencing | [ ] Pending |
-| `deck-painting.webp` | Deck Painting — Oil, stain or paint wooden decking | [ ] Pending |
-| `garage-painting.webp` | Garage Painting — Interior/exterior garage doors and walls | [ ] Pending |
+| `exterior-house-painting.webp` | Exterior House Painting — Full exterior masonry, render and woodwork | [x] Completed |
+| `fence-painting.webp` | Fence Painting — Stain or paint garden fencing | [x] Completed |
+| `deck-painting.webp` | Deck Painting — Oil, stain or paint wooden decking | [x] Completed |
+| `garage-painting.webp` | Garage Painting — Interior/exterior garage doors and walls | [x] Completed |
 
 
 ## Batch S6 — Carpentry (9 files)
@@ -223,27 +223,27 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Custom Furniture** — these 3 currently all show `subs/carpentry-furniture.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `custom-shelves.webp` | Custom Shelves — Floating, alcove or floor-to-ceiling shelving |
-| `wardrobes.webp` | Wardrobes — Fitted sliding or hinged door wardrobes |
-| `cabinets.webp` | Cabinets — Kitchen, bathroom or utility cupboards |
+| File | Scene | Status |
+|---|---|:---:|
+| `custom-shelves.webp` | Custom Shelves — Floating, alcove or floor-to-ceiling shelving | [x] Completed |
+| `wardrobes.webp` | Wardrobes — Fitted sliding or hinged door wardrobes | [x] Completed |
+| `cabinets.webp` | Cabinets — Kitchen, bathroom or utility cupboards | [x] Completed |
 
 **Group: Doors** — these 3 currently all show `subs/carpentry-doors.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `door-hanging.webp` | Door Hanging — Fit new internal or external doors |
-| `door-repair.webp` | Door Repair — Plane, adjust hinges, fix sticking doors |
-| `lock-installation.webp` | Lock Installation — Mortice, cylinder or smart lock fitting |
+| File | Scene | Status |
+|---|---|:---:|
+| `door-hanging.webp` | Door Hanging — Fit new internal or external doors | [x] Completed |
+| `door-repair.webp` | Door Repair — Plane, adjust hinges, fix sticking doors | [x] Completed |
+| `lock-installation.webp` | Lock Installation — Mortice, cylinder or smart lock fitting | [x] Completed |
 
 **Group: Flooring** — these 3 currently all show `subs/carpentry-flooring.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `laminate-flooring.webp` | Laminate Flooring — Click-lock laminate supply and fit |
-| `hardwood-flooring.webp` | Hardwood Flooring — Solid or engineered wood floor fitting |
-| `skirting-boards.webp` | Skirting Boards — Supply, fit and finish new skirting |
+| File | Scene | Status |
+|---|---|:---:|
+| `laminate-flooring.webp` | Laminate Flooring — Click-lock laminate supply and fit | [x] Completed |
+| `hardwood-flooring.webp` | Hardwood Flooring — Solid or engineered wood floor fitting | [x] Completed |
+| `skirting-boards.webp` | Skirting Boards — Supply, fit and finish new skirting | [x] Completed |
 
 
 ## Batch S7 — Gardening & Outdoor (11 files)
