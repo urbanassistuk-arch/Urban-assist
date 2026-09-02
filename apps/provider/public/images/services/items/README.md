@@ -198,16 +198,16 @@ Grouped by category, then by the subcategory photo they currently share.
 | 54 | `tv-mounting.webp` | TV Mounting | Bracket supply and wall mount with cable management | [x] |
 | 55 | `shelf-installation.webp` | Shelf Installation | Floating, bracketed or built-in shelving | [x] |
 | 56 | `mirror-hanging.webp` | Mirror Hanging | Heavy mirror and artwork installation | [x] |
-| 57 | `curtain-pole-installation.webp` | Curtain Pole Installation | Track, pole or tension wire fitting | [ ] |
+| 57 | `curtain-pole-installation.webp` | Curtain Pole Installation | Track, pole or tension wire fitting | [x] |
 
 **General Repairs** · 4 services share `subs/general-handyman.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 58 | `door-handle-repair.webp` | Door Handle Repair | Fix loose, broken or stiff handles | [ ] |
-| 59 | `lock-replacement.webp` | Lock Replacement | Change cylinder, mortice or digital locks | [ ] |
-| 60 | `minor-repairs.webp` | Minor Repairs | Loose hinges, squeaky floors, small plaster patches | [ ] |
-| 61 | `picture-hanging.webp` | Picture Hanging | Art, photos and gallery wall arrangement | [ ] |
+| 58 | `door-handle-repair.webp` | Door Handle Repair | Fix loose, broken or stiff handles | [x] |
+| 59 | `lock-replacement.webp` | Lock Replacement | Change cylinder, mortice or digital locks | [x] |
+| 60 | `minor-repairs.webp` | Minor Repairs | Loose hinges, squeaky floors, small plaster patches | [x] |
+| 61 | `picture-hanging.webp` | Picture Hanging | Art, photos and gallery wall arrangement | [x] |
 
 
 ### 5. Painting & Decorating — 8 files
@@ -216,10 +216,10 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 62 | `room-painting.webp` | Room Painting | Single room walls, ceiling and woodwork | [ ] |
-| 63 | `whole-house-painting.webp` | Whole House Painting | Complete interior redecoration | [ ] |
-| 64 | `wallpaper-installation.webp` | Wallpaper Installation | Hang paste-the-wall or traditional wallpaper | [ ] |
-| 65 | `wallpaper-removal.webp` | Wallpaper Removal | Strip old paper and prep walls for paint | [ ] |
+| 62 | `room-painting.webp` | Room Painting | Single room walls, ceiling and woodwork | [x] |
+| 63 | `whole-house-painting.webp` | Whole House Painting | Complete interior redecoration | [x] |
+| 64 | `wallpaper-installation.webp` | Wallpaper Installation | Hang paste-the-wall or traditional wallpaper | [x] |
+| 65 | `wallpaper-removal.webp` | Wallpaper Removal | Strip old paper and prep walls for paint | [x] |
 
 **Exterior Painting** · 4 services share `subs/exterior-painting.webp` today · **P1**
 

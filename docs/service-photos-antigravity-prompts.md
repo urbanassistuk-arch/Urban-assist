@@ -182,16 +182,16 @@ Photo style block + THE rule + conversion rule apply.
 | `tv-mounting.webp` | TV Mounting — Bracket supply and wall mount with cable management | [x] Completed |
 | `shelf-installation.webp` | Shelf Installation — Floating, bracketed or built-in shelving | [x] Completed |
 | `mirror-hanging.webp` | Mirror Hanging — Heavy mirror and artwork installation | [x] Completed |
-| `curtain-pole-installation.webp` | Curtain Pole Installation — Track, pole or tension wire fitting | [ ] Pending |
+| `curtain-pole-installation.webp` | Curtain Pole Installation — Track, pole or tension wire fitting | [x] Completed |
 
 **Group: General Repairs** — these 4 currently all show `subs/general-handyman.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `door-handle-repair.webp` | Door Handle Repair — Fix loose, broken or stiff handles | [ ] Pending |
-| `lock-replacement.webp` | Lock Replacement — Change cylinder, mortice or digital locks | [ ] Pending |
-| `minor-repairs.webp` | Minor Repairs — Loose hinges, squeaky floors, small plaster patches | [ ] Pending |
-| `picture-hanging.webp` | Picture Hanging — Art, photos and gallery wall arrangement | [ ] Pending |
+| `door-handle-repair.webp` | Door Handle Repair — Fix loose, broken or stiff handles | [x] Completed |
+| `lock-replacement.webp` | Lock Replacement — Change cylinder, mortice or digital locks | [x] Completed |
+| `minor-repairs.webp` | Minor Repairs — Loose hinges, squeaky floors, small plaster patches | [x] Completed |
+| `picture-hanging.webp` | Picture Hanging — Art, photos and gallery wall arrangement | [x] Completed |
 
 
 ## Batch S5 — Painting & Decorating (8 files)
@@ -200,21 +200,21 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Interior Painting** — these 4 currently all show `subs/interior-painting.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `room-painting.webp` | Room Painting — Single room walls, ceiling and woodwork |
-| `whole-house-painting.webp` | Whole House Painting — Complete interior redecoration |
-| `wallpaper-installation.webp` | Wallpaper Installation — Hang paste-the-wall or traditional wallpaper |
-| `wallpaper-removal.webp` | Wallpaper Removal — Strip old paper and prep walls for paint |
+| File | Scene | Status |
+|---|---|:---:|
+| `room-painting.webp` | Room Painting — Single room walls, ceiling and woodwork | [x] Completed |
+| `whole-house-painting.webp` | Whole House Painting — Complete interior redecoration | [x] Completed |
+| `wallpaper-installation.webp` | Wallpaper Installation — Hang paste-the-wall or traditional wallpaper | [x] Completed |
+| `wallpaper-removal.webp` | Wallpaper Removal — Strip old paper and prep walls for paint | [x] Completed |
 
 **Group: Exterior Painting** — these 4 currently all show `subs/exterior-painting.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `exterior-house-painting.webp` | Exterior House Painting — Full exterior masonry, render and woodwork |
-| `fence-painting.webp` | Fence Painting — Stain or paint garden fencing |
-| `deck-painting.webp` | Deck Painting — Oil, stain or paint wooden decking |
-| `garage-painting.webp` | Garage Painting — Interior/exterior garage doors and walls |
+| File | Scene | Status |
+|---|---|:---:|
+| `exterior-house-painting.webp` | Exterior House Painting — Full exterior masonry, render and woodwork | [ ] Pending |
+| `fence-painting.webp` | Fence Painting — Stain or paint garden fencing | [ ] Pending |
+| `deck-painting.webp` | Deck Painting — Oil, stain or paint wooden decking | [ ] Pending |
+| `garage-painting.webp` | Garage Painting — Interior/exterior garage doors and walls | [ ] Pending |
 
 
 ## Batch S6 — Carpentry (9 files)
