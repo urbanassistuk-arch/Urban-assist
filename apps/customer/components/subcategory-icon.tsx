@@ -161,6 +161,9 @@ const SHIPPED_SUB_ART = new Set([
 // slug here gives that one service its own scene; everything without a file
 // keeps falling back to its subcategory photo, so the set can land in batches.
 const SHIPPED_SERVICE_ART = new Set<string>([
+  'ac-ducted-install',
+  'ac-multi-install',
+  'ac-split-install',
   'additional-sockets',
   'basin-installation',
   'bathroom-deep-clean',
@@ -199,6 +202,7 @@ const SHIPPED_SERVICE_ART = new Set<string>([
   'extractor-hood-cleaning',
   'fence-painting',
   'fencing',
+  'flashing-repair',
   'fridge-cleaning',
   'fridge-freezer-repair',
   'fuse-box-repair',
@@ -237,6 +241,7 @@ const SHIPPED_SERVICE_ART = new Set<string>([
   'radiator-installation',
   'rat-treatment',
   'regular-house-cleaning',
+  'roof-leak-repair',
   'room-painting',
   'rug-cleaning',
   'shelf-installation',
@@ -254,6 +259,7 @@ const SHIPPED_SERVICE_ART = new Set<string>([
   'tap-repair',
   'thermostat-installation',
   'tile-grout-cleaning',
+  'tile-replacement',
   'toilet-installation',
   'toilet-repair',
   'tree-pruning',

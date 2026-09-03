@@ -361,9 +361,9 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 111 | `ac-split-install.webp` | Split System Installation | Wall-mounted unit with outdoor condenser | [ ] |
-| 112 | `ac-multi-install.webp` | Multi-Split Installation | Multiple indoor units from one outdoor | [ ] |
-| 113 | `ac-ducted-install.webp` | Ducted Installation | Concealed central air conditioning | [ ] |
+| 111 | `ac-split-install.webp` | Split System Installation | Wall-mounted unit with outdoor condenser | [x] |
+| 112 | `ac-multi-install.webp` | Multi-Split Installation | Multiple indoor units from one outdoor | [x] |
+| 113 | `ac-ducted-install.webp` | Ducted Installation | Concealed central air conditioning | [x] |
 
 *Air Conditioning Single-Service Subcategories (covered 1:1 by subcategory photos — no new item file needed):*
 - Repair: `ac-repair` → uses `subs/ac-repair.webp` ✅
@@ -377,9 +377,9 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 114 | `roof-leak-repair.webp` | Roof Leak Repair | Trace and fix roof leaks | [ ] |
-| 115 | `tile-replacement.webp` | Tile/Slate Replacement | Replace broken or missing roof tiles | [ ] |
-| 116 | `flashing-repair.webp` | Lead Flashing Repair | Chimney, valley and abutment flashing | [ ] |
+| 114 | `roof-leak-repair.webp` | Roof Leak Repair | Trace and fix roof leaks | [x] |
+| 115 | `tile-replacement.webp` | Tile/Slate Replacement | Replace broken or missing roof tiles | [x] |
+| 116 | `flashing-repair.webp` | Lead Flashing Repair | Chimney, valley and abutment flashing | [x] |
 | 117 | `repointing.webp` | Ridge Repointing | Re-bed and point ridge tiles | [ ] |
 
 **Roof Replacement** · 2 services share `subs/roof-replacement.webp` today · **P3**

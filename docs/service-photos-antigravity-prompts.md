@@ -343,31 +343,31 @@ Photo style block + THE rule + conversion rule apply.
 | `cooker-installation.webp` | Gas Cooker Installation — Connect and commission gas hob/oven | [x] Completed |
 
 
-## Batch S11 — Air Conditioning (3 files)
+## Batch S11 — Air Conditioning (3 files) — [x] 100% Completed
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: Installation** — these 3 currently all show `subs/ac-installation.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `ac-split-install.webp` | Split System Installation — Wall-mounted unit with outdoor condenser |
-| `ac-multi-install.webp` | Multi-Split Installation — Multiple indoor units from one outdoor |
-| `ac-ducted-install.webp` | Ducted Installation — Concealed central air conditioning |
+| File | Scene | Status |
+|---|---|:---:|
+| `ac-split-install.webp` | Split System Installation — Wall-mounted unit with outdoor condenser | [x] Completed |
+| `ac-multi-install.webp` | Multi-Split Installation — Multiple indoor units from one outdoor | [x] Completed |
+| `ac-ducted-install.webp` | Ducted Installation — Concealed central air conditioning | [x] Completed |
 
 
-## Batch S12 — Roofing (8 files)
+## Batch S12 — Roofing (8 files) — [ ] 3/8 Completed
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: Roof Repair** — these 4 currently all show `subs/roof-repair.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `roof-leak-repair.webp` | Roof Leak Repair — Trace and fix roof leaks |
-| `tile-replacement.webp` | Tile/Slate Replacement — Replace broken or missing roof tiles |
-| `flashing-repair.webp` | Lead Flashing Repair — Chimney, valley and abutment flashing |
-| `repointing.webp` | Ridge Repointing — Re-bed and point ridge tiles |
+| File | Scene | Status |
+|---|---|:---:|
+| `roof-leak-repair.webp` | Roof Leak Repair — Trace and fix roof leaks | [x] Completed |
+| `tile-replacement.webp` | Tile/Slate Replacement — Replace broken or missing roof tiles | [x] Completed |
+| `flashing-repair.webp` | Lead Flashing Repair — Chimney, valley and abutment flashing | [x] Completed |
+| `repointing.webp` | Ridge Repointing — Re-bed and point ridge tiles | [ ] Pending |
 
 **Group: Roof Replacement** — these 2 currently all show `subs/roof-replacement.webp`; every shot below must be distinct from the others in this group.
 
