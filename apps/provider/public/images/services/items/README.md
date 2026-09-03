@@ -325,7 +325,7 @@ Grouped by category, then by the subcategory photo they currently share.
 | 98 | `washing-machine-install.webp` | Washing Machine | Plumb in, level and test new machine | [x] |
 | 99 | `dishwasher-install.webp` | Dishwasher | Connect water, waste and power | [x] |
 | 100 | `electric-cooker-install.webp` | Electric Cooker | Hardwire and commission cooker/oven | [x] |
-| 101 | `integrated-appliances.webp` | Integrated Appliances | Built-in fridge, freezer, wine cooler fitting | [ ] |
+| 101 | `integrated-appliances.webp` | Integrated Appliances | Built-in fridge, freezer, wine cooler fitting | [x] |
 
 
 ### 10. Heating & Gas — 9 files
@@ -334,25 +334,25 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 102 | `boiler-repair.webp` | Boiler Repair | Fault diagnosis and repair for all brands | [ ] |
-| 103 | `boiler-installation.webp` | Boiler Installation | New combi, system or heat-only boiler | [ ] |
-| 104 | `boiler-service.webp` | Boiler Service | Annual Gas Safe service and safety check | [ ] |
+| 102 | `boiler-repair.webp` | Boiler Repair | Fault diagnosis and repair for all brands | [x] |
+| 103 | `boiler-installation.webp` | Boiler Installation | New combi, system or heat-only boiler | [x] |
+| 104 | `boiler-service.webp` | Boiler Service | Annual Gas Safe service and safety check | [x] |
 
 **Central Heating** · 3 services share `subs/heating-services.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 105 | `radiator-installation.webp` | Radiator Installation | New or replacement radiator fitting | [ ] |
-| 106 | `radiator-bleeding.webp` | Radiator Bleeding | Remove air from heating system | [ ] |
-| 107 | `thermostat-installation.webp` | Thermostat Installation | Smart or programmable thermostat fitting | [ ] |
+| 105 | `radiator-installation.webp` | Radiator Installation | New or replacement radiator fitting | [x] |
+| 106 | `radiator-bleeding.webp` | Radiator Bleeding | Remove air from heating system | [x] |
+| 107 | `thermostat-installation.webp` | Thermostat Installation | Smart or programmable thermostat fitting | [x] |
 
 **Gas Safety** · 3 services share `subs/gas-services.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 108 | `gas-safety-certificate.webp` | Gas Safety Certificate (CP12) | Landlord annual gas safety check | [ ] |
-| 109 | `gas-leak-inspection.webp` | Gas Leak Inspection | Emergency leak detection and repair | [ ] |
-| 110 | `cooker-installation.webp` | Gas Cooker Installation | Connect and commission gas hob/oven | [ ] |
+| 108 | `gas-safety-certificate.webp` | Gas Safety Certificate (CP12) | Landlord annual gas safety check | [x] |
+| 109 | `gas-leak-inspection.webp` | Gas Leak Inspection | Emergency leak detection and repair | [x] |
+| 110 | `cooker-installation.webp` | Gas Cooker Installation | Connect and commission gas hob/oven | [x] |
 
 
 ### 11. Air Conditioning — 3 files to produce (3 covered 1:1)

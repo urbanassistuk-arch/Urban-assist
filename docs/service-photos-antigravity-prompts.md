@@ -289,7 +289,7 @@ Photo style block + THE rule + conversion rule apply.
 | `mouse-treatment.webp` | Mouse Treatment — Rapid eradication and prevention | [x] Completed |
 
 
-## Batch S9 — Appliance Services (10 files) — In Progress (9/10)
+## Batch S9 — Appliance Services (10 files) — [x] 100% Completed
 
 Photo style block + THE rule + conversion rule apply.
 
@@ -311,36 +311,36 @@ Photo style block + THE rule + conversion rule apply.
 | `washing-machine-install.webp` | Washing Machine — Plumb in, level and test new machine | [x] Completed |
 | `dishwasher-install.webp` | Dishwasher — Connect water, waste and power | [x] Completed |
 | `electric-cooker-install.webp` | Electric Cooker — Hardwire and commission cooker/oven | [x] Completed |
-| `integrated-appliances.webp` | Integrated Appliances — Built-in fridge, freezer, wine cooler fitting | [ ] Pending |
+| `integrated-appliances.webp` | Integrated Appliances — Built-in fridge, freezer, wine cooler fitting | [x] Completed |
 
 
-## Batch S10 — Heating & Gas (9 files)
+## Batch S10 — Heating & Gas (9 files) — [x] 100% Completed
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: Boiler Services** — these 3 currently all show `subs/boiler.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `boiler-repair.webp` | Boiler Repair — Fault diagnosis and repair for all brands |
-| `boiler-installation.webp` | Boiler Installation — New combi, system or heat-only boiler |
-| `boiler-service.webp` | Boiler Service — Annual Gas Safe service and safety check |
+| File | Scene | Status |
+|---|---|:---:|
+| `boiler-repair.webp` | Boiler Repair — Fault diagnosis and repair for all brands | [x] Completed |
+| `boiler-installation.webp` | Boiler Installation — New combi, system or heat-only boiler | [x] Completed |
+| `boiler-service.webp` | Boiler Service — Annual Gas Safe service and safety check | [x] Completed |
 
 **Group: Central Heating** — these 3 currently all show `subs/heating-services.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `radiator-installation.webp` | Radiator Installation — New or replacement radiator fitting |
-| `radiator-bleeding.webp` | Radiator Bleeding — Remove air from heating system |
-| `thermostat-installation.webp` | Thermostat Installation — Smart or programmable thermostat fitting |
+| File | Scene | Status |
+|---|---|:---:|
+| `radiator-installation.webp` | Radiator Installation — New or replacement radiator fitting | [x] Completed |
+| `radiator-bleeding.webp` | Radiator Bleeding — Remove air from heating system | [x] Completed |
+| `thermostat-installation.webp` | Thermostat Installation — Smart or programmable thermostat fitting | [x] Completed |
 
 **Group: Gas Safety** — these 3 currently all show `subs/gas-services.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `gas-safety-certificate.webp` | Gas Safety Certificate (CP12) — Landlord annual gas safety check |
-| `gas-leak-inspection.webp` | Gas Leak Inspection — Emergency leak detection and repair |
-| `cooker-installation.webp` | Gas Cooker Installation — Connect and commission gas hob/oven |
+| File | Scene | Status |
+|---|---|:---:|
+| `gas-safety-certificate.webp` | Gas Safety Certificate (CP12) — Landlord annual gas safety check | [x] Completed |
+| `gas-leak-inspection.webp` | Gas Leak Inspection — Emergency leak detection and repair | [x] Completed |
+| `cooker-installation.webp` | Gas Cooker Installation — Connect and commission gas hob/oven | [x] Completed |
 
 
 ## Batch S11 — Air Conditioning (3 files)
