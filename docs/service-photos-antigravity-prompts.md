@@ -266,52 +266,52 @@ Photo style block + THE rule + conversion rule apply.
 | `turf-installation.webp` | Turf Installation — New lawn preparation and turf laying | [x] Completed |
 | `patio-installation.webp` | Patio Installation — Slab, porcelain or stone patio laying | [x] Completed |
 | `decking.webp` | Decking — Timber or composite deck construction | [x] Completed |
-| `fencing.webp` | Fencing — Panel, closeboard or post-and-rail fencing | [ ] Pending |
+| `fencing.webp` | Fencing — Panel, closeboard or post-and-rail fencing | [x] Completed |
 
 **Group: Tree Surgery** — these 3 currently all show `subs/trees.webp`; every shot below must be distinct from the others in this group.
 
 | File | Scene | Status |
 |---|---|:---:|
-| `tree-pruning.webp` | Tree Pruning — Crown reduction, thinning and deadwood removal | [ ] Pending |
-| `tree-removal.webp` | Tree Removal — Sectional felling or straight drop | [ ] Pending |
-| `stump-grinding.webp` | Stump Grinding — Grind out tree stumps below ground level | [ ] Pending |
+| `tree-pruning.webp` | Tree Pruning — Crown reduction, thinning and deadwood removal | [x] Completed |
+| `tree-removal.webp` | Tree Removal — Sectional felling or straight drop | [x] Completed |
+| `stump-grinding.webp` | Stump Grinding — Grind out tree stumps below ground level | [x] Completed |
 
 
-## Batch S8 — Pest Control (2 files)
+## Batch S8 — Pest Control (2 files) — [x] 100% Completed
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: Rats & Mice** — these 2 currently all show `subs/rats-mice.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `rat-treatment.webp` | Rat Treatment — Baiting, trapping and entry point proofing |
-| `mouse-treatment.webp` | Mouse Treatment — Rapid eradication and prevention |
+| File | Scene | Status |
+|---|---|:---:|
+| `rat-treatment.webp` | Rat Treatment — Baiting, trapping and entry point proofing | [x] Completed |
+| `mouse-treatment.webp` | Mouse Treatment — Rapid eradication and prevention | [x] Completed |
 
 
-## Batch S9 — Appliance Services (10 files)
+## Batch S9 — Appliance Services (10 files) — In Progress (9/10)
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: Repair** — these 6 currently all show `subs/appliance-repair.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `washing-machine-repair.webp` | Washing Machine — Drum, pump, motor, control board faults |
-| `dishwasher-repair.webp` | Dishwasher — Drain, heating, spray arm, electronics |
-| `tumble-dryer-repair.webp` | Tumble Dryer — Heating, belt, sensor, condenser issues |
-| `oven-repair.webp` | Oven — Element, thermostat, fan, door seal faults |
-| `fridge-freezer-repair.webp` | Fridge Freezer — Cooling, defrost, compressor, seals |
-| `microwave-repair.webp` | Microwave — Magnetron, turntable, control panel |
+| File | Scene | Status |
+|---|---|:---:|
+| `washing-machine-repair.webp` | Washing Machine — Drum, pump, motor, control board faults | [x] Completed |
+| `dishwasher-repair.webp` | Dishwasher — Drain, heating, spray arm, electronics | [x] Completed |
+| `tumble-dryer-repair.webp` | Tumble Dryer — Heating, belt, sensor, condenser issues | [x] Completed |
+| `oven-repair.webp` | Oven — Element, thermostat, fan, door seal faults | [x] Completed |
+| `fridge-freezer-repair.webp` | Fridge Freezer — Cooling, defrost, compressor, seals | [x] Completed |
+| `microwave-repair.webp` | Microwave — Magnetron, turntable, control panel | [x] Completed |
 
 **Group: Installation** — these 4 currently all show `subs/appliance-installation.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `washing-machine-install.webp` | Washing Machine — Plumb in, level and test new machine |
-| `dishwasher-install.webp` | Dishwasher — Connect water, waste and power |
-| `electric-cooker-install.webp` | Electric Cooker — Hardwire and commission cooker/oven |
-| `integrated-appliances.webp` | Integrated Appliances — Built-in fridge, freezer, wine cooler fitting |
+| File | Scene | Status |
+|---|---|:---:|
+| `washing-machine-install.webp` | Washing Machine — Plumb in, level and test new machine | [x] Completed |
+| `dishwasher-install.webp` | Dishwasher — Connect water, waste and power | [x] Completed |
+| `electric-cooker-install.webp` | Electric Cooker — Hardwire and commission cooker/oven | [x] Completed |
+| `integrated-appliances.webp` | Integrated Appliances — Built-in fridge, freezer, wine cooler fitting | [ ] Pending |
 
 
 ## Batch S10 — Heating & Gas (9 files)

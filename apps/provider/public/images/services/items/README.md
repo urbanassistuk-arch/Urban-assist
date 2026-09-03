@@ -276,15 +276,15 @@ Grouped by category, then by the subcategory photo they currently share.
 | 83 | `turf-installation.webp` | Turf Installation | New lawn preparation and turf laying | [x] |
 | 84 | `patio-installation.webp` | Patio Installation | Slab, porcelain or stone patio laying | [x] |
 | 85 | `decking.webp` | Decking | Timber or composite deck construction | [x] |
-| 86 | `fencing.webp` | Fencing | Panel, closeboard or post-and-rail fencing | [ ] |
+| 86 | `fencing.webp` | Fencing | Panel, closeboard or post-and-rail fencing | [x] |
 
 **Tree Surgery** · 3 services share `subs/trees.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 87 | `tree-pruning.webp` | Tree Pruning | Crown reduction, thinning and deadwood removal | [ ] |
-| 88 | `tree-removal.webp` | Tree Removal | Sectional felling or straight drop | [ ] |
-| 89 | `stump-grinding.webp` | Stump Grinding | Grind out tree stumps below ground level | [ ] |
+| 87 | `tree-pruning.webp` | Tree Pruning | Crown reduction, thinning and deadwood removal | [x] |
+| 88 | `tree-removal.webp` | Tree Removal | Sectional felling or straight drop | [x] |
+| 89 | `stump-grinding.webp` | Stump Grinding | Grind out tree stumps below ground level | [x] |
 
 
 ### 8. Pest Control — 2 files to produce (6 covered 1:1)
@@ -293,8 +293,8 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 90 | `rat-treatment.webp` | Rat Treatment | Baiting, trapping and entry point proofing | [ ] |
-| 91 | `mouse-treatment.webp` | Mouse Treatment | Rapid eradication and prevention | [ ] |
+| 90 | `rat-treatment.webp` | Rat Treatment | Baiting, trapping and entry point proofing | [x] |
+| 91 | `mouse-treatment.webp` | Mouse Treatment | Rapid eradication and prevention | [x] |
 
 *Pest Control Single-Service Subcategories (covered 1:1 by subcategory photos — no new item file needed):*
 - Wasps: `wasp-nest-removal` → uses `subs/wasps.webp` ✅
@@ -311,20 +311,20 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 92 | `washing-machine-repair.webp` | Washing Machine | Drum, pump, motor, control board faults | [ ] |
-| 93 | `dishwasher-repair.webp` | Dishwasher | Drain, heating, spray arm, electronics | [ ] |
-| 94 | `tumble-dryer-repair.webp` | Tumble Dryer | Heating, belt, sensor, condenser issues | [ ] |
-| 95 | `oven-repair.webp` | Oven | Element, thermostat, fan, door seal faults | [ ] |
-| 96 | `fridge-freezer-repair.webp` | Fridge Freezer | Cooling, defrost, compressor, seals | [ ] |
-| 97 | `microwave-repair.webp` | Microwave | Magnetron, turntable, control panel | [ ] |
+| 92 | `washing-machine-repair.webp` | Washing Machine | Drum, pump, motor, control board faults | [x] |
+| 93 | `dishwasher-repair.webp` | Dishwasher | Drain, heating, spray arm, electronics | [x] |
+| 94 | `tumble-dryer-repair.webp` | Tumble Dryer | Heating, belt, sensor, condenser issues | [x] |
+| 95 | `oven-repair.webp` | Oven | Element, thermostat, fan, door seal faults | [x] |
+| 96 | `fridge-freezer-repair.webp` | Fridge Freezer | Cooling, defrost, compressor, seals | [x] |
+| 97 | `microwave-repair.webp` | Microwave | Magnetron, turntable, control panel | [x] |
 
 **Installation** · 4 services share `subs/appliance-installation.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 98 | `washing-machine-install.webp` | Washing Machine | Plumb in, level and test new machine | [ ] |
-| 99 | `dishwasher-install.webp` | Dishwasher | Connect water, waste and power | [ ] |
-| 100 | `electric-cooker-install.webp` | Electric Cooker | Hardwire and commission cooker/oven | [ ] |
+| 98 | `washing-machine-install.webp` | Washing Machine | Plumb in, level and test new machine | [x] |
+| 99 | `dishwasher-install.webp` | Dishwasher | Connect water, waste and power | [x] |
+| 100 | `electric-cooker-install.webp` | Electric Cooker | Hardwire and commission cooker/oven | [x] |
 | 101 | `integrated-appliances.webp` | Integrated Appliances | Built-in fridge, freezer, wine cooler fitting | [ ] |
 
 
