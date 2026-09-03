@@ -252,29 +252,29 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Garden Maintenance** — these 4 currently all show `subs/garden-maintenance.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `grass-cutting.webp` | Grass Cutting — Lawn mowing, edging and clippings removal |
-| `hedge-trimming.webp` | Hedge Trimming — Shape and reduce hedges of all sizes |
-| `weed-removal.webp` | Weed Removal — Clear weeds from beds, paths and drives |
-| `garden-clearance.webp` | Garden Clearance — Full garden tidy and green waste removal |
+| File | Scene | Status |
+|---|---|:---:|
+| `grass-cutting.webp` | Grass Cutting — Lawn mowing, edging and clippings removal | [x] Completed |
+| `hedge-trimming.webp` | Hedge Trimming — Shape and reduce hedges of all sizes | [x] Completed |
+| `weed-removal.webp` | Weed Removal — Clear weeds from beds, paths and drives | [x] Completed |
+| `garden-clearance.webp` | Garden Clearance — Full garden tidy and green waste removal | [x] Completed |
 
 **Group: Landscaping** — these 4 currently all show `subs/landscaping.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `turf-installation.webp` | Turf Installation — New lawn preparation and turf laying |
-| `patio-installation.webp` | Patio Installation — Slab, porcelain or stone patio laying |
-| `decking.webp` | Decking — Timber or composite deck construction |
-| `fencing.webp` | Fencing — Panel, closeboard or post-and-rail fencing |
+| File | Scene | Status |
+|---|---|:---:|
+| `turf-installation.webp` | Turf Installation — New lawn preparation and turf laying | [x] Completed |
+| `patio-installation.webp` | Patio Installation — Slab, porcelain or stone patio laying | [x] Completed |
+| `decking.webp` | Decking — Timber or composite deck construction | [x] Completed |
+| `fencing.webp` | Fencing — Panel, closeboard or post-and-rail fencing | [ ] Pending |
 
 **Group: Tree Surgery** — these 3 currently all show `subs/trees.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `tree-pruning.webp` | Tree Pruning — Crown reduction, thinning and deadwood removal |
-| `tree-removal.webp` | Tree Removal — Sectional felling or straight drop |
-| `stump-grinding.webp` | Stump Grinding — Grind out tree stumps below ground level |
+| File | Scene | Status |
+|---|---|:---:|
+| `tree-pruning.webp` | Tree Pruning — Crown reduction, thinning and deadwood removal | [ ] Pending |
+| `tree-removal.webp` | Tree Removal — Sectional felling or straight drop | [ ] Pending |
+| `stump-grinding.webp` | Stump Grinding — Grind out tree stumps below ground level | [ ] Pending |
 
 
 ## Batch S8 — Pest Control (2 files)

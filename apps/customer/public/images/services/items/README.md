@@ -264,18 +264,18 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 79 | `grass-cutting.webp` | Grass Cutting | Lawn mowing, edging and clippings removal | [ ] |
-| 80 | `hedge-trimming.webp` | Hedge Trimming | Shape and reduce hedges of all sizes | [ ] |
-| 81 | `weed-removal.webp` | Weed Removal | Clear weeds from beds, paths and drives | [ ] |
-| 82 | `garden-clearance.webp` | Garden Clearance | Full garden tidy and green waste removal | [ ] |
+| 79 | `grass-cutting.webp` | Grass Cutting | Lawn mowing, edging and clippings removal | [x] |
+| 80 | `hedge-trimming.webp` | Hedge Trimming | Shape and reduce hedges of all sizes | [x] |
+| 81 | `weed-removal.webp` | Weed Removal | Clear weeds from beds, paths and drives | [x] |
+| 82 | `garden-clearance.webp` | Garden Clearance | Full garden tidy and green waste removal | [x] |
 
 **Landscaping** · 4 services share `subs/landscaping.webp` today · **P1**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 83 | `turf-installation.webp` | Turf Installation | New lawn preparation and turf laying | [ ] |
-| 84 | `patio-installation.webp` | Patio Installation | Slab, porcelain or stone patio laying | [ ] |
-| 85 | `decking.webp` | Decking | Timber or composite deck construction | [ ] |
+| 83 | `turf-installation.webp` | Turf Installation | New lawn preparation and turf laying | [x] |
+| 84 | `patio-installation.webp` | Patio Installation | Slab, porcelain or stone patio laying | [x] |
+| 85 | `decking.webp` | Decking | Timber or composite deck construction | [x] |
 | 86 | `fencing.webp` | Fencing | Panel, closeboard or post-and-rail fencing | [ ] |
 
 **Tree Surgery** · 3 services share `subs/trees.webp` today · **P2**
