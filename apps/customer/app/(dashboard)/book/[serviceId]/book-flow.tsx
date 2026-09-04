@@ -251,7 +251,6 @@ export function BookFlow({
     };
     // addonKey stands in for addonIds so a re-persisted cart with the same ids
     // does not refetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service.id, selectedAddressId, selectedDate, addonKey]);
 
   // Catalogue sum while the server quote is in flight.
