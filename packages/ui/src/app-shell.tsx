@@ -48,6 +48,7 @@ export function AppShell({
   children,
   hideBottomNav: hideBottomNavProp,
   wideRoutes,
+  containedRoutes,
   topNav,
 }: {
   nav: NavItem[];
@@ -59,15 +60,21 @@ export function AppShell({
   /** Routes (exact or prefix) whose pages own their full-width layout —
    * content renders without the default width/padding container. */
   wideRoutes?: string[];
+  /** Routes (exact or prefix) that want the page-width container the top nav
+   * uses (max-w-page + gutters) instead of the narrow reading column. For
+   * lists, threads and carts that need width but do not lay themselves out. */
+  containedRoutes?: string[];
   /** Marketplace-style top navbar. When set, it replaces the desktop sidebar
    * and the built-in headers; the mobile bottom tab bar is kept. */
   topNav?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const hideBottomNav = hideBottomNavProp ?? shouldHideBottomNav(pathname);
-  // ponytail: prefix list from the app; promote to a per-page slot if layouts diverge further
-  const bare =
-    wideRoutes?.some((r) => pathname === r || pathname?.startsWith(r + '/')) ?? false;
+  // ponytail: prefix lists from the app; promote to a per-page slot if layouts diverge further
+  const matches = (routes?: string[]) =>
+    routes?.some((r) => pathname === r || pathname?.startsWith(r + '/')) ?? false;
+  const bare = matches(wideRoutes);
+  const contained = !bare && matches(containedRoutes);
 
   return (
     <div className={cn('min-h-dvh bg-bg w-full max-w-full overflow-x-clip', !topNav && 'lg:flex')}>
@@ -113,7 +120,9 @@ export function AppShell({
           className={
             bare
               ? 'w-full'
-              : 'mx-auto w-full max-w-2xl px-4 py-4 sm:px-6 lg:max-w-3xl lg:px-10 lg:py-8'
+              : contained
+                ? 'mx-auto w-full max-w-page px-4 py-4 lg:px-6 lg:py-8'
+                : 'mx-auto w-full max-w-2xl px-4 py-4 sm:px-6 lg:max-w-3xl lg:px-10 lg:py-8'
           }
         >
           {children}

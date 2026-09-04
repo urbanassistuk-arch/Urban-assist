@@ -26,10 +26,13 @@ const nav: NavItem[] = [
 // /browse is here because the narrow (max-w-3xl) shell left its sidebar+grid
 // ~460px of content width at 1440: provider names truncated to one letter and
 // the VIEW PROFILE button sat on top of the rate.
-// The account-side routes join it for the same reason, one breakpoint milder:
-// at 1440 the 768px shell left ~430px of dead space either side of a booking
-// list, a thread and a cart that all want the width.
-const WIDE_ROUTES = ['/', '/services', '/browse', '/bookings', '/messages', '/account', '/cart'];
+// The account-side routes want the width for the same reason, one breakpoint
+// milder: at 1440 the 768px shell left ~430px of dead space either side of a
+// booking list, a thread and a cart. But they do not lay themselves out, so they
+// get the shell's page-width container (max-w-page + gutters) rather than the
+// bare full-bleed the catalogue pages own — bare left them edge to edge at 1920.
+const WIDE_ROUTES = ['/', '/services', '/browse'];
+const CONTAINED_ROUTES = ['/bookings', '/messages', '/account', '/cart'];
 const PUBLIC_PREFIXES = ['/about', '/help', '/services', '/browse', '/providers'];
 const isPublicPath = (pathname: string) =>
   pathname === '/' ||
@@ -49,6 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           nav={nav}
           brand="Urban Assist"
           wideRoutes={WIDE_ROUTES}
+          containedRoutes={CONTAINED_ROUTES}
           topNav={
             <SiteHeader
               right={
@@ -93,6 +97,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       nav={nav}
       brand="Urban Assist"
       wideRoutes={WIDE_ROUTES}
+      containedRoutes={CONTAINED_ROUTES}
       topNav={
         <SiteHeader
           right={
