@@ -520,7 +520,7 @@ function ReviewCardItem({ review }: { review: HomepageReview }) {
 function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
   if (reviews.length === 0) return null;
   const marquee = reviews.length >= 2;
-  const shown = reviews.slice(0, 6);
+  const shown = reviews.slice(0, 8);
 
   return (
     <section className="bg-white px-4 py-6" aria-labelledby="customer-proof-title">

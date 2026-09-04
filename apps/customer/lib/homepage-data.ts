@@ -82,13 +82,19 @@ const FALLBACK_REVIEWS: HomepageReview[] = [
   { id: 'r4', authorName: 'Tomasz W.', location: 'Kingston', rating: 5, comment: 'Gardener turned our overgrown mess into a proper lawn in one visit. Booked a repeat on the spot.', avatarUrl: '/images/people/avatar-04.webp' },
   { id: 'r5', authorName: 'Aisha B.', location: 'Brighton', rating: 4, comment: 'Locksmith arrived within the hour after we were locked out. Clear pricing, no drama.', avatarUrl: '/images/people/avatar-05.webp' },
   { id: 'r6', authorName: 'Daniel O.', location: 'Watford', rating: 5, comment: 'Two rooms painted over a weekend, edges crisp and everything covered up properly.', avatarUrl: '/images/people/avatar-06.webp' },
+  { id: 'r7', authorName: 'Elena N.', location: 'Richmond', rating: 5, comment: 'Plumber sorted out our leaking radiator quickly and explained everything clearly. Spotless clean-up.', avatarUrl: '/images/people/avatar-07.webp' },
+  { id: 'r8', authorName: 'Marcus T.', location: 'Bromley', rating: 5, comment: 'Carpentry work on our alcove shelving was top tier. On time, polite, and finished ahead of schedule.', avatarUrl: '/images/people/avatar-08.webp' },
 ];
 
 const FALLBACK_TRENDING: HomepageService[] = [
-  { id: 't1', title: 'Full Home Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 8000 },
-  { id: 't2', title: 'Washing Machine Repair', categorySlug: 'appliance-repair', categoryName: 'Appliance repair', icon: 'settings', pricePence: 5500 },
-  { id: 't3', title: 'AC Service & Repair', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 6500 },
-  { id: 't4', title: 'Bathroom Waterproofing', categorySlug: 'painting', categoryName: 'Painting & decor', icon: 'paintbrush', pricePence: 12000 },
+  { id: 't1', title: 'Private Chef on Demand', categorySlug: 'chef-on-demand', categoryName: 'Private Chef', icon: 'utensils', pricePence: 15000 },
+  { id: 't2', title: 'Full Home Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 8000 },
+  { id: 't3', title: 'Washing Machine Repair', categorySlug: 'appliance-repair', categoryName: 'Appliance repair', icon: 'settings', pricePence: 5500 },
+  { id: 't4', title: 'AC Service & Repair', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 6500 },
+  { id: 't5', title: 'Bathroom Waterproofing & Tiling', categorySlug: 'painting', categoryName: 'Painting & decor', icon: 'paintbrush', pricePence: 12000 },
+  { id: 't6', title: 'Emergency Pipe Leak Repair', categorySlug: 'plumbing', categoryName: 'Plumbing', icon: 'wrench', pricePence: 7500 },
+  { id: 't7', title: 'Garden Maintenance & Lawn Care', categorySlug: 'gardening', categoryName: 'Gardening', icon: 'leaf', pricePence: 4500 },
+  { id: 't8', title: 'Emergency Lockout & Rekeying', categorySlug: 'locksmith', categoryName: 'Locksmith', icon: 'lock', pricePence: 8500 },
 ];
 
 const FALLBACK_MOST_BOOKED: HomepageService[] = [
@@ -130,7 +136,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
       .select('id, rating, comment, author_id, target_id, created_at')
       .eq('direction', 'customer_to_provider')
       .order('created_at', { ascending: false })
-      .limit(6);
+      .limit(8);
 
     if (data && data.length > 0) {
       const authorIds = [...new Set(data.map((r) => r.author_id))];
@@ -156,7 +162,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
         ]),
       );
 
-      return data.map((r) => {
+      const reviewsFromDb: HomepageReview[] = data.map((r) => {
         const author = profileMap.get(r.author_id);
         return {
           id: r.id,
@@ -167,6 +173,13 @@ async function fetchReviews(): Promise<HomepageReview[]> {
           avatarUrl: author?.avatarUrl,
         };
       });
+
+      if (reviewsFromDb.length < 8) {
+        const remaining = FALLBACK_REVIEWS.slice(reviewsFromDb.length);
+        return [...reviewsFromDb, ...remaining];
+      }
+
+      return reviewsFromDb;
     }
   } catch {
     // fallback
@@ -185,7 +198,7 @@ async function fetchTrending(): Promise<HomepageService[]> {
       .limit(8);
 
     if (data && data.length > 0) {
-      return data.map((s) => {
+      const dbTrending: HomepageService[] = data.map((s) => {
         const categoryData = Array.isArray(s.categories) ? s.categories[0] : s.categories;
         return {
           id: s.id,
@@ -196,6 +209,14 @@ async function fetchTrending(): Promise<HomepageService[]> {
           pricePence: s.price_pence,
         };
       });
+
+      if (dbTrending.length < 8) {
+        const seenCategories = new Set(dbTrending.map((s) => s.categorySlug));
+        const extras = FALLBACK_TRENDING.filter((f) => !seenCategories.has(f.categorySlug));
+        return [...dbTrending, ...extras].slice(0, 8);
+      }
+
+      return dbTrending;
     }
   } catch {
     // fallback
@@ -312,7 +333,8 @@ export const getHomepageData = unstable_cache(
     return {
       categories,
       reviews,
-      reviewsAreReal: reviews !== FALLBACK_REVIEWS,
+      // ponytail: padded arrays carry fallback rows; only all-DB lists go into JSON-LD
+      reviewsAreReal: reviews.every((r) => !FALLBACK_REVIEWS.includes(r)),
       trending,
       mostBooked,
       topPros,

@@ -99,7 +99,7 @@ export default async function LandingPage() {
     ],
     ...(hasRealReviews
       ? {
-          review: data.reviews.slice(0, 6).map((r) => ({
+          review: data.reviews.slice(0, 8).map((r) => ({
             '@type': 'Review',
             reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
             author: { '@type': 'Person', name: r.authorName },

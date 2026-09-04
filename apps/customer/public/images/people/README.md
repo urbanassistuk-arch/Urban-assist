@@ -2,8 +2,7 @@
 
 Drop art into this folder, named exactly as listed below, and testimonials
 (desktop + mobile home) pick it up automatically — the fallback reviews map
-to `avatar-01..06`, `07`/`08` are spares for future demo entries, and any
-missing file degrades to the initials circle.
+to `avatar-01..08`, and any missing file degrades to the initials circle.
 
 No `pnpm sync:images` needed — avatars stay customer-app-only.
 

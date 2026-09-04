@@ -246,7 +246,85 @@ insert into auth.users (
   crypt('password-not-used', gen_salt('bf')),
   now(), '447700900004', now(),
   '{"provider":"phone","providers":["phone"]}'::jsonb,
-  '{"role":"customer","full_name":"Casey Nguyen"}'::jsonb,
+  '{"role":"customer","full_name":"James Kelly"}'::jsonb,
+  now(), now(),
+  '', '', '', '',
+  false, false
+),
+(
+  '00000000-0000-0000-0000-000000000000',
+  'a0000000-0000-4000-8000-000000000005',
+  'authenticated', 'authenticated',
+  'customer.three@example.com',
+  crypt('password-not-used', gen_salt('bf')),
+  now(), '447700900005', now(),
+  '{"provider":"phone","providers":["phone"]}'::jsonb,
+  '{"role":"customer","full_name":"Priya Raman"}'::jsonb,
+  now(), now(),
+  '', '', '', '',
+  false, false
+),
+(
+  '00000000-0000-0000-0000-000000000000',
+  'a0000000-0000-4000-8000-000000000006',
+  'authenticated', 'authenticated',
+  'customer.four@example.com',
+  crypt('password-not-used', gen_salt('bf')),
+  now(), '447700900006', now(),
+  '{"provider":"phone","providers":["phone"]}'::jsonb,
+  '{"role":"customer","full_name":"Tomasz Wozniak"}'::jsonb,
+  now(), now(),
+  '', '', '', '',
+  false, false
+),
+(
+  '00000000-0000-0000-0000-000000000000',
+  'a0000000-0000-4000-8000-000000000007',
+  'authenticated', 'authenticated',
+  'customer.five@example.com',
+  crypt('password-not-used', gen_salt('bf')),
+  now(), '447700900007', now(),
+  '{"provider":"phone","providers":["phone"]}'::jsonb,
+  '{"role":"customer","full_name":"Aisha Bakari"}'::jsonb,
+  now(), now(),
+  '', '', '', '',
+  false, false
+),
+(
+  '00000000-0000-0000-0000-000000000000',
+  'a0000000-0000-4000-8000-000000000008',
+  'authenticated', 'authenticated',
+  'customer.six@example.com',
+  crypt('password-not-used', gen_salt('bf')),
+  now(), '447700900008', now(),
+  '{"provider":"phone","providers":["phone"]}'::jsonb,
+  '{"role":"customer","full_name":"Daniel O''Connor"}'::jsonb,
+  now(), now(),
+  '', '', '', '',
+  false, false
+),
+(
+  '00000000-0000-0000-0000-000000000000',
+  'a0000000-0000-4000-8000-000000000009',
+  'authenticated', 'authenticated',
+  'customer.seven@example.com',
+  crypt('password-not-used', gen_salt('bf')),
+  now(), '447700900009', now(),
+  '{"provider":"phone","providers":["phone"]}'::jsonb,
+  '{"role":"customer","full_name":"Elena Novak"}'::jsonb,
+  now(), now(),
+  '', '', '', '',
+  false, false
+),
+(
+  '00000000-0000-0000-0000-000000000000',
+  'a0000000-0000-4000-8000-00000000000a',
+  'authenticated', 'authenticated',
+  'customer.eight@example.com',
+  crypt('password-not-used', gen_salt('bf')),
+  now(), '447700900010', now(),
+  '{"provider":"phone","providers":["phone"]}'::jsonb,
+  '{"role":"customer","full_name":"Marcus Taylor"}'::jsonb,
   now(), now(),
   '', '', '', '',
   false, false
@@ -269,7 +347,13 @@ where u.id in (
   'a0000000-0000-4000-8000-000000000001',
   'a0000000-0000-4000-8000-000000000002',
   'a0000000-0000-4000-8000-000000000003',
-  'a0000000-0000-4000-8000-000000000004'
+  'a0000000-0000-4000-8000-000000000004',
+  'a0000000-0000-4000-8000-000000000005',
+  'a0000000-0000-4000-8000-000000000006',
+  'a0000000-0000-4000-8000-000000000007',
+  'a0000000-0000-4000-8000-000000000008',
+  'a0000000-0000-4000-8000-000000000009',
+  'a0000000-0000-4000-8000-00000000000a'
 )
 on conflict do nothing;
 
@@ -297,10 +381,27 @@ update public.profiles set
   bio = 'Awaiting KYC approval.'
 where id = 'a0000000-0000-4000-8000-000000000002';
 
-update public.profiles set registration_completed = true
+update public.profiles set
+  registration_completed = true,
+  avatar_url = case id
+    when 'a0000000-0000-4000-8000-000000000003' then '/images/people/avatar-01.webp'
+    when 'a0000000-0000-4000-8000-000000000004' then '/images/people/avatar-02.webp'
+    when 'a0000000-0000-4000-8000-000000000005' then '/images/people/avatar-03.webp'
+    when 'a0000000-0000-4000-8000-000000000006' then '/images/people/avatar-04.webp'
+    when 'a0000000-0000-4000-8000-000000000007' then '/images/people/avatar-05.webp'
+    when 'a0000000-0000-4000-8000-000000000008' then '/images/people/avatar-06.webp'
+    when 'a0000000-0000-4000-8000-000000000009' then '/images/people/avatar-07.webp'
+    when 'a0000000-0000-4000-8000-00000000000a' then '/images/people/avatar-08.webp'
+  end
 where id in (
   'a0000000-0000-4000-8000-000000000003',
-  'a0000000-0000-4000-8000-000000000004'
+  'a0000000-0000-4000-8000-000000000004',
+  'a0000000-0000-4000-8000-000000000005',
+  'a0000000-0000-4000-8000-000000000006',
+  'a0000000-0000-4000-8000-000000000007',
+  'a0000000-0000-4000-8000-000000000008',
+  'a0000000-0000-4000-8000-000000000009',
+  'a0000000-0000-4000-8000-00000000000a'
 );
 
 alter table public.profiles enable trigger trg_guard_profile_protected_columns;
@@ -328,6 +429,72 @@ insert into public.addresses (id, profile_id, label, line1, city, postcode, lat,
   51.4635,
   -0.1122,
   true
+),
+(
+  'c1000000-0000-4000-8000-000000000003',
+  'a0000000-0000-4000-8000-000000000005',
+  'Home',
+  '45 Broad Street',
+  'Reading',
+  'RG1 2AP',
+  51.4543,
+  -0.9781,
+  true
+),
+(
+  'c1000000-0000-4000-8000-000000000004',
+  'a0000000-0000-4000-8000-000000000006',
+  'Home',
+  '8 High Street',
+  'Kingston',
+  'KT1 1EY',
+  51.4123,
+  -0.3007,
+  true
+),
+(
+  'c1000000-0000-4000-8000-000000000005',
+  'a0000000-0000-4000-8000-000000000007',
+  'Home',
+  '12 Western Road',
+  'Brighton',
+  'BN1 2AE',
+  50.8242,
+  -0.1512,
+  true
+),
+(
+  'c1000000-0000-4000-8000-000000000006',
+  'a0000000-0000-4000-8000-000000000008',
+  'Home',
+  '31 High Street',
+  'Watford',
+  'WD17 2DJ',
+  51.6565,
+  -0.3903,
+  true
+),
+(
+  'c1000000-0000-4000-8000-000000000007',
+  'a0000000-0000-4000-8000-000000000009',
+  'Home',
+  '5 George Street',
+  'Richmond',
+  'TW9 1JY',
+  51.4613,
+  -0.3037,
+  true
+),
+(
+  'c1000000-0000-4000-8000-000000000008',
+  'a0000000-0000-4000-8000-00000000000a',
+  'Home',
+  '19 High Street',
+  'Bromley',
+  'BR1 1LF',
+  51.4039,
+  0.0154,
+  true
 )
 on conflict do nothing;
 
@@ -346,6 +513,66 @@ select
   true
 from public.service_categories c
 where c.slug = 'cleaning'
+union all
+select
+  'd1000000-0000-4000-8000-000000000002'::uuid,
+  'a0000000-0000-4000-8000-000000000001'::uuid,
+  c.id,
+  null,
+  'Washing Machine Repair',
+  5500,
+  90,
+  true
+from public.service_categories c
+where c.slug = 'appliance-repair'
+union all
+select
+  'd1000000-0000-4000-8000-000000000004'::uuid,
+  'a0000000-0000-4000-8000-000000000001'::uuid,
+  c.id,
+  null,
+  'Bathroom Waterproofing & Tiling',
+  12000,
+  180,
+  true
+from public.service_categories c
+where c.slug = 'painting'
+union all
+select
+  'd1000000-0000-4000-8000-000000000005'::uuid,
+  'a0000000-0000-4000-8000-000000000001'::uuid,
+  c.id,
+  null,
+  'Emergency Pipe Leak Repair',
+  7500,
+  60,
+  true
+from public.service_categories c
+where c.slug = 'plumbing'
+union all
+select
+  'd1000000-0000-4000-8000-000000000006'::uuid,
+  'a0000000-0000-4000-8000-000000000001'::uuid,
+  c.id,
+  null,
+  'Garden Maintenance & Lawn Care',
+  4500,
+  120,
+  true
+from public.service_categories c
+where c.slug = 'gardening'
+union all
+select
+  'd1000000-0000-4000-8000-000000000007'::uuid,
+  'a0000000-0000-4000-8000-000000000001'::uuid,
+  c.id,
+  null,
+  'Emergency Lockout & Rekeying',
+  8500,
+  60,
+  true
+from public.service_categories c
+where c.slug = 'locksmith'
 on conflict do nothing;
 
 insert into public.provider_service_areas (provider_id, category_id, postcode_pattern)
@@ -439,11 +666,51 @@ cross join (values
   ),
   (
     'e1000000-0000-4000-8000-000000000006'::uuid, 'DONE0003',
-    'a0000000-0000-4000-8000-000000000003'::uuid,
+    'a0000000-0000-4000-8000-000000000005'::uuid,
     'a0000000-0000-4000-8000-000000000001'::uuid,
-    'c1000000-0000-4000-8000-000000000001'::uuid,
-    now() - interval '3 days', 'completed', 'cash',
+    'c1000000-0000-4000-8000-000000000003'::uuid,
+    now() - interval '5 days', 'completed', 'cash',
+    now() - interval '5 days', now() - interval '5 days', now() - interval '5 days' + interval '2 hours', null
+  ),
+  (
+    'e1000000-0000-4000-8000-000000000009'::uuid, 'DONE0004',
+    'a0000000-0000-4000-8000-000000000006'::uuid,
+    'a0000000-0000-4000-8000-000000000001'::uuid,
+    'c1000000-0000-4000-8000-000000000004'::uuid,
+    now() - interval '4 days', 'completed', 'card',
+    now() - interval '4 days', now() - interval '4 days', now() - interval '4 days' + interval '2 hours', null
+  ),
+  (
+    'e1000000-0000-4000-8000-00000000000a'::uuid, 'DONE0005',
+    'a0000000-0000-4000-8000-000000000007'::uuid,
+    'a0000000-0000-4000-8000-000000000001'::uuid,
+    'c1000000-0000-4000-8000-000000000005'::uuid,
+    now() - interval '3 days', 'completed', 'card',
     now() - interval '3 days', now() - interval '3 days', now() - interval '3 days' + interval '2 hours', null
+  ),
+  (
+    'e1000000-0000-4000-8000-00000000000b'::uuid, 'DONE0006',
+    'a0000000-0000-4000-8000-000000000008'::uuid,
+    'a0000000-0000-4000-8000-000000000001'::uuid,
+    'c1000000-0000-4000-8000-000000000006'::uuid,
+    now() - interval '2 days', 'completed', 'card',
+    now() - interval '2 days', now() - interval '2 days', now() - interval '2 days' + interval '2 hours', null
+  ),
+  (
+    'e1000000-0000-4000-8000-00000000000c'::uuid, 'DONE0007',
+    'a0000000-0000-4000-8000-000000000009'::uuid,
+    'a0000000-0000-4000-8000-000000000001'::uuid,
+    'c1000000-0000-4000-8000-000000000007'::uuid,
+    now() - interval '1 day', 'completed', 'card',
+    now() - interval '1 day', now() - interval '1 day', now() - interval '1 day' + interval '2 hours', null
+  ),
+  (
+    'e1000000-0000-4000-8000-00000000000d'::uuid, 'DONE0008',
+    'a0000000-0000-4000-8000-00000000000a'::uuid,
+    'a0000000-0000-4000-8000-000000000001'::uuid,
+    'c1000000-0000-4000-8000-000000000008'::uuid,
+    now() - interval '12 hours', 'completed', 'card',
+    now() - interval '12 hours', now() - interval '12 hours', now() - interval '12 hours' + interval '2 hours', null
   ),
   (
     'e1000000-0000-4000-8000-000000000007'::uuid, 'CANCEL01',
@@ -542,7 +809,7 @@ insert into public.reviews (
   'a0000000-0000-4000-8000-000000000001',
   'customer_to_provider',
   5,
-  'Spotless — will book again.'
+  'The cleaning service was outstanding. Professional, punctual, and they left my flat spotless.'
 ),
 (
   'f4000000-0000-4000-8000-000000000002',
@@ -551,16 +818,61 @@ insert into public.reviews (
   'a0000000-0000-4000-8000-000000000001',
   'customer_to_provider',
   5,
-  'On time and thorough.'
+  'Had my washing machine repaired within 2 hours of booking. Fair price too.'
 ),
 (
   'f4000000-0000-4000-8000-000000000003',
   'e1000000-0000-4000-8000-000000000006',
-  'a0000000-0000-4000-8000-000000000003',
+  'a0000000-0000-4000-8000-000000000005',
   'a0000000-0000-4000-8000-000000000001',
   'customer_to_provider',
   4,
-  'Great job, minor dust on skirting.'
+  'Great service for AC installation. Slight delay but they communicated well.'
+),
+(
+  'f4000000-0000-4000-8000-000000000004',
+  'e1000000-0000-4000-8000-000000000009',
+  'a0000000-0000-4000-8000-000000000006',
+  'a0000000-0000-4000-8000-000000000001',
+  'customer_to_provider',
+  5,
+  'Gardener turned our overgrown mess into a proper lawn in one visit. Booked a repeat on the spot.'
+),
+(
+  'f4000000-0000-4000-8000-000000000005',
+  'e1000000-0000-4000-8000-00000000000a',
+  'a0000000-0000-4000-8000-000000000007',
+  'a0000000-0000-4000-8000-000000000001',
+  'customer_to_provider',
+  4,
+  'Locksmith arrived within the hour after we were locked out. Clear pricing, no drama.'
+),
+(
+  'f4000000-0000-4000-8000-000000000006',
+  'e1000000-0000-4000-8000-00000000000b',
+  'a0000000-0000-4000-8000-000000000008',
+  'a0000000-0000-4000-8000-000000000001',
+  'customer_to_provider',
+  5,
+  'Two rooms painted over a weekend, edges crisp and everything covered up properly.'
+),
+(
+  'f4000000-0000-4000-8000-000000000007',
+  'e1000000-0000-4000-8000-00000000000c',
+  'a0000000-0000-4000-8000-000000000009',
+  'a0000000-0000-4000-8000-000000000001',
+  'customer_to_provider',
+  5,
+  'Plumber sorted out our leaking radiator quickly and explained everything clearly. Spotless clean-up.'
+),
+(
+  'f4000000-0000-4000-8000-000000000008',
+  'e1000000-0000-4000-8000-00000000000d',
+  'a0000000-0000-4000-8000-00000000000a',
+  'a0000000-0000-4000-8000-000000000001',
+  'customer_to_provider',
+  5,
+  'Carpentry work on our alcove shelving was top tier. On time, polite, and finished ahead of schedule.'
 )
 on conflict do nothing;
 
