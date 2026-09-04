@@ -17,6 +17,31 @@ export interface AssignmentCandidate {
   jobs_today?: number;
   /** When the provider's last job that day ends; null when the day is free. */
   last_job_ends_at?: string | null;
+  /** Last-known provider position to the booking address; null when either is ungeocoded. */
+  distance_km?: number | null;
+  travel_radius_miles?: number;
+  /** Provider offers the exact SKU the customer booked, not just the category. */
+  sku_match?: boolean;
+  /** Completed jobs this provider has already done for this customer. */
+  repeat_jobs?: number;
+}
+
+const KM_PER_MILE = 1.609344;
+
+/** null = unknown (no coordinates), never treated as out of range. */
+export function withinRadius(c: AssignmentCandidate): boolean | null {
+  if (c.distance_km == null) return null;
+  return c.distance_km <= (c.travel_radius_miles ?? 10) * KM_PER_MILE;
+}
+
+export type MatchBadge = 'Exact service' | 'Repeat customer' | 'Out of range';
+
+export function matchBadges(c: AssignmentCandidate): MatchBadge[] {
+  const badges: MatchBadge[] = [];
+  if (c.sku_match) badges.push('Exact service');
+  if ((c.repeat_jobs ?? 0) > 0) badges.push('Repeat customer');
+  if (withinRadius(c) === false) badges.push('Out of range');
+  return badges;
 }
 
 /**
@@ -36,6 +61,12 @@ export function computeProviderScore(c: AssignmentCandidate): number {
   score += Math.min(c.completed_jobs ?? 0, 50); // experience, capped so veterans don't monopolise
   score -= Number(c.cancellation_rate ?? 0);
   score -= (c.jobs_today ?? 0) * 5; // spread the day's load
+  // Same 15 km falloff as the auto-offer cascade (packages/domain matching-engine),
+  // so admins and the cascade agree on who is "close". Unknown distance is neutral.
+  if (typeof c.distance_km === 'number') score += 30 * Math.max(0, 1 - c.distance_km / 15);
+  if (withinRadius(c) === false) score -= 40;
+  if (c.sku_match) score += 20;
+  score += 10 * Math.min(c.repeat_jobs ?? 0, 3); // the customer's own history, capped
   return score;
 }
 

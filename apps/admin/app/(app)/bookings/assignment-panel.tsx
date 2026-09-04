@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Button, Skeleton } from '@urban-assist/ui';
 import {
   computeProviderScore,
+  matchBadges,
   type AssignmentCandidate as Provider,
 } from '../../../lib/assignment-engine';
 
@@ -113,6 +114,10 @@ export function AssignmentPanel({ bookingId }: { bookingId: string }) {
                   : 'Unavailable'}{' '}
               · {Number(provider.rating ?? 0).toFixed(1)} rating · {provider.completed_jobs} jobs
               {(provider.jobs_today ?? 0) > 0 ? ` · ${provider.jobs_today} that day` : ''}
+              {typeof provider.distance_km === 'number'
+                ? ` · ${provider.distance_km.toFixed(1)} km`
+                : ''}
+              {matchBadges(provider).map((badge) => ` · ${badge}`).join('')}
             </span>
           </Button>
         ))}

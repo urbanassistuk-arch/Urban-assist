@@ -2759,6 +2759,7 @@ export type Database = {
         Returns: {
           cancellation_rate: number
           completed_jobs: number
+          distance_km: number
           earnings_pence: number
           email: string
           full_name: string
@@ -2769,7 +2770,10 @@ export type Database = {
           last_seen_at: string
           provider_id: string
           rating: number
+          repeat_jobs: number
+          sku_match: boolean
           training_eligible: boolean
+          travel_radius_miles: number
         }[]
       }
       gettransactionid: { Args: never; Returns: unknown }

@@ -3,7 +3,9 @@ import {
   AssignmentEngine,
   ManualAdminAssignmentStrategy,
   computeProviderScore,
+  matchBadges,
   resolveAssignmentStrategy,
+  withinRadius,
   type AssignmentCandidate,
 } from './assignment-engine';
 
@@ -45,6 +47,47 @@ describe('computeProviderScore', () => {
     const veteran = candidate({ completed_jobs: 5000, rating: 1 });
     const rated = candidate({ completed_jobs: 50, rating: 5 });
     expect(computeProviderScore(rated)).toBeGreaterThan(computeProviderScore(veteran));
+  });
+
+  it('ranks a nearer provider above a farther twin', () => {
+    expect(computeProviderScore(candidate({ distance_km: 2 }))).toBeGreaterThan(
+      computeProviderScore(candidate({ distance_km: 12 })),
+    );
+  });
+
+  it('sinks a provider outside their travel radius below an in-range twin', () => {
+    const inRange = candidate({ distance_km: 14, travel_radius_miles: 10 });
+    const outOfRange = candidate({ distance_km: 17, travel_radius_miles: 10 });
+    expect(computeProviderScore(inRange)).toBeGreaterThan(computeProviderScore(outOfRange));
+  });
+
+  it('prefers an exact SKU match over a category-only twin', () => {
+    expect(computeProviderScore(candidate({ sku_match: true }))).toBeGreaterThan(
+      computeProviderScore(candidate({ sku_match: false })),
+    );
+  });
+
+  it('prefers a provider the customer has used before', () => {
+    expect(computeProviderScore(candidate({ repeat_jobs: 2 }))).toBeGreaterThan(
+      computeProviderScore(candidate({ repeat_jobs: 0 })),
+    );
+  });
+
+  it('treats unknown distance as neutral: no bonus, no range penalty', () => {
+    expect(computeProviderScore(candidate({ distance_km: null }))).toBe(
+      computeProviderScore(candidate()),
+    );
+    expect(withinRadius(candidate({ distance_km: null }))).toBeNull();
+  });
+});
+
+describe('matchBadges', () => {
+  it('labels exact service, repeat customer and out-of-range', () => {
+    expect(matchBadges(candidate())).toEqual([]);
+    expect(
+      matchBadges(candidate({ sku_match: true, repeat_jobs: 1, distance_km: 40, travel_radius_miles: 10 })),
+    ).toEqual(['Exact service', 'Repeat customer', 'Out of range']);
+    expect(matchBadges(candidate({ distance_km: 5, travel_radius_miles: 10 }))).toEqual([]);
   });
 });
 

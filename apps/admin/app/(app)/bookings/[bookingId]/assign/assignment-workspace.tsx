@@ -4,6 +4,8 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import {
   computeProviderScore,
+  matchBadges,
+  withinRadius,
   type AssignmentCandidate,
 } from '../../../../../lib/assignment-engine';
 import { Button, Textarea } from '@urban-assist/ui';
@@ -83,9 +85,14 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
     router.refresh();
   }
 
-  const sorted = React.useMemo(() => {
+  const [inRangeOnly, setInRangeOnly] = React.useState(true);
+  const ranked = React.useMemo(() => {
     return [...candidates].sort((a, b) => computeProviderScore(b) - computeProviderScore(a));
   }, [candidates]);
+  // Hides only providers known to be out of range; an unknown location stays listed.
+  const inRange = React.useMemo(() => ranked.filter((c) => withinRadius(c) !== false), [ranked]);
+  const rangeFilterEmpty = inRangeOnly && ranked.length > 0 && inRange.length === 0;
+  const sorted = inRangeOnly && !rangeFilterEmpty ? inRange : ranked;
 
   return (
     <form onSubmit={submit} className="space-y-5">
@@ -125,11 +132,26 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
             <h2 className="text-sm font-semibold text-ink">Eligible providers</h2>
             <p className="mt-1 text-xs text-muted">
               Category, postcode, vetting, schedule, training, and active-job checks are enforced
-              server-side.
+              server-side. Sorted by match score.
             </p>
           </div>
-          <span className="font-mono-utility text-xs text-muted">{sorted.length} matches</span>
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 text-xs text-ink">
+              <input
+                type="checkbox"
+                checked={inRangeOnly}
+                onChange={(event) => setInRangeOnly(event.target.checked)}
+              />
+              Only within travel radius
+            </label>
+            <span className="font-mono-utility text-xs text-muted">{sorted.length} matches</span>
+          </div>
         </div>
+        {rangeFilterEmpty && (
+          <p className="mb-3 text-xs text-muted">
+            No provider is within their travel radius; showing everyone.
+          </p>
+        )}
 
         {!sorted.length ? (
           <div className="card py-10 text-center text-sm text-muted">
@@ -145,7 +167,7 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
                 <label
                   key={provider.provider_id}
                   className={
-                    'grid cursor-pointer gap-3 border-b border-hairline p-4 last:border-b-0 md:grid-cols-[minmax(0,1.5fr)_repeat(6,minmax(5rem,1fr))] ' +
+                    'grid cursor-pointer gap-3 border-b border-hairline p-4 last:border-b-0 md:grid-cols-[minmax(0,1.5fr)_repeat(7,minmax(5rem,1fr))] ' +
                     (selected ? 'bg-bg' : 'hover:bg-bg/60') +
                     (selectable ? '' : ' opacity-60')
                   }
@@ -174,6 +196,19 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
                             Training incomplete
                           </span>
                         ) : null}
+                        {matchBadges(provider).map((badge) => (
+                          <span
+                            key={badge}
+                            className={
+                              'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ' +
+                              (badge === 'Out of range'
+                                ? 'bg-danger/10 text-danger'
+                                : 'bg-accent/15 text-accent-deep')
+                            }
+                          >
+                            {badge}
+                          </span>
+                        ))}
                       </span>
                       <span className="block truncate text-xs text-muted">
                         {provider.email}
@@ -182,6 +217,14 @@ export function AssignmentWorkspace({ booking, candidates }: AssignmentWorkspace
                       </span>
                     </span>
                   </span>
+                  <Metric
+                    label="Distance (last known)"
+                    value={
+                      typeof provider.distance_km === 'number'
+                        ? `${provider.distance_km.toFixed(1)} km`
+                        : '—'
+                    }
+                  />
                   <Metric label="Rating" value={Number(provider.rating).toFixed(1)} />
                   <Metric label="Completed" value={String(provider.completed_jobs)} />
                   <Metric label="Cancellation" value={Number(provider.cancellation_rate).toFixed(1) + '%'} />
