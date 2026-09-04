@@ -45,9 +45,12 @@ export function BookingDetail({
   payment: initialPayment,
   hasReview = false,
   startCode,
+  callNumber = null,
 }: {
   booking: any;
   payment: any;
+  /** Twilio bridge number (E.164). Null hides every call affordance. */
+  callNumber?: string | null;
   hasReview?: boolean;
   startCode: string | null;
 }) {
@@ -558,11 +561,9 @@ export function BookingDetail({
               )}
               {/* Was a Button with no handler. A call affordance that does nothing
                   is worse than none — render it only when there is a number. */}
-              {booking.status !== 'completed' &&
-                booking.status !== 'cancelled' &&
-                booking.provider?.phone && (
+              {contactOpen && callNumber && (
                   <a
-                    href={`tel:${booking.provider.phone}`}
+                    href={`tel:${callNumber}`}
                     className="tap inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-white px-3 py-2 text-xs font-medium text-ink transition hover:bg-bg"
                   >
                     <Phone className="h-4 w-4" aria-hidden /> Call
@@ -666,9 +667,9 @@ export function BookingDetail({
           <div className="text-xs font-mono-utility text-muted">
             Chat with {booking.provider?.full_name ?? 'your provider'}
           </div>
-          {contactOpen && booking.provider?.phone && (
+          {contactOpen && callNumber && (
             <a
-              href={`tel:${booking.provider.phone}`}
+              href={`tel:${callNumber}`}
               className="tap flex items-center gap-1 text-xs font-medium text-accent-deep"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden /> Call

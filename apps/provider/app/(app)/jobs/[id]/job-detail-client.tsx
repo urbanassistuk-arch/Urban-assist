@@ -663,9 +663,9 @@ export function JobDetailClient({
                 </h3>
               </div>
               <div className="flex gap-2">
-                {isContactOpen(booking.status) && booking.customer?.phone && (
+                {isContactOpen(booking.status) && process.env.NEXT_PUBLIC_CALL_BRIDGE_NUMBER && (
                   <a
-                    href={`tel:${booking.customer.phone}`}
+                    href={`tel:${process.env.NEXT_PUBLIC_CALL_BRIDGE_NUMBER}`}
                     className="tap p-2 border border-hairline rounded-xl hover:bg-bg transition text-ink"
                   >
                     <AnimatedIcon icon={Call02Icon} size={16} variant="wiggle" />

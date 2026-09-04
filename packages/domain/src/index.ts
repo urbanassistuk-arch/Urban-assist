@@ -40,6 +40,15 @@ export type { SubmitReviewInput } from './reviews';
 export { sendBookingMessage } from './messages';
 
 export {
+  phoneDigits,
+  twimlDial,
+  twimlSay,
+  verifyTwilioSignature,
+  resolveCallTarget,
+} from './calls';
+export type { CallResolution } from './calls';
+
+export {
   summarizeTraining,
   isCategoryTrainingEligible,
   completionSatisfiesModule,
