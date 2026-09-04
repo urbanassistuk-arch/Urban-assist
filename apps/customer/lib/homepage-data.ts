@@ -210,13 +210,19 @@ async function fetchTrending(): Promise<HomepageService[]> {
         };
       });
 
-      if (dbTrending.length < 8) {
-        const seenCategories = new Set(dbTrending.map((s) => s.categorySlug));
+      // ponytail: same service from several providers arrives as duplicate titles;
+      // dedupe here or the pad-to-8 below counts rows the card grid will collapse.
+      const unique = dbTrending.filter(
+        (s, i, a) => a.findIndex((o) => o.title.trim().toLowerCase() === s.title.trim().toLowerCase()) === i,
+      );
+
+      if (unique.length < 8) {
+        const seenCategories = new Set(unique.map((s) => s.categorySlug));
         const extras = FALLBACK_TRENDING.filter((f) => !seenCategories.has(f.categorySlug));
-        return [...dbTrending, ...extras].slice(0, 8);
+        return [...unique, ...extras].slice(0, 8);
       }
 
-      return dbTrending;
+      return unique;
     }
   } catch {
     // fallback
