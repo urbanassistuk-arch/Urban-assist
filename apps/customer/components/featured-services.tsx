@@ -74,17 +74,25 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
         {displayed.length === 0 ? (
           <p className="text-[13px] text-muted">No services available yet.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {/* Reveal IS the <li>: a div between the <ul> and its items drops
-                list semantics, so the grid stopped being announced as a list
+          <ul className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 scroll-px-6 scrollbar-none">
+            {/* Horizontal snap rail, the same mechanics as the mobile ServiceRail
+                and the chef showcase: bleeds to the container edge so the next
+                card peeks and announces the scroll without a visible scrollbar.
+                Reveal IS the <li>: a div between the <ul> and its items drops
+                list semantics, so the rail stopped being announced as a list
                 of N services. */}
             {displayed.map((s, i) => (
-              <Reveal key={s.id} index={i} as="li" className="h-full">
+              <Reveal
+                key={s.id}
+                index={i}
+                as="li"
+                className="flex w-[min(72vw,280px)] shrink-0 snap-start"
+              >
                   {/* Card anatomy per DESIGN §7 Cards — same as the mobile rail:
                       4:3 scene art, title, category line, mono price. */}
                   <Link
                     href={`/services/${s.categorySlug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
+                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
                   >
                     <span className="relative block aspect-[4/3] overflow-hidden bg-surface-sunk">
                       <ServiceImage slug={s.categorySlug} caption="" variant="card" />

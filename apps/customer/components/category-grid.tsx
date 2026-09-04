@@ -33,13 +33,6 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
     return null;
   }
 
-  // Art dropped into public/images/services/ whose file name differs from the slug
-  const art: Record<string, string> = {
-    [cleaning.slug]: 'home-cleaning-big',
-    [plumbing.slug]: 'plumbing-solution',
-    [electrical.slug]: 'electrical-repair',
-  };
-
   const tiles = [
     {
       id: cleaning.id,
@@ -239,7 +232,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[2/1] overflow-hidden">
-                    <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                     {tile.badge && (
                       <span
                         className="absolute top-4 left-4 rounded px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em]"
@@ -326,7 +319,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </div>
                   </div>
                   <div className="relative aspect-[3/1] sm:aspect-auto sm:h-auto sm:w-2/5 overflow-hidden border-t sm:border-t-0 sm:border-l border-hairline shrink-0">
-                    <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                     <span className="hidden sm:block absolute bottom-4 right-4 h-9 w-9 rounded-full bg-white shadow-sm border border-input-border group-hover:border-accent transition p-0.5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
@@ -346,7 +339,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                     <span
                       className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
                       style={{ background: tile.badge.bg, color: tile.badge.fg }}
@@ -380,7 +373,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <ServiceImage slug={art[tile.slug] ?? tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                  <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                   {tile.badge && (
                     <span
                       className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
