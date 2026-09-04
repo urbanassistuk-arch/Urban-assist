@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { Button, Card, Field, Textarea } from '@urban-assist/ui';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Paperclip } from 'lucide-react';
 import { ukDate } from '@urban-assist/lib';
@@ -11,9 +11,11 @@ const CATEGORIES = ['Booking issue', 'Payment or refund', 'Service quality', 'Ac
 
 export function SupportForm() {
   const router = useRouter();
+  // Booking pages deep-link here once chat closes: /help?booking=<id>.
+  const preselectedBooking = useSearchParams().get('booking') ?? '';
   const [category, setCategory] = React.useState(CATEGORIES[0]);
   const [description, setDescription] = React.useState('');
-  const [bookingId, setBookingId] = React.useState<string>('');
+  const [bookingId, setBookingId] = React.useState<string>(preselectedBooking);
   const [evidenceFile, setEvidenceFile] = React.useState<File | null>(null);
   
   const [bookings, setBookings] = React.useState<any[]>([]);
@@ -30,9 +32,9 @@ export function SupportForm() {
       if (!user) return;
       const { data } = await sb
         .from('bookings')
-        .select('id, short_code, scheduled_start, category:service_categories(name)')
+        .select('id, short_code, scheduled_at, category:service_categories(name)')
         .eq('customer_id', user.id)
-        .order('scheduled_start', { ascending: false })
+        .order('scheduled_at', { ascending: false })
         .limit(10);
       setBookings(data ?? []);
     }
@@ -107,7 +109,7 @@ export function SupportForm() {
             <option value="">None / Not related to a specific booking</option>
             {bookings.map((b) => (
               <option key={b.id} value={b.id}>
-                {ukDate(b.scheduled_start)} - {b.category?.name} (#{b.short_code})
+                {ukDate(b.scheduled_at)} - {b.category?.name} (#{b.short_code})
               </option>
             ))}
           </select>

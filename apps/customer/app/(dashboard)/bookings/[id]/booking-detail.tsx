@@ -23,6 +23,7 @@ import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
+import { isContactOpen } from '@urban-assist/domain/job-status';
 import { StatusPill } from '../../../../components/status-pill';
 
 function payErrorMessage(code: unknown): string {
@@ -422,6 +423,7 @@ export function BookingDetail({
   }
 
   const needsRate = booking.status === 'completed' && !reviewed;
+  const contactOpen = isContactOpen(booking.status);
   const cashDue =
     booking.payment_method === 'cash' &&
     booking.status === 'completed' &&
@@ -664,7 +666,7 @@ export function BookingDetail({
           <div className="text-xs font-mono-utility text-muted">
             Chat with {booking.provider?.full_name ?? 'your provider'}
           </div>
-          {booking.provider?.phone && (
+          {contactOpen && booking.provider?.phone && (
             <a
               href={`tel:${booking.provider.phone}`}
               className="tap flex items-center gap-1 text-xs font-medium text-accent-deep"
@@ -678,7 +680,13 @@ export function BookingDetail({
         ) : (
           <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
             {messages.length === 0 && (
-              <li className="text-muted">No messages yet — say hi when you're matched.</li>
+              <li className="text-muted">
+                {contactOpen
+                  ? 'No messages yet — say hi.'
+                  : booking.status === 'completed' || booking.status === 'cancelled'
+                    ? 'No messages were exchanged.'
+                    : 'No messages yet — say hi when you\'re matched.'}
+              </li>
             )}
             {messages.map((m, i) => {
               const label = dayLabel(m.created_at);
@@ -706,17 +714,37 @@ export function BookingDetail({
             })}
           </ul>
         )}
-        <form onSubmit={sendMessage} className="flex gap-2">
-          <input
-            className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-base"
-            aria-label="Message your provider" placeholder="Message your provider"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <Button type="submit" aria-label="Send message" disabled={!draft.trim()}>
-            <MessageSquare className="h-4 w-4" />
-          </Button>
-        </form>
+        {contactOpen ? (
+          <form onSubmit={sendMessage} className="flex gap-2">
+            <input
+              className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-base"
+              aria-label="Message your provider" placeholder="Message your provider"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            <Button type="submit" aria-label="Send message" disabled={!draft.trim()}>
+              <MessageSquare className="h-4 w-4" />
+            </Button>
+          </form>
+        ) : (
+          // Contact closes with the job (same rule the message API enforces). After
+          // that the customer talks to us, not the professional.
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-bg px-3 py-2.5 text-xs text-muted">
+            <span>
+              {booking.status === 'completed' || booking.status === 'cancelled'
+                ? 'Chat and calls close once a booking ends.'
+                : 'Chat opens once a professional is assigned.'}
+            </span>
+            {(booking.status === 'completed' || booking.status === 'cancelled') && (
+              <Link
+                href={`/help?booking=${booking.id}`}
+                className="tap font-semibold text-accent-deep"
+              >
+                Need help with this booking?
+              </Link>
+            )}
+          </div>
+        )}
       </Card>
 
       {needsRate && !cashDue && (

@@ -1,8 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChatMessage } from '@urban-assist/types';
 import { appendChatMessage } from '@urban-assist/integrations/firebase';
-
-const CHAT_STATUSES = ['assigned', 'on_the_way', 'arrived', 'in_progress', 'completed'];
+import { isContactOpen } from '../../bookings/job-status';
 
 export async function sendBookingMessage(
   admin: SupabaseClient,
@@ -21,7 +20,9 @@ export async function sendBookingMessage(
   if (input.senderId !== booking.customer_id && input.senderId !== booking.provider_id) {
     throw new Error('forbidden');
   }
-  if (!CHAT_STATUSES.includes(booking.status)) throw new Error('chat_unavailable');
+  // Contact closes with the job: once completed or cancelled, both sides go through
+  // support instead of each other.
+  if (!isContactOpen(booking.status)) throw new Error('chat_unavailable');
 
   const { data: saved, error: messageError } = await admin
     .from('messages')

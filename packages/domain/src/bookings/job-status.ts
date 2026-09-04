@@ -66,3 +66,16 @@ export function bookingStatusTone(status: string): BookingStatusTone {
 export function isBookingStatus(status: string): boolean {
   return status in STATUS_TONES;
 }
+
+/**
+ * Statuses during which customer and provider may contact each other (chat, call).
+ * Opens at assignment and closes the moment the job completes or is cancelled:
+ * after that, help goes through support, not the other party. Shared by the
+ * message API, the customer booking page and the provider job page so the
+ * composer, the call buttons and the server agree.
+ */
+export const CONTACT_OPEN_STATUSES = ['assigned', 'on_the_way', 'arrived', 'in_progress'] as const;
+
+export function isContactOpen(status: string | null | undefined): boolean {
+  return (CONTACT_OPEN_STATUSES as readonly string[]).includes(status ?? '');
+}

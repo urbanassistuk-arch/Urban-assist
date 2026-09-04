@@ -34,6 +34,7 @@ import {
   canProviderCancel,
   bookingStatusLabel,
   bookingStatusTone,
+  isContactOpen,
 } from '@urban-assist/domain/job-status';
 import { postCurrentLocation } from '../../../../lib/post-location';
 
@@ -662,7 +663,7 @@ export function JobDetailClient({
                 </h3>
               </div>
               <div className="flex gap-2">
-                {booking.customer?.phone && (
+                {isContactOpen(booking.status) && booking.customer?.phone && (
                   <a
                     href={`tel:${booking.customer.phone}`}
                     className="tap p-2 border border-hairline rounded-xl hover:bg-bg transition text-ink"
@@ -955,7 +956,13 @@ export function JobDetailClient({
                 })}
               </ul>
             )}
-            {booking.status !== 'completed' && booking.status !== 'cancelled' && (
+            {!isContactOpen(booking.status) && (
+              <p className="rounded-xl bg-bg px-3 py-2 text-xs text-muted">
+                Chat and calls close once the job ends. Questions about this job go to
+                support.
+              </p>
+            )}
+            {isContactOpen(booking.status) && (
               <form onSubmit={sendChatMessage} className="flex gap-2">
                 <input
                   className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-1.5 text-xs focus:border-ink focus:outline-none"

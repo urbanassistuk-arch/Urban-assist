@@ -158,7 +158,7 @@ describe('BookingDetail chat pending state', () => {
 
     await waitFor(() => {
       expect(skeletonCount()).toBe(0);
-      expect(screen.getByText(/No messages yet — say hi when you're matched/)).toBeTruthy();
+      expect(screen.getByText(/No messages yet — say hi/)).toBeTruthy();
     });
   });
 
@@ -171,7 +171,7 @@ describe('BookingDetail chat pending state', () => {
     // state instead of staying stuck on the skeleton.
     await waitFor(() => {
       expect(skeletonCount()).toBe(0);
-      expect(screen.getByText(/No messages yet — say hi when you're matched/)).toBeTruthy();
+      expect(screen.getByText(/No messages yet — say hi/)).toBeTruthy();
     });
   });
 });

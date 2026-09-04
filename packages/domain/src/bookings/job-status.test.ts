@@ -78,3 +78,15 @@ describe('JOB_STATUS_TRANSITIONS', () => {
     }
   });
 });
+
+describe('isContactOpen', () => {
+  it('opens contact from assignment through the job and closes it after', async () => {
+    const { isContactOpen } = await import('./job-status');
+    for (const s of ['assigned', 'on_the_way', 'arrived', 'in_progress']) {
+      expect(isContactOpen(s)).toBe(true);
+    }
+    for (const s of ['pending_match', 'unmatched', 'completed', 'cancelled', 'disputed', null, undefined]) {
+      expect(isContactOpen(s)).toBe(false);
+    }
+  });
+});
