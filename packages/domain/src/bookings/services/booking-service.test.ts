@@ -12,13 +12,68 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
   stripeConfigured: vi.fn(() => false),
 }));
 
-import { cancelBooking, retryMatching } from './booking-service';
+import { cancelBooking, computeNetServicePrice, retryMatching } from './booking-service';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { refundPaymentIntent } from '@urban-assist/integrations/stripe';
 
 const CUSTOMER_ID = 'cust-1';
 const BOOKING_ID = 'b-1';
+
+describe('computeNetServicePrice add-ons', () => {
+  const SKU = { id: 'sku-1', name: 'Deep clean', min_price_pence: 5000, duration_mins: 120, subcategory: { category_id: 'cat-clean' } };
+  const OVEN = { id: 'sku-2', name: 'Oven clean', min_price_pence: 3000, duration_mins: 60, subcategory: { category_id: 'cat-clean' } };
+  const LAWN = { id: 'sku-3', name: 'Lawn mow', min_price_pence: 2000, duration_mins: 45, subcategory: { category_id: 'cat-garden' } };
+
+  // One chainable mock per table: single/maybeSingle/list results are slotted by
+  // terminal call, matching the three service_skus reads the function makes.
+  function table(slots: { single?: unknown; maybeSingle?: unknown; list?: unknown }) {
+    const c: any = {
+      then: (res: (v: unknown) => unknown) => Promise.resolve(slots.list ?? { data: [], error: null }).then(res),
+    };
+    for (const m of ['select', 'eq', 'in']) c[m] = vi.fn(() => c);
+    c.single = vi.fn(() => Promise.resolve(slots.single ?? { data: null, error: null }));
+    c.maybeSingle = vi.fn(() => Promise.resolve(slots.maybeSingle ?? { data: null, error: null }));
+    return c;
+  }
+
+  function admin(addonRows: unknown[]) {
+    const tables: Record<string, any> = {
+      service_skus: table({
+        single: { data: SKU, error: null },
+        maybeSingle: { data: { min_price_pence: SKU.min_price_pence }, error: null },
+        list: { data: addonRows, error: null },
+      }),
+      addresses: table({ maybeSingle: { data: { postcode: 'SW1A 1AA' }, error: null } }),
+      pricing_modifiers: table({ list: { data: [], error: null } }),
+    };
+    return { from: vi.fn((t: string) => tables[t]) } as unknown as SupabaseClient;
+  }
+
+  const input = { serviceSkuId: SKU.id, addressId: 'addr-1', scheduledAt: '2026-09-10T10:00:00Z', ownerId: CUSTOMER_ID };
+
+  it('sums same-category add-ons into the base price and lists every item', async () => {
+    const r = await computeNetServicePrice(admin([OVEN]), { ...input, addonSkuIds: [OVEN.id] });
+    expect(r.basePence).toBe(8000);
+    expect(r.items.map((i) => i.service_sku_id)).toEqual([SKU.id, OVEN.id]);
+    expect(r.items[1]).toMatchObject({ name: 'Oven clean', price_pence: 3000, duration_mins: 60 });
+  });
+
+  it('rejects an add-on from another category', async () => {
+    await expect(
+      computeNetServicePrice(admin([LAWN]), { ...input, addonSkuIds: [LAWN.id] }),
+    ).rejects.toThrow('addon_category_mismatch');
+  });
+
+  it('rejects an unknown or inactive add-on and ignores a duplicate of the primary', async () => {
+    await expect(
+      computeNetServicePrice(admin([]), { ...input, addonSkuIds: ['sku-missing'] }),
+    ).rejects.toThrow('addon_not_found');
+    const r = await computeNetServicePrice(admin([]), { ...input, addonSkuIds: [SKU.id] });
+    expect(r.basePence).toBe(5000);
+    expect(r.items).toHaveLength(1);
+  });
+});
 
 function makeOffersClient() {
   const client: any = {};

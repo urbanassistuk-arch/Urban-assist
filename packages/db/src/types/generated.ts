@@ -399,6 +399,51 @@ export type Database = {
           },
         ]
       }
+      booking_items: {
+        Row: {
+          booking_id: string
+          created_at: string
+          duration_mins: number
+          id: string
+          name: string
+          price_pence: number
+          service_sku_id: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          duration_mins: number
+          id?: string
+          name: string
+          price_pence: number
+          service_sku_id: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          duration_mins?: number
+          id?: string
+          name?: string
+          price_pence?: number
+          service_sku_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_items_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_items_service_sku_id_fkey"
+            columns: ["service_sku_id"]
+            isOneToOne: false
+            referencedRelation: "service_skus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_start_codes: {
         Row: {
           attempt_count: number

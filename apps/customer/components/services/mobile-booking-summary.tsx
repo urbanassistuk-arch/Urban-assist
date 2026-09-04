@@ -6,13 +6,15 @@ import { ArrowRight, Clock, Trash2 } from 'lucide-react';
 import { BottomSheet } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
-import { useCart } from '../cart-context';
+import { cartDurationMins, cartSubtotalPence, useCart } from '../cart-context';
 import { StickyActionBar } from '../sticky-action-bar';
+import { RecommendedAddons } from './recommended-addons';
 
 export function MobileBookingSummary() {
-  const { cart, hydrated, removeFromCart } = useCart();
+  const { cart, addons, hydrated, removeFromCart, removeAddon } = useCart();
   const [open, setOpen] = React.useState(false);
-  const totals = cart ? quote(cart.pricePence) : null;
+  const totals = cart ? quote(cartSubtotalPence(cart, addons)) : null;
+  const count = 1 + addons.length;
 
   if (!hydrated || !cart || !totals) return null;
 
@@ -30,7 +32,7 @@ export function MobileBookingSummary() {
           aria-expanded={open}
         >
           <span className="block text-[11px] font-semibold text-muted">
-            1 service · tap to review
+            {count} service{count === 1 ? '' : 's'} · tap to review
           </span>
           <span className="block truncate font-mono-utility text-[17px] font-extrabold tabular-nums text-ink">
             {pence(totals.total_pence)}
@@ -53,7 +55,7 @@ export function MobileBookingSummary() {
         open={open}
         onClose={() => setOpen(false)}
         title="Your booking"
-        description="One service selected"
+        description={`${count} service${count === 1 ? '' : 's'} selected`}
         footer={
           <>
             <Link
@@ -88,16 +90,38 @@ export function MobileBookingSummary() {
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
+          {addons.length > 0 && (
+            <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-[12px]">
+              {addons.map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-ink">+ {a.title}</span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span className="font-mono-utility text-ink">{pence(a.pricePence)}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeAddon(a.id)}
+                      aria-label={`Remove ${a.title} from booking`}
+                      className="tap grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-danger"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
             <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {Math.round((cart.durationMins / 60) * 10) / 10} hrs
+              {Math.round((cartDurationMins(cart, addons) / 60) * 10) / 10} hrs
             </span>
             <span className="font-mono-utility text-[16px] font-extrabold tabular-nums text-ink">
               {pence(totals.total_pence)}
             </span>
           </div>
         </div>
+
+        <RecommendedAddons compact />
 
         <div className="mt-5 flex items-center justify-between text-[15px] font-extrabold text-ink">
           <span>Total</span>

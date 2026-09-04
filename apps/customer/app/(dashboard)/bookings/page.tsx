@@ -38,7 +38,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
   }
   const { data: fetchedBookings } = await db
     .from('bookings')
-    .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, service_sku_id, category:service_categories(name), sku:service_skus(name), provider_service:provider_services(title), provider:profiles!bookings_provider_id_fkey(full_name)')
+    .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, service_sku_id, category:service_categories(name), sku:service_skus(name), provider_service:provider_services(title), provider:profiles!bookings_provider_id_fkey(full_name), items:booking_items(name)')
     .eq('customer_id', user.id)
     .in('status', [...TABS[tab]])
     .order('scheduled_at', { ascending: false });
@@ -92,7 +92,9 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
             <li key={b.id} className="flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-bg/60">
               <Link href={`/bookings/${b.id}`} className="min-w-0 flex-1">
                 <div className="font-medium text-ink">
-                  {b.sku?.name ?? b.provider_service?.title ?? b.category?.name ?? 'Service'}
+                  {b.items?.length > 1
+                    ? b.items.map((i: any) => i.name).join(' + ')
+                    : b.sku?.name ?? b.provider_service?.title ?? b.category?.name ?? 'Service'}
                 </div>
                 <div className="mt-1 text-xs text-muted">
                   {[

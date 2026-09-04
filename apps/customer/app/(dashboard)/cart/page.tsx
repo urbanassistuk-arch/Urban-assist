@@ -2,7 +2,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCart } from '../../../components/cart-context';
+import { cartDurationMins, cartSubtotalPence, useCart } from '../../../components/cart-context';
+import { RecommendedAddons } from '../../../components/services/recommended-addons';
 import { Card, Button, EmptyState, Skeleton } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
@@ -10,7 +11,7 @@ import { Clock, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { vatLabel } from '@urban-assist/ui';
 
 export default function CartPage() {
-  const { cart, hydrated, removeFromCart, addToCart } = useCart();
+  const { cart, addons, hydrated, removeFromCart, addToCart, removeAddon } = useCart();
   const router = useRouter();
   const [priceUpdatedFrom, setPriceUpdatedFrom] = React.useState<number | null>(null);
 
@@ -98,9 +99,27 @@ export default function CartPage() {
           <div>
             <span className="font-mono-utility text-xs text-muted">Service Selection</span>
             <h2 className="mt-1 font-display text-lg font-bold text-ink">{cart.title}</h2>
+            {addons.length > 0 && (
+              <ul className="mt-2 space-y-1 text-sm text-ink">
+                {addons.map((a) => (
+                  <li key={a.id} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate">+ {a.title}</span>
+                    <span className="font-mono-utility text-xs">{pence(a.pricePence)}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeAddon(a.id)}
+                      aria-label={`Remove ${a.title}`}
+                      className="tap grid h-8 w-8 place-items-center rounded-lg text-muted hover:text-danger"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
               <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> {cart.durationMins} min
+                <Clock className="h-3.5 w-3.5" /> {cartDurationMins(cart, addons)} min
               </span>
               <span>·</span>
               <span>We&apos;ll match a vetted professional for your time window</span>
@@ -130,8 +149,10 @@ export default function CartPage() {
         {/* Same breakdown the checkout shows — the cart used to present the
             net figure as "Total Price". The VAT row renders only when there is VAT
             to show; under the agent model there is none. */}
+        <RecommendedAddons />
+
         {(() => {
-          const q = quote(cart.pricePence);
+          const q = quote(cartSubtotalPence(cart, addons));
           return (
             <div className="space-y-1.5 text-sm">
               <div className="flex items-center justify-between">

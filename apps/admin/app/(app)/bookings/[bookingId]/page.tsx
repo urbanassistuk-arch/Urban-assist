@@ -33,7 +33,7 @@ export default async function BookingDetailPage(
     .single();
   if (error || !booking) notFound();
 
-  const [customerRes, providerRes, preferredRes, addressRes, categoryRes, paymentsRes, statusLogsRes] =
+  const [customerRes, providerRes, preferredRes, addressRes, categoryRes, paymentsRes, statusLogsRes, itemsRes] =
     await Promise.all([
       db.from('profiles').select('id, full_name, email, phone, created_at').eq('id', booking.customer_id).single(),
       booking.provider_id
@@ -54,7 +54,13 @@ export default async function BookingDetailPage(
         .select('*')
         .eq('booking_id', booking.id)
         .order('created_at', { ascending: false }),
+      db
+        .from('booking_items')
+        .select('name, price_pence, duration_mins')
+        .eq('booking_id', booking.id)
+        .order('created_at'),
     ]);
+  const items = (itemsRes.data ?? []) as { name: string; price_pence: number; duration_mins: number }[];
 
   const canAssign = !['completed', 'in_progress'].includes(booking.status);
   const payment = paymentsRes.data?.[0] as any;
@@ -113,6 +119,18 @@ export default async function BookingDetailPage(
             <p className="font-semibold text-ink text-sm">
               {categoryRes.data?.name ?? 'Unknown category'}
             </p>
+            {items.length > 0 && (
+              <ul className="text-xs text-ink">
+                {items.map((i, idx) => (
+                  <li key={idx} className="flex justify-between gap-3">
+                    <span>{i.name}</span>
+                    <span className="font-mono text-muted">
+                      {i.duration_mins} min · £{(i.price_pence / 100).toFixed(2)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="text-xs text-muted font-mono">
               {new Date(booking.scheduled_at).toLocaleString('en-GB')}
             </p>

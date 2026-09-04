@@ -632,6 +632,11 @@ export function JobDetailClient({
           <div className="hidden lg:flex justify-between items-start">
             <div>
               <h1 className="font-display text-2xl font-bold text-ink">{booking.category?.name}</h1>
+              {booking.items?.length ? (
+                <p className="mt-1 text-sm text-ink">
+                  {booking.items.map((i: { name: string }) => i.name).join(' + ')}
+                </p>
+              ) : null}
               <p className="font-mono-utility text-xs text-muted">#{booking.short_code}</p>
             </div>
             <Badge tone={bookingStatusTone(booking.status)}>

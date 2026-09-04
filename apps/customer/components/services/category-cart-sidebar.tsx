@@ -5,7 +5,8 @@ import { ArrowRight, CalendarClock, Clock, ShieldCheck, ShoppingCart, Trash2 } f
 import { pence, quote } from '@urban-assist/lib';
 import { Skeleton } from '@urban-assist/ui';
 import { CANCELLATION_POLICY } from '@urban-assist/utils';
-import { useCart } from '../cart-context';
+import { cartDurationMins, cartSubtotalPence, useCart } from '../cart-context';
+import { RecommendedAddons } from './recommended-addons';
 
 interface CategoryCartSidebarProps {
   categoryName: string;
@@ -16,8 +17,9 @@ export function CategoryCartSidebar({
   categoryName,
   popularServiceHref,
 }: CategoryCartSidebarProps) {
-  const { cart, hydrated, removeFromCart } = useCart();
-  const totals = cart ? quote(cart.pricePence) : null;
+  const { cart, addons, hydrated, removeFromCart, removeAddon } = useCart();
+  const totals = cart ? quote(cartSubtotalPence(cart, addons)) : null;
+  const durationMins = cartDurationMins(cart, addons);
 
   return (
     <aside className="hidden xl:block xl:w-[340px] xl:shrink-0" aria-label="Booking summary">
@@ -29,7 +31,9 @@ export function CategoryCartSidebar({
             </span>
             <div>
               <h2 className="text-[16px] font-extrabold text-ink">Your booking</h2>
-              <p className="text-[11px] text-muted">One service per booking</p>
+              <p className="text-[11px] text-muted">
+                {cart ? `${1 + addons.length} service${addons.length ? 's' : ''} · one visit` : 'Build your visit'}
+              </p>
             </div>
           </div>
           {cart ? (
@@ -82,16 +86,38 @@ export function CategoryCartSidebar({
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
+              {addons.length > 0 && (
+                <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-[12px]">
+                  {addons.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate text-ink">+ {a.title}</span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <span className="font-mono-utility text-ink">{pence(a.pricePence)}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeAddon(a.id)}
+                          aria-label={`Remove ${a.title} from booking`}
+                          className="tap grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-white hover:text-danger"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[12px]">
                 <span className="inline-flex items-center gap-1.5 text-muted">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {Math.round((cart.durationMins / 60) * 10) / 10} hrs
+                  {Math.round((durationMins / 60) * 10) / 10} hrs
                 </span>
                 <span className="font-mono-utility text-[15px] font-extrabold text-ink">
                   {pence(totals!.total_pence)}
                 </span>
               </div>
             </div>
+
+            <RecommendedAddons compact />
 
             <dl className="mt-4 space-y-2 text-[12px]">
               <div className="flex items-center justify-between text-muted">

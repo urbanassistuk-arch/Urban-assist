@@ -205,7 +205,8 @@ export async function loadJobs(db: SupabaseClient, providerId: string) {
       `id, short_code, scheduled_at, status, price_pence, total_pence, payment_method,
        arrived_at, started_at, completed_at, cancelled_at, cancellation_reason, customer_id,
        category:service_categories(name),
-       address:addresses(line1, postcode)`,
+       address:addresses(line1, postcode),
+       items:booking_items(name)`,
     )
     .eq('provider_id', providerId)
     .order('scheduled_at', { ascending: false })
@@ -484,7 +485,7 @@ export async function loadJobDetail(db: SupabaseClient, bookingId: string, provi
   const { data: booking } = await db
     .from('bookings')
     .select(
-      '*, category:service_categories(name,slug), address:addresses(*), customer:profiles!bookings_customer_id_fkey(id,full_name,phone,avatar_url)',
+      '*, category:service_categories(name,slug), address:addresses(*), customer:profiles!bookings_customer_id_fkey(id,full_name,phone,avatar_url), items:booking_items(name, price_pence, duration_mins)',
     )
     .eq('id', bookingId)
     .eq('provider_id', providerId)

@@ -98,7 +98,12 @@ export function BookFlow({
   cardEnabled?: boolean;
 }) {
   const router = useRouter();
-  const { cart, removeFromCart } = useCart();
+  const { cart, addons: cartAddons, removeFromCart } = useCart();
+  // Add-ons ride along only when this page is the cart's primary item; a deep link
+  // to another SKU books that SKU alone.
+  const addons = cart?.id === service.id ? cartAddons : [];
+  const addonIds = React.useMemo(() => addons.map((a) => a.id), [addons]);
+  const addonKey = addonIds.join(',');
   // The just-booked item must not stay in the cart with a live Checkout button —
   // that's one tap from an accidental duplicate booking.
   const clearBookedItemFromCart = React.useCallback(() => {
@@ -227,6 +232,7 @@ export function BookFlow({
           : { service_sku_id: service.id }),
         address_id: selectedAddressId,
         scheduled_at: scheduledIso,
+        addon_sku_ids: addonIds,
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -243,7 +249,14 @@ export function BookFlow({
     return () => {
       active = false;
     };
-  }, [service.id, selectedAddressId, selectedDate]);
+    // addonKey stands in for addonIds so a re-persisted cart with the same ids
+    // does not refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service.id, selectedAddressId, selectedDate, addonKey]);
+
+  // Catalogue sum while the server quote is in flight.
+  const listPricePence = service.price_pence + addons.reduce((s, a) => s + a.pricePence, 0);
+  const totalDurationMins = service.duration_mins + addons.reduce((s, a) => s + a.durationMins, 0);
 
   const q = React.useMemo(() => {
     const promoObj = promoDiscount
@@ -253,8 +266,8 @@ export function BookFlow({
           discount_value: promoDiscount.value,
         }
       : null;
-    return quote(netPence ?? service.price_pence, promoObj);
-  }, [netPence, service.price_pence, promoDiscount]);
+    return quote(netPence ?? listPricePence, promoObj);
+  }, [netPence, listPricePence, promoDiscount]);
 
   /**
    * Region / time-of-day modifiers move the charge away from the advertised rate.
@@ -368,6 +381,7 @@ export function BookFlow({
           apply_wallet: applyWallet && walletBalance > 0,
           notes: values.notes || null,
           preferred_provider_id: preferredProviderId,
+          addon_sku_ids: addonIds,
         }),
       });
       if (res.status === 401) {
@@ -606,11 +620,18 @@ export function BookFlow({
                 <span className="text-sm font-bold text-ink">{service.title}</span>
                 <Badge tone="success">Vetted pro matched after booking</Badge>
               </div>
-              <div className="mt-1 text-xs text-muted">{service.duration_mins} mins · Choose your preferred time window below</div>
+              {addons.length > 0 && (
+                <ul className="mt-1 text-xs text-ink">
+                  {addons.map((a) => (
+                    <li key={a.id}>+ {a.title} · {pence(a.pricePence)}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-1 text-xs text-muted">{totalDurationMins} mins · Choose your preferred time window below</div>
             </div>
             <div className="text-right">
               <div className="text-[11px] uppercase tracking-wide text-muted">From</div>
-              <div className="text-sm font-extrabold text-ink">{pence(service.price_pence)}</div>
+              <div className="text-sm font-extrabold text-ink">{pence(listPricePence)}</div>
             </div>
           </Card>
 

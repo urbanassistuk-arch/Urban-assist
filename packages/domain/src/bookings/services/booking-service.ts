@@ -26,6 +26,15 @@ export interface CreateBookingInput {
   notes?: string | null;
   /** Soft dispatch signal — never a hard assignment guarantee. */
   preferredProviderId?: string | null;
+  /** Extra SKUs from the same category, booked in the same visit. */
+  addonSkuIds?: string[] | null;
+}
+
+export interface BookingLineItem {
+  service_sku_id: string;
+  name: string;
+  price_pence: number;
+  duration_mins: number;
 }
 
 export interface CreateBookingResult {
@@ -50,11 +59,14 @@ export async function computeNetServicePrice(
     addressId: string;
     scheduledAt: string;
     ownerId: string;
+    addonSkuIds?: string[] | null;
   },
 ): Promise<{
   svc: { id: string | null; provider_id: string | null; category_id: string | null; sku_id: string | null; price_pence: number };
   basePence: number;
   netPence: number;
+  /** Primary SKU first, then add-ons. Empty for legacy provider_service bookings. */
+  items: BookingLineItem[];
 }> {
   let svc: {
     id: string | null;
@@ -64,10 +76,11 @@ export async function computeNetServicePrice(
     price_pence: number;
   } | null = null;
 
+  const items: BookingLineItem[] = [];
   if (input.serviceSkuId) {
     const { data: sku, error } = await admin
       .from('service_skus')
-      .select('id, min_price_pence, subcategory:service_subcategories!inner(category_id)')
+      .select('id, name, min_price_pence, duration_mins, subcategory:service_subcategories!inner(category_id)')
       .eq('id', input.serviceSkuId)
       .eq('is_active', true)
       .single();
@@ -82,6 +95,12 @@ export async function computeNetServicePrice(
       sku_id: sku.id,
       price_pence: sku.min_price_pence ?? 0,
     };
+    items.push({
+      service_sku_id: sku.id,
+      name: sku.name,
+      price_pence: sku.min_price_pence ?? 0,
+      duration_mins: sku.duration_mins ?? 60,
+    });
   } else if (input.providerServiceId) {
     const { data, error } = await admin
       .from('provider_services')
@@ -108,7 +127,34 @@ export async function computeNetServicePrice(
       .maybeSingle();
     sku = data;
   }
-  const basePence = resolveServicePrice(svc, sku);
+  let basePence = resolveServicePrice(svc, sku);
+
+  // Add-ons: more SKUs from the SAME category, priced at catalogue rate and summed
+  // into the base before modifiers (modifiers are per category, so one pass is exact).
+  // Only the SKU flow carries add-ons; the legacy provider_service path is being retired.
+  const addonIds = Array.from(new Set(input.addonSkuIds ?? [])).filter(
+    (id) => id !== input.serviceSkuId,
+  );
+  if (addonIds.length) {
+    if (!input.serviceSkuId) throw new Error('addons_require_sku_booking');
+    const { data: addons } = await admin
+      .from('service_skus')
+      .select('id, name, min_price_pence, duration_mins, subcategory:service_subcategories!inner(category_id)')
+      .in('id', addonIds)
+      .eq('is_active', true);
+    if ((addons ?? []).length !== addonIds.length) throw new Error('addon_not_found');
+    for (const a of addons ?? []) {
+      const sub = Array.isArray((a as any).subcategory) ? (a as any).subcategory[0] : (a as any).subcategory;
+      if (sub?.category_id !== svc.category_id) throw new Error('addon_category_mismatch');
+      items.push({
+        service_sku_id: a.id,
+        name: a.name,
+        price_pence: a.min_price_pence ?? 0,
+        duration_mins: a.duration_mins ?? 60,
+      });
+      basePence += a.min_price_pence ?? 0;
+    }
+  }
 
   // Resolved outside the fail-open block below on purpose. This is an authorization
   // check, not a pricing input: if it were folded into that try/catch, a foreign
@@ -146,7 +192,7 @@ export async function computeNetServicePrice(
     netPence = basePence;
   }
 
-  return { svc, basePence, netPence };
+  return { svc, basePence, netPence, items };
 }
 
 export async function createBooking(
@@ -170,13 +216,20 @@ export async function createBooking(
   if (!customerProfile) throw new Error('customer_not_found');
   if (customerProfile.is_blocked) throw new Error('account_suspended');
 
-  const { svc, basePence, netPence } = await computeNetServicePrice(admin, {
-      providerServiceId: input.providerServiceId,
-      serviceSkuId: input.serviceSkuId,
+  const { svc, basePence, netPence, items } = await computeNetServicePrice(admin, {
+    providerServiceId: input.providerServiceId,
+    serviceSkuId: input.serviceSkuId,
     addressId: input.addressId,
     scheduledAt: input.scheduledAt,
     ownerId: input.customerId,
+    addonSkuIds: input.addonSkuIds,
   });
+  // Multi-item visits run back to back: the slot is the sum of the item durations.
+  // Single-item bookings leave it to the trigger (202608080003) as before.
+  // ponytail: if the sum happens to be exactly 60 the trigger re-derives it from the
+  // primary SKU; only wrong when a <60-min primary plus add-ons total 60. Acceptable.
+  const durationMins =
+    items.length > 1 ? items.reduce((sum, i) => sum + i.duration_mins, 0) : undefined;
 
   let promo: { id: string; discount_type: 'percent' | 'fixed'; discount_value: number } | null =
     null;
@@ -216,6 +269,7 @@ export async function createBooking(
       promo_code_id: promo?.id ?? null,
       notes: input.notes ?? null,
       preferred_provider_id: input.preferredProviderId ?? null,
+      ...(durationMins ? { duration_mins: durationMins } : {}),
     })
     .select()
     .single();
@@ -236,6 +290,26 @@ export async function createBooking(
       throw new Error('You already have an active booking for this service at that time.');
     }
     throw new Error(bErr?.message ?? 'insert_failed');
+  }
+
+  // Line items are the receipt; the booking row keeps the sums. Service role: the
+  // table is read-only for customers. A failure here must not strand the booking,
+  // so it is treated like the payment-setup failure below.
+  if (items.length) {
+    const { error: itemsErr } = await admin
+      .from('booking_items')
+      .insert(items.map((i) => ({ ...i, booking_id: booking.id })));
+    if (itemsErr) {
+      await admin.from('bookings').delete().eq('id', booking.id);
+      if (promo) {
+        try {
+          await admin.rpc('release_promo_code', { p_promo_id: promo.id });
+        } catch {
+          /* the items error is the one that matters */
+        }
+      }
+      throw new Error(itemsErr.message);
+    }
   }
 
   await appendBookingStatus({

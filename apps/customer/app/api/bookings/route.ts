@@ -16,6 +16,7 @@ const Schema = z.object({
   apply_wallet: z.boolean().optional(),
   notes: z.string().max(500).optional().nullable(),
   preferred_provider_id: z.string().uuid().optional().nullable(),
+  addon_sku_ids: z.array(z.string().uuid()).max(10).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -47,6 +48,7 @@ export async function POST(req: NextRequest) {
       applyWallet: body.apply_wallet,
       notes: body.notes,
       preferredProviderId: body.preferred_provider_id,
+      addonSkuIds: body.addon_sku_ids,
     });
     return NextResponse.json(result);
   } catch (e: any) {

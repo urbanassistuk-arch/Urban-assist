@@ -10,7 +10,7 @@ export default async function BookingPage(props: { params: Promise<{ id: string 
   const { data: booking } = await db
     .from('bookings')
     .select(
-      '*, category:service_categories(name,slug), address:addresses(*), provider:profiles!bookings_provider_id_fkey(id,full_name,avatar_url,rating_avg,phone)',
+      '*, category:service_categories(name,slug), address:addresses(*), provider:profiles!bookings_provider_id_fkey(id,full_name,avatar_url,rating_avg,phone), items:booking_items(name, price_pence, duration_mins)',
     )
     .eq('id', params.id)
     .single();

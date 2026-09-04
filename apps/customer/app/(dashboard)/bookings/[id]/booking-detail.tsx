@@ -432,6 +432,11 @@ export function BookingDetail({
       <header className="flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">{booking.category?.name ?? 'Booking'}</h1>
+          {booking.items?.length > 1 && (
+            <p className="mt-1 text-sm text-ink">
+              {booking.items.map((i: any) => i.name).join(' + ')}
+            </p>
+          )}
           <p className="font-mono-utility text-muted">#{booking.short_code}</p>
         </div>
         <StatusPill status={booking.status} />
@@ -598,7 +603,11 @@ export function BookingDetail({
             booking's receipt silently understated the service and never named the
             money taken off. PriceSummary is the one breakdown; reuse it. */}
         <PriceSummary
-          itemLabel={booking.category?.name ?? 'Service'}
+          itemLabel={
+            booking.items?.length > 1
+              ? booking.items.map((i: any) => i.name).join(' + ')
+              : booking.category?.name ?? 'Service'
+          }
           netPence={receipt.netPence}
           discountPence={receipt.discountPence}
           extraLines={receipt.extraLines}

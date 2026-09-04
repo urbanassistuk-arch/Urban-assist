@@ -76,7 +76,7 @@ export function SubcategoryClient({
   faqs,
   ratings,
 }: SubcategoryClientProps) {
-  const { cart, addToCart } = useCart();
+  const { cart, addons, addToCart, addAddon, removeAddon } = useCart();
   const [quickFilter, setQuickFilter] = React.useState<QuickFilter>('all');
   const [sortBy, setSortBy] = React.useState<SortBy>('popular');
   const [openFaqIndex, setOpenFaqIndex] = React.useState<number | null>(null);
@@ -325,19 +325,28 @@ export function SubcategoryClient({
                 filteredServices.map((service) => {
                   const detailUrl = `/services/${category.slug}/${subcategory.slug}/${service.slug}`;
                   const selected = cart?.id === service.id;
+                  const added = addons.some((a) => a.id === service.id);
                   const badge = serviceBadge(service);
+                  const item = {
+                    id: service.id,
+                    selectionType: 'service_sku' as const,
+                    title: service.name,
+                    pricePence: service.minPricePence,
+                    durationMins: service.durationMins,
+                    categoryId: category.id,
+                    subcategoryId: subcategory.id,
+                  };
 
                   const addService = async () => {
-                    // The cart holds exactly one service, so adding another
-                    // replaces it — say so, and give the old pick a way back.
+                    // Same category as the primary: it joins the booking as an add-on.
+                    // Different category (or no primary): it becomes the primary, and
+                    // replacing an existing pick is said out loud with a way back.
+                    if (cart && cart.categoryId === category.id && cart.id !== service.id) {
+                      if (addAddon(item)) toast.success(`Added “${service.name}” to your booking.`);
+                      return;
+                    }
                     const replaced = cart && cart.id !== service.id ? cart : null;
-                    await addToCart({
-                      id: service.id,
-                      selectionType: 'service_sku',
-                      title: service.name,
-                      pricePence: service.minPricePence,
-                      durationMins: service.durationMins,
-                    });
+                    await addToCart(item);
                     if (replaced) {
                       toast.action(`Replaced “${replaced.title}” with “${service.name}”.`, {
                         label: 'Undo',
@@ -432,13 +441,22 @@ export function SubcategoryClient({
                               >
                                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Selected
                               </Link>
+                            ) : added ? (
+                              <button
+                                type="button"
+                                onClick={() => removeAddon(service.id)}
+                                aria-label={`Remove ${service.name} from booking`}
+                                className="tap inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-success-deep px-4 text-[13px] font-bold text-success-deep sm:mt-4 sm:w-full"
+                              >
+                                <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Added
+                              </button>
                             ) : (
                               <button
                                 type="button"
                                 onClick={addService}
                                 className="tap inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-[13px] font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98] sm:mt-4 sm:w-full"
                               >
-                                Add service
+                                {cart && cart.categoryId === category.id ? 'Add to booking' : 'Add service'}
                               </button>
                             )}
                           </div>

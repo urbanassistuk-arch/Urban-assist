@@ -10,6 +10,7 @@ const Schema = z.object({
   service_sku_id: z.string().uuid().optional(),
   address_id: z.string().uuid(),
   scheduled_at: z.string().datetime(),
+  addon_sku_ids: z.array(z.string().uuid()).max(10).optional(),
 });
 
 /**
@@ -34,6 +35,7 @@ export async function POST(req: Request) {
       addressId: parsed.data.address_id,
       scheduledAt: parsed.data.scheduled_at,
       ownerId: user.id,
+      addonSkuIds: parsed.data.addon_sku_ids,
     });
     return NextResponse.json({ base_pence: basePence, net_pence: netPence });
   } catch (e: any) {
