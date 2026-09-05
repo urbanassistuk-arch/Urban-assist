@@ -12,6 +12,7 @@ import {
   Badge,
   BottomSheet,
   PriceSummary,
+  Skeleton,
   toast,
 } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
@@ -27,6 +28,7 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { CreditCard, Banknote, MapPin, Plus, CheckCircle2, ChevronLeft, ChevronUp } from 'lucide-react';
 import { getStripe } from '../../../../lib/stripe-client';
+import { stripeElementColors } from '../../../../lib/stripe-appearance';
 import { AddressForm } from '../../../../components/address-form';
 import { useCart } from '../../../../components/cart-context';
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
@@ -95,6 +97,8 @@ export function BookFlow({
   walletBalance = 0,
   previousProvider = null,
   cardEnabled = true,
+  initialStep = 'address',
+  urlStep = null,
 }: {
   service: Service;
   addresses: Address[];
@@ -102,6 +106,10 @@ export function BookFlow({
   previousProvider?: PreviousProvider | null;
   /** False when the server has no Stripe key — card option disabled, cash default. */
   cardEnabled?: boolean;
+  /** Server-validated ?step= — the first paint already shows this step. */
+  initialStep?: WizardStep;
+  /** The raw URL step (null when absent/invalid) — wins over saved drafts. */
+  urlStep?: WizardStep | null;
 }) {
   const router = useRouter();
   const { cart, addons: cartAddons, removeFromCart } = useCart();
@@ -117,9 +125,10 @@ export function BookFlow({
   }, [cart?.id, service.id, removeFromCart]);
   const [addresses, setAddresses] = React.useState<Address[]>(initialAddresses);
   const [applyWallet, setApplyWallet] = React.useState(false);
-  const [step, setStep] = React.useState<WizardStep>('address');
+  const [step, setStep] = React.useState<WizardStep>(initialStep);
   const [adding, setAdding] = React.useState(addresses.length === 0);
   const [promoError, setPromoError] = React.useState<string | null>(null);
+  const [promoBusy, setPromoBusy] = React.useState(false);
   const [promoDiscount, setPromoDiscount] = React.useState<{ type: 'percent' | 'fixed'; value: number } | null>(null);
   const [stepError, setStepError] = React.useState<string | null>(null);
   const [priceOpen, setPriceOpen] = React.useState(false);
@@ -150,9 +159,33 @@ export function BookFlow({
   const [createdBookingId, setCreatedBookingId] = React.useState<string | null>(null);
 
   // A refresh used to silently reset the wizard to step 1. Persist step + fields
-  // per service in sessionStorage; cleared once the booking is created.
+  // per service in sessionStorage; cleared once the booking is created. The URL
+  // step (C4) wins when present — restoring the draft step on top of it showed
+  // the "we kept your place" banner spuriously.
   const storageKey = `ua_book_${service.id}`;
+  const urlStepRef = React.useRef(urlStep);
+  urlStepRef.current = urlStep;
+  const goToStep = React.useCallback((next: WizardStep, mode: 'push' | 'replace' = 'push') => {
+    setStep(next);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('step', next);
+      if (mode === 'push') window.history.pushState({ step: next }, '', url);
+      else window.history.replaceState({ step: next }, '', url);
+    } catch {
+      /* non-browser render — state still updates */
+    }
+  }, []);
   React.useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const s = urlStepRef.current ?? 'address';
+      url.searchParams.set('step', s);
+      window.history.replaceState({ step: s }, '', url);
+    } catch {
+      /* non-browser render */
+    }
+    if (urlStepRef.current) return;
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
       if (!saved?.values) return;
@@ -160,6 +193,13 @@ export function BookFlow({
       reset(saved.values);
       if (saved.step === 'schedule' || saved.step === 'confirm') {
         setStep(saved.step);
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('step', saved.step);
+          window.history.replaceState({ step: saved.step }, '', u);
+        } catch {
+          /* non-browser render */
+        }
         // Restoring silently reads as "the app lost my place and put me here" —
         // say that we kept it.
         setResumed(true);
@@ -171,6 +211,21 @@ export function BookFlow({
     // referenced values change would clobber what the user has since typed. No
     // eslint-disable directive here — react-hooks is not a registered plugin in this config,
     // so the directive itself was reported as an error.
+  }, []);
+  // Browser Back returns to the previous wizard step instead of leaving it.
+  React.useEffect(() => {
+    const onPop = () => {
+      try {
+        const raw = new URL(window.location.href).searchParams.get('step');
+        const s: WizardStep = raw === 'schedule' || raw === 'confirm' ? raw : 'address';
+        setStepError(null);
+        setStep(s);
+      } catch {
+        /* ignore malformed URLs */
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const formSnapshot = JSON.stringify(watch());
@@ -186,6 +241,13 @@ export function BookFlow({
   const [payBusy, setPayBusy] = React.useState(false);
   const [stripeElements, setStripeElements] = React.useState<any>(null);
   const [cardElementRef, setCardElementRef] = React.useState<any>(null);
+  // C1: mount state for the Stripe card element. While paymentSecret is set
+  // and the element has not fired `ready`, a Skeleton holds the layout.
+  const [cardReady, setCardReady] = React.useState(false);
+  const [cardState, setCardState] = React.useState<{ complete: boolean; error: string | null }>({
+    complete: false,
+    error: null,
+  });
   const [submitting, setSubmitting] = React.useState(false);
   const [bookingError, setBookingError] = React.useState<string | null>(null);
   // Dedupe index hit (UA-09): the prior booking is live, so the way out is to
@@ -194,8 +256,9 @@ export function BookFlow({
   const [cancelBusy, setCancelBusy] = React.useState(false);
 
   const applyPromo = async () => {
-    if (!promoCodeValue) return;
+    if (!promoCodeValue || promoBusy) return;
     setPromoError(null);
+    setPromoBusy(true);
     try {
       const sb = supabase();
       const { data, error } = await sb
@@ -219,6 +282,8 @@ export function BookFlow({
       });
     } catch {
       setPromoError('Error verifying promo code');
+    } finally {
+      setPromoBusy(false);
     }
   };
 
@@ -226,6 +291,10 @@ export function BookFlow({
   // base price until the fetch lands — the server recomputes at booking create,
   // so this is display truth, not charge truth.
   const [netPence, setNetPence] = React.useState<number | null>(null);
+  // C2: the /api/quote fetch is in flight — Confirm/Pay stay disabled and the
+  // sticky total names the wait, so the amount never changes under an enabled
+  // button.
+  const [quoteBusy, setQuoteBusy] = React.useState(false);
   // The catalogue rate before region/time modifiers. Kept so the uplift can be
   // named on its own line instead of being baked invisibly into the item price.
   const [basePence, setBasePence] = React.useState<number | null>(null);
@@ -233,6 +302,7 @@ export function BookFlow({
     if (!selectedAddressId || !selectedDate) return;
     const scheduledIso = slotToIso(selectedDate);
     let active = true;
+    setQuoteBusy(true);
     fetch('/api/quote', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -248,11 +318,13 @@ export function BookFlow({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active) return;
+        setQuoteBusy(false);
         setNetPence(typeof data?.net_pence === 'number' ? data.net_pence : null);
         setBasePence(typeof data?.base_pence === 'number' ? data.base_pence : null);
       })
       .catch(() => {
         if (!active) return;
+        setQuoteBusy(false);
         setNetPence(null);
         setBasePence(null);
       });
@@ -316,23 +388,33 @@ export function BookFlow({
     if (!paymentSecret) return;
     let active = true;
     let card: any = null;
+    setCardReady(false);
+    setCardState({ complete: false, error: null });
 
     async function initStripe() {
       const stripe = await getStripe();
       if (!stripe || !active) return;
 
       const elements = stripe.elements();
+      const { ink, muted } = stripeElementColors();
       card = elements.create('card', {
         style: {
           base: {
             fontSize: '15px',
-            color: '#092634',
+            color: ink,
             fontFamily: 'Inter, system-ui, sans-serif',
-            '::placeholder': { color: '#51646E' },
+            '::placeholder': { color: muted },
           },
         },
       });
       card.mount('#card-element');
+      card.on('ready', () => {
+        if (active) setCardReady(true);
+      });
+      card.on('change', (e: any) => {
+        if (!active) return;
+        setCardState({ complete: Boolean(e.complete), error: e.error?.message ?? null });
+      });
       setStripeElements(stripe);
       setCardElementRef(card);
     }
@@ -460,7 +542,7 @@ export function BookFlow({
       if (values.paymentMethod === 'card' && data.payment?.clientSecret) {
         setPaymentSecret(data.payment.clientSecret);
         setCreatedBookingId(data.booking.id);
-        setStep('confirm');
+        goToStep('confirm', 'replace');
       } else {
         buzz();
         clearBookedItemFromCart();
@@ -507,7 +589,7 @@ export function BookFlow({
         setStepError('Select or add a service address to continue.');
         return;
       }
-      setStep('schedule');
+      goToStep('schedule');
       return;
     }
     if (step === 'schedule') {
@@ -516,14 +598,14 @@ export function BookFlow({
         setStepError(errors.scheduledAt?.message ?? 'Choose a date and time window.');
         return;
       }
-      setStep('confirm');
+      goToStep('confirm');
     }
   }
 
   function goBack() {
     setStepError(null);
-    if (step === 'schedule') setStep('address');
-    if (step === 'confirm' && !paymentSecret) setStep('schedule');
+    if (step === 'schedule') goToStep('address');
+    if (step === 'confirm' && !paymentSecret) goToStep('schedule');
   }
 
   const addrSummary = (() => {
@@ -565,18 +647,18 @@ export function BookFlow({
             Clear
           </Button>
         ) : (
-          <Button type="button" onClick={applyPromo} disabled={!promoCodeValue}>
-            Apply
+          <Button type="button" onClick={applyPromo} disabled={!promoCodeValue || promoBusy}>
+            {promoBusy ? 'Applying…' : 'Apply'}
           </Button>
         )}
       </div>
       {promoError && (
-        <p role="alert" className="text-[11px] font-medium text-danger">
+        <p role="alert" className="text-caption font-medium text-danger">
           {promoError}
         </p>
       )}
       {promoDiscount && (
-        <p className="flex items-center gap-1 text-[11px] font-medium text-success-deep">
+        <p className="flex items-center gap-1 text-caption font-medium text-success-deep">
           <CheckCircle2 className="h-3 w-3" /> Promo applied
         </p>
       )}
@@ -648,7 +730,7 @@ export function BookFlow({
                   )}
                 </span>
                 <span
-                  className={`truncate text-[11px] font-semibold sm:text-[11px] ${
+                  className={`truncate text-caption font-semibold sm:text-caption ${
                     current ? 'text-ink' : 'text-muted'
                   }`}
                 >
@@ -684,7 +766,7 @@ export function BookFlow({
             </div>
             <div className="text-right">
               {/* The catalogue price this checkout starts from — not a floor. */}
-              <div className="text-[11px] uppercase tracking-wide text-muted">Price</div>
+              <div className="text-caption uppercase tracking-wide text-muted">Price</div>
               <div className="font-mono-utility text-sm font-extrabold tabular-nums text-ink">{pence(listPricePence)}</div>
             </div>
           </Card>
@@ -771,16 +853,17 @@ export function BookFlow({
 
             {step === 'schedule' && (
               <section className="step-in divide-y divide-hairline rounded-2xl border border-hairline bg-white p-4 shadow-card">
-                {/* The day and window pickers are buttons rather than inputs,
-                    so the group carries the error link. aria-invalid is not
-                    valid on role="group" and is deliberately absent. */}
+                {/* The day and window pickers are radios (roving tabIndex, arrows
+                    move and select) following the address radiogroup pattern.
+                    The group carries the error link; aria-invalid is not valid
+                    on group/radio roles and is deliberately absent. */}
                 <div
                   role="group"
                   aria-label="Pick a date and window"
                   aria-describedby={errors.scheduledAt ? 'scheduledAt-error' : undefined}
                   className="pb-4"
                 >
-                  <h2 className="text-base font-bold text-ink">Pick a date &amp; window</h2>
+                  <h2 id="book-slot-heading" className="text-base font-bold text-ink">Pick a date &amp; window</h2>
                   <p className="mt-1 text-xs text-muted">
                     These are platform booking windows, not live diary slots. We match a verified pro after you
                     confirm.
@@ -789,37 +872,59 @@ export function BookFlow({
 
                 <div className="py-4">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Date</p>
-                  <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
-                    {days.map((day) => {
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="book-slot-heading"
+                    className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none"
+                  >
+                    {days.map((day, di) => {
                       const selected = day.dateKey === selectedDayKey;
                       return (
                         <button
                           key={day.dateKey}
+                          id={`book-day-${day.dateKey}`}
                           type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          tabIndex={selected ? 0 : -1}
                           onClick={() => {
                             const nextSlots = listSlotsForDay(day.dateKey);
                             const open = nextSlots.find((s) => !s.disabled) ?? nextSlots[0];
                             if (open) setValue('scheduledAt', open.value, { shouldValidate: true });
                           }}
-                          aria-pressed={selected}
+                          onKeyDown={(e) => {
+                            if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                            e.preventDefault();
+                            let ni = di;
+                            if (e.key === 'Home') ni = 0;
+                            else if (e.key === 'End') ni = days.length - 1;
+                            else ni = (di + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + days.length) % days.length;
+                            const next = days[ni];
+                            const nextSlots = listSlotsForDay(next.dateKey);
+                            const open = nextSlots.find((s) => !s.disabled) ?? nextSlots[0];
+                            if (open) setValue('scheduledAt', open.value, { shouldValidate: true });
+                            requestAnimationFrame(() => {
+                              document.getElementById(`book-day-${next.dateKey}`)?.focus();
+                            });
+                          }}
                           aria-label={day.isToday ? `Today, ${day.label}` : day.label}
                           className={`tap flex min-h-14 min-w-[4.25rem] shrink-0 flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors active:scale-[0.98] ${
                             selected
-                              ? 'border-ink bg-ink text-white'
+                              ? 'border-ink bg-ink text-bg'
                               : 'border-hairline bg-white text-muted hover:border-accent'
                           }`}
                         >
                           {/* "Today" in place of the weekday: the chip is the only
                               place a customer learns which day is which. */}
-                          <span className="text-[11px] font-semibold uppercase">
+                          <span className="text-caption font-semibold uppercase">
                             {day.isToday ? 'Today' : day.weekday}
                           </span>
                           <span
-                            className={`text-lg font-extrabold leading-none ${selected ? 'text-white' : 'text-ink'}`}
+                            className={`text-lg font-extrabold leading-none ${selected ? 'text-bg' : 'text-ink'}`}
                           >
                             {day.dayNum}
                           </span>
-                          <span className="text-[11px]">{day.monthShort}</span>
+                          <span className="text-caption">{day.monthShort}</span>
                         </button>
                       );
                     })}
@@ -828,21 +933,46 @@ export function BookFlow({
 
                 <div className="py-4">
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Time window</p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {slots.map((slot) => {
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="book-slot-heading"
+                    className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+                  >
+                    {slots.map((slot, si) => {
                       const selected = selectedDate === slot.value;
                       return (
                         <button
                           key={slot.value}
+                          id={`book-slot-${si}`}
                           type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          tabIndex={selected ? 0 : -1}
                           disabled={slot.disabled}
                           onClick={() => setValue('scheduledAt', slot.value, { shouldValidate: true })}
-                          aria-pressed={selected}
+                          onKeyDown={(e) => {
+                            if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                            e.preventDefault();
+                            const openIdx = slots.map((s, i) => ({ s, i })).filter(({ s }) => !s.disabled).map(({ i }) => i);
+                            if (!openIdx.length) return;
+                            const at = openIdx.indexOf(si);
+                            let ni: number;
+                            if (e.key === 'Home') ni = openIdx[0];
+                            else if (e.key === 'End') ni = openIdx[openIdx.length - 1];
+                            else {
+                              const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+                              ni = openIdx[(at + step + openIdx.length) % openIdx.length];
+                            }
+                            setValue('scheduledAt', slots[ni].value, { shouldValidate: true });
+                            requestAnimationFrame(() => {
+                              document.getElementById(`book-slot-${ni}`)?.focus();
+                            });
+                          }}
                           className={`tap flex min-h-12 flex-col items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold transition-colors active:scale-[0.98] ${
                             slot.disabled
                               ? 'cursor-not-allowed border-hairline bg-surface-sunk text-muted'
                               : selected
-                                ? 'border-ink bg-ink text-white'
+                                ? 'border-ink bg-ink text-bg'
                                 : 'border-hairline bg-white text-ink hover:border-accent'
                           }`}
                         >
@@ -853,7 +983,7 @@ export function BookFlow({
                             {slot.rangeLabel}
                           </span>
                           {slot.disabled && (
-                            <span className="text-[11px] font-medium leading-none">Past</span>
+                            <span className="text-caption font-medium leading-none">Past</span>
                           )}
                         </button>
                       );
@@ -997,10 +1127,21 @@ export function BookFlow({
                       {field.value === 'card' && paymentSecret && (
                         <div className="mt-2 space-y-3 rounded-xl border border-hairline bg-bg/50 p-4">
                           <span className="block font-mono-utility text-xs text-muted">Secure card input</span>
+                          {!cardReady && (
+                            <Skeleton aria-busy="true" aria-hidden={false} className="p-3.5 text-xs text-muted">
+                              Loading secure card form…
+                            </Skeleton>
+                          )}
                           <div
                             id="card-element"
-                            className="rounded-xl border border-hairline bg-white p-3.5 shadow-inner"
+                            aria-hidden={!cardReady || undefined}
+                            className={`rounded-xl border border-hairline bg-white p-3.5 shadow-inner ${cardReady ? '' : 'hidden'}`}
                           />
+                          {cardState.error && (
+                            <p role="alert" className="text-xs font-medium text-danger">
+                              {cardState.error}
+                            </p>
+                          )}
                           {payError && (
                             <p role="alert" className="text-xs font-medium text-danger">
                               {payError}
@@ -1074,11 +1215,11 @@ export function BookFlow({
                   Next
                 </Button>
               ) : selectedPaymentMethod === 'card' && paymentSecret ? (
-                <Button type="button" onClick={confirmPayment} disabled={payBusy} className="min-h-12 px-8">
+                <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || !cardState.complete} className="min-h-12 px-8">
                   {payBusy ? 'Processing payment…' : `Pay ${pence(q.total_pence)}`}
                 </Button>
               ) : (
-                <Button type="submit" disabled={submitting || !selectedAddressId} className="min-h-12 px-8">
+                <Button type="submit" disabled={submitting || quoteBusy || !selectedAddressId} className="min-h-12 px-8">
                   {submitting ? 'Booking…' : `Confirm booking ${pence(q.total_pence)}`}
                 </Button>
               )}
@@ -1127,10 +1268,14 @@ export function BookFlow({
           <StickyActionMeta
             label="Total"
             value={
-              <span className="inline-flex items-center gap-1">
-                {pence(q.total_pence)}
-                <ChevronUp className="h-4 w-4 text-muted" aria-hidden />
-              </span>
+              quoteBusy ? (
+                <span className="text-muted">Updating price…</span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  {pence(q.total_pence)}
+                  <ChevronUp className="h-4 w-4 text-muted" aria-hidden />
+                </span>
+              )
             }
           />
           <span className="sr-only">Show price breakdown</span>
@@ -1141,14 +1286,14 @@ export function BookFlow({
             Next
           </Button>
         ) : selectedPaymentMethod === 'card' && paymentSecret ? (
-          <Button type="button" onClick={confirmPayment} disabled={payBusy} className="min-h-12 px-5">
+          <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || !cardState.complete} className="min-h-12 px-5">
             {payBusy ? 'Processing…' : `Pay ${pence(q.total_pence)}`}
           </Button>
         ) : (
           <Button
             type="button"
             onClick={() => handleSubmit(onCheckoutSubmit)()}
-            disabled={submitting || !selectedAddressId}
+            disabled={submitting || quoteBusy || !selectedAddressId}
             className="min-h-12 px-5"
           >
             {submitting ? 'Booking…' : 'Confirm'}

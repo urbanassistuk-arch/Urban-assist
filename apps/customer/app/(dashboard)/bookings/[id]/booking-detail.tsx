@@ -3,10 +3,11 @@
 // Subscribes to Supabase Realtime for status / message updates.
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import {
   Card,
   Button,
-  LiveStatusTrack,
+  LinkButton,
   statusToStage,
   Field,
   toast,
@@ -15,10 +16,17 @@ import {
   Spinner,
   ChatThreadSkeleton,
 } from '@urban-assist/ui';
+// K2: framer-motion rides in through this track — split it out of the initial
+// bundle (client-only; a Skeleton holds the layout while it loads).
+const LiveStatusTrack = dynamic(
+  () => import('@urban-assist/ui/live-status-track').then((m) => m.LiveStatusTrack),
+  { ssr: false, loading: () => <div aria-hidden="true" className="min-h-64" /> },
+);
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime, userFacingError } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { getStripe } from '../../../../lib/stripe-client';
+import { stripeElementColors } from '../../../../lib/stripe-appearance';
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -327,9 +335,9 @@ export function BookingDetail({
         style: {
           base: {
             fontSize: '15px',
-            color: '#092634',
+            color: stripeElementColors().ink,
             fontFamily: 'Inter, system-ui, sans-serif',
-            '::placeholder': { color: '#51646E' },
+            '::placeholder': { color: stripeElementColors().muted },
           },
         },
       });
@@ -497,9 +505,7 @@ export function BookingDetail({
           <p className="text-sm text-muted">
             A quick rating helps us improve matching, and helps great professionals get more work.
           </p>
-          <Link href={`/bookings/${booking.id}/rate`}>
-            <Button className="min-h-12 w-full sm:w-auto">Rate your service</Button>
-          </Link>
+          <LinkButton href={`/bookings/${booking.id}/rate`} className="min-h-12 w-full sm:w-auto">Rate your service</LinkButton>
         </Card>
       )}
 
@@ -595,7 +601,7 @@ export function BookingDetail({
           <span className="font-display text-3xl font-bold tracking-widest mt-1 text-ink">
             {startCode}
           </span>
-          <p className="text-[11px] text-muted mt-2 text-center px-4">
+          <p className="text-caption text-muted mt-2 text-center px-4">
             Provide this 4-digit code to the professional upon arrival to start the service.
           </p>
         </Card>
@@ -766,7 +772,7 @@ export function BookingDetail({
               return (
                 <React.Fragment key={m.id}>
                   {showDivider && (
-                    <li className="py-1.5 text-center text-[11px] text-muted">{label}</li>
+                    <li className="py-1.5 text-center text-caption text-muted">{label}</li>
                   )}
                   <li
                     className={`flex max-w-[80%] flex-col rounded-xl px-3 py-2 ${
@@ -775,7 +781,7 @@ export function BookingDetail({
                   >
                     <span>{m.content}</span>
                     <span
-                      className={`mt-0.5 self-end text-[11px] ${mine ? 'text-on-accent/80' : 'text-muted'}`}
+                      className={`mt-0.5 self-end text-caption ${mine ? 'text-on-accent/80' : 'text-muted'}`}
                     >
                       {hhmm(m.created_at)}
                     </span>
@@ -821,9 +827,7 @@ export function BookingDetail({
       {needsRate && !cashDue && (
         <StickyActionBar bottomClassName="above-tabbar">
           <StickyActionMeta label="Feedback" value="Rate your service" />
-          <Link href={`/bookings/${booking.id}/rate`}>
-            <Button className="min-h-12 px-5">Rate</Button>
-          </Link>
+          <LinkButton href={`/bookings/${booking.id}/rate`} className="min-h-12 px-5">Rate</LinkButton>
         </StickyActionBar>
       )}
 

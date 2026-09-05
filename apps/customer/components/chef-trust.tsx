@@ -33,7 +33,7 @@ export function ChefProfileCards() {
 
   return (
     <section aria-label="Meet our chefs">
-      <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">
+      <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink">
         Meet our chefs
       </h2>
       <div className="scrollbar-none -mx-6 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-1">
@@ -53,12 +53,12 @@ export function ChefProfileCards() {
               loading="lazy"
               className="h-16 w-16 rounded-full border-2 border-hairline object-cover"
             />
-            <p className="mt-2.5 text-[14px] font-bold text-ink">{chef.name}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-accent-deep">
+            <p className="mt-2.5 text-sm font-bold text-ink">{chef.name}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-meta font-semibold text-accent-deep">
               <Stars rating={chef.rating} label={`Rated ${chef.rating} out of 5`} />
               {chef.rating.toFixed(1)}
             </p>
-            <p className="mt-1 text-[12px] text-muted">
+            <p className="mt-1 text-meta text-muted">
               {chef.specialty} · {chef.partiesCooked} parties cooked
             </p>
           </button>
@@ -66,13 +66,13 @@ export function ChefProfileCards() {
       </div>
       {selected && (
         <div className="mt-3 space-y-2 rounded-2xl border border-hairline bg-bg p-4">
-          <p className="text-[12px] font-extrabold text-accent-deep">
+          <p className="text-meta font-extrabold text-accent-deep">
             What customers say about {selected.name}
           </p>
           {selected.reviews.map((r) => (
-            <blockquote key={r.author} className="text-[13px] leading-relaxed text-ink">
+            <blockquote key={r.author} className="text-body-sm leading-relaxed text-ink">
               &ldquo;{r.quote}&rdquo;
-              <footer className="mt-0.5 text-[11px] font-semibold text-muted">— {r.author}</footer>
+              <footer className="mt-0.5 text-caption font-semibold text-muted">— {r.author}</footer>
             </blockquote>
           ))}
         </div>
@@ -86,7 +86,7 @@ export function ChefReviewCarousel() {
 
   return (
     <section aria-label="Customer reviews">
-      <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">
+      <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink">
         From real parties
       </h2>
       <div className="scrollbar-none -mx-6 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-1">
@@ -105,10 +105,10 @@ export function ChefReviewCarousel() {
             )}
             <figcaption className="p-4">
               <Stars rating={review.rating} label={`Rated ${review.rating} out of 5`} />
-              <blockquote className="mt-2 text-[13px] leading-relaxed text-ink">
+              <blockquote className="mt-2 text-body-sm leading-relaxed text-ink">
                 &ldquo;{review.quote}&rdquo;
               </blockquote>
-              <p className="mt-2 text-[11px] font-semibold text-muted">— {review.author}</p>
+              <p className="mt-2 text-caption font-semibold text-muted">— {review.author}</p>
             </figcaption>
           </figure>
         ))}

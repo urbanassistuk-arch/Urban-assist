@@ -60,7 +60,7 @@ export default function CommunityGuidelines() {
         </ul>
         <p>
           We remove reviews that are abusive, identify third parties, are not about a booking that took
-          place, or breach our <Link href="/acceptable-use">Acceptable Use Policy</Link>. We do not
+          place, or breach our <Link href="/acceptable-use">Acceptable use policy</Link>. We do not
           edit reviews to improve a rating.
         </p>
       </Section>

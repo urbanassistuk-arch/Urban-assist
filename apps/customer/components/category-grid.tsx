@@ -114,7 +114,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       id: 'all-services',
       type: 'all-services' as const,
       slug: 'all-services',
-      name: 'All Services',
+      name: 'All services',
       description: 'Browse our complete catalog of professional services.',
       icon: 'grid',
       stripeType: 'A' as const,
@@ -156,17 +156,17 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
 
 
   return (
-    <section className="bg-white py-16 lg:py-24">
+    <section className="bg-white py-12 lg:py-16">
       <div className="mx-auto max-w-page px-6">
         <div className="mb-10 flex items-end justify-between gap-6">
           <div>
-          <h2 className="text-[30px] font-extrabold leading-tight tracking-tight text-ink lg:text-[36px]">
+          <h2 className="text-display-sm font-extrabold leading-tight tracking-tight text-ink lg:text-display">
               Explore our services
             </h2>
           </div>
           <a
             href="/services"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-body-sm font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             View all
             <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
@@ -204,22 +204,22 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   <div className="p-4 flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="text-[18px] font-extrabold leading-tight text-ink group-hover:text-accent transition-colors">
+                        <h3 className="text-title-xs font-extrabold leading-tight text-ink group-hover:text-accent transition-colors">
                           {tile.name}
                         </h3>
                         <span className="flex-shrink-0 h-9 w-9">
                           <Image src={`/images/services/${tile.slug}.webp`} alt="" width={36} height={36} className="h-full w-full object-contain" />
                         </span>
                       </div>
-                      <p className="mt-2 text-[12px] leading-relaxed text-muted line-clamp-2 sm:line-clamp-none">
+                      <p className="mt-2 text-meta leading-relaxed text-muted line-clamp-2 sm:line-clamp-none">
                         {tile.description}
                       </p>
                     </div>
                     <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
                       {tile.category && (
                         <div>
-                          <span className="text-[11px] uppercase tracking-wider text-muted block">From</span>
-                          <span className="font-mono-utility text-[16px] font-extrabold text-ink">
+                          <span className="text-caption uppercase tracking-wider text-muted block">From</span>
+                          <span className="font-mono-utility text-base font-extrabold text-ink">
                             {pence(tile.category.minPricePence)}
                           </span>
                         </div>
@@ -254,20 +254,20 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                           </Badge>
                         </div>
                       )}
-                      <h3 className="text-[16px] font-bold leading-tight text-ink group-hover:text-accent transition-colors flex items-center justify-between gap-2">
+                      <h3 className="text-base font-bold leading-tight text-ink group-hover:text-accent transition-colors flex items-center justify-between gap-2">
                         {tile.name}
                         <span className="sm:hidden flex-shrink-0 h-7 w-7">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
                         </span>
                       </h3>
-                      <p className="mt-1 text-[12px] leading-relaxed text-muted line-clamp-2">
+                      <p className="mt-1 text-meta leading-relaxed text-muted line-clamp-2">
                         {tile.description}
                       </p>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       {tile.category && (
-                        <span className="font-mono-utility text-[14px] font-extrabold text-ink">
+                        <span className="font-mono-utility text-sm font-extrabold text-ink">
                           From {pence(tile.category.minPricePence)}
                         </span>
                       )}
@@ -306,14 +306,14 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   </div>
                   <div className="p-3 pt-2">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[14px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">
+                      <h3 className="text-sm font-bold leading-tight text-ink group-hover:text-accent transition-colors">
                         {tile.name}
                       </h3>
                       <span className="flex-shrink-0 grid h-7 w-7 place-items-center rounded-lg bg-ink/5 group-hover:bg-accent/10 transition-colors">
                         <Grid3X3 className="h-4 w-4 text-ink group-hover:text-accent transition-colors" />
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] font-medium text-muted">
+                    <p className="mt-1 text-caption font-medium text-muted">
                       Browse all categories
                     </p>
                   </div>
@@ -336,7 +336,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[14px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">
+                      <h3 className="text-sm font-bold leading-tight text-ink group-hover:text-accent transition-colors">
                         {tile.name}
                       </h3>
                       {hasServiceIcon(tile.slug) && (
@@ -347,13 +347,13 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                       )}
                     </div>
                     {tile.description && (
-                      <p className="mt-1.5 text-[12px] leading-relaxed text-muted line-clamp-2">
+                      <p className="mt-1.5 text-meta leading-relaxed text-muted line-clamp-2">
                         {tile.description}
                       </p>
                     )}
                   </div>
                   {tile.category && (
-                    <p className="mt-3 font-mono-utility text-[11px] font-extrabold text-ink">
+                    <p className="mt-3 font-mono-utility text-caption font-extrabold text-ink">
                       From {pence(tile.category.minPricePence)}
                     </p>
                   )}
@@ -379,7 +379,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 </div>
                 <div className="p-3 pt-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[14px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">
+                    <h3 className="text-sm font-bold leading-tight text-ink group-hover:text-accent transition-colors">
                       {tile.name}
                     </h3>
                     <span className="flex-shrink-0 h-7 w-7">
@@ -388,7 +388,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     </span>
                   </div>
                   {tile.category && (
-                    <p className="mt-1 font-mono-utility text-[11px] font-extrabold text-ink">
+                    <p className="mt-1 font-mono-utility text-caption font-extrabold text-ink">
                       From {pence(tile.category.minPricePence)}
                     </p>
                   )}

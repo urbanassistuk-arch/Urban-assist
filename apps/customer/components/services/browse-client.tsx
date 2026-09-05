@@ -98,7 +98,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
         onChange={(e) => setMaxPrice(Number(e.target.value))}
         className="w-full"
       />
-      <div className="flex justify-between font-mono-utility text-[11px] tabular-nums text-muted">
+      <div className="flex justify-between font-mono-utility text-caption tabular-nums text-muted">
         <span>£10</span>
         <span>£{priceCeiling}</span>
       </div>
@@ -131,13 +131,13 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-4 sm:px-6 lg:px-10 lg:py-8">
       <header className="flex items-end justify-between gap-4">
         <div>
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             Browse
           </p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">
+          <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">
             {categoryName ?? 'All services'}
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p aria-live="polite" className="mt-1 text-sm text-muted">
             {filtered.length} {filtered.length === 1 ? 'service' : 'services'}
             {query ? ` matching "${query}"` : ''}
           </p>
@@ -164,7 +164,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
       </header>
 
       {/* Mobile filter chips */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden">
+      <div tabIndex={0} aria-label="Filters" className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none lg:hidden">
         <button
           type="button"
           onClick={() => setShowFilters(true)}
@@ -284,7 +284,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
             <Button variant="outline" size="sm" className="flex-1" onClick={resetFilters}>
               Reset
             </Button>
-            <Button size="sm" className="flex-1" onClick={() => setShowFilters(false)}>
+            <Button aria-live="polite" size="sm" className="flex-1" onClick={() => setShowFilters(false)}>
               Show {filtered.length} {filtered.length === 1 ? 'service' : 'services'}
             </Button>
           </div>

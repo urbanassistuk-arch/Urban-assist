@@ -22,7 +22,6 @@ describe('showsGlobalCta', () => {
     expect(showsGlobalCta('/bookings/abc')).toBe(false);
     expect(showsGlobalCta('/messages')).toBe(false);
     expect(showsGlobalCta('/notifications')).toBe(false);
-    expect(showsGlobalCta('/saved')).toBe(false);
     expect(showsGlobalCta('/referrals')).toBe(false);
     expect(showsGlobalCta('/help')).toBe(false);
   });

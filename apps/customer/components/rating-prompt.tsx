@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Button, Field, RatingInput } from '@urban-assist/ui';
 import { getStripe } from '../lib/stripe-client';
+import { stripeElementColors } from '../lib/stripe-appearance';
 import { useRouter } from 'next/navigation';
 import { StickyActionBar } from './sticky-action-bar';
 import { userFacingError } from '@urban-assist/utils';
@@ -49,12 +50,13 @@ export function RatingPrompt({
       if (!el) return;
       el.innerHTML = '';
       const elements = stripe.elements();
+      const { ink, muted } = stripeElementColors();
       const card = elements.create('card', {
         style: {
           base: {
             fontSize: '15px',
-            color: '#092634',
-            '::placeholder': { color: '#51646E' },
+            color: ink,
+            '::placeholder': { color: muted },
           },
         },
       });

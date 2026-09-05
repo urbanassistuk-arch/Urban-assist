@@ -14,15 +14,15 @@ interface HeroProps {
 
 export function Hero({ promoCode, fromPence }: HeroProps) {
   return (
-    <section className="bg-bg pt-16 pb-20 lg:pt-24 lg:pb-28">
+    <section className="bg-bg pt-12 pb-16 lg:pt-16 lg:pb-20">
       <div className="mx-auto max-w-page px-6">
         <div className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
           <Reveal>
             <div>
-              <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+              <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
                 Vetted pros across London &amp; the South East
               </p>
-              <h1 className="mt-4 text-[44px] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink lg:text-[58px]">
+              <h1 className="mt-4 text-[44px] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink lg:text-display-lg">
                 Home services,
                 <br />
                 <span className="relative inline-block">
@@ -43,7 +43,7 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
                   </svg>
                 </span>
               </h1>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
+              <p className="mt-5 max-w-md text-body leading-relaxed text-muted">
                 Book trusted professionals for cleaning, repairs, installation, and more.
                 Verified providers, transparent pricing, hassle-free.
               </p>
@@ -53,20 +53,20 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
                 placeholder="e.g. EC1A 1BB"
                 className="mt-8 max-w-md"
               />
-              <p className="mt-2 text-[12px] text-muted">
+              <p className="mt-2 text-meta text-muted">
                 Enter your postcode to see services and pricing in your area.
               </p>
 
               {promoCode && (
                 <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-amber/30 bg-amber/10 px-3.5 py-1.5">
                   <BadgePercent className="h-4 w-4 text-amber-deep" aria-hidden="true" />
-                  <span className="text-[12px] font-semibold text-amber-deep">
+                  <span className="text-meta font-semibold text-amber-deep">
                     Use code {promoCode.code} - save on your first booking
                   </span>
                 </p>
               )}
 
-              <div className="mt-9 flex divide-x divide-hairline text-[12px] font-semibold text-charcoal">
+              <div className="mt-9 flex divide-x divide-hairline text-meta font-semibold text-charcoal">
                 <span className="flex items-center gap-1.5 px-4 first:pl-0">
                   <ShieldCheck className="h-4 w-4 text-success-deep" aria-hidden="true" />
                   Vetted pros
@@ -114,8 +114,8 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
                 </div>
               </div>
               <div className="absolute bottom-24 right-0 animate-float-late rounded-xl bg-ink px-4 py-2.5 shadow-card">
-                <p className="text-[11px] uppercase tracking-wider text-footer-muted">From</p>
-                <p className="flex items-center gap-1.5 font-mono-utility text-[18px] font-extrabold text-white">
+                <p className="text-caption uppercase tracking-wider text-footer-muted">From</p>
+                <p className="flex items-center gap-1.5 font-mono-utility text-title-xs font-extrabold text-white">
                   {pence(fromPence)}
                   <Star className="h-4 w-4 fill-amber text-amber" aria-hidden="true" />
                 </p>

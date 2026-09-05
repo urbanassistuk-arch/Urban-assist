@@ -32,7 +32,7 @@ export const metadata = {
 const AboutHero = () => (
   <div className="relative w-full h-48 md:h-60 rounded-2xl bg-gradient-to-br from-brand to-ink overflow-hidden flex items-center justify-center p-6 text-center border border-hairline/30 shadow-hero">
     <div className="space-y-2.5 z-10">
-      <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-bg px-3 py-1 rounded-full uppercase tracking-wider">
+      <span className="font-mono-utility text-caption font-bold text-accent-deep bg-bg px-3 py-1 rounded-full uppercase tracking-wider">
         About Us
       </span>
       {/* Visual headline only — the page's h1 is "Our Company" in the header. */}
@@ -57,7 +57,7 @@ export default function AboutPage() {
         <Link href="/" className="tap flex items-center gap-1 text-sm font-bold text-muted hover:text-ink">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="font-display text-base font-bold text-ink">Our Company</h1>
+        <h1 className="font-display text-base font-bold text-ink">Our company</h1>
         <div className="w-10" /> {/* Spacer */}
       </header>
 
@@ -66,7 +66,7 @@ export default function AboutPage() {
 
       {/* Mission Section */}
       <section className="space-y-2.5">
-        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Mission</h2>
+        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our mission</h2>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card">
           <p className="font-display text-base font-bold text-ink leading-snug">
             To bring reliable, vetted home services to homes across London and the South East.
@@ -80,7 +80,7 @@ export default function AboutPage() {
 
       {/* The promise: verifiable commitments, not invented metrics. */}
       <section className="space-y-3">
-        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Promise</h2>
+        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our promise</h2>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
           <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex items-start gap-3">
             <ShieldCheck className="h-5 w-5 shrink-0 text-accent-deep" aria-hidden="true" />
@@ -116,7 +116,7 @@ export default function AboutPage() {
 
       {/* Join Our Mission Section */}
       <section className="space-y-2.5 pb-8">
-        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Join Our Mission</h2>
+        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Join our mission</h2>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent-deep-hover shrink-0">
@@ -139,7 +139,7 @@ export default function AboutPage() {
             <Button className="w-full">Email careers@urbanassist.co.uk</Button>
           </a>
         </Card>
-        <p className="pl-0.5 text-[11px] text-muted">
+        <p className="pl-0.5 text-caption text-muted">
           Icons:{' '}
           <a
             href="https://github.com/Arcticons-Team/Arcticons"

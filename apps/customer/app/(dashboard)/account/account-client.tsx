@@ -507,7 +507,7 @@ export function AccountClient({
                 ? `${promo.discount_value}% off`
                 : `${pence(promo.discount_value)} off`}
             </p>
-            <p className="text-[11px] text-muted font-mono-utility mt-1">
+            <p className="text-caption text-muted font-mono-utility mt-1">
               {promo.expires_at ? `Expires ${ukDate(promo.expires_at)}` : 'No expiry'}
             </p>
           </li>
@@ -522,7 +522,7 @@ export function AccountClient({
   const renderReferrals = () => (
     <Card className="space-y-4 border border-hairline bg-white p-5 rounded-xl shadow-card text-center">
       <h3 className="font-display text-base font-bold text-ink flex items-center justify-center gap-2 mb-2">
-        <Gift className="h-5 w-5 text-accent-deep-hover animate-spin" style={{ animationDuration: '6s' }} /> Refer a Friend
+        <Gift className="h-5 w-5 text-accent-deep-hover animate-spin" style={{ animationDuration: '6s' }} /> Refer a friend
       </h3>
       <GiftIllustration />
       <div className="space-y-2 mt-4 max-w-sm mx-auto">
@@ -572,7 +572,7 @@ export function AccountClient({
           Share via email
         </Button>
       </div>
-      <p className="text-[11px] text-muted leading-relaxed max-w-sm mx-auto">
+      <p className="text-caption text-muted leading-relaxed max-w-sm mx-auto">
         Credit is added once your friend's first booking is completed and paid. One reward per new customer; credit applies to future bookings and cannot be withdrawn as cash.
       </p>
     </Card>
@@ -682,10 +682,10 @@ export function AccountClient({
       {confirmDialog}
       {/* Title */}
       <header>
-        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+        <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
           Your account
         </p>
-        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Account</h1>
+        <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Account</h1>
         <p className="mt-1 text-sm text-muted">Manage profile, addresses, payments and preferences.</p>
       </header>
 
@@ -702,7 +702,7 @@ export function AccountClient({
               <div className="truncate font-display font-bold text-ink">
                 {profile?.full_name ?? 'User'}
               </div>
-              <div className="text-[11px] text-muted mt-0.5">
+              <div className="text-caption text-muted mt-0.5">
                 {profile?.phone ?? 'No phone added'}
               </div>
             </div>
@@ -793,7 +793,7 @@ export function AccountClient({
               <button
                 onClick={() => setActiveMobileView('profile')}
                 aria-label="Edit profile"
-                className="tap -m-2 flex min-h-11 min-w-11 items-center justify-center p-2 text-xs font-bold text-accent-deep hover:text-accent-deep-hover"
+                className="tap -m-2 flex min-w-11 items-center justify-center p-2 text-xs font-bold text-accent-deep hover:text-accent-deep-hover"
               >
                 Edit
               </button>
@@ -801,7 +801,7 @@ export function AccountClient({
 
             {/* Menu Group: Account */}
             <div className="space-y-2">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider pl-1">
+              <div className="text-caption font-bold text-muted uppercase tracking-wider pl-1">
                 Account
               </div>
               <Card className="divide-y divide-hairline p-0 bg-white border border-hairline rounded-xl shadow-card overflow-hidden">
@@ -834,13 +834,13 @@ export function AccountClient({
 
             {/* Menu Group: Offers & Savings */}
             <div className="space-y-2">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider pl-1">
+              <div className="text-caption font-bold text-muted uppercase tracking-wider pl-1">
                 Offers & Savings
               </div>
               <Card className="divide-y divide-hairline p-0 bg-white border border-hairline rounded-xl shadow-card overflow-hidden">
                 {[
                   { id: 'coupons', label: 'Promos & Coupons', icon: <Tag className="h-4 w-4" /> },
-                  { id: 'referrals', label: 'Refer a Friend', icon: <Gift className="h-4 w-4" /> },
+                  { id: 'referrals', label: 'Refer a friend', icon: <Gift className="h-4 w-4" /> },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -858,7 +858,7 @@ export function AccountClient({
 
             {/* Menu Group: Privacy */}
             <div className="space-y-2">
-              <div className="text-[11px] font-bold text-muted uppercase tracking-wider pl-1">
+              <div className="text-caption font-bold text-muted uppercase tracking-wider pl-1">
                 Privacy
               </div>
               <Card className="divide-y divide-hairline p-0 bg-white border border-hairline rounded-xl shadow-card overflow-hidden">

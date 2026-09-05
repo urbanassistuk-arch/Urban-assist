@@ -43,40 +43,44 @@ export default function NotificationsPage() {
 
   React.useEffect(() => {
     const sb = supabase();
-    
+    let ch: any = null;
+
     async function load() {
       const { data: { user } } = await sb.auth.getUser();
-      if (!user) return;
-      
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
       const { data } = await sb
         .from('notifications')
-        .select('*')
+        .select('id, type, payload, read_at, created_at')
         .eq('profile_id', user.id)
         .order('created_at', { ascending: false })
         .limit(50);
-        
+
       setNotifications(data || []);
       setLoading(false);
+
+      ch = sb
+        .channel('notifications-page')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'notifications', filter: `profile_id=eq.${user.id}` },
+          (p: any) => setNotifications((cur) => [p.new as Notification, ...cur])
+        )
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'notifications', filter: `profile_id=eq.${user.id}` },
+          (p: any) => setNotifications((cur) => cur.map(n => n.id === p.new.id ? (p.new as Notification) : n))
+        )
+        .subscribe();
     }
-    
+
     load();
 
-    const ch = sb
-      .channel('notifications-page')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'notifications' },
-        (p: any) => setNotifications((cur) => [p.new as Notification, ...cur])
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'notifications' },
-        (p: any) => setNotifications((cur) => cur.map(n => n.id === p.new.id ? (p.new as Notification) : n))
-      )
-      .subscribe();
-
     return () => {
-      sb.removeChannel(ch);
+      if (ch) sb.removeChannel(ch);
     };
   }, []);
 
@@ -114,10 +118,10 @@ export default function NotificationsPage() {
     <div className="space-y-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             Updates
           </p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Notifications</h1>
+          <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Notifications</h1>
           <p className="mt-1 text-sm text-muted">Booking, payment, and account updates.</p>
         </div>
         {unreadCount > 0 && (
@@ -153,7 +157,7 @@ export default function NotificationsPage() {
                     <p className={`text-sm ${!n.read_at ? 'font-medium' : ''}`}>
                       {n.payload?.title || notificationTitle(n.type)}
                     </p>
-                    <span className="text-[11px] text-muted whitespace-nowrap ml-2">
+                    <span className="text-caption text-muted whitespace-nowrap ml-2">
                       {ukDateTime(n.created_at)}
                     </span>
                   </div>

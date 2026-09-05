@@ -34,6 +34,8 @@ import type {
   HomepageService,
 } from '../lib/homepage-data';
 import { PostcodeGate } from './postcode-gate';
+import { STEPS } from './how-it-works';
+import { StepArt } from './step-art';
 import { ChefBanner } from './chef-banner';
 import { ARCTICON_BY_CATEGORY } from './subcategory-icon';
 import { ReviewAvatar } from './review-avatar';
@@ -57,13 +59,13 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-4">
-      <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
+      <h2 className="text-title-sm font-extrabold leading-tight tracking-[-0.02em] text-ink">
         {title}
       </h2>
       {href && (
         <Link
           href={href}
-          className="tap shrink-0 rounded-lg border border-hairline bg-white px-3 py-1.5 text-[12px] font-bold text-ink transition active:scale-[0.98]"
+          className="tap shrink-0 rounded-lg border border-hairline bg-white px-3 py-1.5 text-meta font-bold text-ink transition active:scale-[0.98]"
         >
           {hrefLabel}
         </Link>
@@ -101,7 +103,7 @@ function HeroCard() {
   return (
     <section className="bg-bg px-4 pb-2 pt-1" aria-label="Book a home service">
       <Reveal>
-        <div className="relative overflow-hidden rounded-2xl bg-ink text-white">
+        <div className="relative overflow-hidden rounded-2xl bg-ink text-bg">
           <Image
             src="/images/services/cleaning-card.webp"
             alt=""
@@ -116,20 +118,20 @@ function HeroCard() {
             className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/70 to-ink"
           />
           <div className="relative px-4 pb-5 pt-14">
-            <p className="flex items-center gap-1.5 font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
+            <p className="flex items-center gap-1.5 font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-amber">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               London &amp; the South East
             </p>
-            <p className="mt-2 max-w-[18rem] text-[24px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white text-balance">
+            <p className="mt-2 max-w-[18rem] text-2xl font-extrabold leading-[1.1] tracking-[-0.03em] text-bg text-balance">
               What needs sorting at home?
             </p>
             <PostcodeGate variant="compact" className="mt-3.5" placeholder="e.g. SW1A 1AA" />
-            <p className="mt-2 text-[12px] leading-5 text-footer-muted">
+            <p className="mt-2 text-meta leading-5 text-footer-muted">
               Enter your postcode to see services and availability nearby.
             </p>
             <Link
               href="/services"
-              className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
+              className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
             >
               Browse services near you <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -139,7 +141,7 @@ function HeroCard() {
 
       {/* Promo strip: the quick-action deep links, compact, swipeable. Manual
           scroll, not auto — the design system bans auto-playing carousels. */}
-      <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 scrollbar-none">
+      <div tabIndex={0} aria-label="Quick actions" className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 scrollbar-none">
         {promos.map(({ label, meta, href, icon: Icon }) => (
           <Link
             key={href}
@@ -150,10 +152,10 @@ function HeroCard() {
               <Icon className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-bold leading-4 text-charcoal">
+              <span className="block truncate text-body-sm font-bold leading-4 text-charcoal">
                 {label}
               </span>
-              <span className="block text-[11px] leading-4 text-muted">{meta}</span>
+              <span className="block text-caption leading-4 text-muted">{meta}</span>
             </span>
           </Link>
         ))}
@@ -175,7 +177,7 @@ function Spotlight() {
       artSlug: 'cleaning',
       // Marine-600 fill, white text (9.0:1)
       card: 'bg-brand text-white',
-      badgeCls: 'bg-ink/70 text-white',
+      badgeCls: 'bg-ink/70 text-bg',
       copyCls: 'text-white/80',
       cta: 'bg-white text-ink',
     },
@@ -186,8 +188,8 @@ function Spotlight() {
       href: '/services/plumbing/emergency-plumbing',
       artSlug: 'plumbing',
       // Ink-900 fill, white text (15.3:1)
-      card: 'bg-ink text-white',
-      badgeCls: 'bg-ink/70 text-white',
+      card: 'bg-ink text-bg',
+      badgeCls: 'bg-ink/70 text-bg',
       copyCls: 'text-footer-muted',
       cta: 'bg-white text-ink',
     },
@@ -199,18 +201,18 @@ function Spotlight() {
       artSlug: 'gardening',
       // Ember-100 fill, Ink text
       card: 'bg-accent/15 text-ink',
-      badgeCls: 'bg-ink text-white',
+      badgeCls: 'bg-ink text-bg',
       copyCls: 'text-muted',
-      cta: 'bg-ink text-white',
+      cta: 'bg-ink text-bg',
     },
   ];
 
   return (
-    <section className="bg-surface-sunk px-4 py-6" aria-labelledby="spotlight-title">
+    <section className="bg-surface-sunk px-4 py-5" aria-labelledby="spotlight-title">
       <div id="spotlight-title" className="contents">
         <SectionHeading title="In the spotlight" />
       </div>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+      <div tabIndex={0} aria-label="In the spotlight" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
         {items.map((item, i) => (
           <Link
             key={item.href}
@@ -222,16 +224,16 @@ function Spotlight() {
                 <div className="relative aspect-[16/9] overflow-hidden [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
                   <ServiceImage slug={item.artSlug} caption="" variant="card" />
                   <span
-                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
+                    className={`absolute left-3 top-3 rounded-md px-2 py-1 text-caption font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
                   >
                     {item.badge}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
-                  <p className="text-[15px] font-extrabold leading-5">{item.title}</p>
-                  <p className={`mt-1 flex-1 text-[12px] leading-4 ${item.copyCls}`}>{item.copy}</p>
+                  <p className="text-body font-extrabold leading-5">{item.title}</p>
+                  <p className={`mt-1 flex-1 text-meta leading-4 ${item.copyCls}`}>{item.copy}</p>
                   <span
-                    className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold ${item.cta}`}
+                    className={`mt-3 inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-meta font-bold ${item.cta}`}
                   >
                     Book now <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
@@ -257,11 +259,11 @@ function TopPros({ pros, nearYou }: { pros: HomepagePro[]; nearYou: boolean }) {
   };
 
   return (
-    <section className="bg-bg px-4 py-6" aria-labelledby="top-pros-title">
+    <section className="bg-bg px-4 py-5" aria-labelledby="top-pros-title">
       <div id="top-pros-title" className="contents">
         <SectionHeading title={nearYou ? 'Top-rated pros near you' : 'Top-rated pros'} />
       </div>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+      <div tabIndex={0} aria-label="Top-rated pros" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
         {pros.map((pro, i) => (
           <Link
             key={pro.id}
@@ -270,16 +272,16 @@ function TopPros({ pros, nearYou }: { pros: HomepagePro[]; nearYou: boolean }) {
           >
             <Reveal index={i}>
               <div className="flex flex-col items-center rounded-2xl border border-hairline bg-white px-4 py-5 text-center">
-                <ReviewAvatar name={pro.name} src={pro.avatarUrl} className="h-14 w-14 text-[16px]" />
-                <p className="mt-3 line-clamp-1 text-[14px] font-bold text-charcoal">
+                <ReviewAvatar name={pro.name} src={pro.avatarUrl} className="h-14 w-14 text-base" />
+                <p className="mt-3 line-clamp-1 text-sm font-bold text-charcoal">
                   {displayName(pro.name)}
                 </p>
-                <p className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-muted">
+                <p className="mt-1 flex items-center gap-1 text-meta font-semibold text-muted">
                   <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
                   {pro.ratingAvg.toFixed(1)}
                   <span>({pro.ratingCount})</span>
                 </p>
-                <p className="mt-1.5 flex items-center gap-1 text-[11px] font-bold text-success-deep">
+                <p className="mt-1.5 flex items-center gap-1 text-caption font-bold text-success-deep">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Vetted
                 </p>
@@ -305,7 +307,7 @@ function TrustStrip() {
         {promises.map(({ label, icon: Icon }) => (
           <li key={label} className="flex min-w-0 items-center justify-center gap-1.5 text-center">
             <Icon className="h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
-            <span className="text-[11px] font-bold leading-4 text-ink">{label}</span>
+            <span className="text-caption font-bold leading-4 text-ink">{label}</span>
           </li>
         ))}
       </ul>
@@ -348,10 +350,10 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
                     aria-hidden
                   />
                 </span>
-                <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal">
+                <span className="line-clamp-2 text-caption font-bold leading-[1.25] text-charcoal">
                   {category.name}
                 </span>
-                <span className="font-mono-utility text-[11px] font-semibold text-success-deep">
+                <span className="font-mono-utility text-caption font-semibold text-success-deep">
                   £{Math.round(category.minPricePence / 100)}+
                 </span>
               </Link>
@@ -366,10 +368,10 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
               href="/browse"
               className="tap group flex min-w-0 flex-col items-center gap-1.5 text-center transition active:scale-[0.98]"
             >
-              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-white">
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-bg">
                 <Grid3X3 className="h-6 w-6" aria-hidden="true" />
               </span>
-              <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal">
+              <span className="line-clamp-2 text-caption font-bold leading-[1.25] text-charcoal">
                 Browse every service
               </span>
             </Link>
@@ -403,14 +405,14 @@ function ServiceRail({
 
   return (
     <section
-      className={`${tone === 'white' ? 'bg-white' : 'bg-bg'} px-4 py-6`}
+      className={`${tone === 'white' ? 'bg-white' : 'bg-bg'} px-4 py-5`}
       aria-labelledby={headingId}
     >
       <div id={headingId} className="contents">
         <SectionHeading title={title} href={href} />
       </div>
 
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+      <div tabIndex={0} aria-label={title} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
         {unique.slice(0, 6).map((item, i) => (
           <Link
             key={item.id}
@@ -424,19 +426,19 @@ function ServiceRail({
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-surface-sunk">
                 <ServiceImage slug={item.categorySlug} caption="" variant="card" />
               </div>
-              <p className="mt-2 line-clamp-2 text-[14px] font-bold leading-5 text-charcoal">
+              <p className="mt-2 line-clamp-2 text-sm font-bold leading-5 text-charcoal">
                 {item.title}
               </p>
               {item.rating ? (
-                <p className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-muted">
+                <p className="mt-1 flex items-center gap-1 text-meta font-semibold text-muted">
                   <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
                   {item.rating.toFixed(2)}
                   {item.reviewCount ? <span>({item.reviewCount})</span> : null}
                 </p>
               ) : (
-                <p className="mt-1 text-[12px] text-muted">{item.categoryName}</p>
+                <p className="mt-1 text-meta text-muted">{item.categoryName}</p>
               )}
-              <p className="mt-1 font-mono-utility text-[14px] font-extrabold text-ink">
+              <p className="mt-1 font-mono-utility text-sm font-extrabold text-ink">
                 {pence(item.pricePence)}
               </p>
             </Reveal>
@@ -447,66 +449,27 @@ function ServiceRail({
   );
 }
 
-function HowItWorks() {
-  const steps = [
-    { title: 'Choose a service', detail: 'See the price before booking.' },
-    { title: 'Pick a time', detail: 'Choose a visit window that suits you.' },
-    { title: 'We match your pro', detail: 'A vetted professional is assigned.' },
-  ];
-
-  return (
-    <section className="bg-bg px-4 pb-7 pt-3" aria-labelledby="how-it-works-title">
-      <h2 id="how-it-works-title" className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">
-        Book without the phone-tag
-      </h2>
-      <ol className="mt-4 space-y-3.5">
-        {steps.map((step, index) => (
-          <li key={step.title} className="flex gap-3">
-            {/* ink/15 measured 1.41:1. These numerals carry the step order, so
-                they are not "pure decoration" and do need contrast; at 28px they
-                are WCAG large text, so the floor is 3:1. ink/60 measures 3.46:1
-                and still sits below the step title in the hierarchy. */}
-            <span className="w-8 shrink-0 text-[28px] font-extrabold leading-none text-ink/60">
-              0{index + 1}
-            </span>
-            <div className="pt-0.5">
-              <h3 className="text-[14px] font-bold text-charcoal">{step.title}</h3>
-              <p className="mt-0.5 text-[13px] leading-5 text-muted">{step.detail}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <Link
-        href="/services"
-        className="tap mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
-      >
-        Browse services <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
-    </section>
-  );
-}
-
 function ReviewCardItem({ review }: { review: HomepageReview }) {
   return (
-    <figure className="flex h-full w-[260px] shrink-0 flex-col rounded-2xl bg-ink px-4 py-4 text-white">
+    <figure className="flex h-full w-[260px] shrink-0 flex-col rounded-2xl bg-ink px-4 py-4 text-bg">
       <div className="flex items-center gap-1" role="img" aria-label={`${review.rating} out of 5 stars`}>
         {Array.from({ length: 5 }, (_, index) => {
           const filled = index < review.rating;
           return (
             <Star
               key={index}
-              className={`h-3.5 w-3.5 ${filled ? 'fill-amber text-amber' : 'fill-none text-white/30'}`}
+              className={`h-3.5 w-3.5 ${filled ? 'fill-amber text-amber' : 'fill-none text-bg/30'}`}
               aria-hidden="true"
               strokeWidth={filled ? 0 : 1.5}
             />
           );
         })}
       </div>
-      <blockquote className="mt-2.5 line-clamp-4 flex-1 text-[13px] leading-5 text-white text-pretty">
+      <blockquote className="mt-2.5 line-clamp-4 flex-1 text-body-sm leading-5 text-bg text-pretty">
         “{review.comment}”
       </blockquote>
-      <figcaption className="mt-3 flex items-center gap-2.5 text-[12px] font-semibold text-footer-muted">
-        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-[11px]" />
+      <figcaption className="mt-3 flex items-center gap-2.5 text-meta font-semibold text-footer-muted">
+        <ReviewAvatar name={review.authorName} src={review.avatarUrl} className="h-7 w-7 text-caption" />
         <span className="truncate">
           {review.authorName} · {review.location}
         </span>
@@ -525,9 +488,9 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
   const shown = reviews.slice(0, 8);
 
   return (
-    <section className="bg-white px-4 py-6" aria-labelledby="customer-proof-title">
+    <section className="bg-white px-4 py-5" aria-labelledby="customer-proof-title">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="customer-proof-title" className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
+        <h2 id="customer-proof-title" className="text-title-sm font-extrabold leading-tight tracking-[-0.02em] text-ink">
           Trusted in real homes
         </h2>
         <Quote className="h-6 w-6 shrink-0 text-amber" aria-hidden="true" />
@@ -539,7 +502,7 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
           { label: 'Secure payments', icon: Lock },
           { label: '7-day support', icon: LifeBuoy },
         ].map(({ label, icon: Icon }) => (
-          <li key={label} className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
+          <li key={label} className="flex items-center gap-1.5 text-meta font-bold text-ink">
             <Icon className="h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
             {label}
           </li>
@@ -560,7 +523,7 @@ function CustomerProof({ reviews }: { reviews: HomepageReview[] }) {
           </div>
         </div>
       ) : (
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
+        <div tabIndex={0} aria-label="Customer reviews" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none">
           {shown.map((r, i) => (
             <Reveal key={r.id} index={i} className="shrink-0 snap-start">
               <ReviewCardItem review={r} />
@@ -579,10 +542,10 @@ function HelpPreview() {
   ];
 
   return (
-    <section className="bg-bg px-4 py-6" aria-labelledby="help-preview-title">
+    <section className="bg-bg px-4 py-5" aria-labelledby="help-preview-title">
       <h2
         id="help-preview-title"
-        className="mb-3 text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink"
+        className="mb-3 text-title-sm font-extrabold leading-tight tracking-[-0.02em] text-ink"
       >
         Need a hand?
       </h2>
@@ -594,8 +557,8 @@ function HelpPreview() {
             className="tap rounded-2xl border border-hairline bg-white px-4 py-4 transition active:scale-[0.98]"
           >
             <Icon className="h-5 w-5 text-success-deep" aria-hidden="true" />
-            <p className="mt-2.5 text-[13px] font-bold leading-4 text-charcoal">{label}</p>
-            <p className="mt-1 text-[11px] leading-4 text-muted">{meta}</p>
+            <p className="mt-2.5 text-body-sm font-bold leading-4 text-charcoal">{label}</p>
+            <p className="mt-1 text-caption leading-4 text-muted">{meta}</p>
           </Link>
         ))}
       </div>
@@ -679,10 +642,27 @@ function WhyUsCarousel() {
   const stop = () => setStopped(true);
 
   return (
-    <section className="bg-white px-4 py-6" aria-labelledby="why-us-title">
+    <section className="bg-white px-4 py-5" aria-labelledby="why-us-title">
       <div id="why-us-title" className="contents">
         <SectionHeading title="Why Urban Assist" />
       </div>
+
+      {/* How it works, folded in (B1m): the 3-step strip replaces the standalone
+          section above — same STEPS source, order carries the sequence. */}
+      <ol aria-label="How it works" className="mb-4 grid gap-2">
+        {STEPS.map((s, i) => (
+          <li
+            key={s.title}
+            className="flex items-center gap-3.5 rounded-2xl border border-hairline bg-bg p-3"
+          >
+            <StepArt index={i + 1} className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+            <div className="min-w-0">
+              <p className="text-body-sm font-bold text-ink">{s.title}</p>
+              <p className="mt-0.5 text-meta leading-snug text-muted">{s.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
 
       <div
         ref={trackRef}
@@ -705,7 +685,7 @@ function WhyUsCarousel() {
             <GradientCard
               size="compact"
               badgeText={r.badgeText}
-              badgeColor={r.badgeColor}
+              badgeTone={r.badgeTone}
               title={r.title}
               description={r.description}
               ctaText={r.ctaText}
@@ -763,13 +743,21 @@ export function MobileHome({ data, nearYou = false }: MobileHomeProps) {
         <HeroCard />
         {/* Flagship quote-based service: most prominent slot after the hero. */}
         <ChefBanner />
-        <ServiceRail title="Most booked services" items={booked} />
-        <ServiceRail title="Popular right now" items={popular} tone="bg" />
+        {/* Two adjacent service rails read as one duplicated band: the second
+            renders only when it has 3+ items, else both merge into one rail. */}
+        {popular.length >= 3 ? (
+          <>
+            <ServiceRail title="Most booked services" items={booked} />
+            <ServiceRail title="Popular right now" items={popular} tone="bg" />
+          </>
+        ) : (
+          <ServiceRail title="Popular services" items={[...booked, ...popular]} />
+        )}
         <Spotlight />
         {/* Promo slot (DESIGN §7): real code only; section owns its top gap
             because it follows the white MostBooked band. */}
         {promoCode && (
-          <section className="bg-bg px-4 py-6" aria-label="First booking offer">
+          <section className="bg-bg px-4 py-5" aria-label="First booking offer">
             <Reveal>
               <PromoBanner
                 title={`${
@@ -788,7 +776,6 @@ export function MobileHome({ data, nearYou = false }: MobileHomeProps) {
         )}
         <TrustStrip />
         <TopPros pros={topPros} nearYou={nearYou} />
-        <HowItWorks />
         <WhyUsCarousel />
         <CustomerProof reviews={reviews} />
         <BecomeProviderSection />

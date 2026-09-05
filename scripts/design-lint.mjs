@@ -31,6 +31,13 @@ const THRESHOLDS = {
   rawGlobalZ: 0, // preset zIndex tokens exist; fixed/sticky layers must use them. Local stacking contexts (z-10..30 inside relative parents) are allowed.
   hardcodedTabbarClearance: 0, // use --tabbar-clearance, never bare 3rem.
   googleFontsLink: 0, // next/font self-hosts; a <link> to fonts.googleapis.com is a regression.
+  // PR1 gates (ratcheted at main-today counts; green on landing — ratchet to 0 in the noted PR).
+  arbitraryTextSize: 0, // PR2 done (type-scale codemod, 392 sites).
+  rawHex: 0, // PR2 done (tone map, stripe-appearance, avatar tokens, promo tints).
+  whiteOnInk: 0, // PR2 done (text-bg on dark surfaces, 14 sites).
+  linkWrapsButton: 0, // PR2 done (LinkButton, 15 sites).
+  capsLiteral: 0, // PR5 done (/saved deleted — the % OFF template is gone).
+  tapWithSmallMinH: 0, // PR3 done (tap floor owns the height, 13 sites).
 };
 
 function walk(dir, out = []) {
@@ -46,7 +53,35 @@ function walk(dir, out = []) {
 
 const files = ROOTS.flatMap((r) => (statSync(r).existsSync?.() ?? statSync(r).isDirectory() ? walk(r) : []));
 
-const findings = { tinyText: [], offMenuShadow: [], rounded3xl: [], rawGlobalZ: [], hardcodedTabbarClearance: [], googleFontsLink: [] };
+const findings = { tinyText: [], offMenuShadow: [], rounded3xl: [], rawGlobalZ: [], hardcodedTabbarClearance: [], googleFontsLink: [], arbitraryTextSize: [], rawHex: [], whiteOnInk: [], linkWrapsButton: [], capsLiteral: [], tapWithSmallMinH: [] };
+
+// New-rule scope: tsx under apps/customer + packages/ui/src.
+const isNewRuleFile = (f) => {
+  const n = f.replace(/\\/g, '/');
+  return n.endsWith('.tsx') && (n.startsWith('apps/customer/') || n.startsWith('packages/ui/src/'));
+};
+const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /\.test\./];
+const CAPS_ALLOW = new Set(['VAT', 'DPA', 'GBP', 'UK', 'FAQ', 'OTP', 'ID', 'AC', 'GDPR', 'SW1A']);
+const CAPS_RE = /(^|[>'"`\s])[A-Z][A-Z0-9]*( [A-Z0-9%!&]{2,})+(?=[<'"`\s$])/;
+const POSTCODE_RE = /[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/;
+function capsHit(line) {
+  let s = line;
+  const ci = s.indexOf('//');
+  if (ci >= 0 && !s.slice(0, ci).includes('https:')) s = s.slice(0, ci);
+  s = s.replace(/\{\/\*.*?\*\/\}/g, '');
+  const t = s.trim();
+  if (!t || t.startsWith('*') || t.includes('*/')) return null;
+  if (/<path\b/.test(s) || /d="M/.test(s)) return null;
+  if (POSTCODE_RE.test(s)) return null;
+  // The known live defect is a template literal, not a JSX text node, and the
+  // plan regex cannot see it (no trailing word after OFF) — flag it directly.
+  if (/%\s*OFF\b/.test(s) || /\}\s*OFF\b/.test(s)) return 'off-literal';
+  const m = s.match(CAPS_RE);
+  if (!m) return null;
+  const tokens = m[0].trim().replace(/^[>'"`]+/, '').split(/[\s%!&]+/).filter(Boolean).map((w) => w.replace(/[^A-Z0-9]/g, ''));
+  if (tokens.length && tokens.every((w) => CAPS_ALLOW.has(w))) return null;
+  return m[0].trim().slice(0, 60);
+}
 
 for (const file of files) {
   const src = readFileSync(file, 'utf8');
@@ -67,6 +102,47 @@ for (const file of files) {
     }
     if (/bottom-\[?[^"'`\]]*['"`]3rem/.test(line) || /calc\(3rem/.test(line)) findings.hardcodedTabbarClearance.push(loc);
     if (/<link\b[^>]*fonts\.googleapis\.com/.test(line)) findings.googleFontsLink.push(loc);
+    const nf = file.replace(/\\/g, '/');
+    if (isNewRuleFile(file)) {
+      if (/text-\[(1[1-9]|2[0-9]|3[0-9])(\.5)?px\]/.test(line)) findings.arbitraryTextSize.push(loc);
+      if (/bg-ink[^"'`]*text-white|text-white[^"'`]*bg-ink/.test(line)) findings.whiteOnInk.push(loc);
+      if (/\btap\b[^"'`]*min-h-(10|11)\b/.test(line)) findings.tapWithSmallMinH.push(loc);
+      if (/<Link[^>]*>\s*<Button/.test(line)) findings.linkWrapsButton.push(`${loc} (same-line)`);
+      const caps = capsHit(line);
+      if (caps) findings.capsLiteral.push(`${loc} (${caps})`);
+      if (!RAW_HEX_EXCL.some((re) => re.test(nf) || re.test(file))) {
+        let hx = line;
+        const c2 = hx.indexOf('//');
+        if (c2 >= 0) hx = hx.slice(0, c2);
+        hx = hx.replace(/\{\/\*.*?\*\/\}/g, '');
+        if (/#[0-9A-Fa-f]{6}\b/.test(hx)) findings.rawHex.push(loc);
+      }
+      // rawHex also covers the .ts tone file (why-us-reasons.ts) — the
+      // tsx-only scope above would miss it. Placed outside the tsx guard.
+    }
+    if (/\.ts$/.test(nf) && !/\.tsx$/.test(nf) && (nf.startsWith('apps/customer/') || nf.startsWith('packages/ui/src/')) && !nf.includes('.test.') && !RAW_HEX_EXCL.some((re) => re.test(nf))) {
+      let hx = line;
+      const c2 = hx.indexOf('//');
+      if (c2 >= 0) hx = hx.slice(0, c2);
+      hx = hx.replace(/\{\/\*.*?\*\/\}/g, '');
+      if (/#[0-9A-Fa-f]{6}\b/.test(hx)) findings.rawHex.push(loc);
+    }
+  });
+}
+// Pair phase for linkWrapsButton: a line ending in an opening Link tag whose
+// next non-blank line starts with Button. Same-line hits already counted above.
+for (const file of files) {
+  if (!isNewRuleFile(file)) continue;
+  const lines = readFileSync(file, 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    if (/<Link[^>]*>\s*<Button/.test(line)) return;
+    if (/<Link[^>]*>\s*$/.test(line)) {
+      let j = i + 1;
+      while (j < lines.length && lines[j].trim() === '') j += 1;
+      if (j < lines.length && /^\s*<Button/.test(lines[j])) {
+        findings.linkWrapsButton.push(`${file.replace(/\\/g, '/')}:${i + 1}+${j + 1} (pair)`);
+      }
+    }
   });
 }
 

@@ -137,6 +137,20 @@ export function AddressForm({
     // it. A non-UK postcode (e.g. India's 700001) would otherwise insert with
     // null lat/lng and silently break radius-based provider matching.
     if (!validatePostcode()) return;
+    // Coverage gate (default off): refuse to save an uncovered postcode with
+    // an alert naming the recovery. Fail-open when the lookup itself is down.
+    if (process.env.NEXT_PUBLIC_COVERAGE_GATE === 'on') {
+      try {
+        const r = await fetch(`/api/postcode/${encodeURIComponent(pc)}`);
+        const j = await r.json().catch(() => null);
+        if (r.ok && j && j.covered === false) {
+          setErr(`We don't cover ${pc.toUpperCase()} yet — email support@urbanassist.co.uk and we'll tell you when we do.`);
+          return;
+        }
+      } catch {
+        /* coverage outage — do not block saving */
+      }
+    }
     setBusy(true);
     setErr(null);
     try {

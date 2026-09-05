@@ -3,6 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Star, ShieldCheck, CheckCircle2, ChevronRight } from 'lucide-react';
 import { Card } from '@urban-assist/ui';
+import { formatRating } from '@urban-assist/utils';
 import { reviewAuthorName, reviewBody } from '../../lib/review-display';
 import { personInitials } from '../../lib/customer-display';
 
@@ -75,11 +76,11 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
           ordered list with a current-page marker rather than a div of ">". */}
       <nav aria-label="Breadcrumb" className="hidden sm:block">
         <ol className="flex items-center gap-2 text-xs font-medium text-muted">
-          <li><Link href="/" className="inline-block py-1 transition hover:text-ink">Home</Link></li>
+          <li><Link href="/" className="inline-flex min-h-11 items-center py-1 transition hover:text-ink">Home</Link></li>
           <li className="flex items-center" aria-hidden="true">
             <ChevronRight className="h-3.5 w-3.5" />
           </li>
-          <li><Link href="/browse" className="inline-block py-1 transition hover:text-ink">Browse</Link></li>
+          <li><Link href="/browse" className="inline-flex min-h-11 items-center py-1 transition hover:text-ink">Browse</Link></li>
           <li className="flex items-center" aria-hidden="true">
             <ChevronRight className="h-3.5 w-3.5" />
           </li>
@@ -114,7 +115,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                   <h1 className="font-display text-lg font-bold text-ink lg:text-xl">{provider.full_name}</h1>
                   <div className="mt-1 flex items-center gap-1.5 text-xs lg:justify-center lg:text-sm">
                     <Star className="h-3.5 w-3.5 fill-amber text-amber lg:h-4 lg:w-4" aria-hidden="true" />
-                    <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
+                    <span className="font-bold text-ink">{formatRating(Number(provider.rating_avg ?? 0))}</span>
                     <span className="text-muted">
                       ({ratingCount} {ratingCount === 1 ? 'review' : 'reviews'})
                     </span>
@@ -164,7 +165,7 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
 
           <Card className="space-y-4 rounded-2xl border border-hairline bg-white p-4 shadow-card lg:p-5">
             <h2 className="border-b border-hairline pb-2 font-display text-sm font-bold uppercase tracking-wider text-ink lg:text-base">
-              Reviews ({reviews.length})
+              Reviews ({ratingCount})
             </h2>
             {reviews.length === 0 ? (
               <p className="text-sm text-muted">No reviews yet.</p>

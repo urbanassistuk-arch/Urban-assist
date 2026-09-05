@@ -58,6 +58,17 @@ export function PostcodeGate({
 
       // Valid postcode — store in localStorage so the app remembers location
       const data = await res.json();
+      // Coverage gate (default off): on, an uncovered postcode is a trip to
+      // /coming-soon; off, the RPC result is only logged and the funnel stays
+      // open. The owner flips NEXT_PUBLIC_COVERAGE_GATE after reading the
+      // live coverage inventory.
+      if (process.env.NEXT_PUBLIC_COVERAGE_GATE === 'on' && data.covered === false) {
+        router.push(`/coming-soon?postcode=${encodeURIComponent(cleaned)}`);
+        return;
+      }
+      if (data.covered === false) {
+        console.info(`[coverage] ${cleaned} is not covered yet (gate off — continuing)`);
+      }
       const stored = {
         postcode: data.postcode,
         lat: data.lat,
@@ -95,7 +106,7 @@ export function PostcodeGate({
             placeholder={placeholder}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
-            className="min-h-12 w-full rounded-xl border border-transparent bg-white py-3 pl-10 pr-14 text-[16px] font-semibold uppercase tracking-[0.03em] text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="min-h-12 w-full rounded-xl border border-transparent bg-white py-3 pl-10 pr-14 text-base font-semibold uppercase tracking-[0.03em] text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
           />
           <button
             type="submit"
@@ -107,7 +118,7 @@ export function PostcodeGate({
           </button>
         </div>
         {error && (
-          <p id={errorId} className="mt-2 rounded-lg bg-white px-3 py-2 text-[12px] font-semibold text-danger" role="alert">
+          <p id={errorId} className="mt-2 rounded-lg bg-white px-3 py-2 text-meta font-semibold text-danger" role="alert">
             {error}
           </p>
         )}
@@ -118,7 +129,7 @@ export function PostcodeGate({
   // Hero variant (desktop)
   return (
     <form onSubmit={handleSubmit} className={`w-full max-w-md ${className}`} noValidate>
-      <label htmlFor={inputId} className="mb-2 block text-[13px] font-semibold text-ink">
+      <label htmlFor={inputId} className="mb-2 block text-body-sm font-semibold text-ink">
         Check if we serve your area
       </label>
       <div className="flex gap-2">
@@ -139,7 +150,7 @@ export function PostcodeGate({
         <button
           type="submit"
           disabled={busy}
-          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -149,7 +160,7 @@ export function PostcodeGate({
         </button>
       </div>
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-[12px] font-semibold text-danger">
+        <p id={errorId} role="alert" className="mt-1.5 text-meta font-semibold text-danger">
           {error}
         </p>
       )}

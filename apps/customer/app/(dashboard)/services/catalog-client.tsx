@@ -53,19 +53,19 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
       <div className="mb-4 flex items-end justify-between gap-4">
         <h2
           id="featured-services-title"
-          className="text-[22px] font-extrabold text-ink sm:text-[26px]"
+          className="text-title-sm font-extrabold text-ink sm:text-title"
         >
           {title}
         </h2>
         <Link
           href="/browse"
-          className="tap hidden min-h-11 items-center gap-1 text-sm font-bold text-accent-deep sm:inline-flex"
+          className="tap hidden items-center gap-1 text-sm font-bold text-accent-deep sm:inline-flex"
         >
           Browse all services <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
 
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
+      <div tabIndex={0} aria-label={title} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
         {items.slice(0, 4).map((item) => (
           <Link
             key={item.id}
@@ -84,18 +84,18 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
               </span>
             )}
             <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3.5">
-              <span className="text-[11px] font-semibold text-accent-deep">
+              <span className="text-caption font-semibold text-accent-deep">
                 {item.categoryName}
               </span>
-              <span className="mt-1 line-clamp-2 text-[15px] font-extrabold leading-5 text-ink group-hover:text-accent-deep">
+              <span className="mt-1 line-clamp-2 text-body font-extrabold leading-5 text-ink group-hover:text-accent-deep">
                 {item.title}
               </span>
               <span className="mt-3 flex items-end justify-between gap-2">
-                <span className="font-mono-utility text-[14px] font-extrabold text-ink">
+                <span className="font-mono-utility text-sm font-extrabold text-ink">
                   From {pence(item.pricePence)}
                 </span>
                 {item.rating ? (
-                  <span className="inline-flex items-center gap-1 text-[12px] font-bold text-ink">
+                  <span className="inline-flex items-center gap-1 text-meta font-bold text-ink">
                     <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
                     {item.rating.toFixed(1)}
                   </span>
@@ -107,7 +107,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
       </div>
       <Link
         href="/browse"
-        className="tap mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-accent-deep sm:hidden"
+        className="tap mt-2 inline-flex items-center gap-1 text-sm font-bold text-accent-deep sm:hidden"
       >
         Browse all services <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
@@ -174,13 +174,13 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
     <div className="space-y-12">
       <section className="rounded-3xl border border-hairline bg-white px-5 py-8 shadow-card sm:px-8 sm:py-10 lg:px-12 lg:py-12">
         <div className="max-w-3xl">
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             London &amp; the South East
           </p>
-          <h1 className="mt-3 max-w-2xl text-balance text-[34px] font-extrabold leading-[1.04] text-ink sm:text-[44px] lg:text-[52px]">
+          <h1 className="mt-3 max-w-2xl text-balance text-display-xs font-extrabold leading-[1.04] text-ink sm:text-[44px] lg:text-[52px]">
             Book trusted home services in minutes
           </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted sm:text-base">
+          <p className="mt-4 max-w-xl text-body leading-7 text-muted sm:text-base">
             Search by room, issue or service. Compare clear prices, choose one service and book a
             time that works.
           </p>
@@ -228,29 +228,29 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
       <section id="category-grid" aria-labelledby="categories-title" className="scroll-mt-28">
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+            <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
               Find the right starting point
             </p>
             <h2
               id="categories-title"
-              className="mt-1 text-[24px] font-extrabold text-ink sm:text-[28px]"
+              className="mt-1 text-2xl font-extrabold text-ink sm:text-title-md"
             >
               Services for every part of your home
             </h2>
           </div>
-          <p className="text-[13px] font-medium text-muted">
+          <p aria-live="polite" className="text-body-sm font-medium text-muted">
             {visibleCategories.length} categor{visibleCategories.length === 1 ? 'y' : 'ies'}
           </p>
         </div>
 
-        <div className="-mx-4 mb-5 flex snap-x gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
+        <div tabIndex={0} aria-label="Category filters" className="-mx-4 mb-5 flex snap-x gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
           {FILTERS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
               aria-pressed={filter === item.id}
-              className={`tap min-h-11 shrink-0 snap-start rounded-full border px-4 text-[13px] font-bold transition ${
+              className={`tap shrink-0 snap-start rounded-full border px-4 text-body-sm font-bold transition ${
                 filter === item.id
                   ? 'border-accent bg-accent text-on-accent shadow-card'
                   : 'border-hairline bg-white text-charcoal hover:border-accent/40'
@@ -264,7 +264,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
         {visibleCategories.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-hairline bg-white px-6 py-14 text-center">
             <Search className="mx-auto h-7 w-7 text-muted" aria-hidden="true" />
-            <p className="mt-3 text-[16px] font-extrabold text-ink">No services match “{query}”</p>
+            <p className="mt-3 text-base font-extrabold text-ink">No services match “{query}”</p>
             <p className="mt-1 text-sm text-muted">
               Try a room name such as bathroom, or an issue such as leak.
             </p>
@@ -294,7 +294,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                   )}
                   <div className="p-3.5 sm:p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[15px] font-extrabold leading-5 text-ink group-hover:text-accent-deep sm:text-[17px]">
+                      <h3 className="text-body font-extrabold leading-5 text-ink group-hover:text-accent-deep sm:text-lead">
                         {category.name}
                       </h3>
                       <ArrowRight
@@ -302,20 +302,20 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-muted sm:text-[13px] sm:leading-5">
+                    <p className="mt-1.5 line-clamp-2 text-caption leading-4 text-muted sm:text-body-sm sm:leading-5">
                       {category.description}
                     </p>
                     <div className="mt-3 flex flex-col gap-1 border-t border-hairline pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
                       <div>
-                        <p className="text-[11px] font-medium text-muted">
+                        <p className="text-caption font-medium text-muted">
                           {serviceCount} services
                         </p>
-                        <p className="mt-0.5 font-mono-utility text-[12px] font-extrabold text-ink sm:text-[14px]">
+                        <p className="mt-0.5 font-mono-utility text-meta font-extrabold text-ink sm:text-sm">
                           From {pence(category.minPricePence)}
                         </p>
                       </div>
                       {rating ? (
-                        <span className="inline-flex items-center gap-1 text-[12px] font-bold text-ink">
+                        <span className="inline-flex items-center gap-1 text-meta font-bold text-ink">
                           <Star className="h-3.5 w-3.5 fill-amber text-amber" aria-hidden="true" />
                           {rating.toFixed(1)}
                         </span>
@@ -342,7 +342,7 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-amber">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="text-[13px] font-semibold leading-5 text-bg">{label}</span>
+              <span className="text-body-sm font-semibold leading-5 text-bg">{label}</span>
             </div>
           ))}
         </div>

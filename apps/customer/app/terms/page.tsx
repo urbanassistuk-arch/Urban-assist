@@ -131,6 +131,16 @@ export default function Terms() {
         </p>
       </Section>
 
+      <Section title="Referrals">
+        <p>
+          If you invite a friend with your code, your friend gets £5 off their first booking when
+          they use it at checkout, and you get £5 credit once that booking is completed and paid.
+          One reward per new customer. Credit applies to future bookings and cannot be withdrawn
+          as cash. We may withhold rewards where codes are shared publicly or used against our
+          acceptable use policy.
+        </p>
+      </Section>
+
       <Section title="Our responsibility to you">
         <p>
           We are responsible for loss you suffer that is a foreseeable result of us breaking these

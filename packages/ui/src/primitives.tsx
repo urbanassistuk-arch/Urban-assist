@@ -1,11 +1,12 @@
 'use client';
 import * as React from 'react';
+import Link from 'next/link';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Folder01Icon, Alert02Icon, Loading03Icon } from '@hugeicons/core-free-icons';
 import { cn } from './cn';
 
-const buttonStyles = cva(
+export const buttonStyles = cva(
   // No min-h-* here: `.tap` carries the 48px floor (min-width+min-height) and any
   // min-h-* in the base would tie against it at equal specificity — Tailwind v4
   // emits min-h-* AFTER tap's min-height, so the smaller value silently won
@@ -56,6 +57,21 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ),
 );
 Button.displayName = 'Button';
+
+// Link styled as a button: use this instead of nesting <Button> inside
+// <Link> (invalid interactive-in-interactive HTML). Same variant/size props.
+export interface LinkButtonProps
+  extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>,
+    VariantProps<typeof buttonStyles> {
+  href: string;
+}
+
+export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
+  ({ className, variant, size, href, ...props }, ref) => (
+    <Link ref={ref} href={href} className={cn(buttonStyles({ variant, size }), className)} {...props} />
+  ),
+);
+LinkButton.displayName = 'LinkButton';
 
 // --- Switch ------------------------------------------------------------
 export interface SwitchProps {
@@ -256,7 +272,7 @@ export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) 
 
 // --- Badge -------------------------------------------------------------
 const badgeStyles = cva(
-  'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium',
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-medium',
   {
     variants: {
       tone: {

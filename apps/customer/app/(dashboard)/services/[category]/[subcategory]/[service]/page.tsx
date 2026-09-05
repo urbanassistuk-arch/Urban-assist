@@ -102,7 +102,7 @@ export default async function ServiceDetailPage(
                 : [{ href: `/services/${params.category}/${params.subcategory}`, label: subcategory.name }]),
             ].map((crumb) => (
               <li key={crumb.href} className="flex items-center gap-2">
-                <Link href={crumb.href} className="inline-block py-1 transition hover:text-ink">
+                <Link href={crumb.href} className="inline-flex min-h-11 items-center py-1 transition hover:text-ink">
                   {crumb.label}
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default async function ServiceDetailPage(
         {/* Negative margin keeps the 48px hit area from visually indenting the row. */}
         <Link
           href={`/services/${params.category}/${params.subcategory}`}
-          className="tap -ml-2 inline-flex items-center gap-1 px-2 text-[13px] font-semibold text-muted hover:text-ink"
+          className="tap -ml-2 inline-flex items-center gap-1 px-2 text-body-sm font-semibold text-muted hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {subcategory.name}
         </Link>
@@ -138,9 +138,9 @@ export default async function ServiceDetailPage(
                   />
                 </span>
                 <div>
-                  <h1 className="text-[26px] font-extrabold leading-tight text-ink">{service.name}</h1>
-                  <p className="mt-1 text-[14px] text-muted">{service.description}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px]">
+                  <h1 className="text-title font-extrabold leading-tight text-ink">{service.name}</h1>
+                  <p className="mt-1 text-sm text-muted">{service.description}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-body-sm">
                     <span className="flex items-center gap-1 text-muted">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatDuration(service.durationMins)}
                     </span>
@@ -148,7 +148,7 @@ export default async function ServiceDetailPage(
                       {penceCompact(service.minPricePence)}
                     </span>
                     {service.isPopular && (
-                      <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-accent-deep-hover">Popular</span>
+                      <span className="rounded bg-accent/10 px-1.5 py-0.5 text-caption font-extrabold uppercase tracking-wide text-accent-deep-hover">Popular</span>
                     )}
                   </div>
                 </div>
@@ -181,10 +181,10 @@ export default async function ServiceDetailPage(
               <section className="mt-8 grid gap-6 sm:grid-cols-2">
                 {service.inclusions && service.inclusions.length > 0 ? (
                   <div>
-                    <h2 className="text-[15px] font-extrabold text-ink">What&apos;s included</h2>
+                    <h2 className="text-body font-extrabold text-ink">What&apos;s included</h2>
                     <ul className="mt-2 space-y-2">
                       {service.inclusions.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 text-[13px] text-ink">
+                        <li key={item} className="flex items-start gap-2.5 text-body-sm text-ink">
                           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                           <span className="leading-relaxed">{item}</span>
                         </li>
@@ -194,10 +194,10 @@ export default async function ServiceDetailPage(
                 ) : null}
                 {service.exclusions && service.exclusions.length > 0 ? (
                   <div>
-                    <h2 className="text-[15px] font-extrabold text-ink">What&apos;s not included</h2>
+                    <h2 className="text-body font-extrabold text-ink">What&apos;s not included</h2>
                     <ul className="mt-2 space-y-2">
                       {service.exclusions.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 text-[13px] text-muted">
+                        <li key={item} className="flex items-start gap-2.5 text-body-sm text-muted">
                           <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
                           <span className="leading-relaxed">{item}</span>
                         </li>
@@ -211,7 +211,7 @@ export default async function ServiceDetailPage(
             {/* Related */}
             {related.length > 0 && (
               <section className="mt-10">
-                <h2 className="text-[18px] font-extrabold text-ink">More {subcategory.name.toLowerCase()}</h2>
+                <h2 className="text-title-xs font-extrabold text-ink">More {subcategory.name.toLowerCase()}</h2>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {related.map((s) => (
                     <ServiceCard key={s.id} service={s} categorySlug={category.slug} subcategorySlug={subcategory.slug} icon={subcategory.icon} />
@@ -224,31 +224,31 @@ export default async function ServiceDetailPage(
           {/* Booking sidebar (desktop) */}
           <aside className="hidden lg:block lg:w-80 lg:shrink-0">
             <div className="card-shadow rounded-2xl border border-hairline bg-white p-5 lg:sticky lg:top-20">
-              <div className="text-[13px] text-muted">Price</div>
-              <div className="font-mono-utility text-[22px] font-extrabold tabular-nums text-ink">
+              <div className="text-body-sm text-muted">Price</div>
+              <div className="font-mono-utility text-title-sm font-extrabold tabular-nums text-ink">
                 {penceCompact(service.minPricePence)}
               </div>
-              <p className="mt-1 text-[12px] text-muted">This is the price you pay at checkout. We&apos;ll match a vetted professional for your time window.</p>
+              <p className="mt-1 text-meta text-muted">This is the price you pay at checkout. We&apos;ll match a vetted professional for your time window.</p>
               <Link
                 href={`/book/${service.id}`}
-                className="mt-4 block rounded-xl bg-accent px-5 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
+                className="mt-4 block rounded-xl bg-accent px-5 py-3 text-center text-sm font-bold text-on-accent transition hover:bg-accent-hover"
               >
                 Book now
               </Link>
 
               {/* Trust badges — calm social proof, capped (no counters/FOMO). */}
               <ul className="mt-4 space-y-2 border-t border-hairline pt-4">
-                <li className="flex items-center gap-2.5 text-[12px] font-semibold text-ink">
+                <li className="flex items-center gap-2.5 text-meta font-semibold text-ink">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                   Identity-verified professionals
                 </li>
-                <li className="flex items-center gap-2.5 text-[12px] font-semibold text-ink">
+                <li className="flex items-center gap-2.5 text-meta font-semibold text-ink">
                   <BadgePoundSterling className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                   Fixed price — what you see is what you pay
                 </li>
                 {/* The policy constant, not a paraphrase: "free cancellation &
                     rescheduling" over-claimed what CANCELLATION_POLICY grants. */}
-                <li className="flex items-start gap-2.5 text-[12px] font-semibold text-ink">
+                <li className="flex items-start gap-2.5 text-meta font-semibold text-ink">
                   <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-deep" aria-hidden="true" />
                   <span>{CANCELLATION_POLICY}</span>
                 </li>

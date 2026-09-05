@@ -66,7 +66,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   <CartLink />
                   <Link
                     href="/login"
-                    className="tap inline-flex items-center rounded-full border border-hairline px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-bg"
+                    className="tap inline-flex items-center rounded-full border border-hairline px-4 text-body-sm font-semibold text-ink transition-colors hover:bg-bg"
                   >
                     Sign in
                   </Link>

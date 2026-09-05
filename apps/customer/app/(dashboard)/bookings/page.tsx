@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { EmptyState, Button } from '@urban-assist/ui';
+import { EmptyState, LinkButton } from '@urban-assist/ui';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { StatusPill } from '../../../components/status-pill';
 import { bookingBelongsToTab, type CustomerBookingTab } from '../../../lib/customer-display';
@@ -86,7 +86,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
         <EmptyState
           title={EMPTY_COPY[tab].title}
           description={EMPTY_COPY[tab].description}
-          action={tab === 'active' ? <Link href="/"><Button>Find a service</Button></Link> : undefined}
+          action={tab === 'active' ? <LinkButton href="/">Find a service</LinkButton> : undefined}
         />
       ) : (
         <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-white">
@@ -115,14 +115,10 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
                 {tab === 'completed' && (
                   <div className="flex flex-wrap justify-end gap-2">
                     {!reviewedIds.has(b.id) && (
-                      <Link href={`/bookings/${b.id}/rate`}>
-                        <Button size="sm">Rate</Button>
-                      </Link>
+                      <LinkButton href={`/bookings/${b.id}/rate`} size="sm">Rate</LinkButton>
                     )}
                     {b.provider_service_id && (
-                      <Link href={`/book/${b.provider_service_id}`}>
-                        <Button size="sm" variant="outline">Book again</Button>
-                      </Link>
+                      <LinkButton href={`/book/${b.provider_service_id}`} size="sm" variant="outline">Book again</LinkButton>
                     )}
                   </div>
                 )}

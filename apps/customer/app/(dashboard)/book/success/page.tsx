@@ -3,9 +3,10 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { redirect, notFound } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { Card, Button, SuccessCheck } from '@urban-assist/ui';
+import { Card, LinkButton, SuccessCheck } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
-import { Calendar, MapPin, CreditCard, Receipt, AlertTriangle } from 'lucide-react';
+import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { Calendar, MapPin, CreditCard, Receipt, AlertTriangle, CalendarPlus, MessageSquare } from 'lucide-react';
 import { StatusPill } from '../../../../components/status-pill';
 import { StickyActionBar } from '../../../../components/sticky-action-bar';
 import { formatSlotSummary } from '../../../../lib/booking-slots';
@@ -69,6 +70,41 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
 
   const category = Array.isArray(booking.category) ? booking.category[0] : booking.category;
   const address = Array.isArray(booking.address) ? booking.address[0] : booking.address;
+
+  // D3 "what next": a calendar file for the 2-hour slot window (Europe/London),
+  // a message link once a professional is matched, and the policy restated.
+  const addressLine = [address?.line1, address?.city, address?.postcode].filter(Boolean).join(', ');
+  const escIcs = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const londonBasic = (iso: string, plusHours = 0) => {
+    const d = new Date(new Date(iso).getTime() + plusHours * 3600_000);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+    }).formatToParts(d);
+    const p: Record<string, string> = {};
+    for (const x of parts) p[x.type] = x.value;
+    const hour = p.hour === '24' ? '00' : p.hour;
+    return `${p.year}${p.month}${p.day}T${hour}${p.minute}${p.second}`;
+  };
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Urban Assist//Booking//EN',
+    'BEGIN:VEVENT',
+    `UID:${booking.id}@urbanassist.co.uk`,
+    `DTSTAMP:${londonBasic(new Date().toISOString())}`,
+    `DTSTART;TZID=Europe/London:${londonBasic(booking.scheduled_at)}`,
+    `DTEND;TZID=Europe/London:${londonBasic(booking.scheduled_at, 2)}`,
+    `SUMMARY:${escIcs(category?.name ?? 'Home Service')} — Urban Assist`,
+    `LOCATION:${escIcs(addressLine)}`,
+    `DESCRIPTION:${escIcs(`Booking #${booking.short_code}. ${CANCELLATION_POLICY}`)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const icsHref = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+  // A chat only exists once the matching engine assigns a professional — no
+  // invented ETA before that (Honest-V1).
+  const matched = ['assigned', 'on_the_way', 'arrived', 'in_progress', 'completed'].includes(booking.status);
 
   return (
     <div className="space-y-6 py-6 pb-24 lg:pb-6 max-w-xl mx-auto text-center">
@@ -138,7 +174,7 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
                   href={`/bookings/${booking.id}`}
                   className="mt-1 block text-xs font-semibold text-accent-deep underline underline-offset-2"
                 >
-                  Pay now
+                  Pay now to secure your slot
                 </Link>
               )}
             </div>
@@ -146,23 +182,55 @@ export default async function BookingSuccessPage(props: { searchParams: Promise<
         </ul>
       </Card>
 
+      <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card text-left space-y-4">
+        <h2 className="font-display text-lg font-bold text-ink">What happens next</h2>
+        <ul className="space-y-3.5 text-sm">
+          <li className="flex items-start gap-3">
+            <CalendarPlus className="h-4.5 w-4.5 text-muted mt-0.5" aria-hidden="true" />
+            <div>
+              <span className="text-muted block text-xs">Your slot</span>
+              <a
+                href={icsHref}
+                download={`urban-assist-booking-${booking.short_code}.ics`}
+                className="font-bold text-accent-deep underline underline-offset-2"
+              >
+                Add to calendar
+              </a>
+            </div>
+          </li>
+          <li className="flex items-start gap-3">
+            <MessageSquare className="h-4.5 w-4.5 text-muted mt-0.5" aria-hidden="true" />
+            <div>
+              <span className="text-muted block text-xs">Your professional</span>
+              {matched ? (
+                <Link
+                  href="/messages"
+                  className="font-bold text-accent-deep underline underline-offset-2"
+                >
+                  Message your professional
+                </Link>
+              ) : (
+                <span className="font-bold text-ink">
+                  We&apos;ll notify you the moment a professional is matched
+                </span>
+              )}
+            </div>
+          </li>
+        </ul>
+        <p className="border-t border-hairline pt-3 text-xs leading-relaxed text-muted">{CANCELLATION_POLICY}</p>
+      </Card>
+
       <div className="hidden lg:flex gap-3 justify-center pt-2">
-        <Link href={`/bookings/${booking.id}`}>
-          <Button className="px-8">{cardUnpaid ? 'Pay now' : 'Track booking'}</Button>
-        </Link>
-        <Link href="/">
-          <Button variant="outline" className="px-8">
-            Back to home
-          </Button>
-        </Link>
+        <LinkButton href={`/bookings/${booking.id}`} className="px-8">{cardUnpaid ? 'Pay now' : 'Track booking'}</LinkButton>
+        <LinkButton href="/" variant="outline" className="px-8">
+          Back to home
+        </LinkButton>
       </div>
 
       <StickyActionBar>
-        <Link href={`/bookings/${booking.id}`} className="block w-full">
-          <Button size="block" className="min-h-12">
-            {cardUnpaid ? 'Pay now' : 'Track booking'}
-          </Button>
-        </Link>
+        <LinkButton href={`/bookings/${booking.id}`} size="block" className="block w-full min-h-12">
+          {cardUnpaid ? 'Pay now' : 'Track booking'}
+        </LinkButton>
       </StickyActionBar>
     </div>
   );

@@ -11,8 +11,8 @@ import { useState } from 'react';
 // 6.1:1 and 5.0:1 wherever the avatar is placed.
 const TINTS = [
   'bg-bg text-ink',
-  'bg-[#FFF3EF] text-accent-deep',
-  'bg-[#EEF5F9] text-success-deep',
+  'bg-ember-50 text-accent-deep',
+  'bg-marine-50 text-success-deep',
 ];
 
 function initials(name: string) {
@@ -28,7 +28,7 @@ function initials(name: string) {
 export function ReviewAvatar({
   name,
   src,
-  className = 'h-10 w-10 text-[12px]',
+  className = 'h-10 w-10 text-meta',
 }: {
   name: string;
   src?: string | null;

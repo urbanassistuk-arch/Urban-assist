@@ -35,6 +35,24 @@ module.exports = {
         'marine-50': 'rgb(var(--marine-50) / <alpha-value>)',
         'marine-100': 'rgb(var(--marine-100) / <alpha-value>)',
       },
+      // Type scale (PR2): fontSize WITHOUT line-height so the codemod
+      // (scripts/codemod-text-scale.mjs) is a pixel-identical rename — no
+      // layout shift. Tailwind's own text-xs/sm/base/xl/2xl stay untouched.
+      fontSize: {
+        caption: '11px',
+        meta: '12px',
+        'body-sm': '13px',
+        body: '15px',
+        lead: '17px',
+        'title-xs': '18px',
+        'title-sm': '22px',
+        title: '26px',
+        'title-md': '28px',
+        'display-sm': '30px',
+        'display-xs': '32px',
+        display: '36px',
+        'display-lg': '58px',
+      },
       transitionDuration: {
         fast: '150ms',
         base: '250ms',

@@ -25,7 +25,8 @@ import { ARCTICON_BY_SUB, SubcategoryIcon } from '@/components/subcategory-icon'
 import { CategoryCartSidebar } from '@/components/services/category-cart-sidebar';
 import { MobileBookingSummary } from '@/components/services/mobile-booking-summary';
 import { useCart } from '@/components/cart-context';
-import { CANCELLATION_POLICY, formatDuration, penceCompact } from '@urban-assist/utils';
+import { 
+CANCELLATION_POLICY, formatDuration, formatRating, penceCompact } from '@urban-assist/utils';
 
 const TRANSFORM_CATEGORIES = new Set(['cleaning', 'gardening', 'painting']);
 
@@ -133,7 +134,7 @@ export function SubcategoryClient({
             <li>
               <Link
                 href="/services"
-                className="tap inline-flex min-h-11 items-center hover:text-ink"
+                className="tap inline-flex items-center hover:text-ink"
               >
                 Services
               </Link>
@@ -142,7 +143,7 @@ export function SubcategoryClient({
             <li>
               <Link
                 href={`/services/${category.slug}`}
-                className="tap inline-flex min-h-11 items-center hover:text-ink"
+                className="tap inline-flex items-center hover:text-ink"
               >
                 {category.name}
               </Link>
@@ -158,7 +159,7 @@ export function SubcategoryClient({
 
         <Link
           href={`/services/${category.slug}`}
-          className="tap -ml-2 inline-flex min-h-12 items-center gap-1.5 px-2 text-[13px] font-semibold text-muted transition hover:text-ink"
+          className="tap -ml-2 inline-flex min-h-12 items-center gap-1.5 px-2 text-body-sm font-semibold text-muted transition hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to {category.name}
         </Link>
@@ -174,20 +175,20 @@ export function SubcategoryClient({
               />
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="text-balance text-[28px] font-extrabold leading-[1.08] text-ink sm:text-[34px]">
+              <h1 className="text-balance text-title-md font-extrabold leading-[1.08] text-ink sm:text-display-xs">
                 {subcategory.name}
               </h1>
-              <p className="mt-2 max-w-2xl text-[14px] leading-6 text-muted sm:text-[15px]">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-body">
                 {subcategory.description}
               </p>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-4 text-[12px] text-muted sm:text-[13px]">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-4 text-meta text-muted sm:text-body-sm">
             {displayRating !== null ? (
               <span className="inline-flex items-center gap-1 font-bold text-ink">
                 <Star className="h-4 w-4 fill-amber text-amber" aria-hidden="true" />
-                {displayRating.toFixed(1)}
+                {formatRating(displayRating)}
                 <span className="font-normal text-muted">({displayRatingCount} reviews)</span>
               </span>
             ) : null}
@@ -209,7 +210,7 @@ export function SubcategoryClient({
             ].map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex min-h-12 items-center gap-2 rounded-xl bg-surface-sunk px-3 text-[11px] font-semibold text-ink sm:text-[12px]"
+                className="flex min-h-12 items-center gap-2 rounded-xl bg-surface-sunk px-3 text-caption font-semibold text-ink sm:text-meta"
               >
                 <Icon className="h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
                 <span>{label}</span>
@@ -220,6 +221,7 @@ export function SubcategoryClient({
 
         <nav
           aria-label={`Services in ${category.name}`}
+          tabIndex={0}
           className="-mx-4 mt-5 overflow-x-auto px-4 pb-2 scrollbar-none lg:mx-0 lg:px-0"
         >
           <div className="flex min-w-max gap-2">
@@ -240,8 +242,8 @@ export function SubcategoryClient({
                     name={ARCTICON_BY_SUB[item.slug] ?? 'home'}
                     className="h-4 w-4 shrink-0"
                   />
-                  <span className="text-[12px] font-bold">{item.name}</span>
-                  <span className={`text-[11px] ${active ? 'text-on-accent/80' : 'text-muted'}`}>
+                  <span className="text-meta font-bold">{item.name}</span>
+                  <span className={`text-caption ${active ? 'text-on-accent/80' : 'text-muted'}`}>
                     {item.services.length}
                   </span>
                 </Link>
@@ -254,14 +256,14 @@ export function SubcategoryClient({
           <div className="min-w-0">
             <section className="sticky top-0 z-30 -mx-4 border-y border-hairline bg-white/95 px-4 py-3 backdrop-blur sm:rounded-2xl sm:border xl:top-20 xl:mx-0">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
+                <div tabIndex={0} aria-label="Quick filters" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
                   {QUICK_FILTERS.map((filter) => (
                     <button
                       key={filter.id}
                       type="button"
                       onClick={() => setQuickFilter(filter.id)}
                       aria-pressed={quickFilter === filter.id}
-                      className={`tap min-h-11 shrink-0 rounded-full border px-3.5 text-[12px] font-bold transition ${
+                      className={`tap shrink-0 rounded-full border px-3.5 text-meta font-bold transition ${
                         quickFilter === filter.id
                           ? 'border-accent bg-accent text-on-accent'
                           : 'border-hairline bg-bg text-charcoal hover:border-accent/40'
@@ -272,10 +274,10 @@ export function SubcategoryClient({
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[12px] font-medium text-muted">
+                  <span aria-live="polite" className="text-meta font-medium text-muted">
                     {filteredServices.length} service{filteredServices.length === 1 ? '' : 's'}
                   </span>
-                  <label className="flex items-center gap-2 text-[12px] font-semibold text-muted">
+                  <label className="flex items-center gap-2 text-meta font-semibold text-muted">
                     <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                     <span className="sr-only sm:not-sr-only">Sort</span>
                     <select
@@ -303,13 +305,13 @@ export function SubcategoryClient({
               </h2>
               {filteredServices.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-hairline bg-white px-6 py-12 text-center">
-                  <p className="text-[15px] font-extrabold text-ink">
+                  <p className="text-body font-extrabold text-ink">
                     No services match this filter
                   </p>
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="tap mt-3 min-h-11 text-[13px] font-bold text-accent-deep"
+                    className="tap mt-3 text-body-sm font-bold text-accent-deep"
                   >
                     Reset filters
                   </button>
@@ -373,11 +375,11 @@ export function SubcategoryClient({
                             </span>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="text-[16px] font-extrabold text-ink sm:text-[17px]">
+                                <h3 className="text-base font-extrabold text-ink sm:text-lead">
                                   {service.name}
                                 </h3>
                                 {badge ? (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep">
+                                  <span className="inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-1 text-caption font-extrabold uppercase text-accent-deep-hover">
                                     {service.isPopular ? (
                                       <Flame className="h-3 w-3" aria-hidden="true" />
                                     ) : null}
@@ -385,14 +387,14 @@ export function SubcategoryClient({
                                   </span>
                                 ) : null}
                               </div>
-                              <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted">
+                              <p className="mt-1 line-clamp-2 text-body-sm leading-5 text-muted">
                                 {service.description}
                               </p>
                             </div>
                           </div>
 
                           {service.inclusions?.length ? (
-                            <ul className="mt-4 hidden gap-x-5 gap-y-2 text-[12px] text-muted sm:grid sm:grid-cols-2">
+                            <ul className="mt-4 hidden gap-x-5 gap-y-2 text-meta text-muted sm:grid sm:grid-cols-2">
                               {service.inclusions.slice(0, 4).map((item) => (
                                 <li key={item} className="flex items-start gap-1.5">
                                   <Check
@@ -406,34 +408,40 @@ export function SubcategoryClient({
                           ) : null}
 
                           <details className="mt-3 sm:hidden">
-                            <summary className="tap inline-flex min-h-11 cursor-pointer list-none items-center text-[12px] font-bold text-accent-deep">
-                              View details{' '}
+                            <summary className="tap inline-flex cursor-pointer list-none items-center text-meta font-bold text-accent-deep">
+                              What&apos;s included{' '}
                               <ChevronDown className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
                             </summary>
-                            <p className="pb-2 text-[12px] leading-5 text-muted">
+                            <p className="pb-2 text-meta leading-5 text-muted">
                               {service.inclusions?.slice(0, 3).join(' · ') || service.description}
                             </p>
+                            <Link
+                              href={detailUrl}
+                              className="tap inline-flex items-center text-meta font-bold text-accent-deep"
+                            >
+                              View details
+                            </Link>
                           </details>
                         </div>
 
                         <div className="border-t border-hairline pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
                           <div className="flex items-end justify-between gap-4 sm:block sm:text-right">
                             <div>
-                              <p className="inline-flex items-center gap-1.5 text-[12px] text-muted">
+                              <p className="inline-flex items-center gap-1.5 text-meta text-muted">
                                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                                 {formatDuration(service.durationMins)}
                               </p>
                               {/* The SKU price, not a floor: checkout charges
                                   min_price_pence, so "From" was a contradiction
                                   of the "Fixed upfront price" claim below. */}
-                              <p className="mt-1 font-mono-utility text-[18px] font-extrabold tabular-nums text-ink">
+                              <p className="mt-1 font-mono-utility text-title-xs font-extrabold tabular-nums text-ink">
                                 {penceCompact(service.minPricePence)}
                               </p>
                             </div>
                             {selected ? (
                               <Link
                                 href="/cart"
-                                className="tap inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-success-deep px-4 text-[13px] font-bold text-white sm:mt-4 sm:w-full"
+                                className="tap inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-success-deep px-4 text-body-sm font-bold text-white sm:mt-4 sm:w-full"
                               >
                                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Selected
                               </Link>
@@ -442,7 +450,7 @@ export function SubcategoryClient({
                                 type="button"
                                 onClick={() => removeAddon(service.id)}
                                 aria-label={`Remove ${service.name} from booking`}
-                                className="tap inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-success-deep px-4 text-[13px] font-bold text-success-deep sm:mt-4 sm:w-full"
+                                className="tap inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-success-deep px-4 text-body-sm font-bold text-success-deep sm:mt-4 sm:w-full"
                               >
                                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Added
                               </button>
@@ -450,7 +458,7 @@ export function SubcategoryClient({
                               <button
                                 type="button"
                                 onClick={addService}
-                                className="tap inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-[13px] font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98] sm:mt-4 sm:w-full"
+                                className="tap inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-body-sm font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98] sm:mt-4 sm:w-full"
                               >
                                 {cart && cart.categoryId === category.id ? 'Add to booking' : 'Add service'}
                               </button>
@@ -458,7 +466,7 @@ export function SubcategoryClient({
                           </div>
                           <Link
                             href={detailUrl}
-                            className="tap mt-2 hidden min-h-11 items-center justify-center text-[12px] font-bold text-accent-deep sm:flex"
+                            className="tap mt-2 hidden items-center justify-center text-meta font-bold text-accent-deep sm:flex"
                           >
                             View details
                           </Link>
@@ -480,13 +488,13 @@ export function SubcategoryClient({
         <div className="mt-16 grid gap-6 lg:grid-cols-2 lg:items-start">
           {TRANSFORM_CATEGORIES.has(category.slug) ? (
             <section aria-labelledby="results-title">
-              <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+              <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
                 Real results
               </p>
-              <h2 id="results-title" className="mt-1 text-[23px] font-extrabold text-ink">
+              <h2 id="results-title" className="mt-1 text-title-sm font-extrabold text-ink">
                 See the difference
               </h2>
-              <p className="mt-1 text-[13px] leading-5 text-muted">
+              <p className="mt-1 text-body-sm leading-5 text-muted">
                 Drag the slider to compare before and after.
               </p>
               <BeforeAfter slug={category.slug} className="mt-5" />
@@ -498,18 +506,18 @@ export function SubcategoryClient({
               aria-labelledby="ratings-title"
               className="rounded-3xl border border-hairline bg-white p-6 shadow-card"
             >
-              <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+              <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
                 Completed bookings
               </p>
-              <h2 id="ratings-title" className="mt-1 text-[23px] font-extrabold text-ink">
+              <h2 id="ratings-title" className="mt-1 text-title-sm font-extrabold text-ink">
                 Customer ratings
               </h2>
               <div className="mt-5 flex items-end gap-3">
                 <Star className="h-8 w-8 fill-amber text-amber" aria-hidden="true" />
                 <span className="font-mono-utility text-[42px] font-extrabold leading-none text-ink">
-                  {ratings.avg.toFixed(2)}
+                  {formatRating(ratings.avg)}
                 </span>
-                <span className="pb-1 text-[12px] text-muted">{ratings.count} reviews</span>
+                <span className="pb-1 text-meta text-muted">{ratings.count} reviews</span>
               </div>
               <dl className="mt-6 space-y-2">
                 {ratings.dist.map((count, index) => {
@@ -517,7 +525,7 @@ export function SubcategoryClient({
                   const percentage = ratings.count ? (count / ratings.count) * 100 : 0;
                   return (
                     <div key={stars} className="flex items-center gap-3">
-                      <dt className="w-7 text-[12px] font-semibold text-muted">{stars}★</dt>
+                      <dt className="w-7 text-meta font-semibold text-muted">{stars}★</dt>
                       <dd className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunk">
                           <div
@@ -525,7 +533,7 @@ export function SubcategoryClient({
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <span className="w-7 text-right font-mono-utility text-[11px] text-muted">
+                        <span className="w-7 text-right font-mono-utility text-caption text-muted">
                           {count}
                         </span>
                       </dd>
@@ -539,10 +547,10 @@ export function SubcategoryClient({
 
         <section className="mt-16" aria-labelledby="standards-title">
           <div className="max-w-2xl">
-            <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+            <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
               Booking standards
             </p>
-            <h2 id="standards-title" className="mt-1 text-[24px] font-extrabold text-ink">
+            <h2 id="standards-title" className="mt-1 text-2xl font-extrabold text-ink">
               What every booking includes
             </h2>
           </div>
@@ -572,8 +580,8 @@ export function SubcategoryClient({
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-surface-sunk text-accent-deep">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-[15px] font-extrabold text-ink">{title}</h3>
-                <p className="mt-1 text-[12px] leading-5 text-muted">{body}</p>
+                <h3 className="mt-4 text-body font-extrabold text-ink">{title}</h3>
+                <p className="mt-1 text-meta leading-5 text-muted">{body}</p>
               </div>
             ))}
           </div>
@@ -586,10 +594,10 @@ export function SubcategoryClient({
                 <CircleHelp className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 id="faq-title" className="text-[23px] font-extrabold text-ink">
+                <h2 id="faq-title" className="text-title-sm font-extrabold text-ink">
                   Frequently asked questions
                 </h2>
-                <p className="mt-1 text-[13px] text-muted">Booking, pricing and what to expect.</p>
+                <p className="mt-1 text-body-sm text-muted">Booking, pricing and what to expect.</p>
               </div>
             </div>
             <div className="mt-5 divide-y divide-hairline border-y border-hairline">
@@ -601,7 +609,7 @@ export function SubcategoryClient({
                       type="button"
                       onClick={() => setOpenFaqIndex(open ? null : index)}
                       aria-expanded={open}
-                      className="tap flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-[14px] font-bold text-ink"
+                      className="tap flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-sm font-bold text-ink"
                     >
                       {faq.question}
                       <ChevronDown
@@ -613,7 +621,7 @@ export function SubcategoryClient({
                       className={`grid transition-[grid-template-rows] duration-base ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
                     >
                       <div className="min-h-0 overflow-hidden">
-                        <p className="pb-4 text-[13px] leading-6 text-muted">{faq.answer}</p>
+                        <p className="pb-4 text-body-sm leading-6 text-muted">{faq.answer}</p>
                       </div>
                     </div>
                   </div>
@@ -622,7 +630,7 @@ export function SubcategoryClient({
             </div>
             <Link
               href="/help"
-              className="tap mt-4 inline-flex min-h-12 items-center gap-1.5 text-[13px] font-bold text-accent-deep"
+              className="tap mt-4 inline-flex min-h-12 items-center gap-1.5 text-body-sm font-bold text-accent-deep"
             >
               Get booking support <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

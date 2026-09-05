@@ -69,11 +69,12 @@ export function RecommendedAddons({ limit = 3, compact = false }: { limit?: numb
       subcategoryId,
     };
     if (addAddon(item)) toast.success(`Added “${r.name}” to your booking.`);
+    else toast.error('You can add up to 10 add-ons from the same category.');
   };
 
   return (
     <section aria-labelledby="recommended-addons-title" className={compact ? 'mt-4' : 'mt-5'}>
-      <h3 id="recommended-addons-title" className="text-[12px] font-bold uppercase tracking-wide text-muted">
+      <h3 id="recommended-addons-title" className="text-meta font-bold uppercase tracking-wide text-muted">
         Customers also add
       </h3>
       <ul className="mt-2 space-y-2">
@@ -83,8 +84,8 @@ export function RecommendedAddons({ limit = 3, compact = false }: { limit?: numb
             className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-white px-3 py-2"
           >
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold text-ink">{r.name}</p>
-              <p className="text-[11px] text-muted">
+              <p className="truncate text-body-sm font-semibold text-ink">{r.name}</p>
+              <p className="text-caption text-muted">
                 +{pence(r.min_price_pence ?? 0)} · {formatDuration(r.duration_mins ?? 60)}
               </p>
             </div>
@@ -94,7 +95,7 @@ export function RecommendedAddons({ limit = 3, compact = false }: { limit?: numb
               type="button"
               onClick={() => add(r)}
               aria-label={`Add ${r.name} to booking`}
-              className="tap inline-flex shrink-0 items-center gap-1 rounded-lg border border-accent/40 px-3 text-[12px] font-bold text-accent-deep transition hover:bg-accent/10"
+              className="tap inline-flex shrink-0 items-center gap-1 rounded-lg border border-accent/40 px-3 text-meta font-bold text-accent-deep transition hover:bg-accent/10"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
             </button>

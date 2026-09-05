@@ -5,8 +5,10 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./live-status-track": "./src/live-status-track.tsx",
     "./tailwind-preset": "./tailwind-preset.cjs",
     "./globals.css": "./src/globals.css"
   },

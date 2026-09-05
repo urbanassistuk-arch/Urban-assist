@@ -93,7 +93,7 @@ export function BeforeAfter({ slug, beforeLabel = 'Before', afterLabel = 'After'
         />
       </div>
 
-      <div className="mt-2 flex items-center justify-between px-1 text-[11px] font-bold text-muted">
+      <div className="mt-2 flex items-center justify-between px-1 text-caption font-bold text-muted">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-hairline" aria-hidden="true" /> {beforeLabel}
         </span>

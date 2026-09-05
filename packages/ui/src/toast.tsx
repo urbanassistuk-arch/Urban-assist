@@ -107,7 +107,7 @@ export function Toaster() {
                 t.action!.onClick();
                 setItems((prev) => prev.filter((i) => i.id !== t.id));
               }}
-              className="-my-1 shrink-0 rounded-lg px-2 py-1 text-[13px] font-bold text-accent-deep transition duration-fast hover:bg-accent/10"
+              className="-my-1 shrink-0 rounded-lg px-2 py-1 text-body-sm font-bold text-accent-deep transition duration-fast hover:bg-accent/10"
             >
               {t.action.label}
             </button>

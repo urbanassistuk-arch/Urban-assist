@@ -32,11 +32,11 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
       </div>
 
       <div className="flex flex-col flex-1 p-4">
-        <h3 className="line-clamp-2 text-[13px] font-extrabold leading-tight text-ink group-hover:text-accent-deep">
+        <h3 className="line-clamp-2 text-body-sm font-extrabold leading-tight text-ink group-hover:text-accent-deep">
           {service.name}
         </h3>
         {service.description ? (
-          <p className="mt-1 line-clamp-1 text-[11px] leading-snug text-muted">
+          <p className="mt-1 line-clamp-1 text-caption leading-snug text-muted">
             {service.description}
           </p>
         ) : null}
@@ -46,11 +46,11 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
             The price stays whole; the badge drops beneath it instead.
             This card is one SKU, so the number is the checkout price — no "From". */}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
-          <span className="whitespace-nowrap font-mono-utility text-[12px] font-extrabold tabular-nums text-ink">
+          <span className="whitespace-nowrap font-mono-utility text-meta font-extrabold tabular-nums text-ink">
             {penceCompact(service.minPricePence)}
           </span>
           {service.isPopular ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep-hover">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-caption font-extrabold uppercase text-accent-deep-hover">
               <Flame className="h-3 w-3" aria-hidden="true" />
               Popular
             </span>

@@ -4,6 +4,7 @@ import {
   utcToLondonWallTime,
   londonDateKey,
   durationLabel,
+  formatRating,
 } from './index';
 
 describe('London wall-clock ↔ UTC', () => {
@@ -50,5 +51,13 @@ describe('durationLabel', () => {
     expect(durationLabel(600)).toBe('10 minutes');
     expect(durationLabel(60)).toBe('1 minute');
     expect(durationLabel(90)).toBe('90 seconds');
+  });
+});
+
+describe('formatRating', () => {
+  it('renders one decimal everywhere', () => {
+    expect(formatRating(4.8)).toBe('4.8');
+    expect(formatRating(4.85)).toBe('4.8');
+    expect(formatRating(5)).toBe('5.0');
   });
 });

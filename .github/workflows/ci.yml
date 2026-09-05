@@ -156,3 +156,98 @@ jobs:
           found=$(find apps/${{ matrix.app }}/.next/static -name '*.js.map' | wc -l)
           echo "client source maps: $found"
           test "$found" -eq 0
+
+  a11y-perf:
+    name: a11y + perf gates (customer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # PR4: the coverage gate is ON for this job only — the hero-gate test
+      # asserts uncovered postcodes route to /coming-soon, and the guest walk
+      # must use a seeded-covered postcode (E2E_POSTCODE). Previews and other
+      # jobs keep the default (off).
+      NEXT_PUBLIC_COVERAGE_GATE: 'on'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Start Supabase
+        run: supabase start
+
+      # Load-bearing order: NEXT_PUBLIC_* is inlined at build time and
+      # readPublicEnv() throws at request time, so the env export must happen
+      # BEFORE the build or / SSRs a 500.
+      - name: Export local Supabase credentials
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=${API_URL//\"/}"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${ANON_KEY//\"/}"
+            echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY//\"/}"
+          } >> "$GITHUB_ENV"
+
+      # seed.sql carries ONE placeholder SKU (for provider_services). Without the
+      # real catalogue every catalogue route renders empty or 404 and Lighthouse
+      # scores the not-found page — the first run measured the EmptyState card as
+      # the LCP element of the service detail route. Push the TS taxonomy (the
+      # source of truth) into the local stack, then prove it landed.
+      - name: Seed the service catalogue into the local stack
+        run: |
+          node scripts/seed-service-skus.mjs
+          # --allow-orphans: seed.sql's placeholder SKU (standard-clean/2bed-flat)
+          # is expected here and is not catalogue drift.
+          node scripts/seed-service-skus.mjs --check --allow-orphans
+
+      - name: Install Playwright chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build customer app
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm --filter @urban-assist/customer build
+
+      - name: Run quality spec (axe + viewport sweep)
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: pnpm exec playwright test --config e2e/playwright.quality.config.ts
+
+      # LHCI bundles chrome-launcher, which needs a Chrome binary: point it at
+      # the Playwright chromium installed above. Two earlier mistakes here:
+      # `playwright-core` is not resolvable from the repo root under pnpm's
+      # strict layout (@playwright/test re-exports `chromium`), and writing to
+      # GITHUB_ENV only affects LATER steps — this step's own lhci calls ran
+      # without it and only worked because the runner image ships a Chrome.
+      - name: Run Lighthouse (desktop + mobile)
+        run: |
+          export CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
+          echo "CHROME_PATH=$CHROME_PATH"
+          pnpm exec lhci autorun --config=lighthouserc.json
+          pnpm exec lhci autorun --config=lighthouserc.mobile.json
+
+      - name: Upload quality artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports
+          # upload-artifact skips dot-directories by default; without this the
+          # Lighthouse reports silently never reach the artifact.
+          include-hidden-files: true
+          path: |
+            playwright-report/
+            .lighthouseci/
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop

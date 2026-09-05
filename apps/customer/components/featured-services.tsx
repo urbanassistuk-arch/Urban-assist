@@ -54,7 +54,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
       : null;
 
   return (
-    <section className="bg-white py-16 lg:py-24">
+    <section className="bg-white py-12 lg:py-16">
       {itemListJson && (
         <script
           type="application/ld+json"
@@ -64,13 +64,13 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
       <div className="mx-auto max-w-page px-6">
         <div className="mb-8 flex items-end justify-between gap-6">
           <div>
-            <h3 className="text-[26px] font-extrabold tracking-tight text-ink lg:text-[30px]">
+            <h3 className="text-title font-extrabold tracking-tight text-ink lg:text-display-sm">
               Trending Services
             </h3>
           </div>
           <a
             href="/services"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-4 pr-1.5 text-body-sm font-bold text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             View all
             <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
@@ -79,9 +79,9 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
           </a>
         </div>
         {displayed.length === 0 ? (
-          <p className="text-[13px] text-muted">No services available yet.</p>
+          <p className="text-body-sm text-muted">No services available yet.</p>
         ) : (
-          <ul className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 scroll-px-6 scrollbar-none">
+          <ul tabIndex={0} aria-label="Trending services" className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 scroll-px-6 scrollbar-none">
             {/* Horizontal snap rail, the same mechanics as the mobile ServiceRail
                 and the chef showcase: bleeds to the container edge so the next
                 card peeks and announces the scroll without a visible scrollbar.
@@ -105,12 +105,12 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                       <ServiceImage slug={s.categorySlug} caption="" variant="card" />
                     </span>
                     <span className="flex flex-1 flex-col px-4 pb-4 pt-3">
-                      <span className="line-clamp-2 text-[14px] font-bold leading-5 text-ink">
+                      <span className="line-clamp-2 text-sm font-bold leading-5 text-ink">
                         {s.title}
                       </span>
-                      <span className="mt-0.5 text-[11px] text-muted">{s.categoryName}</span>
+                      <span className="mt-0.5 text-caption text-muted">{s.categoryName}</span>
                       <span className="mt-auto flex items-center justify-between pt-2">
-                        <span className="font-mono-utility text-[14px] font-extrabold text-ink">
+                        <span className="font-mono-utility text-sm font-extrabold text-ink">
                           {pence(s.pricePence)}
                         </span>
                         <ArrowRight

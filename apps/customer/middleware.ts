@@ -31,12 +31,10 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 const PROTECTED_PREFIXES = [
   '/account',
   '/bookings',
-  '/chat',
   '/messages',
   '/notifications',
   '/referrals',
   '/reviews',
-  '/saved',
 ];
 
 export function middleware(request: NextRequest) {

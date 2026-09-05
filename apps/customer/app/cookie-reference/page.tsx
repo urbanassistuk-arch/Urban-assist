@@ -27,7 +27,7 @@ export default function CookieReference() {
           table before any new cookie goes live — check the last updated date above.
         </p>
         <p>
-          Need the overview first? Read the <Link href="/cookies">Cookies Policy</Link>.
+          Need the overview first? Read the <Link href="/cookies">Cookies policy</Link>.
         </p>
       </Section>
 
@@ -46,21 +46,21 @@ export default function CookieReference() {
             </thead>
             <tbody className="divide-y divide-hairline text-charcoal">
               <tr>
-                <td className="py-3 pr-4 font-mono text-[13px]">sb-customer-auth</td>
+                <td className="py-3 pr-4 font-mono text-body-sm">sb-customer-auth</td>
                 <td className="py-3 pr-4">Supabase</td>
                 <td className="py-3 pr-4">Keeps you signed in (Supabase SSR auth token)</td>
                 <td className="py-3 pr-4">Secure, SameSite=Lax (may be split into .0 / .1)</td>
                 <td className="py-3">Session / 60 minutes (refresh 7 days)</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-mono text-[13px]">__stripe_mid</td>
+                <td className="py-3 pr-4 font-mono text-body-sm">__stripe_mid</td>
                 <td className="py-3 pr-4">Stripe</td>
                 <td className="py-3 pr-4">Fraud prevention for card payments</td>
                 <td className="py-3 pr-4">Secure, SameSite=None</td>
                 <td className="py-3">1 year</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-mono text-[13px]">__stripe_sid</td>
+                <td className="py-3 pr-4 font-mono text-body-sm">__stripe_sid</td>
                 <td className="py-3 pr-4">Stripe</td>
                 <td className="py-3 pr-4">Completes the payment session</td>
                 <td className="py-3 pr-4">Secure</td>
@@ -89,14 +89,14 @@ export default function CookieReference() {
             </thead>
             <tbody className="divide-y divide-hairline text-charcoal">
               <tr>
-                <td className="py-3 pr-4 font-mono text-[13px]">ua_location</td>
+                <td className="py-3 pr-4 font-mono text-body-sm">ua_location</td>
                 <td className="py-3 pr-4">Urban Assist</td>
                 <td className="py-3 pr-4">Remembers the postcode you last searched (postcode-gate)</td>
                 <td className="py-3 pr-4">localStorage</td>
                 <td className="py-3">6 months</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-mono text-[13px]">ua_cart_v5</td>
+                <td className="py-3 pr-4 font-mono text-body-sm">ua_cart_v5</td>
                 <td className="py-3 pr-4">Urban Assist</td>
                 <td className="py-3 pr-4">Remembers your cart selection</td>
                 <td className="py-3 pr-4">localStorage</td>

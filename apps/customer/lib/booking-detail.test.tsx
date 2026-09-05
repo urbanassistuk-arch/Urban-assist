@@ -80,8 +80,8 @@ beforeEach(() => {
   // jsdom does not implement element scrolling; the pane scroll effect calls it
   // whenever the selected thread or its history changes.
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
-  // LiveStatusTrack's framer-motion useReducedMotion queries matchMedia during
-  // render, which jsdom does not implement.
+  // K2: LiveStatusTrack is dynamic (ssr:false) so it renders its fallback here;
+  // matchMedia is stubbed for the components that still query it.
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,

@@ -16,15 +16,35 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const CHECK = process.argv.includes('--check') || process.argv.includes('--dry-run');
+// CI seeds the local stack whose seed.sql carries one placeholder SKU
+// (cleaning/standard-clean/2bed-flat) for provider_services. That row is an
+// orphan by definition and not a drift; the flag reports it without failing.
+// The manual remote run stays strict — an orphan there is bookable but
+// unsearchable and must be looked at.
+const ALLOW_ORPHANS = process.argv.includes('--allow-orphans');
 
 // Derived from this file's location, not a hardcoded absolute path — the old
 // `C:/workspace/urban-assist` literal made the script unrunnable on any other
 // machine or checkout.
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const env = readFileSync(`${ROOT}/apps/admin/.env`, 'utf8');
-const get = (k) => env.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim().replace(/^["']|["']$/g, '');
+// Target: process env first (CI seeds the local `supabase start` stack this way,
+// so the quality gates measure the real catalogue instead of the one placeholder
+// SKU in seed.sql), then the admin .env for the manual remote run.
+let envFile = '';
+try {
+  envFile = readFileSync(`${ROOT}/apps/admin/.env`, 'utf8');
+} catch {
+  envFile = '';
+}
+const get = (k) =>
+  process.env[k] ??
+  envFile.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim().replace(/^["']|["']$/g, '');
 const URL_BASE = get('NEXT_PUBLIC_SUPABASE_URL');
 const KEY = get('SUPABASE_SERVICE_ROLE_KEY');
+if (!URL_BASE || !KEY) {
+  console.error('seed-service-skus: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set (env or apps/admin/.env)');
+  process.exit(2);
+}
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
 
 // Extract and eval the SERVICE_CATEGORIES array literal (trusted local data).
@@ -88,13 +108,19 @@ if (CHECK) {
   const report = [
     ['in source but MISSING from the DB (search offers it, the page 404s)', missingInDb],
     ['in source but INACTIVE in the DB (search offers it, the page hides it)', inactiveInDb],
-    ['active in the DB but ABSENT from source (bookable, unsearchable)', orphanInDb],
+    [
+      ALLOW_ORPHANS
+        ? 'active in the DB but ABSENT from source (allowed by --allow-orphans, not counted)'
+        : 'active in the DB but ABSENT from source (bookable, unsearchable)',
+      orphanInDb,
+      ALLOW_ORPHANS,
+    ],
     ['name differs between source and DB', renamed],
   ];
   let drift = 0;
-  for (const [label, list] of report) {
+  for (const [label, list, allowed] of report) {
     if (!list.length) continue;
-    drift += list.length;
+    if (!allowed) drift += list.length;
     console.log(`\n${list.length} ${label}:`);
     for (const item of list.slice(0, 20)) console.log(`  - ${item}`);
     if (list.length > 20) console.log(`  … +${list.length - 20} more`);

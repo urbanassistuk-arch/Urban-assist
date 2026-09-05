@@ -200,7 +200,7 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowReferralCode((shown) => !shown)}
-                  className="tap -m-2 inline-flex min-h-11 items-center p-2 text-xs font-semibold text-accent-deep hover:underline"
+                  className="tap -m-2 inline-flex items-center p-2 text-xs font-semibold text-accent-deep hover:underline"
                   aria-expanded={showReferralCode}
                 >
                   Have a referral code?

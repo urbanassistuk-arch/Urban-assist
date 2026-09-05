@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { Card, Badge, Button, PageSkeleton } from '@urban-assist/ui';
+import { Card, Badge, Button, LinkButton, PageSkeleton } from '@urban-assist/ui';
 import { ukDateTime } from '@urban-assist/lib';
 import { SUPPORT_EMAIL, SUPPORT_HOURS, SUPPORT_SLA } from '@urban-assist/utils';
 import { SupportForm } from './support-form';
@@ -94,11 +94,11 @@ export default function HelpClient() {
         <Link href="/" className="tap flex items-center gap-1 text-sm font-bold text-muted hover:text-ink lg:hidden">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
-        <h1 className="font-display text-base font-bold text-ink lg:mt-2 lg:text-[26px] lg:font-extrabold lg:tracking-tight">
+        <h1 className="font-display text-base font-bold text-ink lg:mt-2 lg:text-title lg:font-extrabold lg:tracking-tight">
           Help and support
         </h1>
         <div className="w-10 lg:hidden" />
-        <p className="hidden font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep lg:block">
+        <p className="hidden font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep lg:block">
           Support
         </p>
         <p className="mt-1 hidden text-sm text-muted lg:block">Find answers or get in touch with the team.</p>
@@ -225,9 +225,7 @@ export default function HelpClient() {
           <p className="text-sm text-muted">
             Sign in to raise a support ticket and track its progress.
           </p>
-          <Link href="/login?redirect=/help" className="inline-block">
-            <Button size="sm" variant="outline">Sign in</Button>
-          </Link>
+          <LinkButton href="/login?redirect=/help" size="sm" variant="outline" className="inline-block">Sign in</LinkButton>
         </section>
       ) : (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-4 pb-12 border-t border-hairline mt-6">
@@ -249,7 +247,7 @@ export default function HelpClient() {
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-ink">{t.category}</div>
                     <p className="mt-1 line-clamp-2 text-xs text-muted leading-relaxed">{t.description}</p>
-                    <div className="mt-2 text-[11px] text-muted font-mono-utility">
+                    <div className="mt-2 text-caption text-muted font-mono-utility">
                       Raised {ukDateTime(t.created_at)}
                     </div>
                   </div>

@@ -19,9 +19,10 @@ import { Logo, cn } from '@urban-assist/ui';
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/services', label: 'Services' },
-  // The full filterable catalogue. It is not in the mobile tab bar (five is
-  // the ceiling there), so the desktop header is its only persistent entry.
-  { href: '/browse', label: 'Browse' },
+  // The full filterable catalogue (/browse h1 already reads "All services").
+  // It is not in the mobile tab bar (five is the ceiling there), so the
+  // desktop header is its only persistent entry.
+  { href: '/browse', label: 'All services' },
   { href: '/bookings', label: 'Bookings' },
   { href: '/messages', label: 'Chat' },
   { href: '/account', label: 'Account' },
@@ -82,8 +83,8 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
       <div className="mx-auto flex max-w-page items-center gap-x-4 px-4 py-2.5 sm:py-3 lg:px-6">
         {/* Logo */}
         <Link href="/" aria-label="Urban Assist home" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5">
-          <Logo />
-          <span className="hidden text-[15px] font-extrabold text-ink sm:inline">
+          <Logo alt="" />
+          <span className="hidden text-body font-extrabold text-ink sm:inline">
             Urban Assist
           </span>
         </Link>
@@ -98,7 +99,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
             aria-expanded={locOpen}
             aria-haspopup="dialog"
             onClick={() => setLocOpen((v) => !v)}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-[13px] font-medium text-ink sm:justify-start"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 text-body-sm font-medium text-ink sm:justify-start"
           >
             <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
             <span className="max-w-[5.5rem] truncate uppercase tracking-[0.02em] sm:max-w-none">
@@ -115,7 +116,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
               aria-label="Change your postcode"
               className="absolute left-0 top-full z-header mt-2 w-72 rounded-2xl border border-hairline bg-bg p-3 shadow-hero animate-fade-in"
             >
-              <p className="mb-2 text-[12px] font-semibold text-ink">Where do you need help?</p>
+              <p className="mb-2 text-meta font-semibold text-ink">Where do you need help?</p>
               <PostcodeGate
                 variant="compact"
                 placeholder="e.g. SW1A 1AA"
@@ -134,7 +135,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
         </div>
 
         {/* Nav links — desktop only; mobile has the bottom tab bar */}
-        <nav className="hidden items-center gap-6 text-[15px] lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-6 text-body lg:flex" aria-label="Primary">
           {NAV_LINKS.map((link) => {
             const active =
               pathname === link.href ||

@@ -1,10 +1,9 @@
 'use client';
 import * as React from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cartDurationMins, cartSubtotalPence, useCart } from '../../../components/cart-context';
 import { RecommendedAddons } from '../../../components/services/recommended-addons';
-import { Card, Button, EmptyState, Skeleton } from '@urban-assist/ui';
+import { Card, Button, EmptyState, LinkButton, Skeleton } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
 import { formatDuration } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
@@ -49,10 +48,10 @@ export default function CartPage() {
     return (
       <div className="space-y-4 py-6">
         <div>
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             Booking
           </p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Cart</h1>
+          <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Cart</h1>
         </div>
         <Card className="border border-hairline bg-white p-4 rounded-xl">
           <Skeleton className="h-5 w-1/3" />
@@ -68,10 +67,10 @@ export default function CartPage() {
     return (
       <div className="space-y-4 py-6">
         <div>
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             Booking
           </p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Cart</h1>
+          <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Cart</h1>
         </div>
         <EmptyState
           title="Your cart is empty"
@@ -79,9 +78,7 @@ export default function CartPage() {
           icon={<ShoppingBag className="h-8 w-8 text-amber-deep" />}
           action={
             // The catalogue, not the homepage: an empty cart wants a service.
-            <Link href="/services">
-              <Button>Find a service</Button>
-            </Link>
+            <LinkButton href="/services">Find a service</LinkButton>
           }
         />
       </div>
@@ -91,10 +88,10 @@ export default function CartPage() {
   return (
     <div className="space-y-5 py-6">
       <div>
-        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+        <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
           Booking
         </p>
-        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Cart</h1>
+        <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Cart</h1>
       </div>
       <Card className="flex flex-col gap-4 border border-hairline bg-white p-4 rounded-xl">
         <div className="flex items-start justify-between gap-4">

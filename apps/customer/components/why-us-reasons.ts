@@ -7,10 +7,21 @@
 
    CTAs point at pages that exist (/about, /services, /help) rather than "#":
    nobody should land on a dead anchor from the section whose job is trust. */
-export const WHY_US_REASONS = [
+export type WhyUsBadgeTone = 'amber' | 'muted' | 'brand' | 'success';
+
+export const WHY_US_REASONS: {
+  badgeText: string;
+  badgeTone: WhyUsBadgeTone;
+  title: string;
+  description: string;
+  ctaText: string;
+  ctaHref: string;
+  imageUrl: string;
+  gradient: 'orange' | 'gray' | 'purple' | 'green';
+}[] = [
   {
     badgeText: 'Vetted',
-    badgeColor: '#D9A441', // amber — Palette v2
+    badgeTone: 'amber',
     title: 'Verified pros',
     description: 'Identity and partner details reviewed before their first job.',
     ctaText: 'Our vetting',
@@ -21,7 +32,7 @@ export const WHY_US_REASONS = [
   },
   {
     badgeText: 'Fixed price',
-    badgeColor: '#51646E', // muted — Palette v2
+    badgeTone: 'muted',
     title: 'No surprise fees',
     description: 'The price you see upfront is the price you pay.',
     ctaText: 'See pricing',
@@ -32,7 +43,7 @@ export const WHY_US_REASONS = [
   },
   {
     badgeText: 'Support',
-    badgeColor: '#004E72',
+    badgeTone: 'brand',
     title: 'Help when needed',
     description: 'Raise a booking issue directly with our support team.',
     ctaText: 'Get support',
@@ -43,7 +54,7 @@ export const WHY_US_REASONS = [
   },
   {
     badgeText: 'Free cancellation',
-    badgeColor: '#6B8F6B', // success — Palette v2
+    badgeTone: 'success',
     title: 'Cancel for free',
     // Mirrors CANCELLATION_POLICY (packages/utils/src/constants.ts): the
     // promise is free cancellation before travel, not free rescheduling.

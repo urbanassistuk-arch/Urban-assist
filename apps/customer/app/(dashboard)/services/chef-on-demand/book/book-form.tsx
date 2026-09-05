@@ -9,7 +9,7 @@ import { Button, Card, Field, Input, Textarea } from '@urban-assist/ui';
 import { CUISINES, OCCASIONS, TIME_SLOTS, VENUES } from '@/lib/chef';
 import { userFacingError } from '@urban-assist/utils';
 
-const SELECTED = 'border-ink bg-ink font-bold text-white';
+const SELECTED = 'border-ink bg-ink font-bold text-bg';
 const UNSELECTED = 'border-hairline bg-white text-muted';
 
 function Chip({
@@ -33,7 +33,7 @@ function Chip({
         onClick();
       }}
       onAnimationEnd={() => setFlash(false)}
-      className={`tap rounded-full border-2 px-3.5 py-1.5 text-[12px] transition ${selected ? SELECTED : UNSELECTED} ${flash ? 'select-flash' : ''}`}
+      className={`tap rounded-full border-2 px-3.5 py-1.5 text-meta transition ${selected ? SELECTED : UNSELECTED} ${flash ? 'select-flash' : ''}`}
     >
       {children}
     </button>
@@ -74,7 +74,7 @@ function Stepper({
       >
         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-      <span className="font-mono-utility text-[15px] font-extrabold text-ink">{value}</span>
+      <span className="font-mono-utility text-body font-extrabold text-ink">{value}</span>
       <button
         type="button"
         aria-label={`Increase ${label}`}
@@ -287,7 +287,7 @@ export function BookChefForm({
           />
         </Field>
 
-        <p className="rounded-lg border border-dashed border-hairline bg-bg px-3 py-2.5 text-[12px] leading-relaxed text-muted">
+        <p className="rounded-lg border border-dashed border-hairline bg-bg px-3 py-2.5 text-meta leading-relaxed text-muted">
           Our team will <strong className="text-ink">call you within 30 min</strong> to finalize the
           menu &amp; exact price. No payment now.
         </p>

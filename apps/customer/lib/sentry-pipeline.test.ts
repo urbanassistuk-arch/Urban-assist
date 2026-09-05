@@ -74,7 +74,26 @@ describe.skipIf(!HAS_DSN)('sentry pipeline', () => {
     await Sentry.flush(8000);
     expect(sent.length, 'no envelope was sent').toBeGreaterThan(0);
 
-    const payload = sent.join('\n');
+    // Drop the runtime telemetry numbers before matching: the 4-digit start
+    // code once collided with the runner's app_memory byte count, which is not
+    // a leak. Everything the scrubber is responsible for stays in the haystack.
+    // (Do not write any needle value literally in this file, not even in a
+    // comment: Sentry's ContextLines integration ships these source lines
+    // inside the stack frame, so the haystack would contain it by construction.)
+    const payload = sent
+      .map((raw) => {
+        const start = raw.indexOf('[');
+        const envelope = JSON.parse(raw.slice(start));
+        for (const item of envelope[1] ?? []) {
+          const event = item?.[1];
+          if (event?.contexts) {
+            delete event.contexts.app;
+            delete event.contexts.device;
+          }
+        }
+        return JSON.stringify(envelope);
+      })
+      .join('\n');
     const needles = [j, street, pc, ph, ph2, name, code, sk, cs, jwtish, ip, uname];
     for (const needle of needles) {
       expect(payload, `LEAK: "${needle}" reached the wire`).not.toContain(needle);

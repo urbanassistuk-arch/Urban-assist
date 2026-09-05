@@ -338,3 +338,9 @@ Token system with AA-verified `-deep` variants and the Ink-on-Ember rule holds l
 - Dead seed review "Test User" is data, not code: masked to "Test U."; purge from the live project separately.
 
 Verification: `pnpm exec tsc --noEmit` clean, `next lint` warnings only (pre-existing `any`/`<img>`), `vitest run apps/customer packages/ui packages/utils` 212 passed / 1 skipped.
+
+---
+
+## Re-score (5/5 programme, PR1–PR7) — placeholder for review
+
+Claude fills this during review: new A–L table, each row citing its gate (rule/test/job). A 5 requires the gate to exist, sit at its final threshold, and be green on `main`.

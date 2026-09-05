@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Button, Card, EmptyState, RatingStars } from '@urban-assist/ui';
+import { Card, EmptyState, LinkButton, RatingStars } from '@urban-assist/ui';
 import { ArrowLeft, ChevronDown, ChevronUp, Filter } from 'lucide-react';
 
 export interface CustomerReview {
@@ -60,10 +60,10 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
           <ArrowLeft className="h-4 w-4" aria-hidden /> Back to account
         </Link>
         <div className="mt-3">
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             Reviews
           </p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Your Reviews</h1>
+          <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Your reviews</h1>
         </div>
       </header>
 
@@ -127,9 +127,7 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
                 description="After a completed booking, rate your professional from the booking details page."
                 // The copy already names where to go; this saves finding it.
                 action={
-                  <Link href="/bookings">
-                    <Button size="sm">View bookings</Button>
-                  </Link>
+                  <LinkButton href="/bookings" size="sm">View bookings</LinkButton>
                 }
               />
             </Card>

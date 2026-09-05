@@ -28,18 +28,18 @@ export function ChefBanner() {
             >
               <Star className="h-3 w-3 fill-current" aria-hidden="true" /> Premium
             </Badge>
-            <h2 className="relative mt-2.5 text-[22px] font-extrabold leading-tight tracking-tight text-white sm:text-[30px]">
+            <h2 className="relative mt-2.5 text-title-sm font-extrabold leading-tight tracking-tight text-white sm:text-display-sm">
               Book a Chef for Your Party
             </h2>
-            <p className="relative mt-2 max-w-lg text-[13px] leading-relaxed text-white/75 sm:text-[14px]">
+            <p className="relative mt-2 max-w-lg text-body-sm leading-relaxed text-white/75 sm:text-sm">
               Pro chefs cook &amp; serve at your home. Menu &amp; price fixed personally on call.
             </p>
             <div className="relative mt-4 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
+              <span className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-body-sm font-bold text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
                 Request a free callback
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white/75">
+              <span className="inline-flex items-center gap-1.5 text-meta font-medium text-white/75">
                 <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                 No advance needed
               </span>

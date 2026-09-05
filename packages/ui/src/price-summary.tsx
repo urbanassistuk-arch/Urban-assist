@@ -55,7 +55,7 @@ export function PriceSummary({
         <span className="text-base font-bold text-ink">Total</span>
         <span className="font-display text-2xl font-extrabold text-ink">{pence(totalPence)}</span>
       </div>
-      <p className="text-right text-[11px] text-muted">
+      <p className="text-right text-caption text-muted">
         {vatPence > 0 ? 'Total includes VAT · GBP' : 'GBP · no VAT charged'}
       </p>
     </div>

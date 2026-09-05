@@ -43,7 +43,7 @@ export function StickyBookBar({
       <StickyActionMeta label={label} value={value} />
       <Link
         href={href}
-        className="min-h-12 shrink-0 rounded-xl bg-accent px-8 py-3 text-center text-[14px] font-bold text-on-accent transition hover:bg-accent-hover"
+        className="min-h-12 shrink-0 rounded-xl bg-accent px-8 py-3 text-center text-sm font-bold text-on-accent transition hover:bg-accent-hover"
       >
         {ctaLabel}
       </Link>

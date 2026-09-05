@@ -25,13 +25,13 @@ export default function LoginPage() {
       <main className="mx-auto flex w-full max-w-md flex-col justify-center px-6 py-12 pb-28 lg:pb-12">
         <div className="mb-8">
           <div className="flex items-center gap-2.5">
-            <Logo className="h-[34px] w-[34px]" />
+            <Logo className="h-[34px] w-[34px]" alt="" />
             <span className="font-extrabold text-ink">Urban Assist</span>
           </div>
-          <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             Home services
           </p>
-          <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">
+          <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">
             Sign in or create your account
           </h1>
           <p className="mt-2 text-sm text-muted">

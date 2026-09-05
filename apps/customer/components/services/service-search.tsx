@@ -145,13 +145,13 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
       />
       {showEmpty && (
         <div className="absolute z-40 mt-2 w-full rounded-xl border border-hairline bg-white p-5 shadow-lg">
-          <p className="text-[13px] text-ink font-medium">No services match &quot;{term}&quot;</p>
+          <p className="text-body-sm text-ink font-medium">No services match &quot;{term}&quot;</p>
           {/* Carries the query into the full list, which also matches on
               descriptions — the static list here only matches names. */}
           <Link
             href={`/browse?q=${encodeURIComponent(term)}`}
             onClick={() => setOpen(false)}
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-accent-deep hover:text-accent-deep-hover transition"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-body-sm font-semibold text-accent-deep hover:text-accent-deep-hover transition"
           >
             See all services <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
@@ -173,13 +173,13 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
               href={hrefFor(s)}
               onClick={() => setOpen(false)}
               onMouseEnter={() => setActiveIdx(idx)}
-              className={`flex items-center justify-between px-4 py-3 text-[13px] transition group ${
+              className={`flex items-center justify-between px-4 py-3 text-body-sm transition group ${
                 idx === activeIdx ? 'bg-accent/5' : 'hover:bg-accent/5'
               }`}
             >
               <div className="min-w-0 flex-1">
                 <span className="font-semibold text-ink block">{s.name}</span>
-                <span className="text-[11px] text-muted">{s.categoryName}</span>
+                <span className="text-caption text-muted">{s.categoryName}</span>
               </div>
               <ArrowRight
                 className={`ml-3 shrink-0 h-4 w-4 text-muted transition ${

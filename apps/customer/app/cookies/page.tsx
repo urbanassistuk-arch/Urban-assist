@@ -17,7 +17,7 @@ export const metadata = {
  * PECR + UK GDPR. Today the platform sets only strictly necessary cookies
  * (auth, postcode gate, Stripe). No analytics or advertising cookies — so no
  * consent banner is required. If that changes, this page and the banner must
- * ship together and the Cookie Reference must be updated in the same commit.
+ * ship together and the Cookie reference must be updated in the same commit.
  *
  * This notice still requires legal review before launch.
  */
@@ -55,7 +55,7 @@ export default function CookiesPolicy() {
         </ul>
         <p>
           For a complete list of every cookie we set — including name, provider, purpose, and expiry —
-          see our <Link href="/cookie-reference">Cookie Reference</Link>.
+          see our <Link href="/cookie-reference">Cookie reference</Link>.
         </p>
       </Section>
 
@@ -101,7 +101,7 @@ export default function CookiesPolicy() {
       <Section title="How long cookies last">
         <p>
           Session cookies expire when you close your browser. Persistent cookies stay for the period
-          shown in the <Link href="/cookie-reference">Cookie Reference</Link> — for example,
+          shown in the <Link href="/cookie-reference">Cookie reference</Link> — for example,
           authentication tokens last up to 7 days, functional preferences up to 6 months. You can delete
           them sooner in your browser settings.
         </p>

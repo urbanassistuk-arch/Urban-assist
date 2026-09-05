@@ -18,7 +18,7 @@ export async function ChefSocialProofBar() {
   const pills = recent.map((b, i) => (
     <span
       key={i}
-      className="mr-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-[12px] font-semibold text-ink"
+      className="mr-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-meta font-semibold text-ink"
     >
       <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
       Just booked — {b.guest_count}-guest {b.cuisine.join(' & ') || 'multi-cuisine'}{' '}

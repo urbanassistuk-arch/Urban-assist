@@ -158,6 +158,7 @@ Semantic states always pair color with text/icon — never color alone.
   - Struck old price: 12px / Muted / line-through
 - Floor: **11px**. No other families. Letter-spacing floor -0.03em.
 - `text-wrap: balance` on H1–H3 where copy can wrap.
+- **Type tokens (PR2, pixel-identical):** `text-caption` 11 · `text-meta` 12 · `text-body-sm` 13 · `text-sm` 14 · `text-body` 15 · `text-base` 16 · `text-lead` 17 · `text-title-xs` 18 · `text-xl` 20 · `text-title-sm` 22 · `text-2xl` 24 · `text-title` 26 · `text-title-md` 28 · `text-display-sm` 30 · `text-display-xs` 32 · `text-display` 36 · `text-display-lg` 58. Tokens carry no line-height (set at the call site). Never write `text-[Npx]` — the design-lint `arbitraryTextSize` gate fails the build. Hero display sizes 42/44/52/64px stay literal by design.
 
 ---
 

@@ -15,12 +15,20 @@ test.use({
 
 async function signInAsSeededCustomer(page: import('@playwright/test').Page) {
   await page.goto(`${APP_URLS.customer}/login`);
-  await page.getByLabel('Mobile phone number').locator('input').fill(SEED.customer.phoneNational);
-  await page.getByRole('button', { name: 'SEND OTP' }).click();
+  // Same hydration guard as quality.spec.ts: fill only after React owns the
+  // controlled input, otherwise the value is wiped and Send stays disabled.
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => {
+    const el = document.getElementById('login-phone');
+    return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
+  });
+  await page.getByLabel('Mobile phone number').fill(SEED.customer.phoneNational);
+  await expect(page.getByRole('button', { name: 'Send code' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Send code' }).click();
 
-  const otpInput = page.getByLabel('6-digit code').locator('input');
-  await otpInput.fill(TEST_OTP);
-  await page.getByRole('button', { name: 'VERIFY & CONTINUE' }).click();
+  await page.getByLabel('Enter code').fill(TEST_OTP);
+  await expect(page.getByRole('button', { name: 'Verify and continue' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Verify and continue' }).click();
   await expect(page).toHaveURL(`${APP_URLS.customer}/`);
 }
 

@@ -23,8 +23,10 @@ export async function generateMetadata(props: {
 
 export default async function BookPage(props: {
   params: Promise<{ serviceId: string }>;
+  searchParams: Promise<{ step?: string }>;
 }) {
   const params = await props.params;
+  const { step: rawStep } = await props.searchParams;
   const db = await getSupabaseServer();
   const { data: legacyService } = await db
     .from('provider_services')
@@ -119,6 +121,9 @@ export default async function BookPage(props: {
     category: Array.isArray(service.category) ? service.category[0] : service.category,
   };
 
+  // C4: the wizard step lives in ?step= so refresh, share and Back work.
+  // No useSearchParams (it would force a Suspense boundary this route lacks).
+  const urlStep = rawStep === 'schedule' || rawStep === 'confirm' ? rawStep : null;
   return (
     <BookFlow
       service={bookService as any}
@@ -126,6 +131,8 @@ export default async function BookPage(props: {
       walletBalance={typeof walletRes.data === 'number' ? walletRes.data : 0}
       previousProvider={previousProvider}
       cardEnabled={Boolean(process.env.STRIPE_SECRET_KEY?.trim())}
+      initialStep={urlStep ?? 'address'}
+      urlStep={urlStep}
     />
   );
 }

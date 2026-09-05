@@ -2,12 +2,10 @@ import { headers } from 'next/headers';
 import { Hero } from '@/components/hero';
 import { CategoryGrid } from '@/components/category-grid';
 import { ChefBanner } from '@/components/chef-banner';
-import { PromoCarousel } from '@/components/promo-carousel';
 import { FeaturedServices } from '@/components/featured-services';
 import { WhyUs } from '@/components/why-us';
 import { BecomeProviderSection } from '@/components/become-provider-section';
 import { Testimonials } from '@/components/testimonials';
-import { HowItWorks } from '@/components/how-it-works';
 import { MobileHome } from '@/components/mobile-home';
 import { getHomepageData } from '@/lib/homepage-data';
 import { getRebookServices } from '@/lib/rebook';
@@ -139,8 +137,6 @@ export default async function LandingPage() {
         <BookAgain services={rebook} />
         <ChefBanner />
         <CategoryGrid categories={data.categories} />
-        <PromoCarousel />
-        <HowItWorks />
         <FeaturedServices trending={data.trending} />
         <WhyUs />
         <BecomeProviderSection />

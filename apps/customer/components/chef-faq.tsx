@@ -32,20 +32,20 @@ export const FAQS = [
 export function ChefFaq() {
   return (
     <section aria-label="Frequently asked questions" className="mx-auto max-w-page px-6 pt-10">
-      <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">
+      <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink">
         Good to know
       </h2>
       <div className="mt-4 divide-y divide-hairline rounded-2xl border border-hairline bg-white shadow-card">
         {FAQS.map(({ q, a }) => (
           <details key={q} className="group px-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[14px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
               {q}
               <ChevronDown
                 className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
-            <p className="max-w-[65ch] pb-4 text-[13px] leading-relaxed text-muted">{a}</p>
+            <p className="max-w-[65ch] pb-4 text-body-sm leading-relaxed text-muted">{a}</p>
           </details>
         ))}
       </div>

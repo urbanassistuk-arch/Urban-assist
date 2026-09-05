@@ -21,6 +21,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "playwright test --config e2e/playwright.config.ts",
+    "e2e:quality": "playwright test --config e2e/playwright.quality.config.ts",
     "e2e:headed": "playwright test --config e2e/playwright.config.ts --headed",
     "bootstrap:admin": "node --env-file=apps/customer/.env scripts/bootstrap-admin.mjs",
     "bootstrap:admin:local": "node --env-file=apps/customer/.env.local scripts/bootstrap-admin.mjs",
@@ -42,6 +43,8 @@
     "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS, postcss sourceMappingURL file-read/traversal 2026-08 batch, sharp libvips CVE-2026-33327/8+35590). postcss/sharp are re-pinned because next@15.5.23 carries vulnerable versions again; drop these two floors when a Next release catches up. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug."
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.62.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.3",

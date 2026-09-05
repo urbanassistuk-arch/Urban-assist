@@ -71,7 +71,7 @@ export function PromoBanner({
     },
     // Ink-900 surface with Neutral text (15.3:1 contrast)
     ink: {
-      container: 'bg-ink text-white',
+      container: 'bg-ink text-bg',
       badge: 'bg-white/15 text-amber',
       desc: 'text-footer-muted',
       codeBox: 'bg-white/10 text-white hover:bg-white/20',
@@ -92,7 +92,7 @@ export function PromoBanner({
           {badge && (
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-utility text-[11px] font-bold uppercase tracking-wider',
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-utility text-caption font-bold uppercase tracking-wider',
                 variantStyles.badge,
               )}
             >
@@ -101,25 +101,25 @@ export function PromoBanner({
             </span>
           )}
 
-          <h3 className="mt-1.5 text-[16px] font-extrabold leading-snug sm:text-[18px]">
+          <h3 className="mt-1.5 text-base font-extrabold leading-snug sm:text-title-xs">
             {title}
           </h3>
 
           {description && (
-            <p className={cn('mt-1 text-[13px] leading-relaxed', variantStyles.desc)}>
+            <p className={cn('mt-1 text-body-sm leading-relaxed', variantStyles.desc)}>
               {description}
             </p>
           )}
 
           {code && (
             <div className="mt-2.5 flex items-center gap-2">
-              <span className="text-[12px] font-semibold opacity-90">Use code:</span>
+              <span className="text-meta font-semibold opacity-90">Use code:</span>
               <button
                 type="button"
                 onClick={handleCopyCode}
                 title="Click to copy code"
                 className={cn(
-                  'tap group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono-utility text-[12px] font-bold transition active:scale-95',
+                  'tap group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono-utility text-meta font-bold transition active:scale-95',
                   variantStyles.codeBox,
                 )}
               >
@@ -138,7 +138,7 @@ export function PromoBanner({
           <Link
             href={href}
             className={cn(
-              'tap group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-bold shadow-sm transition active:scale-[0.98]',
+              'tap group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-body-sm font-bold shadow-sm transition active:scale-[0.98]',
               variantStyles.cta,
             )}
           >

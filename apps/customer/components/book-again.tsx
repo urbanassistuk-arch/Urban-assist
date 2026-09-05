@@ -22,13 +22,13 @@ export function BookAgain({ services }: { services: HomepageService[] }) {
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2
             id="book-again-title"
-            className="text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink lg:text-[26px]"
+            className="text-title-sm font-extrabold leading-tight tracking-[-0.02em] text-ink lg:text-title"
           >
             Book again
           </h2>
           <Link
             href="/bookings"
-            className="tap shrink-0 rounded-lg border border-hairline bg-white px-3 py-1.5 text-[12px] font-bold text-ink transition hover:border-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="tap shrink-0 rounded-lg border border-hairline bg-white px-3 py-1.5 text-meta font-bold text-ink transition hover:border-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
             All bookings
           </Link>
@@ -47,14 +47,14 @@ export function BookAgain({ services }: { services: HomepageService[] }) {
                   <ServiceImage slug={s.categorySlug} caption="" variant="card" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-bold leading-5 text-ink">
+                  <span className="block truncate text-sm font-bold leading-5 text-ink">
                     {s.title}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5">
-                    <span className="font-mono-utility text-[13px] font-extrabold text-ink">
+                    <span className="font-mono-utility text-body-sm font-extrabold text-ink">
                       {pence(s.pricePence)}
                     </span>
-                    <span className="truncate text-[11px] text-muted">{s.categoryName}</span>
+                    <span className="truncate text-caption text-muted">{s.categoryName}</span>
                   </span>
                 </span>
                 <ArrowRight

@@ -35,16 +35,16 @@ export function MobileBookingSummary() {
           aria-haspopup="dialog"
           aria-expanded={open}
         >
-          <span className="block text-[11px] font-semibold text-muted">
+          <span className="block text-caption font-semibold text-muted">
             {count} service{count === 1 ? '' : 's'} · tap to review
           </span>
-          <span className="block truncate font-mono-utility text-[17px] font-extrabold tabular-nums text-ink">
+          <span className="block truncate font-mono-utility text-lead font-extrabold tabular-nums text-ink">
             {pence(totals.total_pence)}
           </span>
         </button>
         <Link
           href={`/book/${cart.id}`}
-          className="tap inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-[13px] font-bold text-on-accent shadow-card"
+          className="tap inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-body-sm font-bold text-on-accent shadow-card"
         >
           Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -68,7 +68,7 @@ export function MobileBookingSummary() {
             >
               Continue booking <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <p className="mt-3 text-center text-[11px] leading-4 text-muted">
+            <p className="mt-3 text-center text-caption leading-4 text-muted">
               {CANCELLATION_POLICY}
             </p>
           </>
@@ -77,8 +77,8 @@ export function MobileBookingSummary() {
         <div className="rounded-2xl bg-surface-sunk p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-extrabold text-ink">{cart.title}</p>
-              <p className="mt-1 text-[12px] text-muted">
+              <p className="truncate text-body font-extrabold text-ink">{cart.title}</p>
+              <p className="mt-1 text-meta text-muted">
                 We&apos;ll match a vetted professional for your slot
               </p>
             </div>
@@ -95,7 +95,7 @@ export function MobileBookingSummary() {
             </button>
           </div>
           {addons.length > 0 && (
-            <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-[12px]">
+            <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-meta">
               {addons.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate text-ink">+ {a.title}</span>
@@ -115,11 +115,11 @@ export function MobileBookingSummary() {
             </ul>
           )}
           <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
+            <span className="inline-flex items-center gap-1.5 text-meta text-muted">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {formatDuration(cartDurationMins(cart, addons))}
             </span>
-            <span className="font-mono-utility text-[16px] font-extrabold tabular-nums text-ink">
+            <span className="font-mono-utility text-base font-extrabold tabular-nums text-ink">
               {pence(totals.total_pence)}
             </span>
           </div>
@@ -127,7 +127,7 @@ export function MobileBookingSummary() {
 
         <RecommendedAddons compact />
 
-        <div className="mt-5 flex items-center justify-between text-[15px] font-extrabold text-ink">
+        <div className="mt-5 flex items-center justify-between text-body font-extrabold text-ink">
           <span>Total</span>
           <span className="font-mono-utility tabular-nums">{pence(totals.total_pence)}</span>
         </div>

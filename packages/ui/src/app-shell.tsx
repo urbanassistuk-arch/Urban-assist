@@ -69,6 +69,18 @@ export function AppShell({
   topNav?: React.ReactNode;
 }) {
   const pathname = usePathname();
+  // C5: after client-side navigation, move focus to the main landmark so
+  // screen-reader and keyboard users land on the new page, not the old
+  // scroll position. Skipped on first render (initial load already focuses
+  // body/top).
+  const firstRender = React.useRef(true);
+  React.useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+  }, [pathname]);
   const hideBottomNav = hideBottomNavProp ?? shouldHideBottomNav(pathname);
   // ponytail: prefix lists from the app; promote to a per-page slot if layouts diverge further
   const matches = (routes?: string[]) =>
@@ -129,9 +141,18 @@ export function AppShell({
         </div>
       </main>
 
-      {/* Mobile bottom tab bar — thumb zone, 48px targets */}
+      {/* Mobile bottom tab bar — thumb zone, 48px targets.
+          Fixed height = --tabbar-clearance by construction: TabLink cells are
+          h-full with no vertical padding stack, so content can never grow the
+          bar past the clearance that above-tabbar sticky bars clear. The
+          safe-area inset is ADDED to the height, not carved out of it: with
+          border-box sizing, a 56px box minus a 34px home-indicator padding
+          would leave 22px cells on a real iPhone (emulators report inset 0,
+          so the spec cannot catch that). Total box = clearance + inset, which
+          is exactly what above-tabbar offsets by. */}
       {!hideBottomNav && (
         <nav
+          style={{ height: 'calc(var(--tabbar-clearance) + env(safe-area-inset-bottom))' }}
           className="fixed inset-x-0 bottom-0 z-tabbar border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
           aria-label="Primary"
         >
@@ -173,7 +194,7 @@ function TabBar({ nav }: { nav: NavItem[] }) {
   const pathname = usePathname();
   const activeIndex = nav.findIndex((it) => isActive(it, pathname));
   return (
-    <ul className="relative mx-auto flex max-w-xl items-stretch justify-around">
+    <ul className="relative mx-auto flex h-full max-w-xl items-stretch justify-around">
       {/* Ember dot glides between tabs (DESIGN §7 "active item + Ember dot").
           One dot positioned by the active tab's index: each tab is an equal
           flex-1 cell, so translateX(activeIndex * 100%) of a cell-wide track
@@ -201,11 +222,11 @@ function TabBar({ nav }: { nav: NavItem[] }) {
 
 function TabLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
-    <li className="flex-1">
+    <li className="h-full flex-1">
       <Link
         href={item.href}
         className={cn(
-          'tap flex min-h-12 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold leading-tight tracking-tight',
+          'tap flex h-full flex-col items-center justify-center gap-0.5 px-1 text-caption font-semibold leading-tight tracking-tight',
           // accent is 4.16:1 — below AA at this size; accent-deep clears it.
           active ? 'text-accent-deep-hover' : 'text-muted',
         )}

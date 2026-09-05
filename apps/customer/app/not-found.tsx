@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { Button, EmptyState } from '@urban-assist/ui';
+import { EmptyState, LinkButton } from '@urban-assist/ui';
 
 // Next resolves metadata from the not-found module when it renders a 404, so
 // the tab no longer reads as the site default title.
@@ -16,8 +15,8 @@ export default function NotFound() {
         description="The page you're looking for doesn't exist or has moved."
         action={
           <div className="flex gap-2">
-            <Link href="/"><Button>Back to home</Button></Link>
-            <Link href="/services"><Button variant="outline">Browse services</Button></Link>
+            <LinkButton href="/">Back to home</LinkButton>
+            <LinkButton href="/services" variant="outline">Browse services</LinkButton>
           </div>
         }
       />

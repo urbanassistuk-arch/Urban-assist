@@ -168,6 +168,22 @@ export async function computeNetServicePrice(
     .maybeSingle();
   if (!address) throw new Error('address_not_found');
 
+  // Coverage gate (default off): a stale saved address from outside the
+  // provider footprint cannot slip through to assignment. Server-side mirror
+  // of the PostcodeGate/AddressForm checks — fail-open on RPC outage.
+  if (process.env.NEXT_PUBLIC_COVERAGE_GATE === 'on' && address.postcode) {
+    try {
+      const { data: covered } = await admin.rpc('is_postcode_covered', {
+        p_postcode: address.postcode,
+        p_category_id: (svc as any)?.category_id ?? null,
+      });
+      if (covered === false) throw new Error('postcode_not_covered');
+    } catch (e) {
+      if (e instanceof Error && e.message === 'postcode_not_covered') throw e;
+      console.error('[coverage] is_postcode_covered lookup failed, continuing', e);
+    }
+  }
+
   // Region / time modifiers (admin /pricing). Fail open so a modifier-table
   // problem never blocks bookings — but never silently.
   let netPence = basePence;

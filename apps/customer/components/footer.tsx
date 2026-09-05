@@ -54,7 +54,7 @@ const footerLinks = {
     { label: 'Acceptable Use', href: '/acceptable-use' },
     { label: 'Security', href: '/security' },
     { label: 'Responsible Disclosure', href: '/responsible-disclosure' },
-    { label: 'Community Guidelines', href: '/community' },
+    { label: 'Community guidelines', href: '/community' },
   ],
   Services: [
     { label: 'Home cleaning', href: '/services/cleaning' },
@@ -114,10 +114,10 @@ export function Footer() {
           <div className="hidden lg:flex gap-8 xl:gap-12">
             <div className="w-72 shrink-0">
               <div className="flex items-center gap-2.5">
-                <Logo inverted />
-                <span className="text-[15px] font-extrabold text-[var(--f-fg)]">Urban Assist</span>
+                <Logo inverted alt="" />
+                <span className="text-body font-extrabold text-[var(--f-fg)]">Urban Assist</span>
               </div>
-              <p className="mt-4 text-[13px] leading-relaxed text-[var(--f-muted)]">
+              <p className="mt-4 text-body-sm leading-relaxed text-[var(--f-muted)]">
                 Your trusted platform for home services across the UK. We connect you with verified
                 professionals for cleaning, repairs, installations, and more.
               </p>
@@ -128,15 +128,18 @@ export function Footer() {
                 const wide = heading === 'Policies';
                 return (
                   <div key={heading} className={wide ? 'col-span-2' : undefined}>
-                    <h4 className="mb-4 text-[13px] font-bold text-[var(--f-fg)] uppercase tracking-wider">
+                    {/* h2, not h4: the page's last heading before the footer is
+                        an h2 (or h1 on single-heading pages), and a jump to h4
+                        fails Lighthouse heading-order on every route. */}
+                    <h2 className="mb-4 text-body-sm font-bold text-[var(--f-fg)] uppercase tracking-wider">
                       {heading}
-                    </h4>
+                    </h2>
                     <ul className={wide ? 'columns-2 gap-6' : 'space-y-2.5'}>
                       {links.map((link) => (
                         <li key={link.label}>
                           <Link
                             href={link.href}
-                            className="inline-flex min-h-12 items-center text-[13px] text-[var(--f-muted)] hover:text-[var(--f-fg)] transition-colors"
+                            className="inline-flex min-h-12 items-center text-body-sm text-[var(--f-muted)] hover:text-[var(--f-fg)] transition-colors"
                           >
                             {link.label}
                           </Link>
@@ -154,8 +157,8 @@ export function Footer() {
             {/* Brand Row */}
             <div className="pb-4">
               <div className="flex items-center gap-2.5">
-                <Logo inverted />
-                <span className="text-[15px] font-extrabold text-[var(--f-fg)]">Urban Assist</span>
+                <Logo inverted alt="" />
+                <span className="text-body font-extrabold text-[var(--f-fg)]">Urban Assist</span>
               </div>
             </div>
 

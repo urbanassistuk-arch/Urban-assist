@@ -65,25 +65,25 @@ export default async function BookChefPage(props: {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       {/* Two real steps: this form, then accepting the quote on the status page. */}
-      <div className="mb-5 flex items-center gap-2 text-[11px] font-bold" aria-label="Step 1 of 2">
+      <div className="mb-5 flex items-center gap-2 text-caption font-bold" aria-label="Step 1 of 2">
         <span className="flex items-center gap-1.5 text-ink">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-accent text-[11px] text-on-accent" aria-hidden="true">
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-accent text-caption text-on-accent" aria-hidden="true">
             1
           </span>
           Event details
         </span>
         <span className="h-px w-6 bg-hairline" aria-hidden="true" />
         <span className="flex items-center gap-1.5 text-muted">
-          <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline text-[11px]" aria-hidden="true">
+          <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline text-caption" aria-hidden="true">
             2
           </span>
           Accept your quote
         </span>
       </div>
-      <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink">
+      <h1 className="text-title font-extrabold leading-tight tracking-tight text-ink">
         Book Your Chef
       </h1>
-      <p className="mt-1.5 mb-6 text-[13px] text-muted">
+      <p className="mt-1.5 mb-6 text-body-sm text-muted">
         Tell us about your event — every detail below helps us fix your menu and
         price on the call.
       </p>

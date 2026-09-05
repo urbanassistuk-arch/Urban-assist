@@ -11,7 +11,7 @@ vi.mock('cobe', () => ({
   default: globeMocks.createGlobe,
 }));
 
-import { Globe } from '../components/become-provider-section';
+import { ProviderGlobe as Globe } from '../components/provider-globe';
 import { SubcategoryIcon } from '../components/subcategory-icon';
 
 describe('subcategory art lifecycle', () => {

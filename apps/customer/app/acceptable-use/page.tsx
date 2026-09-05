@@ -62,7 +62,7 @@ export default function AcceptableUse() {
         </ul>
         <p>
           We do not edit reviews to improve a rating. See also our{' '}
-          <Link href="/community">Community Guidelines</Link>.
+          <Link href="/community">Community guidelines</Link>.
         </p>
       </Section>
 

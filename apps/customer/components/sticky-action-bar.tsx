@@ -51,7 +51,7 @@ export function StickyActionMeta({
 }) {
   return (
     <div className="min-w-0 flex-1">
-      <div className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">{label}</div>
+      <div className="font-mono-utility text-caption uppercase tracking-wider text-muted">{label}</div>
       <div className="truncate font-mono-utility text-lg font-extrabold tabular-nums leading-tight text-ink">{value}</div>
     </div>
   );

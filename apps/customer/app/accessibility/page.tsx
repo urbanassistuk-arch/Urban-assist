@@ -38,7 +38,8 @@ export default function AccessibilityStatement() {
           <li>Keyboard-navigable flows for booking, messaging, and account actions.</li>
           <li>Semantic HTML, landmarks, and ARIA where native elements need augmentation.</li>
           <li>
-            Automated checks with axe on every route; manual screen-reader testing is ongoing.
+            Automated checks with axe on every route, in CI on every pull request; manual
+            screen-reader testing is ongoing.
           </li>
           <li>
             Alternative formats on request — if you need information in large print, easy read, or
@@ -103,7 +104,7 @@ export default function AccessibilityStatement() {
         <p>
           Need this statement in another format? Email{' '}
           <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> and we will send it.
-          See also our <Link href="/help">Help Centre</Link>.
+          See also our <Link href="/help">Help centre</Link>.
         </p>
       </Section>
     </LegalPage>

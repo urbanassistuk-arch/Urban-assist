@@ -22,6 +22,7 @@ const KNOWN_CODES: Record<string, { status: number; message: string }> = {
   addons_require_sku_booking: { status: 400, message: 'Add-ons cannot be attached to this booking. Remove them and try again.' },
   customer_not_found: { status: 400, message: 'We could not find your account. Sign out and sign in again.' },
   account_suspended: { status: 403, message: 'This account cannot make bookings right now. Contact support for help.' },
+  postcode_not_covered: { status: 400, message: "We don't cover that postcode yet — email support@urbanassist.co.uk and we'll tell you when we do." },
 };
 
 const GENERIC_MESSAGE = 'We could not create your booking. Please try again.';

@@ -107,12 +107,12 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6 sm:px-6">
-      <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-ink">
+      <h1 className="text-title-sm font-extrabold leading-tight tracking-tight text-ink">
         Chef Booking #{booking.id.slice(0, 8).toUpperCase()}
       </h1>
 
       {/* Event summary */}
-      <Card className="mt-4 space-y-1.5 rounded-xl border border-hairline bg-white p-4 text-[13px] text-ink shadow-card">
+      <Card className="mt-4 space-y-1.5 rounded-xl border border-hairline bg-white p-4 text-body-sm text-ink shadow-card">
         <p className="flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-muted" aria-hidden="true" />
           {ukDate(booking.event_date)} · {slotLabel(booking.time_slot)}
@@ -126,7 +126,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
           {venueLabel(booking.venue_type)} — {booking.address}
         </p>
         {booking.assigned_chef && (
-          <p className="pt-1 text-[12px] font-semibold text-accent-deep">
+          <p className="pt-1 text-meta font-semibold text-accent-deep">
             Assigned chef: {booking.assigned_chef}
           </p>
         )}
@@ -158,10 +158,10 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                   }`}
                 />
                 <div>
-                  <p className={`text-[13px] font-bold ${now ? 'text-ink' : done ? 'text-ink/80' : 'text-muted'}`}>
+                  <p className={`text-body-sm font-bold ${now ? 'text-ink' : done ? 'text-ink/80' : 'text-muted'}`}>
                     {step.title}
                   </p>
-                  <p className="text-[11px] text-muted">{step.hint}</p>
+                  <p className="text-caption text-muted">{step.hint}</p>
                 </div>
               </li>
             );
@@ -174,14 +174,14 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
           and the accept action. */}
       {showQuote && (
         <div className="mt-5 overflow-hidden rounded-xl bg-ink p-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-white/60">
+          <p className="text-caption font-extrabold uppercase tracking-wider text-bg/60">
             Your quoted price (fixed on call)
           </p>
-          <p className="mt-1 font-mono-utility text-[26px] font-extrabold text-white">
+          <p className="mt-1 font-mono-utility text-title font-extrabold text-bg">
             {pence(booking.quoted_price_pence!)}
           </p>
           {booking.quote_summary && (
-            <p className="mt-1 text-[12px] text-white/80">{booking.quote_summary}</p>
+            <p className="mt-1 text-meta text-bg/80">{booking.quote_summary}</p>
           )}
 
           {booking.status === 'quoted' && (
@@ -198,7 +198,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                   variant="outline"
                   disabled={busy !== null}
                   onClick={() => setDiscussOpen((v) => !v)}
-                  className="flex-1 border-white/30 bg-transparent text-white hover:bg-white/10"
+                    className="flex-1 border-white/30 bg-transparent text-bg hover:bg-white/10"
                 >
                   Discuss Again
                 </Button>
@@ -226,7 +226,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
             </>
           )}
           {booking.status === 'confirmed' && (
-            <p className="mt-2 text-[12px] font-bold text-success">
+            <p className="mt-2 text-meta font-bold text-success">
               Confirmed — your chef is booked. See you at the party!
             </p>
           )}
@@ -240,16 +240,16 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
         <div className="mt-5 rounded-xl border border-hairline bg-white p-4 shadow-card">
           <div className="flex items-start gap-3">
             <span
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-white"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-bg"
               aria-hidden="true"
             >
               <PhoneCall className="h-4.5 w-4.5" />
             </span>
             <div>
-              <p className="text-[13px] font-bold text-ink">
+              <p className="text-body-sm font-bold text-ink">
                 A booking manager has your request
               </p>
-              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+              <p className="mt-0.5 text-meta leading-relaxed text-muted">
                 We&rsquo;ll call you within 30 min to fix your menu &amp; exact price —
                 your quote then appears right here, live.
               </p>
@@ -260,7 +260,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
               href={`https://wa.me/${BOOKING_MANAGER_WHATSAPP}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="tap mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-[13px] font-bold text-ink transition active:scale-[0.99]"
+              className="tap mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-body-sm font-bold text-ink transition active:scale-[0.99]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               No call yet? Message us on WhatsApp
@@ -272,7 +272,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
       {/* What happens next (spec §4C) — only steps the service actually does. */}
       {!cancelled && booking.status !== 'completed' && (
         <details className="group mt-5 rounded-xl border border-hairline bg-white shadow-card">
-          <summary className="tap flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[13px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="tap flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-body-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
             What happens after I accept the quote?
             <ChevronDown
               className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
@@ -286,9 +286,9 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
               'Your chef arrives, cooks fresh in your kitchen, serves and cleans up',
               'You rate the experience so we keep quality high',
             ].map((step, i) => (
-              <li key={step} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
+              <li key={step} className="flex items-start gap-2.5 text-meta leading-relaxed text-muted">
                 <span
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-hairline bg-bg text-[11px] font-extrabold text-muted"
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-hairline bg-bg text-caption font-extrabold text-muted"
                   aria-hidden="true"
                 >
                   {i + 1}
@@ -304,7 +304,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
 
       <a
         href={`tel:${BOOKING_MANAGER_PHONE}`}
-        className="tap mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-[13px] font-bold text-ink transition active:scale-[0.99]"
+        className="tap mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-body-sm font-bold text-ink transition active:scale-[0.99]"
       >
         <PhoneCall className="h-4 w-4" aria-hidden="true" />
         Call booking manager
@@ -315,7 +315,7 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
           type="button"
           onClick={() => respond('cancel')}
           disabled={busy !== null}
-          className="tap mx-auto mt-4 block text-[12px] font-medium text-muted underline"
+          className="tap mx-auto mt-4 block text-meta font-medium text-muted underline"
         >
           {busy === 'cancel' ? 'Cancelling…' : 'Cancel this request'}
         </button>

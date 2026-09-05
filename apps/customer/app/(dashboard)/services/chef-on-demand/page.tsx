@@ -125,13 +125,13 @@ export default async function ChefOnDemandPage() {
           <Reveal>
             <div>
               <div className="max-w-xl">
-                <span className="inline-flex items-center gap-1.5 rounded bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-on-accent">
+                <span className="inline-flex items-center gap-1.5 rounded bg-accent px-2 py-0.5 text-caption font-extrabold uppercase tracking-[0.04em] text-on-accent">
                   <Star className="h-3 w-3 fill-current" aria-hidden="true" /> Premium service
                 </span>
-                <h1 className="mt-3 text-[36px] font-extrabold leading-[1.05] tracking-tight text-white lg:text-[44px]">
+                <h1 className="mt-3 text-display font-extrabold leading-[1.05] tracking-tight text-white lg:text-[44px]">
                   Chef on Demand
                 </h1>
-                <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/85">
+                <p className="mt-3 max-w-lg text-body leading-relaxed text-white/85">
                   Pro chefs cook &amp; serve at your home — parties, birthdays, family
                   dinners. Every event is priced personally on a free call, because no
                   two menus are the same.
@@ -145,7 +145,7 @@ export default async function ChefOnDemandPage() {
                   ).map(([label, icon]) => (
                     <li
                       key={label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-ink/45 px-3.5 py-1.5 text-[12px] font-bold text-white backdrop-blur-sm"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-ink/45 px-3.5 py-1.5 text-meta font-bold text-bg backdrop-blur-sm"
                     >
                       <ArcticonIcon name={icon} className="h-3.5 w-3.5 text-accent" strokeWidth={3.5} />
                       {label}
@@ -157,19 +157,19 @@ export default async function ChefOnDemandPage() {
                       second identical button would just stack the same intent. */}
                   <Link
                     href="/services/chef-on-demand/book"
-                    className="tap hidden items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99] sm:inline-flex"
+                    className="tap hidden items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-extrabold text-on-accent transition active:scale-[0.99] sm:inline-flex"
                   >
                     <PhoneCall className="h-4 w-4" aria-hidden="true" />
                     Request a free callback
                   </Link>
                   <a
                     href="#sample-menus"
-                    className="tap inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-[14px] font-bold text-white transition hover:bg-white/10 active:scale-[0.99]"
+                    className="tap inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/10 active:scale-[0.99]"
                   >
                     View sample menus
                   </a>
                 </div>
-                <p className="mt-3 text-[12px] font-medium text-white/70">
+                <p className="mt-3 text-meta font-medium text-white/70">
                   Ideal for 2–20+ guests · Restaurant-style dining at home
                 </p>
               </div>
@@ -202,8 +202,8 @@ export default async function ChefOnDemandPage() {
                   <ArcticonIcon name={icon} className="h-4.5 w-4.5" strokeWidth={3} />
                 </span>
                 <div>
-                  <p className="text-[13px] font-bold text-ink">{title}</p>
-                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{body}</p>
+                  <p className="text-body-sm font-bold text-ink">{title}</p>
+                  <p className="mt-0.5 text-meta leading-relaxed text-muted">{body}</p>
                 </div>
               </li>
             ))}
@@ -218,7 +218,7 @@ export default async function ChefOnDemandPage() {
       <section className="mx-auto max-w-page px-6 py-10 lg:py-14">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
           <Reveal>
-            <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">How it works</h2>
+            <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink">How it works</h2>
             <ol className="mt-5 space-y-5">
               {STEPS.map((step, i) => (
                 <li key={step.title} className="flex items-start gap-4">
@@ -232,15 +232,15 @@ export default async function ChefOnDemandPage() {
                       className="h-full w-full object-contain"
                     />
                     <span
-                      className="absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-[11px] font-extrabold text-on-accent"
+                      className="absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-caption font-extrabold text-on-accent"
                       aria-hidden="true"
                     >
                       {i + 1}
                     </span>
                   </span>
                   <div>
-                    <h3 className="text-[15px] font-bold text-ink">{step.title}</h3>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{step.body}</p>
+                    <h3 className="text-body font-bold text-ink">{step.title}</h3>
+                    <p className="mt-0.5 text-body-sm leading-relaxed text-muted">{step.body}</p>
                   </div>
                 </li>
               ))}
@@ -248,12 +248,12 @@ export default async function ChefOnDemandPage() {
           </Reveal>
 
           <Reveal>
-            <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">What&apos;s included</h2>
+            <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink">What&apos;s included</h2>
             <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {INCLUDED.map(({ icon, label }) => (
                 <li
                   key={label}
-                  className="flex items-center gap-2.5 rounded-xl border border-hairline bg-white px-4 py-3 text-[13px] font-semibold text-ink shadow-card"
+                  className="flex items-center gap-2.5 rounded-xl border border-hairline bg-white px-4 py-3 text-body-sm font-semibold text-ink shadow-card"
                 >
                   <ArcticonIcon name={icon} className="h-4.5 w-4.5 shrink-0 text-accent-deep" strokeWidth={3} />
                   {label}
@@ -262,7 +262,7 @@ export default async function ChefOnDemandPage() {
             </ul>
             {/* Reviews placeholder — real chef reviews once the first events complete.
                 Honest-V1: no fabricated ratings carousel. */}
-            <p className="mt-5 rounded-xl border border-dashed border-hairline bg-white px-4 py-3 text-[12px] text-muted">
+            <p className="mt-5 rounded-xl border border-dashed border-hairline bg-white px-4 py-3 text-meta text-muted">
               Reviews from chef events will appear here after the first events complete.
             </p>
           </Reveal>
@@ -280,16 +280,16 @@ export default async function ChefOnDemandPage() {
               aria-hidden="true"
               className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.18)_0%,transparent_70%)]"
             />
-            <h2 className="relative text-[24px] font-extrabold leading-tight tracking-tight text-white">
+            <h2 className="relative text-2xl font-extrabold leading-tight tracking-tight text-white">
               Plan your private chef experience
             </h2>
-            <p className="relative mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-white/70">
+            <p className="relative mx-auto mt-2 max-w-md text-body-sm leading-relaxed text-white/70">
               Tell us your date, guests and cuisine — we call you back, build the
               menu together and fix the exact price. Free, no advance.
             </p>
             <Link
               href="/services/chef-on-demand/book"
-              className="tap relative mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99]"
+              className="tap relative mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-extrabold text-on-accent transition active:scale-[0.99]"
             >
               <PhoneCall className="h-4 w-4" aria-hidden="true" />
               Request a free callback
@@ -307,12 +307,12 @@ export default async function ChefOnDemandPage() {
         <div className="mx-auto max-w-page">
           <Link
             href="/services/chef-on-demand/book"
-            className="tap cta-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
+            className="tap cta-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-extrabold text-on-accent transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
             Request a free callback
           </Link>
-          <p className="mt-1.5 text-center text-[11px] font-medium text-muted">
+          <p className="mt-1.5 text-center text-caption font-medium text-muted">
             No advance needed · Final price fixed on call
             {weekCount >= 3 && ` · ${weekCount} bookings requested this week`}
             {/* Phone-first escape hatch (agency pattern) — hidden until a real

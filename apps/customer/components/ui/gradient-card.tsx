@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
 import { cn } from '@/lib/utils'; // shadcn/ui utility for merging classes
@@ -33,12 +32,22 @@ const cardVariants = cva(
   },
 );
 
+// Badge dot tones resolve to the shared CSS vars — no hex in code.
+const BADGE_TONE_VAR = {
+  amber: 'var(--amber)',
+  muted: 'var(--muted)',
+  brand: 'var(--brand)',
+  success: 'var(--success)',
+} as const;
+
+export type GradientCardBadgeTone = keyof typeof BADGE_TONE_VAR;
+
 // Define the props interface for type safety and reusability
 export interface GradientCardProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof cardVariants> {
   badgeText: string;
-  badgeColor: string; // Expecting a hex color string, e.g., "#FF5733"
+  badgeTone: GradientCardBadgeTone;
   title: string;
   description: string;
   ctaText?: string;
@@ -53,7 +62,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
       gradient,
       size,
       badgeText,
-      badgeColor,
+      badgeTone,
       title,
       description,
       ctaText,
@@ -68,40 +77,25 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
     // upstream text-foreground classes rendered as inherited colour with no
     // opacity step. Ink + muted are the real tokens and measure AA on every
     // gradient stop here.
-    const reduceMotion = useReducedMotion();
 
-    const cardAnimation = {
-      rest: { scale: 1, y: 0 },
-      hover: reduceMotion ? { scale: 1, y: 0 } : { scale: 1.03, y: -4 },
-    };
-
-    const imageAnimation = {
-      rest: { scale: 1, rotate: 0 },
-      hover: reduceMotion ? { scale: 1, rotate: 0 } : { scale: 1.1, rotate: 3 },
-    };
-
+    // K2: pure CSS hover (was framer-motion). The global reduced-motion clamp
+    // covers this; no JS motion runtime ships for one gradient card.
     return (
-      <motion.div
-        variants={cardAnimation}
-        initial="rest"
-        whileHover="hover"
-        animate="rest"
-        className="h-full"
+      <div
+        className="h-full transition-transform duration-base ease-out-soft hover:-translate-y-1 hover:scale-[1.03]"
         ref={ref}
       >
-        <div className={cn(cardVariants({ gradient, size }), className)} {...props}>
+        <div className={cn(cardVariants({ gradient, size }), 'group', className)} {...props}>
           {/* Decorative background image with animation */}
           {imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <motion.img
+            <img
               src={imageUrl}
               alt=""
               aria-hidden="true"
               loading="lazy"
-              variants={imageAnimation}
-              transition={{ type: 'spring', stiffness: 400, damping: 15 }}
               className={cn(
-                'absolute pointer-events-none object-contain select-none',
+                'absolute pointer-events-none object-contain select-none transition-transform duration-base ease-out-soft group-hover:rotate-3 group-hover:scale-110',
                 // Fixed size, not a fraction: at 1440 a half-width blob grew
                 // to 160px and sat on top of the description.
                 compact
@@ -117,12 +111,12 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
             <div
               className={cn(
                 'inline-flex items-center gap-2 rounded-full bg-white/70 font-medium text-ink backdrop-blur-sm w-fit shadow-xs',
-                compact ? 'mb-3 px-2.5 py-0.5 text-[11px]' : 'mb-4 px-3 py-1 text-sm',
+                compact ? 'mb-3 px-2.5 py-0.5 text-caption' : 'mb-4 px-3 py-1 text-sm',
               )}
             >
               <span
                 className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: badgeColor }}
+                style={{ backgroundColor: `rgb(${BADGE_TONE_VAR[badgeTone]})` }}
               />
               {badgeText}
             </div>
@@ -132,7 +126,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
               <h3
                 className={cn(
                   'font-bold text-ink tracking-tight',
-                  compact ? 'mb-1.5 text-[17px] leading-snug' : 'mb-2 text-2xl',
+                  compact ? 'mb-1.5 text-lead leading-snug' : 'mb-2 text-2xl',
                 )}
               >
                 {title}
@@ -141,7 +135,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
                 className={cn(
                   'text-muted',
                   compact
-                    ? 'text-[12.5px] leading-[1.45] max-w-[86%]'
+                    ? 'text-meta leading-[1.45] max-w-[86%]'
                     : 'text-sm leading-relaxed max-w-xs',
                 )}
               >
@@ -158,7 +152,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
                   // buy a 44px touch target without moving the visual baseline
                   // or growing the card — the bare text row measured 20px.
                   'group inline-flex min-h-12 items-center gap-2 py-4 -mb-4 font-semibold text-ink hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded',
-                  compact ? 'mt-1 text-[13px]' : 'mt-3 text-sm',
+                  compact ? 'mt-1 text-body-sm' : 'mt-3 text-sm',
                 )}
               >
                 {ctaText}
@@ -170,7 +164,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
     );
   },
 );

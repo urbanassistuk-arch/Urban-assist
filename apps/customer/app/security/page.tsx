@@ -76,7 +76,7 @@ export default function SecurityPolicy() {
         <p>
           Staff access to personal data is restricted to those who need it for their role, and is
           conditioned on confidentiality. Our sub-processors are listed in the{' '}
-          <Link href="/dpa">Data Processing Agreement</Link>: Supabase (database and auth), Twilio
+          <Link href="/dpa">Data processing agreement</Link>: Supabase (database and auth), Twilio
           (SMS via Supabase Auth), Stripe (payments), Google Firebase / Firestore (push and chat
           messages), Sentry (error monitoring), Vercel (hosting), Postcodes.io/getAddress.io
           (address lookup), and Google Maps (map previews). Chat messages are stored in Firestore

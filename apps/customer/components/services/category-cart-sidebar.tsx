@@ -30,14 +30,14 @@ export function CategoryCartSidebar({
               <ShoppingCart className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-[16px] font-extrabold text-ink">Your booking</h2>
-              <p className="text-[11px] text-muted">
+              <h2 className="text-base font-extrabold text-ink">Your booking</h2>
+              <p className="text-caption text-muted">
                 {cart ? `${1 + addons.length} service${addons.length ? 's' : ''} · one visit` : 'Build your visit'}
               </p>
             </div>
           </div>
           {cart ? (
-            <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold text-accent-deep">
+            <span className="rounded-full bg-accent/15 px-2.5 py-1 text-caption font-bold text-accent-deep-hover">
               Selected
             </span>
           ) : null}
@@ -53,16 +53,16 @@ export function CategoryCartSidebar({
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-surface-sunk text-muted">
               <ShoppingCart className="h-6 w-6" aria-hidden="true" />
             </span>
-            <p className="mt-4 text-[15px] font-extrabold text-ink">
+            <p className="mt-4 text-body font-extrabold text-ink">
               Select a service to build your booking
             </p>
-            <p className="mx-auto mt-1 max-w-[230px] text-[12px] leading-5 text-muted">
+            <p className="mx-auto mt-1 max-w-[230px] text-meta leading-5 text-muted">
               Compare {categoryName.toLowerCase()} options, then add the one that fits your home.
             </p>
             {popularServiceHref ? (
               <Link
                 href={popularServiceHref}
-                className="tap mt-4 inline-flex min-h-11 items-center text-[12px] font-bold text-accent-deep"
+                className="tap mt-4 inline-flex items-center text-meta font-bold text-accent-deep"
               >
                 View the most popular service{' '}
                 <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
@@ -74,8 +74,8 @@ export function CategoryCartSidebar({
             <div className="rounded-xl bg-surface-sunk p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-extrabold text-ink">{cart.title}</p>
-                  <p className="mt-1 text-[12px] text-muted">We&apos;ll match a vetted professional for your slot</p>
+                  <p className="truncate text-sm font-extrabold text-ink">{cart.title}</p>
+                  <p className="mt-1 text-meta text-muted">We&apos;ll match a vetted professional for your slot</p>
                 </div>
                 <button
                   type="button"
@@ -87,7 +87,7 @@ export function CategoryCartSidebar({
                 </button>
               </div>
               {addons.length > 0 && (
-                <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-[12px]">
+                <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-meta">
                   {addons.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate text-ink">+ {a.title}</span>
@@ -106,12 +106,12 @@ export function CategoryCartSidebar({
                   ))}
                 </ul>
               )}
-              <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[12px]">
+              <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-meta">
                 <span className="inline-flex items-center gap-1.5 text-muted">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   {formatDuration(durationMins)}
                 </span>
-                <span className="font-mono-utility text-[15px] font-extrabold text-ink">
+                <span className="font-mono-utility text-body font-extrabold text-ink">
                   {pence(totals!.total_pence)}
                 </span>
               </div>
@@ -119,7 +119,7 @@ export function CategoryCartSidebar({
 
             <RecommendedAddons compact />
 
-            <dl className="mt-4 space-y-2 text-[12px]">
+            <dl className="mt-4 space-y-2 text-meta">
               <div className="flex items-center justify-between text-muted">
                 <dt>Service</dt>
                 <dd className="font-mono-utility text-ink">{pence(totals!.subtotal_pence)}</dd>
@@ -131,7 +131,7 @@ export function CategoryCartSidebar({
                   <dd className="font-mono-utility text-ink">{pence(totals!.vat_pence)}</dd>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-hairline pt-3 text-[15px] font-extrabold text-ink">
+              <div className="flex items-center justify-between border-t border-hairline pt-3 text-body font-extrabold text-ink">
                 <dt>Total</dt>
                 <dd className="font-mono-utility">{pence(totals!.total_pence)}</dd>
               </div>
@@ -143,23 +143,23 @@ export function CategoryCartSidebar({
                 aria-hidden="true"
               />
               <div>
-                <p className="text-[12px] font-bold text-ink">Choose your slot next</p>
+                <p className="text-meta font-bold text-ink">Choose your slot next</p>
                 {/* Windows are platform slots, not a live diary (book-flow says
                     so on the schedule step) — this line must not promise otherwise. */}
-                <p className="mt-0.5 text-[11px] leading-4 text-muted">Pick a 2-hour window next.</p>
+                <p className="mt-0.5 text-caption leading-4 text-muted">Pick a 2-hour window next.</p>
               </div>
             </div>
 
             <Link
               href={`/book/${cart.id}`}
-              className="tap mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[13px] font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98]"
+              className="tap mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-body-sm font-bold text-on-accent shadow-card transition hover:bg-accent-hover active:scale-[0.98]"
             >
               Continue booking <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         )}
 
-        <div className="mt-4 flex items-start gap-2 border-t border-hairline pt-4 text-[11px] leading-4 text-muted">
+        <div className="mt-4 flex items-start gap-2 border-t border-hairline pt-4 text-caption leading-4 text-muted">
           <ShieldCheck className="h-4 w-4 shrink-0 text-success-deep" aria-hidden="true" />
           <span>{CANCELLATION_POLICY}</span>
         </div>

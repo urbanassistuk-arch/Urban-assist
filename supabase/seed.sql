@@ -143,6 +143,9 @@ grant execute on function public.is_admin_user(uuid) to anon, authenticated, ser
 grant execute on function public.has_admin_role(uuid, text) to anon, authenticated, service_role;
 grant execute on function public.admin_has_permission(text) to anon, authenticated, service_role;
 grant execute on function public.chef_social_proof() to anon, authenticated;
+-- Coverage gate (mirrors 20260905181500_is_postcode_covered.sql — the seed
+-- re-grants after migrations; an unmirrored grant silently diverges locally)
+grant execute on function public.is_postcode_covered(text, uuid) to anon, authenticated;
 -- Policy helpers for bookings/addresses (and so, transitively, payments). Evaluated as the
 -- calling role, so authenticated needs EXECUTE or every read of those tables 42501s.
 grant execute on function public.user_has_offer_on_booking(uuid) to authenticated;

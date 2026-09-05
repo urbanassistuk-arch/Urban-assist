@@ -53,11 +53,11 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
             single, thumb-sized back control iOS expects instead. */}
         <nav aria-label="Breadcrumb" className="mb-4 hidden sm:block">
           <ol className="flex items-center gap-2 text-xs font-medium text-muted">
-            <li><Link href="/" className="inline-block py-1 transition hover:text-ink">Home</Link></li>
+            <li><Link href="/" className="inline-flex min-h-11 items-center py-1 transition hover:text-ink">Home</Link></li>
             <li className="flex items-center" aria-hidden="true">
               <ChevronRight className="h-3.5 w-3.5" />
             </li>
-            <li><Link href="/services" className="inline-block py-1 transition hover:text-ink">Services</Link></li>
+            <li><Link href="/services" className="inline-flex min-h-11 items-center py-1 transition hover:text-ink">Services</Link></li>
             <li className="flex items-center" aria-hidden="true">
               <ChevronRight className="h-3.5 w-3.5" />
             </li>
@@ -123,8 +123,8 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                 <Image src={`/images/services/${category.slug}.webp`} alt="" width={56} height={56} className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
-                <h1 className="text-[26px] font-extrabold tracking-tight text-ink lg:text-[32px]">{category.name}</h1>
-                <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-muted sm:max-w-none sm:text-ink/75">
+                <h1 className="text-title font-extrabold tracking-tight text-ink lg:text-display-xs">{category.name}</h1>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted sm:max-w-none sm:text-ink/75">
                   {category.description}
                 </p>
               </div>
@@ -133,7 +133,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
         {subcategories.length > 0 && (
           <section className="mb-12">
-            <h2 id="browse-by-type" className="scroll-mt-24 text-[18px] font-extrabold text-ink mb-4">Browse by type</h2>
+            <h2 id="browse-by-type" className="scroll-mt-24 text-title-xs font-extrabold text-ink mb-4">Browse by type</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {subcategories.map((sub) => {
                 // Cheapest SKU in the group: the category tile above said
@@ -156,14 +156,14 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                       />
                     </div>
                     <div className="p-4">
-                      <p className="text-[13px] font-extrabold leading-tight text-ink group-hover:text-accent-deep transition-colors">
+                      <p className="text-body-sm font-extrabold leading-tight text-ink group-hover:text-accent-deep transition-colors">
                         {sub.name}
                       </p>
                       <p className="mt-1 text-xs text-muted">
                         {sub.services.length} service{sub.services.length !== 1 ? 's' : ''}
                       </p>
                       {fromPence !== null && (
-                        <p className="mt-1.5 font-mono-utility text-[12px] font-extrabold text-ink">
+                        <p className="mt-1.5 font-mono-utility text-meta font-extrabold text-ink">
                           From {pence(fromPence)}
                         </p>
                       )}
@@ -176,7 +176,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
         )}
 
         <section className="rounded-2xl border border-hairline bg-white px-5 py-4 shadow-card">
-          <p className="text-[13px] font-bold text-ink">Pick a type above to see prices.</p>
+          <p className="text-body-sm font-bold text-ink">Pick a type above to see prices.</p>
         </section>
       </div>
     </>

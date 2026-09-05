@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import Link from 'next/link';
 import { Card, Button } from '@urban-assist/ui';
 import { Gift, Copy, Check, Share2, Mail, MessageCircle } from 'lucide-react';
 
@@ -71,10 +72,10 @@ export function ReferralClient({
     <div className="space-y-8 max-w-4xl mx-auto py-2">
       {/* Page Header */}
       <div>
-        <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+        <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
           Referrals
         </p>
-        <h1 className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">Refer a Friend</h1>
+        <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Refer a friend</h1>
         <p className="text-sm text-muted mt-1">{rewardCopy}</p>
       </div>
 
@@ -158,11 +159,14 @@ export function ReferralClient({
           <li>One reward per new customer. Credit applies to future bookings and cannot be withdrawn as cash.</li>
           <li>We may withhold rewards where codes are shared publicly or used against our Acceptable Use policy.</li>
         </ul>
+        <Link href="/terms" className="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-accent-deep underline underline-offset-2">
+          Full referral terms
+        </Link>
       </Card>
 
       {/* Referral History Ledger */}
       <div className="space-y-3">
-        <h3 className="font-display font-bold text-md text-ink">Your Referral History</h3>
+        <h3 className="font-display font-bold text-md text-ink">Your referral history</h3>
 
         {history.length === 0 ? (
           <Card className="flex flex-col items-center py-10 gap-2 border border-hairline text-center">
@@ -193,7 +197,7 @@ export function ReferralClient({
                       </td>
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-caption font-bold ${
                             row.status === 'Booked'
                               ? 'bg-success/10 text-success-deep'
                               : 'bg-accent/10 text-accent-deep-hover'

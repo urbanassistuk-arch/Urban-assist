@@ -71,8 +71,8 @@ export default function Disclaimer() {
           Links to third-party sites and content posted by users (including reviews and messages) are
           provided for convenience. We do not endorse them and we are not responsible for their
           accuracy or availability. Reviews are the author&apos;s own views; we remove those that breach
-          our <Link href="/acceptable-use">Acceptable Use Policy</Link> or{' '}
-          <Link href="/community">Community Guidelines</Link> but we do not edit reviews to improve a
+          our <Link href="/acceptable-use">Acceptable use policy</Link> or{' '}
+          <Link href="/community">Community guidelines</Link> but we do not edit reviews to improve a
           rating.
         </p>
       </Section>

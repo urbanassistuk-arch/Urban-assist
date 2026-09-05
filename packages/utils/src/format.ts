@@ -129,6 +129,9 @@ export const londonDateKey = (instant: Date = new Date()) => londonParts(instant
 
 export const miles = (km: number) => `${(km * 0.621371).toFixed(1)} mi`;
 
+/** One rating format everywhere: `4.8`, never `4.80` on one surface and `4.8` on another. */
+export const formatRating = (n: number) => n.toFixed(1);
+
 /**
  * Great-circle distance in km. Lives here next to `miles()` because the two are
  * always used as a pair: compute, then display.

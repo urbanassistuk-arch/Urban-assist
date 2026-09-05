@@ -1,0 +1,32 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "pnpm --filter @urban-assist/customer start",
+      "url": [
+        "http://127.0.0.1:3000/",
+        "http://127.0.0.1:3000/services",
+        "http://127.0.0.1:3000/browse",
+        "http://127.0.0.1:3000/services/cleaning/home-cleaning/regular-house-cleaning",
+        "http://127.0.0.1:3000/services/chef-on-demand"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop",
+        "chromeFlags": "--no-sandbox"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:accessibility": ["error", { "minScore": 1 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+        "categories:performance": ["warn", { "minScore": 0.9 }],
+        "categories:best-practices": ["warn", { "minScore": 0.9 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/desktop"
+    },
+    "_note": "PR1 ratchet: a11y=1 and CLS<=0.05 are error; perf/best-practices are warn-only until PR7 sets thresholds from measured medians (Aug baseline mobile / = 0.54). chromeFlags --no-sandbox: the pinned Playwright Chromium has no setuid helper and CI's AppArmor blocks its userns sandbox, so it FATALs on launch without it (run 6); Playwright itself passes --no-sandbox by default (chromiumSandbox:false), which is why the spec worked while LHCI crashed. Ephemeral runners only — never copy this to a persistent/shared host."
+  }
+}

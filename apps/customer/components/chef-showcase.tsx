@@ -77,7 +77,7 @@ const SAMPLE_MENUS = [
 export function ChefOccasionGrid() {
   return (
     <section aria-label="Occasions we cook for" className="mx-auto max-w-page px-6 pt-10">
-      <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-ink">
+      <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink">
         Cooked for your occasion
       </h2>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -105,8 +105,8 @@ export function ChefOccasionGrid() {
                   <ArcticonIcon name={icon} className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="text-[14px] font-bold text-ink">{title}</h3>
-                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{body}</p>
+                  <h3 className="text-sm font-bold text-ink">{title}</h3>
+                  <p className="mt-0.5 text-meta leading-relaxed text-muted">{body}</p>
                 </div>
               </div>
             </Link>
@@ -130,14 +130,14 @@ export function ChefSampleMenus() {
         className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.14)_0%,rgb(var(--ink)/0)_70%)]"
       />
       <div className="relative mx-auto max-w-page px-6">
-        <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-white">
+        <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-white">
           What your chef might cook
         </h2>
-        <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-white/70">
+        <p className="mt-1.5 max-w-lg text-body-sm leading-relaxed text-white/70">
           Illustrative sample menus — your exact menu and price are fixed
           personally on the free call.
         </p>
-        <div className="scrollbar-none -mx-6 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-1">
+        <div tabIndex={0} aria-label="Sample menus" className="scrollbar-none -mx-6 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-1">
           {SAMPLE_MENUS.map((menu) => (
             <article
               key={menu.name}
@@ -157,14 +157,14 @@ export function ChefSampleMenus() {
                 />
               </div>
               <div className="p-5 pt-3">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-accent">
+              <p className="text-caption font-extrabold uppercase tracking-[0.08em] text-accent">
                 {menu.cuisine} · sample menu
               </p>
-              <h3 className="mt-1 text-[16px] font-extrabold text-white">{menu.name}</h3>
+              <h3 className="mt-1 text-base font-extrabold text-white">{menu.name}</h3>
               <ol className="mt-3 space-y-2">
                 {menu.courses.map((course, i) => (
-                  <li key={course} className="flex items-baseline gap-2.5 text-[12px] leading-snug text-white/80">
-                    <span className="font-mono-utility text-[11px] font-bold text-accent" aria-hidden="true">
+                  <li key={course} className="flex items-baseline gap-2.5 text-meta leading-snug text-white/80">
+                    <span className="font-mono-utility text-caption font-bold text-accent" aria-hidden="true">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     {course}
@@ -173,7 +173,7 @@ export function ChefSampleMenus() {
               </ol>
               <Link
                 href={`/services/chef-on-demand/book?cuisine=${encodeURIComponent(menu.cuisine)}`}
-                className="mt-4 inline-flex items-center gap-1 text-[12px] font-bold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="mt-4 inline-flex min-h-11 items-center gap-1 text-meta font-bold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Request this menu style
               </Link>
