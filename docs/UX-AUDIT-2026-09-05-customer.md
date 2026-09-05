@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-05 · **Branch:** `main` @ `6f6cf09` · **Scope:** `apps/customer` only (provider/admin only where a customer CTA links out).
 **Method:** full source read of every customer route + component (3 parallel code passes: discovery, booking, account/states/legal), plus live inspection against the running dev server on `:3000` — desktop 1440×900 and iPhone 13 UA emulation at 390×844 (the home route UA-sniffs a different tree, so a narrow viewport alone is not enough). Home, /services, /browse, /services/cleaning, service detail, /book/[id], Chef on Demand, /cart, /bookings, /help, /coming-soon and a 404 were rendered and probed (headings, landmarks, tap targets, sticky-bar geometry, contrast, eager images, price strings).
-**Status:** AUDIT ONLY. Nothing changed in the app.
+**Status:** findings below were recorded as an audit-only pass, then fixed and merged to `main` as `88987e1` (PR #116). See [§Status](#status--2026-09-05-polish-pass-branch-polishcustomer-audit-2026-09-05) at the end for what shipped and what was deliberately left open.
 
 Source of truth used for "on-brand": `packages/ui/src/globals.css` (tokens), `packages/ui/tailwind-preset.cjs`, `packages/ui/src/primitives.tsx`, `docs/DESIGN-customer.md`, `apps/customer/PRODUCT.md`.
 

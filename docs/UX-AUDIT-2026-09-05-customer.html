@@ -121,7 +121,7 @@
   <main>
     <div class="eyebrow">Urban Assist · apps/customer · 2026-09-05 · main @ 6f6cf09</div>
     <h1 style="margin-top:12px">Customer app UI/UX audit</h1>
-    <p class="lede">Every customer route read in full, plus live probes of the running app at 1440×900 and as an iPhone 13 (390×844, real iOS user-agent — the home route ships a different tree by UA). Audit only; nothing in the app was changed.</p>
+    <p class="lede">Every customer route read in full, plus live probes of the running app at 1440×900 and as an iPhone 13 (390×844, real iOS user-agent — the home route ships a different tree by UA). Recorded as an audit, then fixed and merged to <code>main</code> as <code>88987e1</code> (PR #116).</p>
     <div class="meta">
       <span><b>Routes</b> 46 pages, 25 API</span>
       <span><b>Live-verified</b> home, services, browse, category, detail, book, chef, cart, bookings, help, coming-soon, 404</span>
@@ -619,7 +619,7 @@
       <div class="keep">
         Token system with AA-verified <code>-deep</code> variants; the Ink-on-Ember rule holds live (0 contrast failures on desktop home this run). Every image lazy except where it should not be. 49 <code>loading.tsx</code> skeletons with <code>role="status"</code>. <code>Field</code> auto-wires <code>aria-describedby</code> / <code>aria-invalid</code> / <code>role="alert"</code>. Native <code>&lt;dialog&gt;</code> overlay with trap and return focus. <code>ErrorState</code> distinct from <code>EmptyState</code>. Skip link, landmarks, <code>aria-current</code> on nav, Esc-returns-focus on the postcode popover. Reduced-motion clamp including delays; marquee degrades to a manual snap row. <code>/browse</code> is now paginated — the 18,489px page from the August audit is fixed. Cart drift notice + Undo toast. Booking draft survives refresh and login.
       </div>
-      <small class="note">Companion markdown: <code>docs/UX-AUDIT-2026-09-05-customer.md</code>. Nothing in the app was changed by this audit.</small>
+      <small class="note">Companion markdown: <code>docs/UX-AUDIT-2026-09-05-customer.md</code>, whose §Status section lists what shipped and what was deliberately left open.</small>
     </section>
   </main>
 </div>
