@@ -19,14 +19,14 @@
       "assertions": {
         "categories:accessibility": ["error", { "minScore": 1 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
-        "categories:performance": ["warn", { "minScore": 0.9 }],
-        "categories:best-practices": ["warn", { "minScore": 0.9 }]
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:best-practices": ["error", { "minScore": 0.9 }]
       }
     },
     "upload": {
       "target": "filesystem",
       "outputDir": ".lighthouseci/desktop"
     },
-    "_note": "PR1 ratchet: a11y=1 and CLS<=0.05 are error; perf/best-practices are warn-only until PR7 sets thresholds from measured medians (Aug baseline mobile / = 0.54). chromeFlags --no-sandbox: the pinned Playwright Chromium has no setuid helper and CI's AppArmor blocks its userns sandbox, so it FATALs on launch without it (run 6); Playwright itself passes --no-sandbox by default (chromiumSandbox:false), which is why the spec worked while LHCI crashed. Ephemeral runners only — never copy this to a persistent/shared host."
+    "_note": "Final thresholds (PR7 K3), set from the first green run (2026-09-06, 3 runs per URL, pinned Chromium): desktop performance medians / 0.97, /services 0.98, /browse 0.95, detail 0.97, chef 0.95 (lowest single run 0.94); best-practices 0.96 everywhere; CLS 0 everywhere. perf and best-practices >= 0.9 are therefore error, not warn. chromeFlags --no-sandbox: the pinned Playwright Chromium has no setuid helper and CI's AppArmor blocks its userns sandbox, so it FATALs on launch without it (run 6); Playwright itself passes --no-sandbox by default (chromiumSandbox:false), which is why the spec worked while LHCI crashed. Ephemeral runners only — never copy this to a persistent/shared host."
   }
 }

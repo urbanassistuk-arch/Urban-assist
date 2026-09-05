@@ -50,3 +50,18 @@ pnpm -r typecheck && pnpm exec vitest run
 PLAYWRIGHT_HTML_OPEN=never pnpm exec playwright test --config e2e/playwright.quality.config.ts --grep-invert "auth|card step" --reporter=line
 ```
 Public half must be **0 failed** locally (dev server on :3000 is acceptable for this; axe already passes there). The auth half and Lighthouse are proven by the `a11y-perf` job on the PR.
+
+---
+
+## Round 2 — verified, then landed through six red CI runs
+
+Round-2 fixes verified locally: design-lint OK, typecheck 11/11, vitest 545 passed, quality spec 36 passed / 0 failed against the dev server. One reviewer fix on top: the tab bar's height must *include* the safe-area inset (`calc(var(--tabbar-clearance) + env(safe-area-inset-bottom))`) — with border-box sizing a 56px box minus a 34px home-indicator padding would leave 22px cells on a real iPhone, which emulators cannot show.
+
+CI then went red six times before green. Every cause was harness, not product; the two exceptions were genuine site-wide a11y defects only Lighthouse's best-practice rules see (footer `h4` after `h2`; logo `alt` duplicating the wordmark). Full sequence and root causes are in the audit report's Re-score section. Structural lessons that outlive this PR:
+
+- **Enumerating a gate is not running it.** `playwright test --list` counted 42 tests and was reported as green.
+- **CI must seed the real catalogue.** `seed.sql` carries one placeholder SKU; without `scripts/seed-service-skus.mjs --check --allow-orphans` the quality gates score 404 pages.
+- **Lighthouse's `perf` preset is performance-only.** Never use it for an accessibility gate.
+- **Sentry `ContextLines` ships test source into the stack frame.** No needle-shaped literal may appear anywhere in `sentry-pipeline.test.ts`, comments included.
+- **Pinned Playwright Chromium needs `--no-sandbox` for LHCI on GitHub runners** (Playwright passes it by default; chrome-launcher does not). Ephemeral runners only.
+- **Measured mobile performance depends on the Chrome build.** The same pages scored 0.77–0.84 on the runner's system Chrome and 0.62–0.71 on pinned Chromium 1234. Thresholds were set from the pinned build the job actually uses.

@@ -26,7 +26,7 @@
       "assertions": {
         "categories:accessibility": ["error", { "minScore": 1 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
-        "categories:performance": ["warn", { "minScore": 0.9 }],
+        "categories:performance": ["error", { "minScore": 0.55 }],
         "categories:best-practices": ["warn", { "minScore": 0.9 }]
       }
     },
@@ -35,5 +35,5 @@
       "outputDir": ".lighthouseci/mobile"
     }
   },
-    "_note": "K3: mobile performance error threshold is set from the first green CI run (median minus 0.03) — asserting a number without measured medians would be fiction. Until then mobile perf is warn-only; the August baseline for / is 0.54. chromeFlags --no-sandbox: same launch crash as desktop (see lighthouserc.json note)."
+    "_note": "Final thresholds (PR7 K3), set from the first green run (2026-09-06, pinned Chromium, 3 runs per URL). Mobile performance medians: / 0.65, /services 0.65, /browse 0.62 (lowest run 0.59), detail 0.69, chef 0.71 — LCP 5.3-6.6 s and TBT 335-589 ms under Lighthouse's mobile throttling; best-practices 0.93-0.96; CLS 0 everywhere. The error floor is the lowest median minus the observed run variance (0.55): it fails a regression, it does not pretend the pages are fast. The 0.9 target is recorded, not asserted — reaching it is product work (hero image weight, above-the-fold JS), not a threshold edit. Note the engine dependence: the same pages measured 0.77-0.84 on the runner's system Chrome in run 5. chromeFlags --no-sandbox: same launch crash as desktop (see lighthouserc.json note)."
 }

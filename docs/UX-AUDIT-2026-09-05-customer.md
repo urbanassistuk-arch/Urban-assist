@@ -344,3 +344,30 @@ Verification: `pnpm exec tsc --noEmit` clean, `next lint` warnings only (pre-exi
 ## Re-score (5/5 programme, PR1–PR7) — placeholder for review
 
 Claude fills this during review: new A–L table, each row citing its gate (rule/test/job). A 5 requires the gate to exist, sit at its final threshold, and be green on `main`.
+
+---
+
+## Re-score — 2026-09-06, after the 5/5 programme (PR #120, `feat/impeccable-5of5-pr1-pr7`)
+
+Scored from gates that are green in CI on the branch (run 7 of the `a11y-perf` job: Playwright quality spec 40 passed / 2 visible skips at iPhone 13 + 1440; Lighthouse 3 runs × 5 URLs × 2 presets, pinned Chromium), not from opinion. A 5 requires the gate to exist, sit at its final threshold, and be green.
+
+| Area | Was | Now | Gate that proves it |
+|---|---|---|---|
+| A Visual system | 4 | **5** | `design-lint` `arbitraryTextSize` / `rawHex` / `whiteOnInk` = 0; type-scale tokens in `tailwind-preset.cjs` (414 literals replaced, 3 intentional 1–2px deltas listed in the PR) |
+| B Hierarchy & layout | 3 | **5** | `quality.spec.ts` height budgets green in CI: home ≤ 5,500px desktop, ≤ 5,000px mobile; promo carousel gone, How-it-works folded into Why-us on both trees |
+| C Interaction | 3 | **4 → 5 pending one secret** | Slot radiogroups with roving focus, `?step=` + `popstate`, focus-to-`#main-content` after navigation (asserted in CI), Stripe `ready`/`change` + skeleton, quote in-flight lock, `LinkButton`, `tapWithSmallMinH` = 0. The card-step test is a *visible skip* until `STRIPE_SECRET_KEY` exists as a repo secret; the spec refuses non-local databases, so it cannot be proven from a laptop |
+| D Booking conversion | 3 | **5** | Guest E2E green on the preview; `is_postcode_covered(postcode, category)` + 5-test DB suite green; `ZZ99 9ZZ → /coming-soon` asserted; confirmation carries calendar / message / policy. Gate default off — live coverage is 2 patterns on one provider |
+| E Trust | 4 | **5** | "Vetted" gated on `kyc_status`; policy pages equal the product; 0 test-account reviews live; referral terms; `/accessibility` claim now true; provider count = `rating_count` |
+| F Content | 4 | **5** | `capsLiteral` = 0; one `SUPPORT_SLA`; labels map one-to-one to routes |
+| G Navigation IA | 3 | **5** | "All services" label; `/chat` and `/saved` deleted; one five-item tab bar |
+| H Accessibility | 3 | **5** | axe, all impacts, **0 violations on 21 routes × 2 contexts** in CI; Lighthouse accessibility **1.0 on all 10** (url × preset); rails keyboard-scrollable; result counts live; heading order and logo alt fixed site-wide |
+| I Responsive | 4 | **4** | Overflow / WCAG 2.5.8 targets / stuck-sticky overlap swept at 390 and 1440 in CI; tab-bar height is the clearance variable by construction. 320 / 768 / 1024 are not in the matrix (only the August verdict table). Next: add those two contexts — cheap |
+| J States | 4 | **5** | Typo / not-covered / covered postcode states; `/offline` + service-worker fallback; notifications resolve for a null user; promo busy state; add-on cap toast |
+| K Performance | 4 | **4** | Desktop performance medians 0.95–0.98 and best-practices 0.96 on all five URLs → `error ≥ 0.9`; CLS **0** on all 10. Mobile medians 0.62–0.71 (LCP 5.3–6.6 s, TBT 335–589 ms under Lighthouse throttling) → `error ≥ 0.55` as a regression floor; 0.9 is recorded, not asserted. Shared first-load JS 1.2 MB → 184 kB. Reaching 5 is product work: hero image weight and above-the-fold JS on mobile |
+| L Consistency | 4 | **5** | 12 `design-lint` rules at their floors; `penceCompact`, `formatDuration`, `formatRating` are the only formatters |
+
+**Overall: 3.2 → 4.75** (57 / 60). Three areas are honestly not 5: C waits on a repo secret, I needs two more viewport contexts in the matrix, K needs mobile performance work that a threshold cannot fake.
+
+### Why CI was red six times before it was green (all harness, none product)
+
+1. Mobile Playwright project launched **WebKit** (the `iPhone 13` descriptor's default) while CI installs Chromium only. 2. The Sentry PII test's 4-digit needle matched `"app_memory":130482176` — a latent flake — then matched its own fix's comment, because Sentry's `ContextLines` ships test source into the stack frame. 3. Lighthouse reports never reached the artifact (`upload-artifact` skips dot-directories). 4. **The CI database seeded one placeholder SKU**, so catalogue routes rendered the 404 EmptyState and Lighthouse scored that page — the "CLS 0.248 on the detail route" was a footer under a not-found card. Fixed by seeding the TS taxonomy into the local stack with the same script the remote uses. 5. `lighthouserc.mobile.json` used `preset: "perf"`, Lighthouse's performance-only preset, so accessibility never ran on mobile. 6. The pinned Chromium FATALs without `--no-sandbox` under the runner's AppArmor userns restriction; Playwright passes that flag by default, LHCI does not. Root cause of the cluster: the gate was enumerated (`--list`) but never executed against a server before landing. The only two product defects in the sequence were the footer heading level and the duplicated logo name, both real on every route.

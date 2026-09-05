@@ -115,6 +115,7 @@
       <li><a href="#components">6 · Component checklist</a></li>
       <li><a href="#copy">7 · Copy deck</a></li>
       <li><a href="#keep">8 · Keep</a></li>
+      <li><a href="#rescore">9 · Re-score</a></li>
     </ol>
   </nav>
 
@@ -613,6 +614,28 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section id="rescore" class="wide">
+      <h2>9 · Re-score after the 5/5 programme (2026-09-06)</h2>
+      <p>Scored from gates green in CI on <code>feat/impeccable-5of5-pr1-pr7</code> (PR #120): the Playwright quality spec 40/40 at iPhone 13 + 1440, Lighthouse 3 runs × 5 URLs × 2 presets on pinned Chromium. A 5 requires the gate to exist, sit at its final threshold, and be green.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Area</th><th>Was</th><th>Now</th><th>Gate</th></tr></thead>
+        <tbody>
+          <tr><td>A · Visual system</td><td class="num">4</td><td class="num">5</td><td><code>design-lint</code> text-size / hex / white-on-ink rules at 0; type-scale tokens in the preset (414 literals replaced)</td></tr>
+          <tr><td>B · Hierarchy</td><td class="num">3</td><td class="num">5</td><td>Home height budgets asserted in CI (≤ 5,500 desktop, ≤ 5,000 mobile); promo carousel gone, How-it-works folded into Why-us</td></tr>
+          <tr><td>C · Interaction</td><td class="num">3</td><td class="num">4</td><td>Radiogroups, <code>?step=</code> + <code>popstate</code>, focus-after-nav asserted, Stripe ready/change + skeleton, quote lock, <code>LinkButton</code>. <b>5 once <code>STRIPE_SECRET_KEY</code> exists as a repo secret</b> — the card-step test is a visible skip, and the spec refuses non-local databases so it cannot be proven from a laptop</td></tr>
+          <tr><td>D · Booking conversion</td><td class="num">3</td><td class="num">5</td><td>Guest E2E green on preview; coverage RPC + 5-test DB suite green; not-covered → <code>/coming-soon</code> asserted; confirmation next-steps. Gate default off (live coverage: 2 patterns)</td></tr>
+          <tr><td>E · Trust</td><td class="num">4</td><td class="num">5</td><td>KYC-gated badges; policy = product; 0 test-account reviews live; referral terms; true a11y claim; <code>rating_count</code></td></tr>
+          <tr><td>F · Content</td><td class="num">4</td><td class="num">5</td><td><code>capsLiteral</code> 0; one <code>SUPPORT_SLA</code>; one label per route</td></tr>
+          <tr><td>G · Navigation IA</td><td class="num">3</td><td class="num">5</td><td>"All services"; <code>/chat</code> + <code>/saved</code> deleted; one five-item tab bar</td></tr>
+          <tr><td>H · Accessibility</td><td class="num">3</td><td class="num">5</td><td>axe, all impacts: <b>0 violations on 21 routes × 2 contexts</b>; Lighthouse a11y <b>1.0 on all 10</b> (url × preset); heading order + logo alt fixed site-wide</td></tr>
+          <tr><td>I · Responsive</td><td class="num">4</td><td class="num">4</td><td>Overflow / WCAG 2.5.8 targets / stuck-sticky overlap swept at 390 + 1440; tab-bar height by construction. 320 / 768 / 1024 not yet in the matrix</td></tr>
+          <tr><td>J · States</td><td class="num">4</td><td class="num">5</td><td>Coverage states; <code>/offline</code> + SW fallback; null-user notifications; promo busy; add-on cap toast</td></tr>
+          <tr><td>K · Performance</td><td class="num">4</td><td class="num">4</td><td>Desktop 0.95–0.98 → <code>error ≥ 0.9</code>; CLS 0 on all 10. Mobile medians 0.62–0.71 (LCP 5.3–6.6 s) → <code>error ≥ 0.55</code> regression floor; 0.9 recorded, not asserted. Shared JS 1.2 MB → 184 kB</td></tr>
+          <tr><td>L · Consistency</td><td class="num">4</td><td class="num">5</td><td>12 lint rules at their floors; three shared formatters</td></tr>
+        </tbody></table></div>
+      <p><b>Overall 3.2 → 4.75</b> (57 / 60). C waits on a secret, I on two viewport contexts, K on mobile performance work that a threshold cannot fake. Six red CI runs preceded the green one, all harness: a WebKit launch, a Sentry test matching runtime memory, dot-directory artifacts, a CI database with one placeholder SKU so Lighthouse scored 404 pages, a performance-only mobile preset, and Chromium's sandbox under AppArmor. The only product defects in that sequence were the footer heading level and the duplicated logo name.</p>
     </section>
 
     <section id="keep">
