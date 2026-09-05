@@ -42,10 +42,12 @@ export const WHY_US_REASONS = [
     gradient: 'purple' as const,
   },
   {
-    badgeText: 'Free changes',
+    badgeText: 'Free cancellation',
     badgeColor: '#6B8F6B', // success — Palette v2
-    title: 'Reschedule free',
-    description: 'Move or cancel your slot at no cost.',
+    title: 'Cancel for free',
+    // Mirrors CANCELLATION_POLICY (packages/utils/src/constants.ts): the
+    // promise is free cancellation before travel, not free rescheduling.
+    description: 'Cancel any time before your professional sets off — no fee.',
     ctaText: 'How it works',
     ctaHref: '/help',
     imageUrl:

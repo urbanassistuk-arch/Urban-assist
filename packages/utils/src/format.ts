@@ -5,6 +5,34 @@ const GBP = new Intl.NumberFormat('en-GB', {
 
 export const pence = (n: number) => GBP.format(n / 100);
 
+const GBP_WHOLE = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+/**
+ * Compact money for catalogue surfaces: whole pounds drop the ".00" (£10,
+ * £12.50). Cart, checkout and receipts keep full `pence()` so the number a
+ * customer is charged never changes shape between screens.
+ */
+export const penceCompact = (n: number) =>
+  n % 100 === 0 ? GBP_WHOLE.format(n / 100) : GBP.format(n / 100);
+
+/**
+ * One duration format for the whole product: `45 min`, `2 h`, `1 h 30`.
+ * Replaces the `~2h` / `1.5 hrs` / `90 min` / `120 mins` variants that each
+ * surface had grown on its own.
+ */
+export function formatDuration(mins: number): string {
+  const total = Number.isFinite(mins) ? Math.max(0, Math.round(mins)) : 0;
+  if (total < 60) return `${total} min`;
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, '0')}`;
+}
+
 /**
  * Every booking time in this product is a UK time. Formatting and slot maths are
  * therefore pinned to Europe/London rather than the device clock — otherwise a

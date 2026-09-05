@@ -127,7 +127,7 @@ export function ChefSampleMenus() {
       {/* Warm ember ambiance in the dark section — decoration only. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,110,66,0.14)_0%,rgba(9,38,52,0)_70%)]"
+        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.14)_0%,rgb(var(--ink)/0)_70%)]"
       />
       <div className="relative mx-auto max-w-page px-6">
         <h2 className="text-[24px] font-extrabold leading-tight tracking-tight text-white">
@@ -141,7 +141,7 @@ export function ChefSampleMenus() {
           {SAMPLE_MENUS.map((menu) => (
             <article
               key={menu.name}
-              className="w-64 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+              className="w-64 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-[inset_0_1px_0_rgb(var(--bg)/0.08)]"
             >
               <div className="relative h-28">
                 <img
@@ -153,7 +153,7 @@ export function ChefSampleMenus() {
                 {/* Blend the photo into the dark card */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[rgb(9_38_52/0.9)] to-transparent"
+                  className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[rgb(var(--ink)/0.9)] to-transparent"
                 />
               </div>
               <div className="p-5 pt-3">

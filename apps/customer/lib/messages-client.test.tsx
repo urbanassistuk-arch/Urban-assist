@@ -28,6 +28,7 @@ const conversations = [
   {
     id: 'conv-1',
     short_code: 'ASSIGN01',
+    status: 'assigned',
     provider: { id: 'prov-1', full_name: 'Alex Rivera', avatar_url: null, phone: null },
     category: { name: 'Home Cleaning' },
     messages: [],
@@ -35,6 +36,7 @@ const conversations = [
   {
     id: 'conv-2',
     short_code: 'DONE0001',
+    status: 'completed',
     provider: { id: 'prov-2', full_name: 'Casey Nguyen', avatar_url: null, phone: null },
     category: { name: 'Plumbing' },
     messages: [],

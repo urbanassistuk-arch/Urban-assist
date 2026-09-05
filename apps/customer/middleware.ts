@@ -17,6 +17,12 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
  * questions a prospect asks before signing up, so they cannot sit behind a
  * login. The page itself hides the ticket form and history from guests.
  *
+ * `/cart` and `/book` are absent because the wizard IS the point of
+ * commitment: a guest can pick an address and a window, and the POST to
+ * /api/bookings answers 401, which book-flow turns into `/login?redirect=`
+ * with the draft kept in sessionStorage. Gating the route put the wall one
+ * screen too early (UA-04).
+ *
  * Anything added here must also be kept OUT of PUBLIC_PREFIXES in
  * app/(dashboard)/layout.tsx, and vice versa. The layout runs its own check
  * and shows guests a login card, so a route un-gated in only one of the two
@@ -24,9 +30,7 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
  */
 const PROTECTED_PREFIXES = [
   '/account',
-  '/book',
   '/bookings',
-  '/cart',
   '/chat',
   '/messages',
   '/notifications',

@@ -10,16 +10,24 @@
  * places where "book" is genuinely the next step.
  */
 
-/** Discovery-funnel routes: the only places the global Book CTA renders. */
+/**
+ * Where the global Book CTA renders. The rule is: only where a PRICE exists and
+ * no page-owned bar already sits in the bottom slot. Today that set is empty —
+ *
+ * - `/services/[cat]/[sub]/[service]` (4 segments) owns a real `StickyBookBar`
+ *   with the SKU price and a `/book/[id]` link (UA-01). The global bar there
+ *   sent people back to `/browse?category=` under a "Book now" label.
+ * - `/services/[cat]/[sub]` (3 segments) prices every row and owns
+ *   `MobileBookingSummary` once something is selected; the global bar had no
+ *   price and linked to the same browse grid (UA-07).
+ * - `/browse`, `/services`, `/services/[cat]` carry no price at all, so the bar
+ *   was a 73px self-referential strip over the tiles that are the real CTA.
+ *
+ * The component and `resolveCta` stay so a future surface with a price but no
+ * bar of its own can opt back in here without rebuilding the plumbing.
+ */
 export function showsGlobalCta(pathname: string | null): boolean {
   if (!pathname) return false;
-  // Chef on Demand carries its own sticky CTA and is deliberately not in the
-  // browse catalog — the global bar would double-stack over it and link to an
-  // empty /browse?category=chef-on-demand page.
-  if (pathname === '/services/chef-on-demand' || pathname.startsWith('/services/chef-on-demand/'))
-    return false;
-  if (pathname === '/services' || pathname.startsWith('/services/')) return true;
-  if (pathname === '/browse' || pathname.startsWith('/browse/')) return true;
   return false;
 }
 

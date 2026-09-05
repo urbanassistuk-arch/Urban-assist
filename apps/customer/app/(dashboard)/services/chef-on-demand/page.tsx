@@ -94,7 +94,9 @@ export default async function ChefOnDemandPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <div className="bg-bg pb-24">
+      {/* pb-40 reserves room for the fixed CTA bar AND the mobile tab bar it
+          now sits above, so the last FAQ / conversion block stays reachable. */}
+      <div className="bg-bg pb-40">
       {/* Hero — image-led on every breakpoint. Trust chips carry only true
           claims (Honest-V1: the old fabricated "4.8 Rated" chip is gone until
           real ratings exist). */}
@@ -138,7 +140,7 @@ export default async function ChefOnDemandPage() {
                   {(
                     [
                       ['Verified chefs', 'shield-check'],
-                      ['Cooks in YOUR kitchen', 'home'],
+                      ['Cooks in your kitchen', 'home'],
                     ] as const
                   ).map(([label, icon]) => (
                     <li
@@ -158,7 +160,7 @@ export default async function ChefOnDemandPage() {
                     className="tap hidden items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99] sm:inline-flex"
                   >
                     <PhoneCall className="h-4 w-4" aria-hidden="true" />
-                    Request Free Callback
+                    Request a free callback
                   </Link>
                   <a
                     href="#sample-menus"
@@ -261,7 +263,7 @@ export default async function ChefOnDemandPage() {
             {/* Reviews placeholder — real chef reviews once the first events complete.
                 Honest-V1: no fabricated ratings carousel. */}
             <p className="mt-5 rounded-xl border border-dashed border-hairline bg-white px-4 py-3 text-[12px] text-muted">
-              Reviews from chef events will appear here after your first bookings.
+              Reviews from chef events will appear here after the first events complete.
             </p>
           </Reveal>
         </div>
@@ -290,21 +292,25 @@ export default async function ChefOnDemandPage() {
               className="tap relative mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99]"
             >
               <PhoneCall className="h-4 w-4" aria-hidden="true" />
-              Request Free Callback
+              Request a free callback
             </Link>
           </div>
         </Reveal>
       </section>
 
-      {/* Sticky CTA (annotation 5): free to request, price fixed on call. */}
-      <div className="z-sticky fixed inset-x-0 bottom-0 border-t border-hairline bg-white/95 px-4 py-3 backdrop-blur">
+      {/* Sticky CTA (annotation 5): free to request, price fixed on call.
+          above-tabbar clears the mobile tab bar (it used to paint over it:
+          bottom-0 sat one layer above the tab bar); lg has no tab bar, so the
+          bar drops back to the viewport edge there. cta-pulse is a pure CSS
+          animation, so the global reduced-motion clamp collapses it. */}
+      <div className="z-sticky fixed inset-x-0 above-tabbar border-t border-hairline bg-white/95 px-4 py-3 backdrop-blur lg:bottom-0">
         <div className="mx-auto max-w-page">
           <Link
             href="/services/chef-on-demand/book"
             className="tap cta-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-[14px] font-extrabold text-on-accent transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
           >
             <PhoneCall className="h-4 w-4" aria-hidden="true" />
-            Request Callback — Free
+            Request a free callback
           </Link>
           <p className="mt-1.5 text-center text-[11px] font-medium text-muted">
             No advance needed · Final price fixed on call

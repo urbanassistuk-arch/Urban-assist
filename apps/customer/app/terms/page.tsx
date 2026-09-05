@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, RESCHEDULE_POLICY } from '@urban-assist/utils';
 import { LegalPage, Section } from '../../components/legal-page';
 
 export const metadata = {
@@ -32,7 +32,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Terms of use"
-      updated="5 August 2026"
+      updated="5 September 2026"
       intro="These terms apply when you use Urban Assist to find and book home services in the UK. They sit alongside your legal rights as a consumer, which nothing here reduces."
     >
       <Section title="Who you are contracting with">
@@ -87,10 +87,10 @@ export default function Terms() {
 
       <Section title="Changing or cancelling">
         <p>{CANCELLATION_POLICY}</p>
+        <p>{RESCHEDULE_POLICY}</p>
         <p>
           Once a professional has set off, the booking can no longer be cancelled in the app —
-          contact support and we will deal with it case by case. To move a booking, cancel it and
-          book the slot you want.
+          contact support and we will deal with it case by case.
         </p>
       </Section>
 
@@ -102,7 +102,7 @@ export default function Terms() {
           price reduction. Nothing in these terms limits that.
         </p>
         <p>
-          Raise a problem from the booking screen or email{' '}
+          Raise it from <Link href="/help">Help &amp; support</Link> → Booking issue, or email{' '}
           <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
         </p>
       </Section>

@@ -8,11 +8,27 @@
 // their street name anyway.
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { Button, Field, Input, Spinner, cn } from '@urban-assist/ui';
-import { UK_POSTCODE_RE } from '@urban-assist/lib';
+import { UK_POSTCODE_RE } from '@urban-assist/utils';
 import type { PostcodeAddress } from '@urban-assist/integrations/postcode';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ensureCoords } from '../lib/ensure-coords';
+
+const POSTCODE_ERROR = 'Enter a valid UK postcode, for example EC1A 1BB';
+/** Guest draft: what they typed survives the sign-in round trip. */
+const DRAFT_KEY = 'ua_address_draft';
+
+/** The postcode the header gate already collected (PostcodeGate writes `ua_location`). */
+function savedPostcode(): string {
+  try {
+    const raw = localStorage.getItem('ua_location');
+    const pc = raw ? JSON.parse(raw)?.postcode : null;
+    return typeof pc === 'string' ? pc.toUpperCase() : '';
+  } catch {
+    return '';
+  }
+}
 
 export function AddressForm({
   onAdded,
@@ -21,6 +37,7 @@ export function AddressForm({
   onAdded: (id: string) => void;
   onCancel?: () => void;
 }) {
+  const router = useRouter();
   const [pc, setPc] = React.useState('');
   const [label, setLabel] = React.useState('Home');
   const [line1, setLine1] = React.useState('');
@@ -38,12 +55,42 @@ export function AddressForm({
   const [manual, setManual] = React.useState(false);
 
   const radioName = React.useId();
+  const postcodeId = React.useId();
+
+  // Pre-fill: a guest draft stashed before sign-in wins, then the postcode the
+  // header gate already asked for. Either way the customer does not type the
+  // same seven characters twice (UA-45).
+  React.useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        sessionStorage.removeItem(DRAFT_KEY);
+        const d = JSON.parse(raw);
+        if (typeof d?.pc === 'string') setPc(d.pc);
+        if (typeof d?.label === 'string') setLabel(d.label);
+        if (typeof d?.line1 === 'string') setLine1(d.line1);
+        if (typeof d?.line2 === 'string') setLine2(d.line2);
+        if (typeof d?.city === 'string') setCity(d.city);
+        if (d?.line1 || d?.city) setManual(true);
+        return;
+      }
+    } catch {
+      /* corrupt draft — fall through to the saved postcode */
+    }
+    const saved = savedPostcode();
+    if (saved) setPc(saved);
+  }, []);
+
+  // Validate on blur and on Find, never on the first keystroke: a half-typed
+  // "EC1" is not an error yet.
+  function validatePostcode(): boolean {
+    if (UK_POSTCODE_RE.test(pc)) return true;
+    setErr(POSTCODE_ERROR);
+    return false;
+  }
 
   async function lookup() {
-    if (!UK_POSTCODE_RE.test(pc)) {
-      setErr('Enter a valid UK postcode, for example EC1A 1BB');
-      return;
-    }
+    if (!validatePostcode()) return;
     setLooking(true);
     setErr(null);
     setCandidates(null);
@@ -89,15 +136,23 @@ export function AddressForm({
     // Defense in depth: lookup() validates, but both manual-entry paths bypass
     // it. A non-UK postcode (e.g. India's 700001) would otherwise insert with
     // null lat/lng and silently break radius-based provider matching.
-    if (!UK_POSTCODE_RE.test(pc)) {
-      setErr('Enter a valid UK postcode, for example EC1A 1BB');
-      return;
-    }
+    if (!validatePostcode()) return;
     setBusy(true);
     setErr(null);
     try {
       const { data: { user } } = await supabase().auth.getUser();
-      if (!user) throw new Error('Sign in required');
+      if (!user) {
+        // Guests reach the wizard now (UA-04); saving an address is the first
+        // thing that needs an account. Keep what they typed and come back here.
+        try {
+          sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ pc, label, line1, line2, city }));
+        } catch {
+          /* best-effort */
+        }
+        const redirect = encodeURIComponent(window.location.pathname + window.location.search);
+        router.push(`/login?redirect=${redirect}`);
+        return;
+      }
       // Throws rather than inserting without coordinates: a coordinate-less
       // address is the bug this closes, so saving one anyway would defeat it.
       const coords = await ensureCoords(pc, lat, lng);
@@ -135,27 +190,41 @@ export function AddressForm({
             autoComplete="off"
           />
         </Field>
-        <Field label="Postcode">
-          <div className="flex gap-2">
-            <Input
-              value={pc}
-              onChange={(e) => setPc(e.target.value.toUpperCase())}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  lookup();
-                }
-              }}
-              placeholder="EC1A 1BB"
-              autoComplete="postal-code"
-              inputMode="text"
-              aria-describedby={err ? 'address-error' : undefined}
-            />
-            <Button type="button" variant="outline" onClick={lookup} disabled={looking || !pc}>
-              {looking ? <Spinner label="Searching" /> : 'Find'}
-            </Button>
+        {/* The Input is Field's direct child so the label and the error id
+            land on the input itself — wrapped in a flex row, Field's clone
+            used to put the id on the wrapper div. The Find button sits beside
+            the Field instead, bottom-aligned with the input. */}
+        <div className="flex items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <Field label="Postcode">
+              <Input
+                id={postcodeId}
+                value={pc}
+                onChange={(e) => {
+                  setPc(e.target.value.toUpperCase());
+                  if (err === POSTCODE_ERROR) setErr(null);
+                }}
+                onBlur={() => {
+                  if (pc) validatePostcode();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    lookup();
+                  }
+                }}
+                placeholder="EC1A 1BB"
+                autoComplete="postal-code"
+                inputMode="text"
+                aria-invalid={err ? true : undefined}
+                aria-describedby={err ? 'address-error' : undefined}
+              />
+            </Field>
           </div>
-        </Field>
+          <Button type="button" variant="outline" onClick={lookup} disabled={looking || !pc}>
+            {looking ? <Spinner label="Searching" /> : 'Find'}
+          </Button>
+        </div>
       </div>
 
       {candidates && candidates.length > 0 && (
@@ -227,35 +296,22 @@ export function AddressForm({
           {err}
         </p>
       )}
-      {!err && pc !== '' && !UK_POSTCODE_RE.test(pc) && (
-        <p className="text-xs font-medium text-danger">
-          Enter a valid UK postcode, for example EC1A 1BB
-        </p>
-      )}
 
-      {/* Map Preview */}
-      {lat && lng && (
+      {/* Map preview only when a map can actually render — the keyless
+          fallback was a "MAP PREVIEW Lat/Lng" developer placeholder. */}
+      {lat && lng && process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
         <div className="relative mt-2 h-48 overflow-hidden rounded-xl border border-hairline skeleton-shimmer">
-          {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? (
-            <img
-              alt={`Map of ${pc.toUpperCase()}`}
-              width={640}
-              height={320}
-              loading="lazy"
-              className="h-full w-full object-cover"
-              referrerPolicy="no-referrer"
-              src={`https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=16&size=640x320&scale=2&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`}
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-bg p-4 text-center">
-              <span className="mb-1 font-mono-utility text-xs text-muted">MAP PREVIEW</span>
-              <span className="text-xs text-muted">
-                Lat: {lat.toFixed(4)}, Lng: {lng.toFixed(4)}
-              </span>
-            </div>
-          )}
+          <img
+            alt={`Map of ${pc.toUpperCase()}`}
+            width={640}
+            height={320}
+            loading="lazy"
+            className="h-full w-full object-cover"
+            referrerPolicy="no-referrer"
+            src={`https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=16&size=640x320&scale=2&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`}
+          />
         </div>
-      )}
+      ) : null}
 
       <div className="flex gap-2 pt-1">
         <Button onClick={save} disabled={busy || !pc || !line1 || !city || !UK_POSTCODE_RE.test(pc)}>

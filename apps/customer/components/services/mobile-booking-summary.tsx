@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Clock, Trash2 } from 'lucide-react';
 import { BottomSheet } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, formatDuration } from '@urban-assist/utils';
 import { cartDurationMins, cartSubtotalPence, useCart } from '../cart-context';
 import { StickyActionBar } from '../sticky-action-bar';
 import { RecommendedAddons } from './recommended-addons';
@@ -20,8 +20,12 @@ export function MobileBookingSummary() {
 
   return (
     <>
+      {/* above-tabbar + safeArea={false}: --tabbar-clearance is a bare 3.5rem
+          and the tab bar already pads the safe-area inset, so adding it here
+          too double-inset the bar on notched phones (UA-52). */}
       <StickyActionBar
-        bottomClassName="bottom-[var(--tabbar-clearance)]"
+        bottomClassName="above-tabbar"
+        safeArea={false}
         maxWidthClassName="max-w-xl"
       >
         <button
@@ -113,7 +117,7 @@ export function MobileBookingSummary() {
           <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
             <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              {Math.round((cartDurationMins(cart, addons) / 60) * 10) / 10} hrs
+              {formatDuration(cartDurationMins(cart, addons))}
             </span>
             <span className="font-mono-utility text-[16px] font-extrabold tabular-nums text-ink">
               {pence(totals.total_pence)}

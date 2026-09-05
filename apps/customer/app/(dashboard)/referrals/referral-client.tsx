@@ -16,7 +16,6 @@ function TwitterIcon({ className }: { className?: string }) {
 
 interface ReferralRow {
   id: string;
-  email: string;
   name: string;
   status: 'Booked' | 'Pending';
   reward: string;
@@ -31,19 +30,24 @@ export function ReferralClient({
 }) {
   const [copied, setCopied] = React.useState(false);
 
+  // Two voices: what the referrer reads on this page, and what the friend
+  // reads when the message lands — "you get £5" sent to the friend told them
+  // the wrong thing.
   const rewardCopy =
-    'Give a friend your code - when their first booking completes, you get £5 credit.';
-  const shareText = `${rewardCopy} My referral code is ${referralCode}.`;
+    "Share your code. When a friend's first booking completes, you get £5 credit towards your next one.";
+  const shareText = `Use my code ${referralCode} for £5 off your first Urban Assist booking.`;
   const shareUrl = 'https://urbanassist.co.uk';
+  const [copyError, setCopyError] = React.useState(false);
 
   const handleCopy = async () => {
     if (!referralCode || !navigator.clipboard) return;
     try {
       await navigator.clipboard.writeText(referralCode);
       setCopied(true);
+      setCopyError(false);
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy referral code', err);
+    } catch {
+      setCopyError(true);
     }
   };
 
@@ -102,9 +106,14 @@ export function ReferralClient({
               onClick={handleCopy}
               className="bg-white hover:bg-bg text-ink border-none hover:text-ink font-bold px-6 py-3 rounded-2xl"
             >
-              {copied ? 'COPIED!' : 'COPY CODE'}
+              {copied ? 'Copied' : 'Copy code'}
             </Button>
           </div>
+          {/* Announced for screen readers; the icon swap alone is silent. */}
+          <p aria-live="polite" className="text-xs text-bg/75 min-h-4">
+            {copied && 'Code copied to clipboard.'}
+            {copyError && 'Could not copy — select the code and copy it manually.'}
+          </p>
         </div>
 
         {/* Gift Illustration */}
@@ -121,7 +130,7 @@ export function ReferralClient({
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 border border-hairline hover:bg-bg/40 transition rounded-2xl p-4 font-semibold text-ink text-sm cursor-pointer"
         >
-          <MessageCircle className="h-5 w-5 text-success" /> SHARE VIA WHATSAPP
+          <MessageCircle className="h-5 w-5 text-success" aria-hidden="true" /> Share via WhatsApp
         </a>
         <a
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`}
@@ -129,15 +138,27 @@ export function ReferralClient({
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 border border-hairline hover:bg-bg/40 transition rounded-2xl p-4 font-semibold text-ink text-sm cursor-pointer"
         >
-          <TwitterIcon className="h-5 w-5 text-accent" /> SHARE VIA TWITTER
+          <TwitterIcon className="h-5 w-5 text-accent-deep" /> Share on X
         </a>
         <a
           href={`mailto:?subject=${encodeURIComponent('Take a look at Urban Assist')}&body=${encodeURIComponent(shareText + '\n\nVisit: ' + shareUrl)}`}
           className="flex items-center justify-center gap-2 border border-hairline hover:bg-bg/40 transition rounded-2xl p-4 font-semibold text-ink text-sm cursor-pointer"
         >
-          <Mail className="h-5 w-5 text-muted" /> SHARE VIA EMAIL
+          <Mail className="h-5 w-5 text-muted" aria-hidden="true" /> Share via email
         </a>
       </div>
+
+      {/* Referral terms — the page promised a reward without saying when it
+          arrives, how many, or what it can be spent on. */}
+      <Card className="border border-hairline bg-white p-5">
+        <h2 className="font-display text-base font-bold text-ink">Referral terms</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted">
+          <li>Your friend gets £5 off their first booking when they use your code at checkout.</li>
+          <li>You get £5 credit once that first booking is completed and paid.</li>
+          <li>One reward per new customer. Credit applies to future bookings and cannot be withdrawn as cash.</li>
+          <li>We may withhold rewards where codes are shared publicly or used against our Acceptable Use policy.</li>
+        </ul>
+      </Card>
 
       {/* Referral History Ledger */}
       <div className="space-y-3">
@@ -169,7 +190,6 @@ export function ReferralClient({
                     <tr key={row.id} className="hover:bg-bg/10 transition">
                       <td className="px-5 py-4">
                         <div className="font-semibold">{row.name}</div>
-                        <div className="text-[11px] text-muted">{row.email}</div>
                       </td>
                       <td className="px-5 py-4">
                         <span
@@ -201,7 +221,7 @@ export function ReferralClient({
           className="w-full flex items-center justify-center gap-2"
           onClick={handleNativeShare}
         >
-          <Share2 className="h-4 w-4" /> SHARE WITH FRIENDS
+          <Share2 className="h-4 w-4" aria-hidden="true" /> Share
         </Button>
       </div>
     </div>

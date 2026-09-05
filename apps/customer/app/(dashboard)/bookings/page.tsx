@@ -7,6 +7,7 @@ import { StatusPill } from '../../../components/status-pill';
 import { bookingBelongsToTab, type CustomerBookingTab } from '../../../lib/customer-display';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Your bookings' };
 
 // Tab → bookings.status values. "active" includes attention states (unmatched, disputed).
 const TABS: Record<CustomerBookingTab, readonly string[]> = {
@@ -69,9 +70,10 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
           <Link
             key={t}
             href={t === 'active' ? '/bookings' : `/bookings?tab=${t}`}
+            aria-current={t === tab ? 'page' : undefined}
             className={`tap shrink-0 rounded-full border px-4 py-2 text-sm capitalize transition ${
               t === tab
-                ? 'border-ink bg-ink text-white'
+                ? 'border-ink bg-ink text-bg'
                 : 'border-hairline bg-white text-muted hover:border-ink hover:text-ink'
             }`}
           >

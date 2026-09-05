@@ -269,6 +269,9 @@ const badgeStyles = cva(
         danger: 'bg-danger/15 text-[color:rgb(var(--danger))]',
         muted: 'bg-hairline/60 text-muted',
         ink: 'bg-ink text-bg',
+        /** Solid Ember fill, Ink text (house contrast rule) — editorial
+            "Premium" / "Browse" chips on art tiles. */
+        'accent-solid': 'bg-accent text-on-accent',
         /** Amber — in-progress / on-the-way (DESIGN §8) */
         warning: 'bg-[rgb(var(--amber)/0.18)] text-amber-deep',
       },

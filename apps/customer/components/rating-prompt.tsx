@@ -191,20 +191,23 @@ export function RatingPrompt({
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-muted">What stood out? (optional)</label>
-          <div className="flex flex-wrap gap-2">
+          <p id="rate-tags-label" className="text-xs font-semibold text-muted">
+            What stood out? (optional)
+          </p>
+          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="rate-tags-label">
             {TAGS.map((tag) => {
               const isSelected = selectedTags.includes(tag);
               return (
                 <button
                   key={tag}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setSelectedTags((cur) =>
                       isSelected ? cur.filter((t) => t !== tag) : [...cur, tag],
                     );
                   }}
-                  className={`min-h-10 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`min-h-12 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                     isSelected
                       ? 'border-accent bg-accent/10 text-accent-deep-hover'
                       : 'border-hairline bg-white text-ink'
@@ -228,14 +231,15 @@ export function RatingPrompt({
         </Field>
 
         <div className="space-y-3 border-t border-hairline pt-4">
-          <label className="text-xs font-semibold text-muted">
+          <p id="rate-tip-label" className="text-xs font-semibold text-muted">
             Add a tip? (100% goes to the professional)
-          </label>
-          <div className="grid grid-cols-4 gap-2">
+          </p>
+          <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby="rate-tip-label">
             {['£2', '£5', '£10'].map((tip) => (
               <button
                 key={tip}
                 type="button"
+                aria-pressed={selectedTip === tip}
                 onClick={() => {
                   setSelectedTip(tip);
                   setCustomTip('');
@@ -251,6 +255,7 @@ export function RatingPrompt({
             ))}
             <button
               type="button"
+              aria-pressed={selectedTip === 'other'}
               onClick={() => setSelectedTip('other')}
               className={`tap min-h-12 rounded-xl border text-sm font-semibold transition ${
                 selectedTip === 'other'
@@ -275,16 +280,24 @@ export function RatingPrompt({
           )}
           {selectedTip && (
             <div className="space-y-2 border-t border-hairline pt-3">
-              <label className="text-xs font-medium text-muted">Card for tip</label>
+              <p id="rate-tip-card-label" className="text-xs font-medium text-muted">
+                Card for tip
+              </p>
               <div
                 id="rate-tip-card-element"
+                role="group"
+                aria-labelledby="rate-tip-card-label"
                 className="rounded-xl border border-hairline bg-white p-3 focus-within:border-ink"
               />
             </div>
           )}
         </div>
 
-        {error && <p className="text-center text-sm font-medium text-danger">{error}</p>}
+        {error && (
+          <p role="alert" className="text-center text-sm font-medium text-danger">
+            {error}
+          </p>
+        )}
 
         <div className="hidden gap-2 lg:flex">
           <Button variant="outline" className="min-h-12 flex-1" onClick={() => router.push(`/bookings/${booking.id}`)}>

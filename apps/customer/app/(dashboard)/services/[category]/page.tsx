@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { ServiceImage, VideoLoop } from '@urban-assist/ui';
+import { pence } from '@urban-assist/lib';
 import { hasLoop } from '../../../../lib/media-manifest';
 import { getCategoryBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
@@ -135,6 +136,11 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
             <h2 id="browse-by-type" className="scroll-mt-24 text-[18px] font-extrabold text-ink mb-4">Browse by type</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {subcategories.map((sub) => {
+                // Cheapest SKU in the group: the category tile above said
+                // "From £X", so the next step must keep quoting a price.
+                const fromPence = sub.services.length
+                  ? Math.min(...sub.services.map((s) => s.minPricePence))
+                  : null;
                 return (
                   <Link
                     key={sub.id}
@@ -156,6 +162,11 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                       <p className="mt-1 text-xs text-muted">
                         {sub.services.length} service{sub.services.length !== 1 ? 's' : ''}
                       </p>
+                      {fromPence !== null && (
+                        <p className="mt-1.5 font-mono-utility text-[12px] font-extrabold text-ink">
+                          From {pence(fromPence)}
+                        </p>
+                      )}
                     </div>
                   </Link>
                 );
@@ -165,10 +176,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
         )}
 
         <section className="rounded-2xl border border-hairline bg-white px-5 py-4 shadow-card">
-          <p className="text-[13px] font-bold text-ink">Choose a service to get started</p>
-          <p className="mt-1 text-[12px] leading-5 text-muted">
-            Select a package above and we&apos;ll match a vetted professional to your chosen time window.
-          </p>
+          <p className="text-[13px] font-bold text-ink">Pick a type above to see prices.</p>
         </section>
       </div>
     </>

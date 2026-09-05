@@ -6,10 +6,11 @@ import { useCart } from './cart-context';
 import { hasBottomTabs, resolveCta, showsGlobalCta } from '../lib/global-mobile-cta';
 
 /**
- * Global mobile sticky Book CTA — discovery funnel only (/services*, /browse).
- * Task surfaces (bookings, account, messages, ...) never show it: there it is
- * an ad over the user's content, not the next step.
- * Sits above the bottom tab bar when tabs are present.
+ * Global mobile sticky Book CTA. Renders only where `showsGlobalCta` says a
+ * price exists and no page-owned bar sits in the bottom slot — currently no
+ * route (see lib/global-mobile-cta.ts). Kept wired so a future surface can opt
+ * in without rebuilding the plumbing. Task surfaces (bookings, account,
+ * messages, ...) never show it: there it is an ad over the user's content.
  */
 export function GlobalMobileCta() {
   const pathname = usePathname();

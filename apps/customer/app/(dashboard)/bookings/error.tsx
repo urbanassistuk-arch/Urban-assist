@@ -17,7 +17,8 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="grid min-h-[60vh] place-items-center px-4 py-8">
+    // <section>, not <main>: AppShell already renders <main id="main-content">.
+    <section className="grid min-h-[60vh] place-items-center px-4 py-8">
       <div className="w-full max-w-md">
         <ErrorState
           title="Could not load your bookings"
@@ -25,6 +26,6 @@ export default function Error({
           onRetry={reset}
         />
       </div>
-    </main>
+    </section>
   );
 }

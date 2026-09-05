@@ -36,7 +36,7 @@ interface ChefBooking {
 
 const STEPS = [
   { key: 'requested', title: 'Request received', hint: 'We got your event details' },
-  { key: 'quoted', title: 'Quote sent — waiting for you', hint: 'We called & finalized your menu' },
+  { key: 'quoted', title: 'Quote sent — waiting for you', hint: 'We called & finalised your menu' },
   { key: 'confirmed', title: 'Confirmed', hint: 'Accept the quote to confirm' },
   { key: 'completed', title: 'Completed', hint: 'Rate your chef' },
 ];

@@ -3,14 +3,6 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Logo } from '@urban-assist/ui';
 import { Minus, Plus } from 'lucide-react';
-import { AppStoreButton } from '@/components/ui/app-store-button';
-import { PlayStoreButton } from '@/components/ui/play-store-button';
-import {
-  FacebookIcon,
-  InstagramIcon,
-  LinkedinIcon,
-  TwitterIcon,
-} from '@/components/ui/brand-icons';
 
 // shadcn's stock neutral `.dark` palette, verbatim from the shadcn theming
 // docs. It is scoped to <footer> rather than added to the shared Tailwind
@@ -37,9 +29,10 @@ const SHADCN_DARK = {
 // provider CTA to /coming-soon instead was the only dead end on the path.
 const PROVIDER_APP_URL = process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
 
-// Legal is split out from Company for compliance: 14 policies must be
+// Policies is split out from Company for compliance: 14 policies must be
 // discoverable from the footer for Stripe/ICO checks. UC merges legal into
-// Company, but Urban Assist opts for explicit LEGAL column.
+// Company, but Urban Assist opts for an explicit POLICIES column ("Legal"
+// described the reader's problem, not the contents).
 // Headings are stored in sentence case and uppercased by CSS: an all-caps
 // literal is read letter-by-letter by some screen readers and does not survive
 // translation.
@@ -49,7 +42,7 @@ const footerLinks = {
     { label: 'Terms of Use', href: '/terms' },
     { label: 'Privacy Notice', href: '/privacy' },
   ],
-  Legal: [
+  Policies: [
     { label: 'Cookies Policy', href: '/cookies' },
     { label: 'Cookie Reference', href: '/cookie-reference' },
     { label: 'Refund Policy', href: '/refund' },
@@ -82,20 +75,10 @@ const footerLinks = {
   ],
 };
 
-// Placeholder destinations, matching the 21st.dev reference. Urban Assist has
-// no social accounts and no published apps yet -- swap these five hrefs when
-// the real URLs exist.
-const socialLinks = [
-  { icon: FacebookIcon, href: '#', label: 'Facebook' },
-  { icon: InstagramIcon, href: '#', label: 'Instagram' },
-  { icon: LinkedinIcon, href: '#', label: 'LinkedIn' },
-  { icon: TwitterIcon, href: '#', label: 'Twitter' },
-];
-
-// shadcn buttonVariants({ variant: 'outline', size: 'icon' }), with
-// border-input / bg-background / accent resolved through the scoped vars.
-const outlineIconButton =
-  'inline-flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-[0.5rem] border border-[var(--f-input)] bg-[var(--f-bg)] transition-colors hover:bg-[var(--f-accent)] hover:text-[var(--f-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--f-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--f-bg)]';
+// No social row and no app-store badges: Urban Assist has no social accounts
+// and no published apps, and the 21st.dev reference's placeholders shipped as
+// six `href="#"` dead links (plus 10px badge text under the 11px floor). Add
+// them back only with real URLs.
 
 export function Footer() {
   // Mobile accordion state
@@ -124,10 +107,10 @@ export function Footer() {
           {/* DESKTOP VIEW: Link Columns (lg and up)
               Brand sits in a fixed-width flex cell rather than a grid track so the
               link groups can be counted independently of it: adding a group used
-              to silently steal the brand's column. Legal carries 12 compliance
-              links against 2-5 elsewhere, so it takes a double-width cell and
-              splits its list into two CSS columns -- at one link per row it
-              towered ~570px over every neighbour. */}
+              to silently steal the brand's column. Policies carries 12
+              compliance links against 2-5 elsewhere, so it takes a double-width
+              cell and splits its list into two CSS columns -- at one link per
+              row it towered ~570px over every neighbour. */}
           <div className="hidden lg:flex gap-8 xl:gap-12">
             <div className="w-72 shrink-0">
               <div className="flex items-center gap-2.5">
@@ -142,7 +125,7 @@ export function Footer() {
 
             <div className="grid flex-1 grid-cols-6 gap-6 xl:gap-8">
               {Object.entries(footerLinks).map(([heading, links]) => {
-                const wide = heading === 'Legal';
+                const wide = heading === 'Policies';
                 return (
                   <div key={heading} className={wide ? 'col-span-2' : undefined}>
                     <h4 className="mb-4 text-[13px] font-bold text-[var(--f-fg)] uppercase tracking-wider">
@@ -212,24 +195,6 @@ export function Footer() {
           </div>
 
           <div className="mt-8 h-px bg-[var(--f-border)]" />
-
-          {/* Social buttons + app links */}
-          <div className="py-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex gap-2 items-center">
-              {socialLinks.map(({ icon: Icon, href, label }) => (
-                <a key={label} href={href} aria-label={label} className={outlineIconButton}>
-                  <Icon className="size-5 text-[var(--f-muted)]" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-
-            <div className="flex gap-4">
-              <AppStoreButton href="#" />
-              <PlayStoreButton href="#" />
-            </div>
-          </div>
-
-          <div className="h-px bg-[var(--f-border)]" />
 
           {/* The registered address and company number used to live in the
               desktop-only brand column, so mobile never rendered them at all. */}

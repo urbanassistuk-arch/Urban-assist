@@ -528,7 +528,7 @@ export function AccountClient({
       <div className="space-y-2 mt-4 max-w-sm mx-auto">
         <h4 className="font-display text-xl font-bold text-ink">Invite friends to Urban Assist</h4>
         <p className="text-xs text-muted leading-relaxed">
-          Give a friend your code - when their first booking completes, you get £5 credit.
+          Share your code. When a friend's first booking completes, you get £5 credit towards your next one.
         </p>
       </div>
       {referralCode && (
@@ -537,9 +537,13 @@ export function AccountClient({
               <Button
               size="sm"
               variant="outline"
-              onClick={() => {
-                navigator.clipboard.writeText(referralCode);
-                toast.success('Code copied');
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(referralCode);
+                  toast.success('Code copied');
+                } catch {
+                  toast.error('Could not copy. Select the code and copy it manually.');
+                }
               }}
             >
               Copy code
@@ -550,7 +554,8 @@ export function AccountClient({
         <Button
           className="w-full py-2.5 text-xs"
           onClick={() => {
-            const msg = `Give a friend your code - when their first booking completes, you get £5 credit. My referral code is ${referralCode ?? ''}. https://urbanassist.co.uk`;
+            // Written from the friend's side: they are the one reading it.
+            const msg = `Use my code ${referralCode ?? ''} for £5 off your first Urban Assist booking. https://urbanassist.co.uk`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
           }}
         >
@@ -560,13 +565,16 @@ export function AccountClient({
           variant="outline"
           className="w-full py-2.5 text-xs"
           onClick={() => {
-            const msg = `Give a friend your code - when their first booking completes, you get £5 credit. My referral code is ${referralCode ?? ''}. https://urbanassist.co.uk`;
-            window.location.href = `mailto:?subject=${encodeURIComponent('Take a look at Urban Assist')}&body=${encodeURIComponent(msg)}`;
+            const msg = `Use my code ${referralCode ?? ''} for £5 off your first Urban Assist booking. https://urbanassist.co.uk`;
+            window.location.href = `mailto:?subject=${encodeURIComponent('£5 off your first Urban Assist booking')}&body=${encodeURIComponent(msg)}`;
           }}
         >
-          Share via Email
+          Share via email
         </Button>
       </div>
+      <p className="text-[11px] text-muted leading-relaxed max-w-sm mx-auto">
+        Credit is added once your friend's first booking is completed and paid. One reward per new customer; credit applies to future bookings and cannot be withdrawn as cash.
+      </p>
     </Card>
   );
 
@@ -634,7 +642,7 @@ export function AccountClient({
         <Shield className="h-5 w-5 text-muted" /> GDPR Data Controls
       </h3>
       <p className="text-xs text-muted leading-relaxed">
-        Download your data or delete your account. Deleting removes your profile and addresses — financial records are retained without contact details as required by law.
+        Download your data or delete your account. Deleting removes your profile, addresses and booking history — financial records are retained without contact details as required by law.
       </p>
       <div className="flex gap-3">
         <Button variant="outline" size="sm" onClick={triggerGdprExport}>
@@ -762,6 +770,7 @@ export function AccountClient({
             {activeMobileView === 'coupons' && renderCoupons()}
             {activeMobileView === 'referrals' && renderReferrals()}
             {activeMobileView === 'gdpr' && renderGdpr()}
+            {activeMobileView === 'notifications' && renderNotifications()}
           </div>
         ) : (
           /* Main Mobile Profile Menu Options List */
@@ -860,6 +869,18 @@ export function AccountClient({
                 >
                   <span className="flex items-center gap-3">
                     <Shield className="h-4 w-4" /> GDPR Data Controls
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-muted" />
+                </button>
+                {/* Was desktop-only: push and email preferences had no mobile
+                    entry point at all. */}
+                <button
+                  type="button"
+                  onClick={() => setActiveMobileView('notifications')}
+                  className="tap w-full flex items-center justify-between px-4 py-3.5 text-sm text-ink transition hover:bg-bg/20"
+                >
+                  <span className="flex items-center gap-3">
+                    <Bell className="h-4 w-4" /> Notifications
                   </span>
                   <ChevronRight className="h-4 w-4 text-muted" />
                 </button>

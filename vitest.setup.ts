@@ -13,3 +13,21 @@ import { cleanup } from '@testing-library/react';
 afterEach(() => {
   cleanup();
 });
+
+// jsdom has no matchMedia. Components that branch on a breakpoint (the
+// messages takeover, the overlay sheet) call it on mount; without a stub the
+// whole render throws. Default: no media query matches (desktop, no reduced
+// motion), which is the layout the existing component tests were written for.
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+}

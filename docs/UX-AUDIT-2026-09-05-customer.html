@@ -1,0 +1,625 @@
+<title>Urban Assist Customer Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    --bg:#F9F9F9; --surface:#FFFFFF; --sunk:#F1F4F5; --ink:#092634; --text:#092634; --muted:#51646E;
+    --hair:#E4E9EC; --brand:#004E72; --ember:#FF6E42; --ember-deep:#C84518; --ember-50:#FFF3EF;
+    --marine-50:#EEF5F9; --danger:#B23A2E; --danger-50:#F8ECEA; --amber:#D9A441; --amber-deep:#8A6516; --amber-50:#FBF3E2;
+    --success-deep:#3F5C41; --success-50:#E9EFE9; --code-bg:#F1F4F5; --shadow:0 4px 14px rgba(9,38,52,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0B1C26; --surface:#112934; --sunk:#0E222D; --ink:#EEF3F5; --text:#E4EBEF; --muted:#9FB1BC;
+      --hair:rgba(255,255,255,.12); --brand:#7BB0C9; --ember:#FF8760; --ember-deep:#FFA483; --ember-50:rgba(255,110,66,.12);
+      --marine-50:rgba(123,176,201,.12); --danger:#E07A6E; --danger-50:rgba(178,58,46,.18); --amber:#E5B85A; --amber-deep:#E5B85A; --amber-50:rgba(217,164,65,.14);
+      --success-deep:#9CC29E; --success-50:rgba(107,143,107,.16); --code-bg:#0E222D; --shadow:0 4px 14px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1C26; --surface:#112934; --sunk:#0E222D; --ink:#EEF3F5; --text:#E4EBEF; --muted:#9FB1BC;
+    --hair:rgba(255,255,255,.12); --brand:#7BB0C9; --ember:#FF8760; --ember-deep:#FFA483; --ember-50:rgba(255,110,66,.12);
+    --marine-50:rgba(123,176,201,.12); --danger:#E07A6E; --danger-50:rgba(178,58,46,.18); --amber:#E5B85A; --amber-deep:#E5B85A; --amber-50:rgba(217,164,65,.14);
+    --success-deep:#9CC29E; --success-50:rgba(107,143,107,.16); --code-bg:#0E222D; --shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Outfit,system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;font-weight:500}
+  code{background:var(--code-bg);padding:.08em .4em;border-radius:5px;color:var(--ink);word-break:break-word}
+  a{color:var(--brand);text-decoration:none;border-bottom:1px solid transparent}
+  a:hover,a:focus-visible{border-bottom-color:currentColor}
+  :focus-visible{outline:2px solid var(--ember);outline-offset:2px;border-radius:4px}
+  h1,h2,h3,h4{color:var(--ink);text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.02em}
+  h1{font-size:clamp(34px,5vw,50px);font-weight:800;letter-spacing:-.03em}
+  h2{font-size:26px;font-weight:800;margin-top:64px;padding-top:24px;border-top:1px solid var(--hair)}
+  h3{font-size:18px;font-weight:700;margin-top:32px}
+  h4{font-size:15px;font-weight:700;margin-top:20px}
+  p{margin:.6em 0}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ember-deep)}
+  .page{max-width:1160px;margin:0 auto;padding:40px 24px 96px;display:grid;grid-template-columns:1fr;gap:40px}
+  @media(min-width:1024px){.page{grid-template-columns:200px minmax(0,1fr);padding:56px 40px 120px}}
+  .toc{position:sticky;top:24px;align-self:start;display:none}
+  @media(min-width:1024px){.toc{display:block}}
+  .toc ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+  .toc a{font-size:13px;color:var(--muted)}
+  .toc a:hover{color:var(--ink)}
+  main{min-width:0;max-width:78ch}
+  main>section{max-width:78ch}
+  .wide{max-width:none}
+  .lede{font-size:17px;color:var(--muted);max-width:62ch}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  .verdict{margin-top:28px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:20px 24px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow)}
+  .verdict .score{font-family:"JetBrains Mono",monospace;font-size:44px;font-weight:600;color:var(--ink);line-height:1}
+  .verdict .score small{font-size:16px;color:var(--muted)}
+  .verdict p{margin:0;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:16px}
+  th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--hair)}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:2px solid var(--hair)}
+  td:first-child{white-space:nowrap}
+  .tablewrap{overflow-x:auto;margin-top:16px;border:1px solid var(--hair);border-radius:12px;background:var(--surface)}
+  .tablewrap table{margin:0}
+  .tablewrap th{background:var(--sunk)}
+  .num{font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",monospace;font-weight:600}
+  .bar{display:inline-grid;grid-auto-flow:column;gap:3px;vertical-align:middle;margin-left:8px}
+  .bar i{width:14px;height:8px;border-radius:2px;background:var(--hair)}
+  .bar i.on{background:var(--ember)}
+  .sev{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;letter-spacing:.04em;white-space:nowrap}
+  .s0{background:var(--danger);color:#fff}
+  .s1{background:var(--danger-50);color:var(--danger)}
+  .s2{background:var(--amber-50);color:var(--amber-deep)}
+  .s3{background:var(--sunk);color:var(--muted)}
+  .ok{background:var(--success-50);color:var(--success-deep)}
+  .finding{margin-top:22px;padding:18px 20px 18px 22px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;position:relative}
+  .finding::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--hair)}
+  .finding.f0::before{background:var(--danger)}
+  .finding.f1::before{background:var(--ember)}
+  .finding.f2::before{background:var(--amber)}
+  .finding header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .finding .id{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);font-weight:600}
+  .finding h4{margin:0;font-size:16px}
+  .finding dl{margin:12px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13.5px}
+  .finding dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding-top:3px}
+  .finding dd{margin:0}
+  .surface-tag{font-size:12px;color:var(--muted)}
+  .kv{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media(min-width:720px){.kv{grid-template-columns:1fr 1fr}}
+  .kv .cell{padding:14px 16px;border:1px solid var(--hair);border-radius:12px;background:var(--surface)}
+  .kv .cell b{display:block;color:var(--ink);font-size:14px}
+  .kv .cell span{font-size:13px;color:var(--muted)}
+  ol.plain,ul.plain{padding-left:20px;margin:10px 0}
+  ol.plain li,ul.plain li{margin:6px 0}
+  .road{display:grid;gap:14px;margin-top:16px}
+  .road>div{padding:16px 18px;border-radius:12px;border:1px solid var(--hair);background:var(--surface)}
+  .road b.tier{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:var(--ink);color:var(--bg);margin-bottom:6px}
+  .road ol{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .road li{margin:5px 0}
+  .keep{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--success-50);border:1px solid transparent;font-size:14px;color:var(--text)}
+  .copy td:nth-child(2){color:var(--muted)}
+  .copy td:nth-child(3){color:var(--ink);font-weight:500}
+  .arrow{color:var(--muted)}
+  small.note{display:block;color:var(--muted);font-size:12.5px;margin-top:8px}
+  @media(prefers-reduced-motion:no-preference){.finding{transition:border-color .15s}}
+  .finding:hover{border-color:var(--ember)}
+</style>
+
+<div class="page">
+  <nav class="toc" aria-label="Contents">
+    <div class="eyebrow">Contents</div>
+    <ol>
+      <li><a href="#scorecard">1 · Scorecard</a></li>
+      <li><a href="#routes">2 · Route inventory</a></li>
+      <li><a href="#tokens">3 · Design-system gaps</a></li>
+      <li><a href="#findings">4 · Findings</a></li>
+      <li><a href="#roadmap">5 · Roadmap</a></li>
+      <li><a href="#components">6 · Component checklist</a></li>
+      <li><a href="#copy">7 · Copy deck</a></li>
+      <li><a href="#keep">8 · Keep</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <div class="eyebrow">Urban Assist · apps/customer · 2026-09-05 · main @ 6f6cf09</div>
+    <h1 style="margin-top:12px">Customer app UI/UX audit</h1>
+    <p class="lede">Every customer route read in full, plus live probes of the running app at 1440×900 and as an iPhone 13 (390×844, real iOS user-agent — the home route ships a different tree by UA). Audit only; nothing in the app was changed.</p>
+    <div class="meta">
+      <span><b>Routes</b> 46 pages, 25 API</span>
+      <span><b>Live-verified</b> home, services, browse, category, detail, book, chef, cart, bookings, help, coming-soon, 404</span>
+      <span><b>Source of truth</b> <code>packages/ui/src/globals.css</code>, <code>tailwind-preset.cjs</code>, <code>primitives.tsx</code>, <code>docs/DESIGN-customer.md</code>, <code>PRODUCT.md</code></span>
+    </div>
+    <div class="verdict">
+      <div class="score">3.2<small>/5</small></div>
+      <p>Strong token system and state coverage. The losses are concentrated in one place: the mobile hand-off from service detail into the booking flow is broken, price and policy copy contradict the product, and a handful of a11y semantics bypass primitives that already solve them. Three S0s, thirty-one S1s, twenty-six S2s.</p>
+    </div>
+    <small class="note">Severity: <span class="sev s0">S0</span> blocks a task, money or legal · <span class="sev s1">S1</span> WCAG AA fail or measurable conversion/trust loss · <span class="sev s2">S2</span> annoyance with a workaround · <span class="sev s3">S3</span> polish.</small>
+
+    <section id="scorecard" class="wide">
+      <h2>1 · Executive scorecard</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Area</th><th>Score</th><th>Top issue</th><th>Sev</th></tr></thead>
+          <tbody>
+            <tr><td>A · Visual system</td><td><span class="num">4</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td>Seven category tiles render blank art (no <code>-card</code> asset registered) on the desktop bento and <code>/services</code>; store-badge text at 10px below the 11px floor.</td><td><span class="sev s2">S2</span></td></tr>
+            <tr><td>B · Hierarchy &amp; layout</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Chef on Demand placed three times on desktop home (banner, first grid tile, trending); <code>/services</code> shows three search boxes in one viewport.</td><td><span class="sev s2">S2</span></td></tr>
+            <tr><td>C · Interaction</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Help topic cards are <code>div onClick</code>; reschedule modal is a hand-rolled div with no focus trap.</td><td><span class="sev s1">S1</span></td></tr>
+            <tr><td>D · Booking conversion</td><td><span class="num">2</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td><td>On mobile the service-detail "Book now" bar links to <code>/browse?category=…</code>, not <code>/book/[id]</code>; login wall on <code>/cart</code> before step 1.</td><td><span class="sev s0">S0</span></td></tr>
+            <tr><td>E · Trust</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Success page says "Payment received" from <code>payment_method</code>, not status; "Vetted" shown regardless of KYC; policy pages contradict the app on reschedule.</td><td><span class="sev s0">S0</span></td></tr>
+            <tr><td>F · Content</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Same label → two routes ("Browse all services", "All services", "Book now"); five support SLAs across public pages.</td><td><span class="sev s2">S2</span></td></tr>
+            <tr><td>G · Navigation IA</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Services vs Browse overlap unexplained; <code>/chat</code> is a redirect duplicated in nav; <code>/saved</code> orphan.</td><td><span class="sev s2">S2</span></td></tr>
+            <tr><td>H · Accessibility</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Address radios have no <code>name</code>; day chips colour-only; login errors not announced; star input has no group semantics.</td><td><span class="sev s1">S1</span></td></tr>
+            <tr><td>I · Responsive / mobile</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Chef sticky CTA (<code>bottom-0</code>) paints over the tab bar — measured 749–844 vs tabs 791–844; global bar on <code>/browse</code> links back to <code>/services</code>.</td><td><span class="sev s1">S1</span></td></tr>
+            <tr><td>J · States</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td><code>/coming-soon</code> promises "Leave your details" with no form; message send failures silent; no offline fallback.</td><td><span class="sev s1">S1</span></td></tr>
+            <tr><td>K · Performance perception</td><td><span class="num">4</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td>All images lazy, next/font, skeletons everywhere; desktop hero <code>&lt;Image&gt;</code> lacks <code>priority</code>; desktop home is 7,153px tall.</td><td><span class="sev s2">S2</span></td></tr>
+            <tr><td>L · Consistency</td><td><span class="num">3</span><span class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td><td>Four badge vocabularies (Popular / Most booked / Popular Choice / Premium); three price formats (<code>£10</code>, <code>£10+</code>, <code>£10.00</code>); four duration formats.</td><td><span class="sev s2">S2</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="routes" class="wide">
+      <h2>2 · Route inventory</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Path</th><th>Purpose</th><th>Auth</th><th>Main CTA</th></tr></thead>
+          <tbody>
+            <tr><td><code>/</code></td><td>Home — desktop tree or mobile tree chosen by user-agent</td><td>No</td><td>"Check" (postcode) · "Browse services"</td></tr>
+            <tr><td><code>/services</code></td><td>Category grid, client-side category filter, most-booked rail</td><td>No</td><td>"Browse all services" → <code>/browse</code></td></tr>
+            <tr><td><code>/services/[category]</code></td><td>Subcategory tiles (no prices)</td><td>No</td><td>none on page; mobile bar "Browse services" → <code>/browse?category=</code></td></tr>
+            <tr><td><code>/services/[c]/[sub]</code></td><td>SKU list, add-to-cart, filters, FAQ</td><td>No</td><td>"Add service" → "Continue booking"</td></tr>
+            <tr><td><code>/services/[c]/[sub]/[service]</code></td><td>SKU detail</td><td>No</td><td>"Book now" → <code>/book/[id]</code> (desktop only)</td></tr>
+            <tr><td><code>/services/chef-on-demand</code></td><td>Quote-based landing</td><td>No</td><td>"Request Callback — Free" (sticky)</td></tr>
+            <tr><td><code>/services/chef-on-demand/book</code></td><td>Chef enquiry form</td><td>No (POST 401s)</td><td>"Submit Request"</td></tr>
+            <tr><td><code>/browse</code></td><td>Flat SKU grid, filters, <code>?q=</code> <code>?category=</code>, paginated 24</td><td>No</td><td>whole-card link · "Show 24 more"</td></tr>
+            <tr><td><code>/providers/[id]</code></td><td>Provider trust page</td><td>No</td><td>none (deliberate)</td></tr>
+            <tr><td><code>/cart</code></td><td>Selection + add-ons</td><td><b>Yes</b></td><td>"Checkout"</td></tr>
+            <tr><td><code>/book/[serviceId]</code></td><td>Address → Date &amp; time → Confirm &amp; pay</td><td><b>Yes</b></td><td>"Next" → "Confirm booking £X" → "Pay £X"</td></tr>
+            <tr><td><code>/book/success?id=</code></td><td>Confirmation</td><td>Yes</td><td>"Track booking"</td></tr>
+            <tr><td><code>/bookings</code></td><td>Active / Completed / Closed</td><td>Yes</td><td>"Find a service" (empty)</td></tr>
+            <tr><td><code>/bookings/[id]</code></td><td>Detail, live track, chat, cancel/reschedule</td><td>Yes</td><td>"Cancel booking" · "Confirm cash" · "Rate"</td></tr>
+            <tr><td><code>/bookings/[id]/rate</code></td><td>Review + tip</td><td>Yes</td><td>"Submit review"</td></tr>
+            <tr><td><code>/bookings/chef/[id]</code></td><td>Chef quote timeline</td><td>Yes</td><td>"Accept &amp; Confirm"</td></tr>
+            <tr><td><code>/chat</code></td><td>Redirect → <code>/messages</code></td><td>Yes</td><td>—</td></tr>
+            <tr><td><code>/messages</code></td><td>Inbox</td><td>Yes</td><td>"SEND"</td></tr>
+            <tr><td><code>/notifications</code></td><td>Feed</td><td>Yes</td><td>"Mark all read"</td></tr>
+            <tr><td><code>/account</code></td><td>Profile, addresses, credit, promos, referrals, GDPR</td><td>Yes</td><td>"Save"</td></tr>
+            <tr><td><code>/referrals</code></td><td>Code + share</td><td>Yes</td><td>"COPY CODE"</td></tr>
+            <tr><td><code>/reviews</code></td><td>Reviews written</td><td>Yes</td><td>"View bookings" (empty)</td></tr>
+            <tr><td><code>/saved</code></td><td>Active promo codes (h1 "Offers"; orphan route)</td><td>Yes</td><td>"Browse services"</td></tr>
+            <tr><td><code>/login</code></td><td>Phone OTP</td><td>No</td><td>"Send code" → "Verify and continue"</td></tr>
+            <tr><td><code>/about</code> <code>/help</code> <code>/community</code> <code>/coming-soon</code></td><td>Marketing / support</td><td>No (help form gated)</td><td>"Submit Ticket"</td></tr>
+            <tr><td>13 legal routes</td><td><code>/terms /privacy /cookies /cookie-reference /refund /cancellation /shipping /disclaimer /accessibility /dpa /acceptable-use /security /responsible-disclosure</code> — all "Last updated 5 August 2026", real content</td><td>No</td><td>—</td></tr>
+            <tr><td>404</td><td><code>not-found.tsx</code></td><td>—</td><td>"Back to home" · "Browse services"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tokens" class="wide">
+      <h2>3 · Design-system gaps</h2>
+      <p>What the tokens already cover well: colour ramps with AA-safe <code>-deep</code> variants and the Ink-on-Ember rule; radius; elevation; a z-index scale; motion tokens; the <code>tap</code> 48px floor; <code>above-tabbar</code> and <code>safe-pb</code>. The gaps are all one-offs that grew around the system.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Gap</th><th>Evidence</th><th>Recommend</th></tr></thead>
+          <tbody>
+            <tr><td>No type-scale tokens</td><td>Every size is arbitrary: <code>text-[11px]</code>…<code>text-[64px]</code> in every file (<code>hero.tsx:23,27,53</code>, <code>service-card.tsx:35,38</code>)</td><td>Preset <code>fontSize</code>: <code>2xs 11/16</code>, <code>xs 12/16</code>, <code>sm 13/18</code>, <code>md 15/22</code>, <code>display-sm 30/1.1</code>, <code>display 36/1.05</code>, <code>display-lg 58/1.04</code>. Codemod the top 8 literals.</td></tr>
+            <tr><td><code>tap</code> + <code>min-h-10/11</code> cancels the floor</td><td>Tailwind emits <code>min-h-*</code> after <code>.tap</code>, so 40px wins: <code>recommended-addons.tsx:94</code>, rating chips</td><td>Never pair <code>tap</code> with <code>min-h-*</code> below 12; add a grep/lint. Add <code>tap-sm</code> (44px) only if a smaller floor is ever legitimate.</td></tr>
+            <tr><td>Hex in data files</td><td><code>why-us-reasons.ts:14,25,36,47</code>; <code>category-grid.tsx:17-18</code></td><td>Badge colour as a tone key (<code>amber | muted | brand | success</code>) resolved by <code>GradientCard</code>.</td></tr>
+            <tr><td>Stripe styles duplicate Ink/Muted</td><td><code>book-flow.tsx:318,320</code>, <code>rating-prompt.tsx:56-57</code></td><td>Read <code>--ink</code> / <code>--muted</code> via <code>getComputedStyle</code> once.</td></tr>
+            <tr><td>Default category colour ×3</td><td><code>[service]/page.tsx:46</code>, <code>lib/catalog.ts:81</code>, <code>subcategory-jump-menu.tsx:23</code></td><td><code>export const DEFAULT_CATEGORY_COLOR</code> in <code>lib/catalog.ts</code>.</td></tr>
+            <tr><td>No compact money format</td><td><code>£10+</code> (<code>mobile-home.tsx:355</code>), <code>£10</code> (<code>browse-client.tsx:85,102</code>), <code>£10.00</code> elsewhere</td><td><code>penceCompact(n)</code> in utils. Rule: catalogue = compact, cart/checkout/receipt = full pence.</td></tr>
+            <tr><td>No shared duration format</td><td><code>~2h</code>, <code>1.5 hrs</code>, <code>90 min</code>, <code>120 mins</code></td><td>Export <code>formatDuration</code>: <code>2 h</code>, <code>1 h 30</code>, <code>45 min</code>.</td></tr>
+            <tr><td>Footer ships a second palette + 10px text</td><td>shadcn oklch scoped to <code>&lt;footer&gt;</code> (<code>footer.tsx:19-30</code>); store badges 10px, all <code>href="#"</code></td><td>Scoping is fine as documented; remove the badges until apps exist.</td></tr>
+            <tr><td>Editorial badges bypass <code>Badge</code></td><td>Inline-style spans in <code>category-grid.tsx:189,214,258-266</code>, <code>chef-banner.tsx:26</code></td><td>Add <code>tone="ink"</code> and <code>tone="accent-solid"</code>; delete inline badges.</td></tr>
+            <tr><td>Support hours / SLA not a constant</td><td><code>cancellation:65</code>, <code>refund:87,128</code>, <code>help-client.tsx:197</code>, <code>accessibility:40</code>, <code>responsible-disclosure:67</code></td><td><code>SUPPORT_HOURS</code> + <code>SUPPORT_SLA</code> beside <code>CANCELLATION_POLICY</code> in <code>packages/utils/src/constants.ts</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="findings">
+      <h2>4 · Findings</h2>
+      <p>Paths are repo-relative. <code>(d)</code> = <code>apps/customer/app/(dashboard)</code>.</p>
+
+      <h3><span class="sev s0">S0</span> Blocks a task, money or legal</h3>
+
+      <article class="finding f0">
+        <header><span class="id">UA-01</span><h4>Mobile service detail has no route into the booking flow</h4></header>
+        <div class="surface-tag">/services/[c]/[sub]/[service] at ≤lg · live-verified at 390px</div>
+        <dl>
+          <dt>Evidence</dt><dd><code>(d)/services/[category]/[subcategory]/[service]/page.tsx:207</code> — <code>&lt;aside className="hidden lg:block …"&gt;</code> holds the only <code>/book/${service.id}</code> link (<code>:215</code>). The mobile bottom bar is <code>GlobalMobileCta</code>; <code>lib/global-mobile-cta.ts:60-67</code> resolves a 4-segment path to <code>{ href: '/browse?category=cleaning', ctaLabel: 'Book now' }</code>. DOM shows two "Book now" links: static → <code>/book/47dd…</code>, fixed → <code>/browse?category=cleaning</code>.</dd>
+          <dt>Impact</dt><dd>A phone user on the deepest catalogue page taps "Book now" and lands back on the browse grid. Primary funnel dead end.</dd>
+          <dt>Fix</dt><dd>Render <code>&lt;StickyBookBar pricePence={service.minPricePence} href={`/book/${service.id}`} /&gt;</code> in the page (component exists) and make <code>showsGlobalCta</code> return <code>false</code> when <code>parts.length &gt;= 4</code>.</dd>
+          <dt>Accept</dt><dd>At 390px, the bottom "Book now" on any service detail opens <code>/book/[id]</code> step 1; no second bar stacks.</dd>
+        </dl>
+      </article>
+
+      <article class="finding f0">
+        <header><span class="id">UA-02</span><h4>Confirmation page asserts payment that may not have happened</h4></header>
+        <div class="surface-tag">/book/success</div>
+        <dl>
+          <dt>Evidence</dt><dd><code>(d)/book/success/page.tsx:36-41</code> — <code>isCard = payment_method === 'card'</code> → "Paid by card" / "Payment received". Server-rendered from <code>?id=</code>, refresh-safe.</dd>
+          <dt>Impact</dt><dd>A customer who abandoned the card step revisits and reads "Payment received" for an unpaid booking.</dd>
+          <dt>Fix</dt><dd>Select <code>payments.status</code>; branch on <code>succeeded</code>; otherwise "Payment not completed" + "Pay now" → <code>/bookings/[id]</code>.</dd>
+          <dt>Accept</dt><dd>A booking with <code>requires_payment_method</code> never renders "Payment received".</dd>
+        </dl>
+      </article>
+
+      <article class="finding f0">
+        <header><span class="id">UA-03</span><h4>Provider's real phone number rendered in /messages, bypassing masked calling</h4></header>
+        <div class="surface-tag">/messages</div>
+        <dl>
+          <dt>Evidence</dt><dd><code>(d)/messages/page.tsx:26</code> selects <code>provider…phone</code>; <code>messages-client.tsx:219-226, 341-348</code> render <code>tel:${selected.provider.phone}</code>. Booking detail uses the bridge number correctly (<code>bookings/[id]/page.tsx:227-230</code>).</dd>
+          <dt>Impact</dt><dd>Defeats the shipped masked-calling feature and the contact window; provider PII exposure.</dd>
+          <dt>Fix</dt><dd>Drop the column from the select; reuse the bridge link gated by <code>isContactOpen(status)</code>.</dd>
+          <dt>Accept</dt><dd>No <code>tel:</code> in the <code>/messages</code> DOM other than the bridge number.</dd>
+        </dl>
+      </article>
+
+      <h3><span class="sev s1">S1</span> Conversion</h3>
+
+      <article class="finding f1"><header><span class="id">UA-04</span><h4>Login wall before step 1</h4></header><dl>
+        <dt>Evidence</dt><dd><code>middleware.ts:27-29</code> protects <code>/cart</code> and <code>/book</code>. PRODUCT.md §2: authenticate "only at the point of commitment". Guest header shows <code>CartLink</code> (<code>(d)/layout.tsx:61</code>) which lands on a login card. The POST already handles 401 → <code>/login?redirect=</code> with the draft in sessionStorage (<code>book-flow.tsx:386-392</code>).</dd>
+        <dt>Fix</dt><dd>Remove both prefixes from middleware and layout gating; keep the POST gate.</dd>
+        <dt>Accept</dt><dd>A guest reaches step 3 and is asked to sign in on "Confirm booking"; the draft survives.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-05</span><h4>Three contradictory price statements for one SKU</h4></header><dl>
+        <dt>Evidence</dt><dd><code>subcategory-client.tsx:562</code> "Fixed upfront price"; same row <code>:434</code> "From £45.00"; detail <code>[service]/page.tsx:130,209-212</code> "Typical price £30.00 - £120.00"; checkout charges <code>min_price_pence</code>.</dd>
+        <dt>Fix</dt><dd>SKU rows and detail show <code>pence(minPricePence)</code> with no "From" and no range; keep "From" only on category/subcategory aggregates; hyphen → en dash where a range is legitimate.</dd>
+        <dt>Accept</dt><dd>Card number = sticky-bar number = pre-modifier checkout total.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-06</span><h4>Same label, different destinations</h4></header><dl>
+        <dt>Evidence</dt><dd>"Browse all services": <code>service-search.tsx:69</code> → <code>/services</code> but <code>catalog-client.tsx:60,104,201</code> → <code>/browse</code>. "All services": <code>global-mobile-cta.ts:100</code> → <code>/services</code> but <code>mobile-home.tsx:364</code> → <code>/browse</code>. "Book now": see UA-01.</dd>
+        <dt>Fix</dt><dd>"All services" = <code>/services</code>; "Browse every service" = <code>/browse</code>; search no-result link → <code>/browse?q=</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-07</span><h4>Global mobile bar on /browse and category pages is self-referential</h4></header><dl>
+        <dt>Evidence</dt><dd><code>global-mobile-cta.ts:70-102</code>: on <code>/browse</code> → "All services" → <code>/services</code>; on <code>/services/[cat]</code> → <code>/browse?category=</code>. Live: 73px bar + 80px spacer on every discovery page, with no price in the meta slot ("URBAN ASSIST / Book trusted home help").</dd>
+        <dt>Fix</dt><dd>Render the bar only where a price exists (SKU list, detail via UA-01); return <code>null</code> on <code>/browse</code>, <code>/services</code>, <code>/services/[cat]</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-08</span><h4>Mobile Pay button has no amount; card blurb names the wrong step</h4></header><dl>
+        <dt>Evidence</dt><dd><code>book-flow.tsx:1051</code> <code>'Pay card'</code> vs desktop <code>Pay ${pence(total)}</code> (<code>:984</code>); <code>:905</code> "Charged when you confirm." — the confirm button only creates the booking.</dd>
+        <dt>Fix</dt><dd>Same string at both widths; "Charged on the next step".</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-09</span><h4>No way back once the booking row exists</h4></header><dl>
+        <dt>Evidence</dt><dd><code>book-flow.tsx:472,969</code> block <code>goBack</code> after <code>paymentSecret</code>; the row is created before the card form (<code>:406-409</code>); retry hits the dedupe index → "You already have an active booking…" (<code>booking-service.ts:290</code>).</dd>
+        <dt>Fix</dt><dd>"Cancel this booking" on the card step; on 23505 show "Finish paying" → <code>/bookings/[id]</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-10</span><h4>Server error codes shown verbatim</h4></header><dl>
+        <dt>Evidence</dt><dd><code>book-flow.tsx:396-398</code> prints <code>j.error</code>; <code>api/bookings/route.ts:55</code> forwards <code>e.message</code> (<code>address_not_found</code>, <code>addon_category_mismatch</code>, Postgres text).</dd>
+        <dt>Fix</dt><dd>Route through <code>userFacingError()</code> (<code>packages/utils/src/user-error.ts:33</code>, already used by the chef form).</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-11</span><h4>Chef enquiry: guest fills 12 fields, POST 401s, draft lost</h4></header><dl>
+        <dt>Evidence</dt><dd><code>chef-on-demand/book/book-form.tsx:155-157</code> → <code>router.push('/login')</code>, no <code>redirect</code>, no sessionStorage.</dd>
+        <dt>Fix</dt><dd>Mirror <code>book-flow</code>: persist draft + <code>?redirect=</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-12</span><h4>"Live availability appears during booking."</h4></header><dl>
+        <dt>Evidence</dt><dd><code>category-cart-sidebar.tsx:148</code> contradicts <code>book-flow.tsx:728</code> "not live diary slots" and Honest-V1.</dd>
+        <dt>Fix</dt><dd>"Pick a 2-hour window next".</dd></dl></article>
+
+      <h3><span class="sev s1">S1</span> Trust</h3>
+
+      <article class="finding f1"><header><span class="id">UA-13</span><h4>"Vetted" / "Identity reviewed" shown for every provider</h4></header><dl>
+        <dt>Evidence</dt><dd><code>provider-profile-client.tsx:124-131,188-191</code>; <code>kyc_status</code> fetched (<code>providers/[id]/page.tsx:16</code>) and never read.</dd>
+        <dt>Fix</dt><dd>Gate on <code>kyc_status === 'approved'</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-14</span><h4>Policy pages contradict the product on rescheduling</h4></header><dl>
+        <dt>Evidence</dt><dd>App offers "Reschedule" (<code>booking-detail.tsx:402,584-587</code>); <code>/cancellation:49-50</code> "We do not have an in-place reschedule"; <code>terms:92-93</code> and <code>help/faqs.ts:18</code> agree with the policy; hero (<code>hero.tsx:82</code>) and why-us (<code>why-us-reasons.ts:44-45</code>) promise "Reschedule free" / "Move or cancel your slot at no cost".</dd>
+        <dt>Fix</dt><dd>Pick the truth (the app has reschedule for <code>pending_match|unmatched</code>); rewrite the three policy sentences and the FAQ; keep the hero chip only if it is true for every status where it is read.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-15</span><h4>Policy promises a "Report an issue" control that does not exist</h4></header><dl>
+        <dt>Evidence</dt><dd><code>refund/page.tsx:78</code>, <code>terms/page.tsx:105</code>. Booking detail only shows "Need help with this booking?" after completion (<code>booking-detail.tsx:740-746</code>).</dd>
+        <dt>Fix</dt><dd>Add the control for <code>in_progress|completed</code>, or rewrite the policy to "Help &amp; support → Booking issue".</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-16</span><h4>Detail sidebar over-claims</h4></header><dl>
+        <dt>Evidence</dt><dd><code>[service]/page.tsx:229-233</code> "Free cancellation &amp; rescheduling", "no call-out fees" vs <code>CANCELLATION_POLICY</code> ("before your professional sets off").</dd>
+        <dt>Fix</dt><dd>Render <code>CANCELLATION_POLICY</code> as <code>subcategory-client.tsx:565</code> does.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-17</span><h4>/coming-soon promises a form that does not exist</h4></header><dl>
+        <dt>Evidence</dt><dd><code>app/coming-soon/page.tsx:23-27</code> "Leave your details and we'll notify you"; live DOM has 0 inputs, only a <code>mailto:</code>. Reached on any postcode typo (<code>postcode-gate.tsx:41-44</code> sends every non-200 there).</dd>
+        <dt>Fix</dt><dd>Add a one-field notify form, or change the copy to "Email us and we'll tell you when we launch"; separate typo (inline "Check your postcode") from genuine out-of-area.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-18</span><h4>Support "Attach evidence" never uploads</h4></header><dl>
+        <dt>Evidence</dt><dd><code>help/support-form.tsx:365-369</code> writes <code>evidence_url = 'https://storage.placeholder/evidence/&lt;name&gt;'</code>.</dd>
+        <dt>Fix</dt><dd>Hide the control until Storage upload exists.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-19</span><h4>Five support SLAs on public pages</h4></header><dl>
+        <dt>Evidence</dt><dd>"within 2 hours" (<code>cancellation:65</code>), "8am–8pm seven days" (<code>refund:87</code>), "reply within a day" (<code>help-client.tsx:197</code>), "2 business days" (<code>accessibility:40</code>), "3 business days" (<code>responsible-disclosure:67</code>).</dd>
+        <dt>Fix</dt><dd>One constant, one sentence.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-20</span><h4>No referral terms; share copy written from the wrong side</h4></header><dl>
+        <dt>Evidence</dt><dd><code>/referrals</code>, <code>/account</code>, <code>/terms</code> never state what the friend gets, caps or expiry. Share text sent to the friend says "…<b>you</b> get £5 credit" (<code>account-client.tsx:553,563</code>, <code>referral-client.tsx:263-265</code>).</dd>
+        <dt>Fix</dt><dd>"Referral terms" block; rewrite share copy from the recipient's perspective.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-21</span><h4>Homepage reviews mix seed and fallback authors without masking</h4></header><dl>
+        <dt>Evidence</dt><dd>Live: "Test U." and "Aniket K." beside fallback "Sarah M." etc. <code>lib/review-display.ts:8-11</code> returns "Test User" verbatim; subtitle flips between "Every review here is from a completed booking." and "Reviews appear after completed bookings." (<code>testimonials.tsx:98-101</code>).</dd>
+        <dt>Fix</dt><dd>Mask to <code>First L.</code> always; never pad real reviews with fallbacks in one rail — show 3 real or the fallback set, not both; purge "Test User" reviews from the live project.</dd></dl></article>
+
+      <h3><span class="sev s1">S1</span> Accessibility</h3>
+
+      <article class="finding f1"><header><span class="id">UA-22</span><h4>Address radios are not a group</h4></header><dl>
+        <dt>Evidence</dt><dd><code>book-flow.tsx:666-672</code> <code>&lt;input type="radio"&gt;</code> without <code>name</code> → arrow keys dead, each announced alone.</dd>
+        <dt>Fix</dt><dd><code>name="addressId"</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-23</span><h4>Day chips selected by colour only</h4></header><dl>
+        <dt>Evidence</dt><dd><code>book-flow.tsx:739-760</code> no <code>aria-pressed</code>; <code>isToday</code> computed and unused (<code>booking-slots.ts:66</code>).</dd>
+        <dt>Fix</dt><dd><code>aria-pressed={selected}</code> + a visible "Today" cue.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-24</span><h4>Login errors silent; OTP has no autofill</h4></header><dl>
+        <dt>Evidence</dt><dd><code>app/login/login-form.tsx:215,235</code> <code>&lt;p&gt;</code> without <code>role="alert"</code>; phone input lacks <code>autoComplete="tel-national"</code>, OTP lacks <code>autoComplete="one-time-code"</code> + <code>inputMode="numeric"</code> (<code>:182-190, :224-232</code>). <code>Field</code> already wires <code>role="alert"</code>.</dd>
+        <dt>Fix</dt><dd>Use <code>Field error={…}</code>; add the attributes.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-25</span><h4>Errors on the pay step not announced</h4></header><dl>
+        <dt>Evidence</dt><dd><code>book-flow.tsx:941,955</code> no <code>role="alert"</code>; the step-level one (<code>:962</code>) has it.</dd>
+        <dt>Fix</dt><dd><code>role="alert"</code> + move focus.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-26</span><h4>Reschedule modal is a bare div</h4></header><dl>
+        <dt>Evidence</dt><dd><code>bookings/[id]/booking-detail.tsx:782-810</code> <code>fixed inset-0 z-modal</code>: no <code>role="dialog"</code>, focus trap, Esc, or return focus — while cancel uses <code>BottomSheet</code> (<code>overlay.tsx:172</code>).</dd>
+        <dt>Fix</dt><dd><code>&lt;Dialog open title="Reschedule booking"&gt;</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-27</span><h4>Star input has no group semantics</h4></header><dl>
+        <dt>Evidence</dt><dd><code>packages/ui/src/rating.tsx:239-262</code> five buttons, no <code>aria-checked</code>/<code>radiogroup</code>.</dd>
+        <dt>Fix</dt><dd><code>role="radiogroup"</code> + <code>role="radio" aria-checked</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-28</span><h4>Help topic cards not keyboard-operable</h4></header><dl>
+        <dt>Evidence</dt><dd><code>(d)/help/help-client.tsx:107-160</code> <code>&lt;Card onClick&gt;</code>; live DOM: 5 <code>cursor-pointer</code> divs. WCAG 2.1.1.</dd>
+        <dt>Fix</dt><dd>Render <code>&lt;Link&gt;</code> / <code>&lt;button&gt;</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-29</span><h4>/help sign-in link uses the wrong param</h4></header><dl>
+        <dt>Evidence</dt><dd><code>help-client.tsx:220</code> <code>?redirectTo=</code> but the form reads <code>redirect</code> (<code>login-form.tsx:62</code>). User returns to <code>/</code>.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-30</span><h4>Account notification preferences unreachable on mobile</h4></header><dl>
+        <dt>Evidence</dt><dd><code>account-client.tsx:750-765</code> mobile views omit <code>notifications</code>; <code>renderNotifications</code> desktop-only (<code>:718</code>).</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-31</span><h4>Message send failures silent; composer shown on closed threads</h4></header><dl>
+        <dt>Evidence</dt><dd><code>messages-client.tsx:120-130</code> ignores <code>res.ok</code>; inbox includes <code>completed</code> (<code>messages/page.tsx:28</code>) where <code>isContactOpen</code> is false.</dd>
+        <dt>Fix</dt><dd>Gate the composer on <code>isContactOpen</code>; <code>toast.error</code> on failure.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-32</span><h4>Chef sticky CTA paints over the tab bar</h4></header><dl>
+        <dt>Evidence</dt><dd><code>chef-on-demand/page.tsx:300</code> <code>fixed inset-x-0 bottom-0</code>. Live 390px: CTA 749–844, tab bar 791–844 (z 45 over 40) — tab bar hidden. Hero CTA is <code>hidden sm:inline-flex</code> (<code>:158</code>), so the sticky one is the only mobile CTA.</dd>
+        <dt>Fix</dt><dd><code>above-tabbar</code> utility + <code>pb-40</code> on the wrapper.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-33</span><h4>/providers/[id] has no h1 below lg</h4></header><dl>
+        <dt>Evidence</dt><dd>Desktop h1 inside <code>hidden lg:grid</code> (<code>provider-profile-client.tsx:108</code>); mobile tree uses h2 (<code>:182</code>). Both trees ship in DOM.</dd>
+        <dt>Fix</dt><dd>One tree, one h1.</dd></dl></article>
+
+      <article class="finding f1"><header><span class="id">UA-34</span><h4>Nested &lt;main&gt; in three route error boundaries</h4></header><dl>
+        <dt>Evidence</dt><dd><code>account/error.tsx</code>, <code>bookings/error.tsx:154</code>, <code>messages/error.tsx:56</code> render <code>&lt;main&gt;</code> inside AppShell's <code>&lt;main id="main-content"&gt;</code>.</dd>
+        <dt>Fix</dt><dd><code>&lt;section&gt;</code>.</dd></dl></article>
+
+      <h3><span class="sev s2">S2</span> Annoyance with a workaround</h3>
+
+      <article class="finding f2"><header><span class="id">UA-35</span><h4>Chef on Demand appears three times on desktop home</h4></header><dl>
+        <dt>Evidence</dt><dd><code>(d)/page.tsx:140-141</code> <code>&lt;ChefBanner/&gt;</code> then <code>&lt;CategoryGrid&gt;</code> whose first tile is chef (<code>category-grid.tsx:184-200</code>), both "Premium"; trending rail carries "Private Chef on Demand" (<code>homepage-data.ts</code> FALLBACK_TRENDING t1).</dd>
+        <dt>Fix</dt><dd>Keep the banner, drop the grid tile, exclude <code>chef-on-demand</code> from trending.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-36</span><h4>Seven category tiles render blank art</h4></header><dl>
+        <dt>Evidence</dt><dd>Live desktop bento and <code>/services</code>: Appliance repair, Carpentry, Pest Control, Locksmith, Air Conditioning, Roofing, Moving Services have no <code>&lt;slug&gt;-card.webp</code> in <code>packages/ui/src/service-media.ts</code> → <code>ServiceImage</code> falls to icon-on-tile / stripe, rendering as white boxes. "Most booked near you" on <code>/services</code> shows one card with a blank image.</dd>
+        <dt>Fix</dt><dd>Register card art for the seven slugs; until then render the standard tile without the image slot so the row reads as a set.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-37</span><h4>/services shows three search affordances in one viewport</h4></header><dl>
+        <dt>Evidence</dt><dd>Sticky header band (<code>site-header.tsx:169-176</code>), hero search that only filters categories (<code>catalog-client.tsx:189-195</code>), global bar "Search every service" → <code>/browse</code>.</dd>
+        <dt>Fix</dt><dd>Drop the hero search on mobile; on desktop make Enter → <code>/browse?q=</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-38</span><h4>Header search: static taxonomy, no combobox</h4></header><dl>
+        <dt>Evidence</dt><dd><code>service-search.tsx:9</code> uses <code>getAllServicesFlat()</code> (constant) while every page reads the DB tree; dropdown lacks <code>role="combobox"</code>, <code>aria-expanded</code>, Esc/outside-click, arrow keys (<code>:74-91</code>); <code>aria-label="Search services and providers"</code> — providers are not searched.</dd>
+        <dt>Fix</dt><dd>Feed it the DB flat list; add listbox semantics.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-39</span><h4>Badge vocabulary is four systems</h4></header><dl>
+        <dt>Evidence</dt><dd>"Popular" (data <code>isPopular</code>, <code>service-card.tsx:49-54</code>); "Most booked" mapped from <code>isPopular</code> + three hard-coded slugs (<code>subcategory-client.tsx:66-68</code>); "Popular Choice" hard-coded on the gardening wide tile (<code>category-grid.tsx:263</code>); "Premium" = chef positioning (<code>chef-banner.tsx:26</code>) <i>and</i> a price-≥-median chip (<code>subcategory-client.tsx:55,108</code>). Home refuses "Most booked" until data backs it (<code>category-grid.tsx:183</code> comment).</dd>
+        <dt>Fix</dt><dd><code>Popular</code> (editorial, data-driven), <code>Premium</code> (chef only), rename the chip "Higher price"; delete "Popular Choice" and the slug map.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-40</span><h4>Three currency formats</h4></header><dl>
+        <dt>Evidence</dt><dd><code>£10+</code> (<code>mobile-home.tsx:355</code>), <code>£10</code> (<code>browse-client.tsx:85,102</code>), <code>£10.00</code> elsewhere; <code>£30.00 - £120.00</code> with a hyphen.</dd>
+        <dt>Fix</dt><dd>See §3 <code>penceCompact</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-41</span><h4>Detail breadcrumb: div with literal "&gt;", 24px targets, duplicated crumb</h4></header><dl>
+        <dt>Evidence</dt><dd><code>[service]/page.tsx:88-105</code>; live: "Home cleaning &gt; Home Cleaning" (category and subcategory share a name); links 24px tall, back link 20px.</dd>
+        <dt>Fix</dt><dd>Copy <code>[category]/page.tsx:53-67</code> (<code>nav aria-label="Breadcrumb"</code>, <code>ol</code>, <code>aria-current</code>), add <code>tap</code>, collapse identical adjacent crumbs.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-42</span><h4>Subcategory tiles show no price</h4></header><dl>
+        <dt>Evidence</dt><dd><code>[category]/page.tsx:139-160</code> name + count only; the category tile above said "From £10.00".</dd>
+        <dt>Fix</dt><dd><code>From {pence(min of sub.services)}</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-43</span><h4>Trending rail cards link to the category, not the service</h4></header><dl>
+        <dt>Evidence</dt><dd><code>featured-services.tsx:80</code> <code>href=/services/${s.categorySlug}</code>.</dd>
+        <dt>Fix</dt><dd>Pass <code>subcategorySlug</code>/<code>slug</code> through <code>HomepageService</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-44</span><h4>Browse error copy stale; ?category= cannot be cleared</h4></header><dl>
+        <dt>Evidence</dt><dd><code>browse/error.tsx:24-25</code> "We hit a problem filtering providers." — page lists services. <code>browse-client.tsx:72-76,145-150</code> "Reset filters" leaves the server-side category; the only escape goes to <code>/services</code>.</dd>
+        <dt>Fix</dt><dd>Copy + an "× Home cleaning" chip → <code>/browse</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-45</span><h4>Postcode: header value never pre-fills the address form; typo handling</h4></header><dl>
+        <dt>Evidence</dt><dd><code>address-form.tsx:24</code> starts empty though <code>ua_location</code> exists; premature "Enter a valid UK postcode" on first keystroke (<code>:230-234</code>) unlinked to the input; gate accepts ≥3 chars then 404s.</dd>
+        <dt>Fix</dt><dd>Pre-fill from <code>localStorage.ua_location</code>, validate on blur with <code>UK_POSTCODE_RE</code>, wire <code>aria-describedby</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-46</span><h4>Templated FAQ wrong for non-recurring categories, emitted as JSON-LD</h4></header><dl>
+        <dt>Evidence</dt><dd><code>[subcategory]/page.tsx:61-84,105-113</code> — "How often should I book emergency plumbing?" answered with "weekly or fortnightly".</dd>
+        <dt>Fix</dt><dd>Gate the frequency FAQ on <code>cleaning|gardening</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-47</span><h4>"unmatched" pill: reassuring label in alarm colour</h4></header><dl>
+        <dt>Evidence</dt><dd><code>status-pill.tsx:18-19</code> → "Finding a professional" with <code>danger</code> tone.</dd>
+        <dt>Fix</dt><dd><code>accent</code> tone when the label is overridden.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-48</span><h4>Receipt prints the raw payment enum</h4></header><dl>
+        <dt>Evidence</dt><dd><code>booking-detail.tsx:623-625</code> <code>{payment?.status}</code> → <code>requires_payment_method</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-49</span><h4>Cash confirm has no feedback and no confirm step; full reloads after actions</h4></header><dl>
+        <dt>Evidence</dt><dd><code>booking-detail.tsx:265-272,630,764</code>; <code>window.location.reload()</code> at <code>:366,393,421</code>.</dd>
+        <dt>Fix</dt><dd><code>BottomSheet</code> confirm + toast + <code>router.refresh()</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-50</span><h4>Cart icon has no state; empty-cart CTA goes to /</h4></header><dl>
+        <dt>Evidence</dt><dd><code>cart-link.tsx:10-18</code> static <code>aria-label="Cart"</code>, colour-only dot; <code>cart/page.tsx:80</code> → <code>/</code>.</dd>
+        <dt>Fix</dt><dd><code>aria-label={cart ? 'Cart, 1 service selected' : 'Cart, empty'}</code>; CTA → <code>/services</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-51</span><h4>Booking wizard keeps the search band and full footer</h4></header><dl>
+        <dt>Evidence</dt><dd>Live <code>/book/[id]</code> at 390px: sticky search (60px) stays pinned over a 3-step checkout; footer with store badges follows the sticky total bar.</dd>
+        <dt>Fix</dt><dd>Hide the search band on <code>/book/*</code>; footer <code>variant="minimal"</code> (legal line only) on funnel routes.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-52</span><h4>MobileBookingSummary double-insets on notched phones</h4></header><dl>
+        <dt>Evidence</dt><dd><code>mobile-booking-summary.tsx:24</code> <code>bottom-[var(--tabbar-clearance)]</code> + <code>safeArea</code> default true, while <code>--tabbar-clearance</code> is bare <code>3.5rem</code> and the tab bar adds the inset itself.</dd>
+        <dt>Fix</dt><dd><code>bottomClassName="above-tabbar" safeArea={false}</code> (as <code>global-mobile-cta.tsx:40-41</code>).</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-53</span><h4>Footer: socials and store badges are href="#"; Legal column is 12 links</h4></header><dl>
+        <dt>Evidence</dt><dd><code>footer.tsx:88-93,227-228</code>.</dd>
+        <dt>Fix</dt><dd>Remove socials/badges until real; Legal → "Policies" with 5 primary links + an "All policies" page.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-54</span><h4>Page titles default on funnel and account routes</h4></header><dl>
+        <dt>Evidence</dt><dd>Live <code>&lt;title&gt;</code> = "Urban Assist — Home Services in the UK" on <code>/book/[id]</code>, <code>/cart</code>, <code>/bookings</code>, 404.</dd>
+        <dt>Fix</dt><dd><code>metadata.title</code> per route.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-55</span><h4>No offline fallback</h4></header><dl>
+        <dt>Evidence</dt><dd><code>public/sw.js:52-57</code> caches hashed assets only; no offline page, no <code>online/offline</code> listener.</dd>
+        <dt>Fix</dt><dd>Precache <code>/offline</code> + <code>navigator.onLine</code> toast.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-56</span><h4>Careers dead end; DPA solicitor note visible; cookie reference lists ua_cart_v4</h4></header><dl>
+        <dt>Evidence</dt><dd><code>about/page.tsx:135-140</code> → <code>/coming-soon</code>; <code>dpa/page.tsx:219-224</code>; <code>cookie-reference:99</code> (cart key is <code>ua_cart_v5</code>).</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-57</span><h4>Referee PII on /referrals</h4></header><dl>
+        <dt>Evidence</dt><dd><code>referrals/page.tsx:214,221</code> join <code>friend:profiles(full_name,email)</code>, rendered at <code>referral-client.tsx:400-401</code>.</dd>
+        <dt>Fix</dt><dd>First name + initial only.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-58</span><h4>Deletion copy differs three ways</h4></header><dl>
+        <dt>Evidence</dt><dd><code>account-client.tsx:307</code> vs <code>:637</code> vs <code>privacy/page.tsx:145</code>.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-59</span><h4>Hero desktop image not priority</h4></header><dl>
+        <dt>Evidence</dt><dd><code>hero.tsx:69-76</code> — the 340×425 card is the largest above-fold element and loads lazily by <code>next/image</code> default.</dd>
+        <dt>Fix</dt><dd><code>priority</code> on the first image only.</dd></dl></article>
+
+      <article class="finding f2"><header><span class="id">UA-60</span><h4>Toast dismiss is p-1; action toasts auto-dismiss</h4></header><dl>
+        <dt>Evidence</dt><dd><code>packages/ui/src/toast.tsx:53,62,112-117</code>. WCAG 2.2.1.</dd>
+        <dt>Fix</dt><dd><code>tap</code>; persist toasts that carry an action.</dd></dl></article>
+
+      <h3><span class="sev s3">S3</span> Polish</h3>
+      <ul class="plain">
+        <li>Arbitrary text sizes everywhere (see §3).</li>
+        <li>"finalize/finalized" US spelling (<code>chef-booking-client.tsx:131</code>, <code>book-form.tsx:291</code>).</li>
+        <li>All-caps literals "SEND", "COPIED!", "COPY CODE", "FILTERS", "% OFF" against the footer's own sentence-case rule (<code>footer.tsx:43-45</code>).</li>
+        <li><code>Link</code> wrapping <code>Button</code> (<code>success/page.tsx:108-123</code>, <code>cart/page.tsx:80-82</code>, <code>bookings/page.tsx:87</code>).</li>
+        <li>Dead components with zero importers: <code>subcategory-block.tsx</code>, <code>subcategory-jump-menu.tsx</code>, <code>location-bar.tsx</code>.</li>
+        <li>Skeleton drift: <code>[subcategory]/loading.tsx:53-58</code> and <code>[service]/loading.tsx:179-187</code> draw sections the pages no longer have; <code>book/loading.tsx:14</code> draws 4 steps for a 3-step strip.</li>
+        <li><code>MAP PREVIEW Lat/Lng</code> dev text in <code>address-form.tsx:250-255</code>.</li>
+        <li><code>saved/page.tsx</code> h1 "Offers" on <code>/saved</code>; "(12 Reviews)" vs "12 reviews"; rating <code>toFixed(2)</code> vs <code>toFixed(1)</code>; "Most booked near you" with no location input (<code>catalog-client.tsx:309</code>).</li>
+        <li>Empty <code>&lt;p&gt;</code> slot when <code>description</code> is <code>''</code> (<code>service-card.tsx:38</code>); title <code>line-clamp-1</code> truncates "Regular House…" at 390px.</li>
+        <li>Desktop home is 7,153px (six full sections after the grid) — consider folding How-it-works into the Why-us band.</li>
+      </ul>
+    </section>
+
+    <section id="roadmap">
+      <h2>5 · Priority roadmap</h2>
+      <div class="road">
+        <div>
+          <b class="tier">P0 · this week</b>
+          <ol>
+            <li>UA-01 sticky <code>StickyBookBar</code> on service detail; global bar off on 4-segment paths. One file + one helper.</li>
+            <li>UA-02 success page branches on <code>payments.status</code>.</li>
+            <li>UA-03 drop provider phone from <code>/messages</code>; bridge number only.</li>
+            <li>UA-04 un-gate <code>/cart</code> + <code>/book</code> in middleware and layout.</li>
+            <li>UA-32 chef CTA <code>above-tabbar</code>.</li>
+            <li>UA-14/15/16 policy ↔ product truth pass (reschedule, "Report an issue", detail sidebar claims, hero "Reschedule free").</li>
+            <li>UA-22/23/24/25/27/28 a11y semantics batch — all mechanical.</li>
+            <li>UA-13 gate "Vetted" on <code>kyc_status</code>.</li>
+            <li>UA-17 <code>/coming-soon</code> copy or form; UA-18 hide the fake evidence upload.</li>
+            <li>UA-05 one price per SKU.</li>
+          </ol>
+        </div>
+        <div>
+          <b class="tier">P1 · polish</b>
+          <ol>
+            <li>UA-06/07 label→route map; global bar only where a price exists.</li>
+            <li>UA-08/09/10 pay-step copy, cancel-on-card-step, <code>userFacingError</code>.</li>
+            <li>UA-19 <code>SUPPORT_SLA</code> constant; UA-20 referral terms + share copy.</li>
+            <li>UA-21 review masking, no mixed rails; UA-35 chef ×3 → ×1; UA-36 seven blank tiles.</li>
+            <li>UA-37/38 search consolidation + combobox; UA-39/40 badge + money formats.</li>
+            <li>UA-41/42/43 breadcrumb, subcategory prices, trending deep links.</li>
+            <li>UA-47/48/49 status tone, receipt label, cash feedback; UA-51/52 funnel chrome + safe-area.</li>
+            <li>UA-53 footer hrefs; UA-54 titles; UA-31 messages gating.</li>
+          </ol>
+        </div>
+        <div>
+          <b class="tier">P2 · delight</b>
+          <ol>
+            <li>Confirmation "what next": add-to-calendar <code>.ics</code>, chat link, expected match time.</li>
+            <li>Offline page + toast (UA-55); Stripe skeleton + live card validation.</li>
+            <li>"Today" cue on the date strip; fold How-it-works into Why-us on desktop.</li>
+            <li>Type-scale tokens codemod; shared duration/money formatters.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="components" class="wide">
+      <h2>6 · Component checklist</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Component</th><th>State</th><th>Evidence</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Header</td><td><span class="sev ok">Good</span> 44px targets, <code>aria-current</code>, Esc returns focus on the postcode dialog. Gap: desktop nav links 27px tall; Services/Browse pair unexplained.</td><td><code>site-header.tsx:148-160</code></td><td><code>py-2</code> on links; rename Browse → "All services" or drop.</td></tr>
+            <tr><td>Search</td><td><span class="sev s2">Gap</span> static data, no combobox, wrong no-result route, label mentions providers.</td><td><code>service-search.tsx:9,59,69,74-91</code></td><td>DB flat list, listbox roles, <code>/browse?q=</code>.</td></tr>
+            <tr><td>Postcode</td><td><span class="sev s2">Gap</span> hero variant: <code>MapPin</code> lacks <code>aria-hidden</code>, error <code>&lt;p&gt;</code> has no <code>role="alert"</code>, typo → coming-soon.</td><td><code>postcode-gate.tsx:31,41-44,112,135</code></td><td><code>UK_POSTCODE_RE</code>, inline typo error, <code>role="alert"</code>.</td></tr>
+            <tr><td>ServiceCard</td><td><span class="sev s3">Polish</span> title + description <code>line-clamp-1</code> at 390px; empty <code>&lt;p&gt;</code> when no description; whole card is the link.</td><td><code>service-card.tsx:35,38</code></td><td><code>line-clamp-2</code> title; conditional description.</td></tr>
+            <tr><td>Price</td><td><span class="sev s2">Gap</span> <code>pence()</code> via Intl everywhere; catalogue mixes <code>£10</code>, <code>£10+</code>, <code>£10.00</code>; "From" on fixed SKUs.</td><td>§3</td><td><code>penceCompact</code>; drop "From" on SKU rows.</td></tr>
+            <tr><td>Badge</td><td><span class="sev s2">Gap</span> tones AA-safe; editorial badges bypass it with inline styles.</td><td><code>category-grid.tsx:189,214</code>, <code>chef-banner.tsx:26</code></td><td>Add <code>ink</code>/<code>accent-solid</code> tones; one vocabulary (UA-39).</td></tr>
+            <tr><td>BookingStepper</td><td><span class="sev ok">Good</span> <code>ol</code> + <code>aria-current="step"</code>; done steps tick-only; step not in URL.</td><td><code>book-flow.tsx:573-594</code></td><td>sr-only "completed"; <code>?step=</code>.</td></tr>
+            <tr><td>Review</td><td><span class="sev s1">Gap</span> stars <code>role="img"</code>, marquee reduced-motion; seed names unmasked; real and fallback mixed.</td><td>UA-21</td><td>Mask; no mixing.</td></tr>
+            <tr><td>Footer</td><td><span class="sev s2">Gap</span> second palette scoped; six <code>href="#"</code>; 12-link Legal; 10px badge text.</td><td><code>footer.tsx:88-93,227-228</code></td><td>Remove dead links; Policies page.</td></tr>
+            <tr><td>Auth</td><td><span class="sev s1">Gap</span> cooldown, digits-only; no <code>role="alert"</code>, no OTP autofill, sub-44px secondary buttons, no <code>&lt;main&gt;</code>.</td><td>UA-24</td><td><code>Field</code>, attributes, <code>tap</code>, landmark.</td></tr>
+            <tr><td>Chat</td><td><span class="sev s0">Gap</span> empty state good; silent failures, real phone, mobile takeover not a dialog, desktop composer unlabelled.</td><td>UA-03/31</td><td>Gate + toast + <code>Dialog</code>.</td></tr>
+            <tr><td>Cart</td><td><span class="sev s1">Gap</span> drift notice + undo toast; icon stateless; login-walled; CTA → <code>/</code>.</td><td>UA-04/50</td><td>aria state; un-gate; <code>/services</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="copy" class="wide">
+      <h2>7 · Copy deck</h2>
+      <div class="tablewrap">
+        <table class="copy">
+          <thead><tr><th>Where</th><th>Current</th><th>Proposed</th></tr></thead>
+          <tbody>
+            <tr><td><code>global-mobile-cta.ts:63,66</code></td><td>"Book now" (→ browse)</td><td>Remove; detail page gets a real "Book now"</td></tr>
+            <tr><td><code>global-mobile-cta.ts:97-101</code></td><td>"URBAN ASSIST / Book trusted home help / All services"</td><td>(bar removed on /browse)</td></tr>
+            <tr><td><code>service-search.tsx:69</code></td><td>"Browse all services" → /services</td><td>"See all services" → /browse?q=</td></tr>
+            <tr><td><code>mobile-home.tsx:364</code></td><td>"All services" → /browse</td><td>"Browse every service"</td></tr>
+            <tr><td><code>subcategory-client.tsx:562</code></td><td>"Fixed upfront price"</td><td>"Fixed price — what you see is what you pay" (only once "From" is gone)</td></tr>
+            <tr><td><code>[service]/page.tsx:209</code></td><td>"Typical price £30.00 - £120.00"</td><td>"Price £30.00"</td></tr>
+            <tr><td><code>[service]/page.tsx:233</code></td><td>"Free cancellation &amp; rescheduling"</td><td><code>CANCELLATION_POLICY</code></td></tr>
+            <tr><td><code>hero.tsx:82</code> / <code>why-us-reasons.ts:44</code></td><td>"Reschedule free" / "Move or cancel your slot at no cost."</td><td>"Free to cancel before your pro sets off"</td></tr>
+            <tr><td><code>cancellation/page.tsx:49</code></td><td>"We do not have an in-place reschedule…"</td><td>"You can reschedule in the app while your booking is still being matched."</td></tr>
+            <tr><td><code>refund/page.tsx:78</code></td><td>"choose Cancel or Report an issue"</td><td>"choose Cancel, or raise it from Help &amp; support → Booking issue"</td></tr>
+            <tr><td><code>category-cart-sidebar.tsx:148</code></td><td>"Live availability appears during booking."</td><td>"Pick a 2-hour window next."</td></tr>
+            <tr><td><code>book-flow.tsx:905</code></td><td>"Charged when you confirm."</td><td>"Charged on the next step, after you enter your card."</td></tr>
+            <tr><td><code>book-flow.tsx:1051</code></td><td>"Pay card"</td><td>"Pay £30.00"</td></tr>
+            <tr><td><code>success/page.tsx:40</code></td><td>"Payment received…" (always for card)</td><td>Only on <code>succeeded</code>; else "Payment not completed — Pay now"</td></tr>
+            <tr><td><code>success/page.tsx:75</code></td><td>"7 Sept 2026, 10:00"</td><td>"Sun 7 Sept, 10:00–12:00"</td></tr>
+            <tr><td><code>coming-soon/page.tsx:23-27</code></td><td>"Leave your details and we'll notify you…"</td><td>"We don't cover ZZ99 1AA yet. Email support@urbanassist.co.uk and we'll tell you when we do."</td></tr>
+            <tr><td><code>postcode-gate.tsx:32</code></td><td>"Please enter a valid postcode."</td><td>"Enter a full UK postcode, e.g. SW1A 1AA"</td></tr>
+            <tr><td><code>browse/error.tsx:24</code></td><td>"We hit a problem filtering providers."</td><td>"We hit a problem loading services."</td></tr>
+            <tr><td><code>subcategory-client.tsx:66</code></td><td>"Most booked" (from isPopular)</td><td>"Popular"</td></tr>
+            <tr><td><code>category-grid.tsx:263</code></td><td>"Popular Choice"</td><td>(remove)</td></tr>
+            <tr><td><code>subcategory-client.tsx:55</code></td><td>chip "Premium"</td><td>"Higher price"</td></tr>
+            <tr><td><code>catalog-client.tsx:309</code></td><td>"Most booked near you"</td><td>"Most booked"</td></tr>
+            <tr><td><code>provider-profile-client.tsx:51</code></td><td>"No reviews yet — be the first to book."</td><td>"No reviews yet."</td></tr>
+            <tr><td><code>chef-on-demand/page.tsx:141</code></td><td>"Cooks in YOUR kitchen"</td><td>"Cooks in your kitchen"</td></tr>
+            <tr><td><code>chef-on-demand/page.tsx:161,293,307</code></td><td>"Request Free Callback" / "Request Callback — Free"</td><td>"Request a free callback"</td></tr>
+            <tr><td><code>book-form.tsx:291</code>, <code>chef-booking-client.tsx:131</code></td><td>"finalize" / "finalized"</td><td>"finalise" / "finalised"</td></tr>
+            <tr><td><code>book/error.tsx:12</code></td><td>"Nothing you have booked or been paid is affected."</td><td>"Nothing you have booked or paid is affected."</td></tr>
+            <tr><td><code>account-client.tsx:553</code></td><td>"Give a friend your code - when their first booking completes, you get £5 credit"</td><td>"Use my code {CODE} for £5 off your first Urban Assist booking."</td></tr>
+            <tr><td><code>messages-client.tsx</code></td><td>"SEND" / "COPIED!"</td><td>"Send" / "Copied"</td></tr>
+            <tr><td><code>referral-client.tsx:334,353,361</code></td><td>"COPY CODE" / "SHARE WITH FRIENDS" / "TWITTER"</td><td>"Copy code" / "Share" / "X"</td></tr>
+            <tr><td><code>login/page.tsx:34</code></td><td>"Welcome back"</td><td>"Sign in or create your account"</td></tr>
+            <tr><td><code>help-client.tsx:197</code> and four policy pages</td><td>five SLA strings</td><td>"We reply within one working day (8am–8pm, seven days)"</td></tr>
+            <tr><td><code>[category]/page.tsx:168-171</code></td><td>"Choose a service to get started / Select a package above…"</td><td>"Pick a type above to see prices."</td></tr>
+            <tr><td><code>address-form.tsx:230</code></td><td>"Enter a valid UK postcode…" on first keystroke</td><td>Same text, shown on blur / Find only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="keep">
+      <h2>8 · Keep doing this</h2>
+      <div class="keep">
+        Token system with AA-verified <code>-deep</code> variants; the Ink-on-Ember rule holds live (0 contrast failures on desktop home this run). Every image lazy except where it should not be. 49 <code>loading.tsx</code> skeletons with <code>role="status"</code>. <code>Field</code> auto-wires <code>aria-describedby</code> / <code>aria-invalid</code> / <code>role="alert"</code>. Native <code>&lt;dialog&gt;</code> overlay with trap and return focus. <code>ErrorState</code> distinct from <code>EmptyState</code>. Skip link, landmarks, <code>aria-current</code> on nav, Esc-returns-focus on the postcode popover. Reduced-motion clamp including delays; marquee degrades to a manual snap row. <code>/browse</code> is now paginated — the 18,489px page from the August audit is fixed. Cart drift notice + Undo toast. Booking draft survives refresh and login.
+      </div>
+      <small class="note">Companion markdown: <code>docs/UX-AUDIT-2026-09-05-customer.md</code>. Nothing in the app was changed by this audit.</small>
+    </section>
+  </main>
+</div>

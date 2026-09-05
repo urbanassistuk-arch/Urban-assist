@@ -77,7 +77,7 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
                 </span>
                 <span className="flex items-center gap-1.5 px-4 first:pl-0">
                   <CalendarCheck className="h-4 w-4 text-success-deep" aria-hidden="true" />
-                  Reschedule free
+                  Free cancellation
                 </span>
               </div>
             </div>
@@ -94,6 +94,9 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
                     width={340}
                     height={425}
                     sizes="340px"
+                    // Largest above-the-fold element on desktop: eager + high
+                    // fetch priority. The second card stays lazy.
+                    priority
                     className="h-full w-full object-cover"
                   />
                 </div>

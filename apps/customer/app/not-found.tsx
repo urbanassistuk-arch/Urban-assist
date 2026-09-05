@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { Button, EmptyState } from '@urban-assist/ui';
 
+// Next resolves metadata from the not-found module when it renders a 404, so
+// the tab no longer reads as the site default title.
+export const metadata = { title: 'Page not found' };
+
 export default function NotFound() {
   return (
     <main className="grid min-h-[60vh] place-items-center px-6">

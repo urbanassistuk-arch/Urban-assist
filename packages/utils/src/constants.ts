@@ -35,3 +35,20 @@ export const OFFER_TTL_LABEL = durationLabel(OFFER_TTL_SECONDS);
 export const CANCELLATION_POLICY =
   'Free to cancel any time before your professional sets off. Card payments are refunded in full. If your professional cannot get access at the agreed time, the visit is treated as completed.';
 
+/**
+ * Rescheduling, stated once. `rescheduleBooking` only accepts
+ * `pending_match | unmatched`; once a professional is assigned the customer
+ * cancels (free, see above) and rebooks. Policy pages, terms and the FAQ all
+ * render this sentence so they cannot contradict the app again.
+ */
+export const RESCHEDULE_POLICY =
+  'You can reschedule in the app while your booking is still being matched (before a professional is assigned). Once assigned, cancel for free before your professional sets off and rebook.';
+
+/**
+ * Support hours and response promise, stated once. Five public pages used to
+ * carry five different SLAs ("within 2 hours", "2 business days", …).
+ */
+export const SUPPORT_EMAIL = 'support@urbanassist.co.uk';
+export const SUPPORT_HOURS = '8am–8pm, seven days a week';
+export const SUPPORT_SLA = 'We reply within one working day.';
+

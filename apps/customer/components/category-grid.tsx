@@ -1,6 +1,6 @@
-import { Grid3X3, ArrowRight, ChefHat } from 'lucide-react';
+import { Grid3X3, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
-import { Reveal, ServiceImage } from '@urban-assist/ui';
+import { Badge, Reveal, ServiceImage, hasServiceCard, hasServiceIcon } from '@urban-assist/ui';
 import type { HomepageCategory } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
 
@@ -9,15 +9,13 @@ interface CategoryGridProps {
 }
 
 /*
-  All badges share one neutral ink pill. The earlier fill-per-category palette
-  (Sage/Amber/Ember/Marine) made "trending" read as a data attribute, which it
-  is not — the labels are editorial signals, so the fill must not look like a
-  metric. Ink/white clears AA on every art crop at 11px.
+  Editorial badges go through the Badge primitive — ink for the neutral
+  "Browse" signal (an earlier fill-per-category palette made it read as a data
+  attribute, which it is not), accent-solid reserved for the chef "Premium"
+  chip. The className squares the pill off to the tile-badge shape.
 */
-const INK = '#092634';
-const WHITE = '#FFFFFF';
-const BADGE_STYLE = { bg: INK, fg: WHITE };
-type TileBadge = { bg: string; fg: string; label: string } | undefined;
+type TileBadge = { tone: 'ink' | 'accent-solid'; label: string } | undefined;
+const TILE_BADGE_CLASS = 'rounded px-2 py-0.5 font-extrabold uppercase tracking-[0.04em]';
 
 export function CategoryGrid({ categories }: CategoryGridProps) {
   // Find specific categories to arrange them in a Bento Grid structure
@@ -122,7 +120,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
       stripeType: 'A' as const,
       caption: 'Browse catalog',
       spanClass: 'col-span-1 row-span-1',
-      badge: { ...BADGE_STYLE, label: 'Browse' },
+      badge: { tone: 'ink', label: 'Browse' } as TileBadge,
     },
     {
       id: gardening.id,
@@ -178,49 +176,13 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-          {/* Chef on Demand (wireframe S1, annotation 2): the one quote-based
-              flagship service, pinned first, full-width, ink treatment. Not
-              sourced from the catalog — it has no SKUs, so a catalog entry
-              would leak "From £0" through the price aggregations. All other
-              tiles keep their approx prices; the contrast is intentional.
+          {/* Chef on Demand is sold ONCE on this page, by <ChefBanner> directly
+              above the grid (page.tsx). It used to be duplicated here as a
+              pinned first tile — plus a trending-rail card — so the desktop
+              home pitched the same service three times. It is not sourced
+              from the catalog either: it has no SKUs, so a catalog entry would
+              leak "From £0" through the price aggregations.
               (Honest-V1: no "Most booked" claim until the data backs it.) */}
-          <Reveal className="h-full col-span-2 row-span-1">
-            <a
-              href="/services/chef-on-demand"
-              className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-ink shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              <div className="relative flex-1 p-4">
-                <div className="relative flex items-start justify-between gap-3">
-                  <div>
-                    <span className="inline-flex items-center gap-1 rounded bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-on-accent">
-                      Premium
-                    </span>
-                    <h3 className="mt-2 text-[18px] font-extrabold leading-tight text-white">
-                      Chef on Demand
-                    </h3>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-white/75 line-clamp-2">
-                      Parties · Birthdays · Dinners — a pro chef cooks &amp; serves at your home.
-                    </p>
-                  </div>
-                  <span
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10"
-                    aria-hidden="true"
-                  >
-                    <ChefHat className="h-6 w-6 text-accent" />
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between border-t border-white/10 p-4 pt-3">
-                <div>
-                  <span className="block text-[11px] uppercase tracking-wider text-white/60">Pricing</span>
-                  <span className="font-mono-utility text-[14px] font-extrabold text-white">Price on call</span>
-                </div>
-                <span className="rounded-lg bg-accent px-4 py-1.5 text-xs font-bold text-on-accent">
-                  Request callback
-                </span>
-              </div>
-            </a>
-          </Reveal>
           {tiles.map((tile) => {
 
             if (tile.type === 'feature') {
@@ -234,12 +196,9 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   <div className="relative aspect-[2/1] overflow-hidden">
                     <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                     {tile.badge && (
-                      <span
-                        className="absolute top-4 left-4 rounded px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em]"
-                        style={{ background: tile.badge.bg, color: tile.badge.fg }}
-                      >
+                      <Badge tone={tile.badge.tone} className={`absolute top-4 left-4 ${TILE_BADGE_CLASS}`}>
                         {tile.badge.label}
-                      </span>
+                      </Badge>
                     )}
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between">
@@ -285,17 +244,16 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 >
                   <div className="p-4 flex-1 flex flex-col justify-between min-w-0">
                     <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        {tile.badge && (
-                          <span
-                            className="rounded px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
-                            style={{ background: tile.badge.bg, color: tile.badge.fg }}
-                          >
+                      {/* No "Popular Choice" here: an editorial claim with no
+                          data behind it (Honest-V1). Badges are data-driven
+                          or absent. */}
+                      {tile.badge && (
+                        <div className="mb-1.5">
+                          <Badge tone={tile.badge.tone} className={`px-1.5 ${TILE_BADGE_CLASS}`}>
                             {tile.badge.label}
-                          </span>
-                        )}
-                        <span className="text-[11px] font-medium text-success-deep">Popular Choice</span>
-                      </div>
+                          </Badge>
+                        </div>
+                      )}
                       <h3 className="text-[16px] font-bold leading-tight text-ink group-hover:text-accent transition-colors flex items-center justify-between gap-2">
                         {tile.name}
                         <span className="sm:hidden flex-shrink-0 h-7 w-7">
@@ -340,12 +298,11 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
-                    <span
-                      className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
-                      style={{ background: tile.badge.bg, color: tile.badge.fg }}
-                    >
-                      {tile.badge.label}
-                    </span>
+                    {tile.badge && (
+                      <Badge tone={tile.badge.tone} className={`absolute top-3 left-3 ${TILE_BADGE_CLASS}`}>
+                        {tile.badge.label}
+                      </Badge>
+                    )}
                   </div>
                   <div className="p-3 pt-2">
                     <div className="flex items-center justify-between gap-2">
@@ -365,6 +322,46 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
               );
             }
 
+            // Standard tile without registered card art: a compact text-only
+            // tile (same border/radius/padding, no image slot). ServiceImage
+            // would otherwise fall to icon-on-tile or stripes, and a row of
+            // those read as blank white boxes next to the photographed tiles.
+            if (!hasServiceCard(tile.slug)) {
+              return (
+                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
+                <a
+                  key={tile.id}
+                  href={`/services/${tile.slug}`}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-hairline bg-white p-4 shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-[14px] font-bold leading-tight text-ink group-hover:text-accent transition-colors">
+                        {tile.name}
+                      </h3>
+                      {hasServiceIcon(tile.slug) && (
+                        <span className="flex-shrink-0 h-7 w-7">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
+                        </span>
+                      )}
+                    </div>
+                    {tile.description && (
+                      <p className="mt-1.5 text-[12px] leading-relaxed text-muted line-clamp-2">
+                        {tile.description}
+                      </p>
+                    )}
+                  </div>
+                  {tile.category && (
+                    <p className="mt-3 font-mono-utility text-[11px] font-extrabold text-ink">
+                      From {pence(tile.category.minPricePence)}
+                    </p>
+                  )}
+                </a>
+                </Reveal>
+              );
+            }
+
             return (
               <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
               <a
@@ -375,12 +372,9 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
                   {tile.badge && (
-                    <span
-                      className="absolute top-3 left-3 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em]"
-                      style={{ background: tile.badge.bg, color: tile.badge.fg }}
-                    >
+                    <Badge tone={tile.badge.tone} className={`absolute top-3 left-3 ${TILE_BADGE_CLASS}`}>
                       {tile.badge.label}
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <div className="p-3 pt-2">

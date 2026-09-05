@@ -56,16 +56,51 @@ export function RatingInput({
 }) {
   const [hovered, setHovered] = React.useState<number | null>(null);
   const activeRating = hovered ?? value;
+  const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Radio-group semantics with a roving tabindex: one Tab stop, arrows move
+  // between stars, Space/Enter selects. Nothing is chosen yet → the first star
+  // is the tab stop.
+  const tabStop = value > 0 ? value : 1;
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, n: number) => {
+    let next: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = n === 5 ? 1 : n + 1;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = n === 1 ? 5 : n - 1;
+    else if (e.key === 'Home') next = 1;
+    else if (e.key === 'End') next = 5;
+    else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      onChange(n);
+      return;
+    }
+    if (next === null) return;
+    e.preventDefault();
+    onChange(next);
+    refs.current[next - 1]?.focus();
+  };
 
   return (
-    <div className="flex items-center gap-1" onMouseLeave={() => setHovered(null)}>
+    <div
+      role="radiogroup"
+      aria-label="Rating"
+      className="flex items-center gap-1"
+      onMouseLeave={() => setHovered(null)}
+    >
       {[1, 2, 3, 4, 5].map((n) => {
         const filled = n <= activeRating;
         return (
           <button
             key={n}
+            ref={(el) => {
+              refs.current[n - 1] = el;
+            }}
             type="button"
+            role="radio"
+            aria-checked={value === n}
+            tabIndex={n === tabStop ? 0 : -1}
             onClick={() => onChange(n)}
+            onKeyDown={(e) => onKeyDown(e, n)}
             onMouseEnter={() => setHovered(n)}
             className="tap p-1 transition-transform duration-fast ease-out-soft hover:scale-125 active:scale-95"
             aria-label={`${n} star${n > 1 ? 's' : ''}`}

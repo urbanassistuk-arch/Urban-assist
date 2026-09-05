@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Star, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Star, ShieldCheck, CheckCircle2, ChevronRight } from 'lucide-react';
 import { Card } from '@urban-assist/ui';
 import { reviewAuthorName, reviewBody } from '../../lib/review-display';
 import { personInitials } from '../../lib/customer-display';
@@ -32,7 +32,32 @@ interface ProviderProfileClientProps {
   reviews?: ReviewItem[];
 }
 
+const COVER_STRIPES =
+  'repeating-linear-gradient(135deg, rgb(var(--brand) / 0.07) 0 10px, rgb(var(--brand) / 0.16) 10px 20px)';
+
+function Stars({ rating, starClass }: { rating: number; starClass: string }) {
+  return (
+    // role="img" makes the aria-label legal here; without it the row was
+    // announced as five nameless icons.
+    <div role="img" aria-label={`${rating} out of 5`} className="flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((s) => (
+        <Star
+          key={s}
+          aria-hidden="true"
+          className={`${starClass} ${s <= rating ? 'fill-amber text-amber' : 'text-input-border'}`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function ProviderProfileClient({ provider, services, reviews = [] }: ProviderProfileClientProps) {
+  // Only what a provider record actually proves. kyc_status 'approved' means
+  // identity and partner details were reviewed — it is not a DBS/background
+  // check. Anything short of 'approved' shows no verification claim at all:
+  // "Vetted" on an unreviewed named person was the strongest overclaim here.
+  const vetted = provider.kyc_status === 'approved';
+
   // A capability statement, not a menu. Anything tappable and priced next to a
   // named person reads as "book this pro", which is the one thing the product
   // does not do — the customer books a service and matching assigns the pro.
@@ -42,179 +67,123 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
       )
     : null;
 
-  const reviewsCard = (
-    <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
-      <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
-        Reviews ({reviews.length})
-      </h3>
-      {reviews.length === 0 ? (
-        <p className="text-sm text-muted">No reviews yet — be the first to book.</p>
-      ) : (
-        <ul className="space-y-4">
-          {reviews.map((r) => (
-            <li key={r.id} className="space-y-1.5">
-              <div className="flex items-center gap-0.5">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star
-                    key={s}
-                    className={`h-3.5 w-3.5 ${s <= r.rating ? 'fill-amber text-amber' : 'text-input-border'}`}
-                  />
-                ))}
-              </div>
-              {r.comment ? (
-                <p className="text-sm text-ink leading-relaxed italic">"{reviewBody(r.comment)}"</p>
-              ) : null}
-              <p className="text-xs text-muted font-bold">— {reviewAuthorName(r.author?.full_name)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
+  const ratingCount = provider.rating_count ?? 0;
 
   return (
-    <div className="space-y-6">
-      {/* DESKTOP BREADCRUMB */}
-      <nav className="hidden lg:flex items-center gap-1.5 text-xs text-muted">
-        <Link href="/" className="inline-block py-1 hover:text-ink">Home</Link>
-        <span>&gt;</span>
-        <Link href="/browse" className="inline-block py-1 hover:text-ink">Browse</Link>
-        <span>&gt;</span>
-        <span className="font-semibold text-ink">{provider.full_name}</span>
+    <div className="space-y-5 lg:space-y-6">
+      {/* Same breadcrumb pattern as /services/[category]: sm+ only, an
+          ordered list with a current-page marker rather than a div of ">". */}
+      <nav aria-label="Breadcrumb" className="hidden sm:block">
+        <ol className="flex items-center gap-2 text-xs font-medium text-muted">
+          <li><Link href="/" className="inline-block py-1 transition hover:text-ink">Home</Link></li>
+          <li className="flex items-center" aria-hidden="true">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </li>
+          <li><Link href="/browse" className="inline-block py-1 transition hover:text-ink">Browse</Link></li>
+          <li className="flex items-center" aria-hidden="true">
+            <ChevronRight className="h-3.5 w-3.5" />
+          </li>
+          <li>
+            <span aria-current="page" className="font-bold text-ink">{provider.full_name}</span>
+          </li>
+        </ol>
       </nav>
 
-      {/* DESKTOP SPLIT VIEW */}
-      <div className="hidden lg:grid grid-cols-[280px_1fr] gap-8 items-start">
-        {/* Left Side: Stats and Bio */}
-        <aside className="space-y-6">
-          <Card className="border border-hairline bg-white p-0 rounded-2xl shadow-card text-center space-y-4 overflow-hidden">
+      {/* ONE tree at every width: stacked on phones, 280px sidebar + content
+          from lg. The old desktop/mobile pair both shipped in the DOM, so
+          phones had no h1 (the only one sat inside `hidden lg:grid`). */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_1fr] lg:items-start lg:gap-8">
+        <aside className="space-y-5 lg:space-y-6">
+          <Card className="overflow-hidden rounded-2xl border border-hairline bg-white p-0 shadow-card">
             {/* Cover band — photo-style slot; stripes stand in until cover art
                 lands. Avatar overlaps the seam. */}
-            <div
-              className="h-20 w-full"
-              style={{ background: 'repeating-linear-gradient(135deg, rgb(var(--brand) / 0.07) 0 10px, rgb(var(--brand) / 0.16) 10px 20px)' }}
-              aria-hidden="true"
-            />
-            <div className="px-5 pb-5 space-y-4 -mt-8">
-            {/* Photo */}
-            <div className="h-28 w-28 rounded-full overflow-hidden ring-4 ring-white bg-hairline mx-auto shadow-sm">
-              {provider.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
-              ) : null}
-            </div>
-
-            <div>
-              <h1 className="font-display text-xl font-bold text-ink">{provider.full_name}</h1>
-              <div className="mt-2 flex items-center justify-center gap-1.5 text-sm">
-                <Star className="h-4 w-4 fill-amber text-amber" />
-                <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
-                <span className="text-muted">({provider.rating_count ?? 0} Reviews)</span>
+            <div className="h-14 w-full lg:h-20" style={{ background: COVER_STRIPES }} aria-hidden="true" />
+            <div className="px-4 pb-4 lg:px-5 lg:pb-5">
+              <div className="-mt-8 flex items-end gap-4 lg:flex-col lg:items-center lg:text-center">
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-hairline shadow-sm ring-4 ring-white lg:h-28 lg:w-28">
+                  {provider.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={provider.avatar_url} width={112} height={112} decoding="async" alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center text-sm font-bold text-ink lg:text-xl">
+                      {personInitials(provider.full_name)}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 pb-1 lg:pb-0">
+                  <h1 className="font-display text-lg font-bold text-ink lg:text-xl">{provider.full_name}</h1>
+                  <div className="mt-1 flex items-center gap-1.5 text-xs lg:justify-center lg:text-sm">
+                    <Star className="h-3.5 w-3.5 fill-amber text-amber lg:h-4 lg:w-4" aria-hidden="true" />
+                    <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
+                    <span className="text-muted">
+                      ({ratingCount} {ratingCount === 1 ? 'review' : 'reviews'})
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <hr className="border-hairline" />
-
-            <div className="text-left space-y-2">
-              <h2 className="text-xs font-bold text-muted uppercase tracking-wider">Verification</h2>
-              {/* Only what a provider record actually proves. kyc_status
-                  'approved' means identity and partner details were reviewed —
-                  it is not a DBS/background check, and claiming one on a named
-                  person is the strongest version of that overclaim. */}
-              <div className="flex items-center gap-2 text-xs text-charcoal">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                <span>Identity reviewed</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-charcoal">
-                <ShieldCheck className="h-4 w-4 text-success" />
-                <span>Vetted</span>
-              </div>
-            </div>
+              {vetted && (
+                <>
+                  <hr className="my-4 border-hairline" />
+                  <div className="space-y-2 text-left">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-muted">Verification</h2>
+                    <div className="flex items-center gap-2 text-xs text-charcoal">
+                      <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+                      <span>Identity reviewed</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-charcoal">
+                      <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
+                      <span>Vetted</span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </Card>
 
-          <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-2">
-            <h2 className="text-xs font-bold text-muted uppercase tracking-wider">About me</h2>
-            <p className="text-xs text-muted leading-relaxed">
-              An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.
+          <Card className="space-y-2 rounded-2xl border border-hairline bg-white p-4 shadow-card lg:p-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted">About me</h2>
+            <p className="text-xs leading-relaxed text-muted">
+              {vetted
+                ? 'An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.'
+                : 'An Urban Assist professional. Booking prices are shown before you confirm.'}
             </p>
           </Card>
         </aside>
 
-        {/* Right Side: Services & Reviews */}
-        <div className="space-y-6">
-          <Card className="border border-hairline bg-white p-5 rounded-2xl shadow-card space-y-4">
-            <h3 className="font-display text-base font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
+        <div className="space-y-5 lg:space-y-6">
+          <Card className="space-y-3 rounded-2xl border border-hairline bg-white p-4 shadow-card lg:space-y-4 lg:p-5">
+            <h2 className="border-b border-hairline pb-2 font-display text-sm font-bold uppercase tracking-wider text-ink lg:text-base">
               Services this pro covers
-            </h3>
+            </h2>
             <p className="text-xs text-muted">
               You book the service; we match an available vetted professional for your slot.
             </p>
-
             {serviceList && <p className="text-sm text-ink">Covers {serviceList}.</p>}
           </Card>
 
-          {reviewsCard}
+          <Card className="space-y-4 rounded-2xl border border-hairline bg-white p-4 shadow-card lg:p-5">
+            <h2 className="border-b border-hairline pb-2 font-display text-sm font-bold uppercase tracking-wider text-ink lg:text-base">
+              Reviews ({reviews.length})
+            </h2>
+            {reviews.length === 0 ? (
+              <p className="text-sm text-muted">No reviews yet.</p>
+            ) : (
+              <ul className="space-y-4">
+                {reviews.map((r) => (
+                  <li key={r.id} className="space-y-1.5">
+                    <Stars rating={r.rating} starClass="h-3.5 w-3.5" />
+                    {r.comment ? (
+                      <p className="text-sm italic leading-relaxed text-ink">&ldquo;{reviewBody(r.comment)}&rdquo;</p>
+                    ) : null}
+                    <p className="text-xs font-bold text-muted">— {reviewAuthorName(r.author?.full_name)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         </div>
       </div>
-
-      {/* MOBILE STACKED VIEW */}
-      <div className="lg:hidden space-y-5">
-        {/* Header Profile card */}
-        <Card className="border border-hairline bg-white rounded-2xl shadow-card overflow-hidden">
-          <div
-            className="h-14 w-full"
-            style={{ background: 'repeating-linear-gradient(135deg, rgb(var(--brand) / 0.07) 0 10px, rgb(var(--brand) / 0.16) 10px 20px)' }}
-            aria-hidden="true"
-          />
-          <div className="p-4 pt-0 flex items-end gap-4">
-          <div className="h-16 w-16 rounded-full overflow-hidden ring-4 ring-white bg-hairline shrink-0 -mt-4 shadow-sm">
-            {provider.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={provider.avatar_url} width={96} height={96} decoding="async" alt="" className="h-full w-full object-cover" />
-            ) : (
-              <span className="grid h-full w-full place-items-center text-sm font-bold text-ink">
-                {personInitials(provider.full_name)}
-              </span>
-            )}
-          </div>
-          <div>
-            <h2 className="font-display text-base font-bold text-ink">{provider.full_name}</h2>
-            <div className="mt-1 flex items-center gap-1.5 text-xs">
-              <Star className="h-3.5 w-3.5 fill-amber text-amber" />
-              <span className="font-bold text-ink">{Number(provider.rating_avg ?? 0).toFixed(1)}</span>
-              <span className="text-muted">({provider.rating_count ?? 0} Reviews)</span>
-            </div>
-            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-success-deep font-semibold">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Vetted</span>
-            </div>
-          </div>
-          </div>
-        </Card>
-
-        {/* Bio */}
-        <Card className="border border-hairline bg-white p-4 rounded-2xl shadow-card space-y-1">
-          <h2 className="text-xs font-bold text-muted uppercase tracking-wider">About me</h2>
-          <p className="text-xs text-muted leading-relaxed">
-            An Urban Assist professional whose identity and partner details have been reviewed before their first job. Booking prices are shown before you confirm.
-          </p>
-        </Card>
-
-        {/* Services */}
-        <Card className="border border-hairline bg-white p-4 rounded-2xl shadow-card space-y-3">
-          <h3 className="font-display text-sm font-bold text-ink uppercase tracking-wider border-b border-hairline pb-2">
-            Services this pro covers
-          </h3>
-          <p className="text-xs text-muted">
-            You book the service; we match an available vetted professional for your slot.
-          </p>
-          {serviceList && <p className="text-sm text-ink">Covers {serviceList}.</p>}
-        </Card>
-
-        {reviewsCard}
-      </div>
-
     </div>
   );
 }

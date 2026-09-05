@@ -9,12 +9,12 @@ export default function Loading() {
         <Skeleton className="h-4 w-96" />
       </div>
 
-      {/* Progress steps */}
+      {/* Progress steps — three, matching STEPS in book-flow */}
       <div className="mb-6 flex items-center gap-1 sm:gap-2">
-        {Array.from({ length: 4 }).map((_, i) => (
+        {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
             <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
-            <Skeleton className="h-0.5 w-full max-w-[40px] sm:max-w-[64px]" />
+            {i < 2 && <Skeleton className="h-0.5 w-full max-w-[40px] sm:max-w-[64px]" />}
           </div>
         ))}
       </div>
@@ -22,8 +22,8 @@ export default function Loading() {
       <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
         {/* Main column */}
         <div className="min-w-0 space-y-4">
-          {/* Provider summary card */}
-          <CardSkeleton hasAvatar lines={2} />
+          {/* Service summary card — customers book a service, not a person, so no avatar */}
+          <CardSkeleton lines={2} />
           {/* Booking form */}
           <FormSkeleton fields={4} />
         </div>

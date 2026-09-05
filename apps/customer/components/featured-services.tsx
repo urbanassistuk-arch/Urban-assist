@@ -29,6 +29,13 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
   // JSON-LD blob, and a relative `url` is silently dropped from the graph.
   const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 
+  // Deep-link to the SKU when the row carries its slugs; the category page is
+  // the fallback for rows that only know their category (older fallbacks).
+  const hrefFor = (s: HomepageService) =>
+    s.subcategorySlug && s.slug
+      ? `/services/${s.categorySlug}/${s.subcategorySlug}/${s.slug}`
+      : `/services/${s.categorySlug}`;
+
   // ItemList of real bookable services — honest structured data (names and
   // prices come straight from the catalog), plus crawlable internal links.
   const itemListJson =
@@ -41,7 +48,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
             '@type': 'ListItem',
             position: i + 1,
             name: s.title,
-            url: `${base}/services/${s.categorySlug}`,
+            url: `${base}${hrefFor(s)}`,
           })),
         }
       : null;
@@ -91,7 +98,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
                   {/* Card anatomy per DESIGN §7 Cards — same as the mobile rail:
                       4:3 scene art, title, category line, mono price. */}
                   <Link
-                    href={`/services/${s.categorySlug}`}
+                    href={hrefFor(s)}
                     className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
                   >
                     <span className="relative block aspect-[4/3] overflow-hidden bg-surface-sunk">

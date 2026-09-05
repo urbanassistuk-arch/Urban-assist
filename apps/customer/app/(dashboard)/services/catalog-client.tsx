@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BadgeCheck,
@@ -11,7 +12,7 @@ import {
   Star,
   WalletCards,
 } from 'lucide-react';
-import { ServiceImage } from '@urban-assist/ui';
+import { ServiceImage, hasServiceCard } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
 import type { Category, HomepageService } from '@/lib/services-data';
 
@@ -71,13 +72,17 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
             href={`/services/${item.categorySlug}`}
             className="tap group flex w-[86vw] max-w-[390px] shrink-0 snap-start overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero sm:w-auto sm:max-w-none"
           >
-            <span className="relative ml-3 aspect-[4/3] w-[38%] shrink-0 self-center overflow-hidden rounded-xl bg-surface-sunk">
-              <ServiceImage
-                slug={item.categorySlug}
-                caption=""
-                variant="card"
-              />
-            </span>
+            {/* No image slot when the category has no registered card art —
+                a blank tinted box beside three photos read as a broken card. */}
+            {hasServiceCard(item.categorySlug) && (
+              <span className="relative ml-3 aspect-[4/3] w-[38%] shrink-0 self-center overflow-hidden rounded-xl bg-surface-sunk">
+                <ServiceImage
+                  slug={item.categorySlug}
+                  caption=""
+                  variant="card"
+                />
+              </span>
+            )}
             <span className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3.5">
               <span className="text-[11px] font-semibold text-accent-deep">
                 {item.categoryName}
@@ -111,6 +116,7 @@ function FeaturedRail({ title, items }: { title: string; items: HomepageService[
 }
 
 export function CatalogClient({ categories, mostBooked, trending }: CatalogClientProps) {
+  const router = useRouter();
   const [query, setQuery] = React.useState('');
   const [filter, setFilter] = React.useState<DiscoveryFilter>('all');
 
@@ -180,7 +186,12 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
           </p>
 
           <div className="mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
-            <label className="relative min-w-0 flex-1">
+            {/* Hidden below sm: the sticky header search band sits 60px above
+                this on phones, so a second box here was the third search
+                affordance in one viewport. From sm the header search is
+                inline and this one filters the grid live; Enter hands the
+                query to the full list. */}
+            <label className="relative hidden min-w-0 flex-1 sm:block">
               <span className="sr-only">Search by service, issue or room</span>
               <Search
                 className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
@@ -190,6 +201,13 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  const term = query.trim();
+                  if (event.key === 'Enter' && term) {
+                    event.preventDefault();
+                    router.push(`/browse?q=${encodeURIComponent(term)}`);
+                  }
+                }}
                 placeholder="Search by service, issue or room"
                 className="h-12 w-full rounded-2xl border border-input-border bg-bg pl-12 pr-4 text-base text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10"
               />
@@ -262,13 +280,18 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                   href={`/services/${category.slug}`}
                   className="tap group self-start overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunk">
-                    <ServiceImage
-                      slug={category.slug}
-                      caption=""
-                      variant="card"
-                    />
-                  </div>
+                  {/* Compact text-only tile when no card art is registered
+                      (same border/radius/padding, no image slot) so the row
+                      reads as a set instead of photos beside white boxes. */}
+                  {hasServiceCard(category.slug) && (
+                    <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunk">
+                      <ServiceImage
+                        slug={category.slug}
+                        caption=""
+                        variant="card"
+                      />
+                    </div>
+                  )}
                   <div className="p-3.5 sm:p-4">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[15px] font-extrabold leading-5 text-ink group-hover:text-accent-deep sm:text-[17px]">
@@ -306,7 +329,8 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
         )}
       </section>
 
-      <FeaturedRail title="Most booked near you" items={mostBooked} />
+      {/* "Most booked", not "near you": nothing here reads a location. */}
+      <FeaturedRail title="Most booked" items={mostBooked} />
 
       <section
         aria-label="Why book with Urban Assist"

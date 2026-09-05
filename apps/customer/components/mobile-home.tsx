@@ -357,9 +357,11 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
               </Link>
             ))}
             {/* Goes to /browse, not /services: the tile sits at the end of the
-                category grid, so sending "All services" to another grid of the
-                same categories was a dead end. This is the mobile tree's only
-                route to the full 146-service list — it is not in the tab bar. */}
+                category grid, so sending it to another grid of the same
+                categories was a dead end. This is the mobile tree's only route
+                to the full SKU list — it is not in the tab bar. Label follows
+                the app-wide map: "All services" means /services (categories),
+                "Browse every service" means /browse (every SKU). */}
             <Link
               href="/browse"
               className="tap group flex min-w-0 flex-col items-center gap-1.5 text-center transition active:scale-[0.98]"
@@ -367,8 +369,8 @@ function ServiceCategories({ categories }: { categories: HomepageCategory[] }) {
               <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-white">
                 <Grid3X3 className="h-6 w-6" aria-hidden="true" />
               </span>
-              <span className="text-[11px] font-bold leading-[1.25] text-charcoal">
-                All services
+              <span className="line-clamp-2 text-[11px] font-bold leading-[1.25] text-charcoal">
+                Browse every service
               </span>
             </Link>
         </div>

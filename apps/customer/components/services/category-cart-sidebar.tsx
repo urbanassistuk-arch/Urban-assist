@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarClock, Clock, ShieldCheck, ShoppingCart, Trash2 } from 'lucide-react';
 import { pence, quote } from '@urban-assist/lib';
 import { Skeleton } from '@urban-assist/ui';
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, formatDuration } from '@urban-assist/utils';
 import { cartDurationMins, cartSubtotalPence, useCart } from '../cart-context';
 import { RecommendedAddons } from './recommended-addons';
 
@@ -109,7 +109,7 @@ export function CategoryCartSidebar({
               <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[12px]">
                 <span className="inline-flex items-center gap-1.5 text-muted">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {Math.round((durationMins / 60) * 10) / 10} hrs
+                  {formatDuration(durationMins)}
                 </span>
                 <span className="font-mono-utility text-[15px] font-extrabold text-ink">
                   {pence(totals!.total_pence)}
@@ -144,9 +144,9 @@ export function CategoryCartSidebar({
               />
               <div>
                 <p className="text-[12px] font-bold text-ink">Choose your slot next</p>
-                <p className="mt-0.5 text-[11px] leading-4 text-muted">
-                  Live availability appears during booking.
-                </p>
+                {/* Windows are platform slots, not a live diary (book-flow says
+                    so on the schedule step) — this line must not promise otherwise. */}
+                <p className="mt-0.5 text-[11px] leading-4 text-muted">Pick a 2-hour window next.</p>
               </div>
             </div>
 

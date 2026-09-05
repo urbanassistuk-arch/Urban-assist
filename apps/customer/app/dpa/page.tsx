@@ -17,7 +17,7 @@ export default function DPA() {
   return (
     <LegalPage
       title="Data Processing Agreement"
-      updated="5 August 2026"
+      updated="5 September 2026"
       intro="This Data Processing Agreement (DPA) forms part of our Terms of use and Privacy notice. It sets out how Urban Assist Services Ltd processes personal data on behalf of customers and professionals in line with UK GDPR Article 28."
     >
       <Section title="Who this is for">
@@ -216,11 +216,13 @@ export default function DPA() {
           acceptance of this DPA is included in platform onboarding. A signed PDF is available on
           request.
         </p>
-        <p className="rounded-xl border border-hairline bg-white p-4 text-sm leading-6">
-          <strong>Note:</strong> This page is a public summary. The binding DPA for enterprise or
-          public-sector customers may be executed as a separate annex. Have any variant reviewed by a
-          solicitor before signature.
+        <p>
+          This page is a public summary. The binding DPA for enterprise or public-sector customers
+          may be executed as a separate annex.
         </p>
+        {/* Internal: have any executed variant reviewed by a solicitor before
+            signature. Kept out of the public page — it read as a note to us,
+            not to the customer. */}
       </Section>
     </LegalPage>
   );

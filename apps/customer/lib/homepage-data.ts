@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { createAnonServer, createServiceRole } from '@urban-assist/db/server';
-import { getCatalogTree } from './catalog';
-import { reviewBody } from './review-display';
+import { getAllServices, getCatalogTree } from './catalog';
+import { reviewAuthorName, reviewBody } from './review-display';
 
 /* Icon resolution lives in the central taxonomy (services-data.ts) so the
    homepage and the /services pages share one source of truth. */
@@ -44,6 +44,10 @@ export interface HomepageService {
   categoryName: string;
   icon: string;
   pricePence: number;
+  /** Set when the row resolves to a catalogue SKU, so cards can deep-link to
+      /services/[category]/[subcategory]/[service] instead of the category. */
+  subcategorySlug?: string;
+  slug?: string;
   providerName?: string;
   rating?: number;
   reviewCount?: number;
@@ -86,8 +90,11 @@ const FALLBACK_REVIEWS: HomepageReview[] = [
   { id: 'r8', authorName: 'Marcus T.', location: 'Bromley', rating: 5, comment: 'Carpentry work on our alcove shelving was top tier. On time, polite, and finished ahead of schedule.', avatarUrl: '/images/people/avatar-08.webp' },
 ];
 
+// Chef on Demand is quote-based (no SKU, no honest "from" price) and already
+// has its own banner on both home trees, so it never appears in a rail.
+const CHEF_SLUG = 'chef-on-demand';
+
 const FALLBACK_TRENDING: HomepageService[] = [
-  { id: 't1', title: 'Private Chef on Demand', categorySlug: 'chef-on-demand', categoryName: 'Private Chef', icon: 'utensils', pricePence: 15000 },
   { id: 't2', title: 'Full Home Deep Cleaning', categorySlug: 'cleaning', categoryName: 'Home cleaning', icon: 'sparkles', pricePence: 8000 },
   { id: 't3', title: 'Washing Machine Repair', categorySlug: 'appliance-repair', categoryName: 'Appliance repair', icon: 'settings', pricePence: 5500 },
   { id: 't4', title: 'AC Service & Repair', categorySlug: 'electrical', categoryName: 'Electrical', icon: 'zap', pricePence: 6500 },
@@ -120,15 +127,12 @@ async function fetchCategories(): Promise<HomepageCategory[]> {
   }));
 }
 
-/** "Amara Okafor" → "Amara O." — public attribution without the full surname. */
-function publicReviewerName(fullName: string | null): string | undefined {
-  const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return undefined;
-  if (parts.length === 1) return parts[0];
-  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
-}
+/** Fewer real reviews than this and the rail shows the demo set alone. A rail
+    that mixed one real "Test U." with seven fallback authors presented the
+    fallbacks as genuine — the sets are never combined. */
+const MIN_REAL_REVIEWS = 3;
 
-async function fetchReviews(): Promise<HomepageReview[]> {
+async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolean }> {
   try {
     const db = createAnonServer();
     const { data } = await db
@@ -143,8 +147,9 @@ async function fetchReviews(): Promise<HomepageReview[]> {
       // Review authors are customers, and anon RLS only exposes provider
       // profiles — the anon lookup returns nothing and every review rendered
       // as "Verified Customer · UK". Service role reads the display fields;
-      // the full name is reduced to "First L." HERE, server-side, so the raw
-      // name never reaches the page payload.
+      // the full name is reduced to "First L." HERE, server-side (the same
+      // reviewAuthorName the provider profile uses), so the raw name never
+      // reaches the page payload.
       // NB: profiles has no city column — the old select named one, so the
       // whole lookup errored and every author fell back to the generic label.
       const { data: profiles } = await createServiceRole()
@@ -156,7 +161,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
         (profiles ?? []).map((p) => [
           p.id,
           {
-            name: publicReviewerName(p.full_name),
+            name: reviewAuthorName(p.full_name),
             avatarUrl: p.avatar_url ?? undefined,
           },
         ]),
@@ -166,7 +171,7 @@ async function fetchReviews(): Promise<HomepageReview[]> {
         const author = profileMap.get(r.author_id);
         return {
           id: r.id,
-          authorName: author?.name ?? 'Verified Customer',
+          authorName: author?.name ?? 'Verified customer',
           location: 'UK',
           rating: r.rating,
           comment: splitReviewTraits(r.comment ?? ''),
@@ -174,41 +179,65 @@ async function fetchReviews(): Promise<HomepageReview[]> {
         };
       });
 
-      if (reviewsFromDb.length < 8) {
-        const remaining = FALLBACK_REVIEWS.slice(reviewsFromDb.length);
-        return [...reviewsFromDb, ...remaining];
+      if (reviewsFromDb.length >= MIN_REAL_REVIEWS) {
+        return { reviews: reviewsFromDb, real: true };
       }
-
-      return reviewsFromDb;
     }
   } catch {
     // fallback
   }
-  return FALLBACK_REVIEWS;
+  return { reviews: FALLBACK_REVIEWS, real: false };
+}
+
+/** provider_services.sku_id → the slugs a detail-page link needs. Resolved
+    from the cached catalogue tree, so it costs no extra query. */
+async function skuLinks(): Promise<Map<string, { subcategorySlug: string; slug: string }>> {
+  const flat = await getAllServices();
+  return new Map(flat.map((s) => [s.id, { subcategorySlug: s.subcategorySlug, slug: s.slug }]));
+}
+
+type ProviderServiceRow = {
+  id: string;
+  title: string;
+  price_pence: number;
+  sku_id: string | null;
+  categories: { slug?: string; name?: string; icon?: string } | { slug?: string; name?: string; icon?: string }[] | null;
+};
+
+function toHomepageService(
+  s: ProviderServiceRow,
+  links: Map<string, { subcategorySlug: string; slug: string }>,
+): HomepageService {
+  const categoryData = Array.isArray(s.categories) ? s.categories[0] : s.categories;
+  const link = s.sku_id ? links.get(s.sku_id) : undefined;
+  return {
+    id: s.id,
+    title: s.title,
+    categorySlug: categoryData?.slug ?? '',
+    categoryName: categoryData?.name ?? '',
+    icon: categoryData?.icon ?? 'wrench',
+    pricePence: s.price_pence,
+    ...(link ?? {}),
+  };
 }
 
 async function fetchTrending(): Promise<HomepageService[]> {
   try {
     const db = createAnonServer();
-    const { data } = await db
-      .from('provider_services')
-      .select('id, title, price_pence, duration_mins, is_active, category_id, categories:category_id(slug,name,icon)')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-      .limit(8);
+    const [{ data }, links] = await Promise.all([
+      db
+        .from('provider_services')
+        .select('id, title, price_pence, sku_id, duration_mins, is_active, category_id, categories:category_id(slug,name,icon)')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(8),
+      skuLinks(),
+    ]);
 
     if (data && data.length > 0) {
-      const dbTrending: HomepageService[] = data.map((s) => {
-        const categoryData = Array.isArray(s.categories) ? s.categories[0] : s.categories;
-        return {
-          id: s.id,
-          title: s.title,
-          categorySlug: (categoryData as { slug?: string })?.slug ?? '',
-          categoryName: (categoryData as { name?: string })?.name ?? '',
-          icon: (categoryData as { icon?: string })?.icon ?? 'wrench',
-          pricePence: s.price_pence,
-        };
-      });
+      const dbTrending = data
+        .map((s) => toHomepageService(s as ProviderServiceRow, links))
+        .filter((s) => s.categorySlug !== CHEF_SLUG);
 
       // ponytail: same service from several providers arrives as duplicate titles;
       // dedupe here or the pad-to-8 below counts rows the card grid will collapse.
@@ -233,25 +262,20 @@ async function fetchTrending(): Promise<HomepageService[]> {
 async function fetchMostBooked(): Promise<HomepageService[]> {
   try {
     const db = createAnonServer();
-    const { data } = await db
-      .from('provider_services')
-      .select('id, title, price_pence, category_id, categories:category_id(slug,name,icon)')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-      .limit(6);
+    const [{ data }, links] = await Promise.all([
+      db
+        .from('provider_services')
+        .select('id, title, price_pence, sku_id, category_id, categories:category_id(slug,name,icon)')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(6),
+      skuLinks(),
+    ]);
 
     if (data && data.length > 0) {
-      return data.map((s) => {
-        const categoryData = Array.isArray(s.categories) ? s.categories[0] : s.categories;
-        return {
-          id: s.id,
-          title: s.title,
-          categorySlug: (categoryData as { slug?: string })?.slug ?? '',
-          categoryName: (categoryData as { name?: string })?.name ?? '',
-          icon: (categoryData as { icon?: string })?.icon ?? 'wrench',
-          pricePence: s.price_pence,
-        };
-      });
+      return data
+        .map((s) => toHomepageService(s as ProviderServiceRow, links))
+        .filter((s) => s.categorySlug !== CHEF_SLUG);
     }
   } catch {
     // fallback
@@ -327,7 +351,7 @@ async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
 // hitting the DB on every home visit.
 export const getHomepageData = unstable_cache(
   async (): Promise<HomepageData> => {
-    const [categories, reviews, trending, mostBooked, topPros, promoCode] = await Promise.all([
+    const [categories, reviewSet, trending, mostBooked, topPros, promoCode] = await Promise.all([
       fetchCategories(),
       fetchReviews(),
       fetchTrending(),
@@ -338,9 +362,10 @@ export const getHomepageData = unstable_cache(
 
     return {
       categories,
-      reviews,
-      // ponytail: padded arrays carry fallback rows; only all-DB lists go into JSON-LD
-      reviewsAreReal: reviews.every((r) => !FALLBACK_REVIEWS.includes(r)),
+      reviews: reviewSet.reviews,
+      // The list is either all-DB or all-fallback (never mixed); only the
+      // former is presented as genuine and goes into JSON-LD.
+      reviewsAreReal: reviewSet.real,
       trending,
       mostBooked,
       topPros,

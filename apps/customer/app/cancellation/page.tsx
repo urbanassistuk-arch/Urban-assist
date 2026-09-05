@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, RESCHEDULE_POLICY, SUPPORT_HOURS, SUPPORT_SLA } from '@urban-assist/utils';
 import { LegalPage, Section } from '../../components/legal-page';
 
 export const metadata = {
@@ -18,7 +18,7 @@ export default function CancellationPolicy() {
   return (
     <LegalPage
       title="Cancellation policy"
-      updated="5 August 2026"
+      updated="5 September 2026"
       intro="You can cancel a booking without charge before your professional sets off. This policy explains how to cancel, how to reschedule, and what happens in edge cases."
     >
       <Section title="Our rule">
@@ -45,13 +45,11 @@ export default function CancellationPolicy() {
       </Section>
 
       <Section title="How to reschedule">
+        <p>{RESCHEDULE_POLICY}</p>
         <p>
-          To move a booking, cancel it and book the slot you want. We do not have an in-place
-          reschedule — cancelling and rebooking keeps availability and pricing accurate for both sides.
-        </p>
-        <p>
-          If you need a different service or address, create a new booking rather than editing the
-          existing one.
+          Open the booking from <Link href="/bookings">your bookings</Link> and choose Reschedule
+          while it is still being matched. If you need a different service or address, create a new
+          booking rather than editing the existing one.
         </p>
       </Section>
 
@@ -62,7 +60,9 @@ export default function CancellationPolicy() {
           with it case by case — for example, if the professional is significantly delayed or you have
           an emergency.
         </p>
-        <p>We aim to respond within 2 hours during support hours (8am–8pm).</p>
+        <p>
+          Support hours are {SUPPORT_HOURS}. {SUPPORT_SLA}
+        </p>
       </Section>
 
       <Section title="If we or the professional cancels">

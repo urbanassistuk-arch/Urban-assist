@@ -6,6 +6,7 @@ import { cartDurationMins, cartSubtotalPence, useCart } from '../../../component
 import { RecommendedAddons } from '../../../components/services/recommended-addons';
 import { Card, Button, EmptyState, Skeleton } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
+import { formatDuration } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Clock, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { vatLabel } from '@urban-assist/ui';
@@ -77,7 +78,8 @@ export default function CartPage() {
           description="Find a service to get started."
           icon={<ShoppingBag className="h-8 w-8 text-amber-deep" />}
           action={
-            <Link href="/">
+            // The catalogue, not the homepage: an empty cart wants a service.
+            <Link href="/services">
               <Button>Find a service</Button>
             </Link>
           }
@@ -119,7 +121,7 @@ export default function CartPage() {
             )}
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
               <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" /> {cartDurationMins(cart, addons)} min
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatDuration(cartDurationMins(cart, addons))}
               </span>
               <span>·</span>
               <span>We&apos;ll match a vetted professional for your time window</span>

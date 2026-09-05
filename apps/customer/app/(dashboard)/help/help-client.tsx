@@ -3,10 +3,14 @@ import * as React from 'react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Card, Badge, Button, PageSkeleton } from '@urban-assist/ui';
 import { ukDateTime } from '@urban-assist/lib';
+import { SUPPORT_EMAIL, SUPPORT_HOURS, SUPPORT_SLA } from '@urban-assist/utils';
 import { SupportForm } from './support-form';
 import Link from 'next/link';
 import { Search, CalendarClock, CreditCard, ShieldAlert, Mail, ArrowLeft, ThumbsUp, Settings } from 'lucide-react';
 import { FAQS } from './faqs';
+
+const TOPIC_CARD =
+  'tap flex w-full items-start gap-3 rounded-xl border border-hairline bg-white p-4 text-left shadow-card transition hover:border-accent focus-visible:border-accent focus-visible:outline-none';
 
 interface Ticket {
   id: string;
@@ -31,6 +35,21 @@ export default function HelpClient() {
   const [authed, setAuthed] = React.useState<boolean | null>(null);
   const [tickets, setTickets] = React.useState<Ticket[]>([]);
   const [searchQuery, setSearchQuery] = React.useState('');
+  const searchRef = React.useRef<HTMLInputElement>(null);
+
+  // Client-fetched, so a submitted ticket must be re-fetched here — a
+  // router.refresh() only re-renders the server tree and never touched it.
+  const loadTickets = React.useCallback(async (userId: string) => {
+    const { data: t } = await supabase()
+      .from('support_tickets')
+      .select('id, category, description, status, created_at')
+      .eq('raised_by', userId)
+      .order('created_at', { ascending: false })
+      .limit(20);
+    setTickets(t ?? []);
+  }, []);
+
+  const [userId, setUserId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     async function loadData() {
@@ -42,21 +61,20 @@ export default function HelpClient() {
           return;
         }
         setAuthed(true);
-
-        const { data: t } = await sb
-          .from('support_tickets')
-          .select('id, category, description, status, created_at')
-          .eq('raised_by', authUser.id)
-          .order('created_at', { ascending: false })
-          .limit(20);
-        setTickets(t ?? []);
+        setUserId(authUser.id);
+        await loadTickets(authUser.id);
       } catch (err) {
         console.error('Failed to load tickets', err);
         setAuthed(false);
       }
     }
     loadData();
-  }, []);
+  }, [loadTickets]);
+
+  function pickTopic(query: string) {
+    setSearchQuery(query);
+    searchRef.current?.focus();
+  }
 
   const filteredFaqs = React.useMemo(() => {
     if (!searchQuery.trim()) return FAQS;
@@ -92,6 +110,7 @@ export default function HelpClient() {
           <Search className="h-4 w-4" />
         </span>
         <input
+          ref={searchRef}
           type="text"
           aria-label="Search help articles" placeholder="Search help articles (e.g. Cancel booking, Refund)..."
           value={searchQuery}
@@ -103,61 +122,48 @@ export default function HelpClient() {
       {/* Common Topics Grid */}
       <section className="space-y-3">
         <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Common topics</h2>
+        {/* Real controls, not clickable Cards: the filter topics are buttons
+            (they change page state), the navigation topics are links. */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card
-            onClick={() => setSearchQuery('Booking')}
-            className="cursor-pointer border border-hairline p-4 rounded-xl hover:border-accent transition bg-white shadow-card flex items-start gap-3"
-          >
-            <CalendarClock className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-sm text-ink">Booking issues</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Reschedule, cancel and manage bookings.</p>
-            </div>
-          </Card>
+          <button type="button" onClick={() => pickTopic('Booking')} className={TOPIC_CARD}>
+            <CalendarClock className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+            <span>
+              <span className="block font-bold text-sm text-ink">Booking issues</span>
+              <span className="block text-xs text-muted mt-1 leading-normal">Reschedule, cancel and manage bookings.</span>
+            </span>
+          </button>
 
-          <Card
-            onClick={() => setSearchQuery('Refund')}
-            className="cursor-pointer border border-hairline p-4 rounded-xl hover:border-accent transition bg-white shadow-card flex items-start gap-3"
-          >
-            <CreditCard className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-sm text-ink">Payment and refunds</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Card and cash payments, refunds and receipts.</p>
-            </div>
-          </Card>
+          <button type="button" onClick={() => pickTopic('Refund')} className={TOPIC_CARD}>
+            <CreditCard className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+            <span>
+              <span className="block font-bold text-sm text-ink">Payment and refunds</span>
+              <span className="block text-xs text-muted mt-1 leading-normal">Card and cash payments, refunds and receipts.</span>
+            </span>
+          </button>
 
-          <Card
-            onClick={() => setSearchQuery('vetting')}
-            className="cursor-pointer border border-hairline p-4 rounded-xl hover:border-accent transition bg-white shadow-card flex items-start gap-3"
-          >
-            <ShieldAlert className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-sm text-ink">Trust and safety</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Vetting, secure start codes and safety.</p>
-            </div>
-          </Card>
+          <button type="button" onClick={() => pickTopic('vetting')} className={TOPIC_CARD}>
+            <ShieldAlert className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+            <span>
+              <span className="block font-bold text-sm text-ink">Trust and safety</span>
+              <span className="block text-xs text-muted mt-1 leading-normal">Vetting, secure start codes and safety.</span>
+            </span>
+          </button>
 
-          <Card
-            onClick={() => (window.location.href = '/reviews')}
-            className="cursor-pointer border border-hairline p-4 rounded-xl hover:border-accent transition bg-white shadow-card flex items-start gap-3"
-          >
-            <ThumbsUp className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-sm text-ink">Provider feedback</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Leave reviews and rate your professional.</p>
-            </div>
-          </Card>
+          <Link href="/reviews" className={TOPIC_CARD}>
+            <ThumbsUp className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+            <span>
+              <span className="block font-bold text-sm text-ink">Provider feedback</span>
+              <span className="block text-xs text-muted mt-1 leading-normal">Leave reviews and rate your professional.</span>
+            </span>
+          </Link>
 
-          <Card
-            onClick={() => (window.location.href = '/account')}
-            className="cursor-pointer border border-hairline p-4 rounded-xl hover:border-accent transition bg-white shadow-card flex items-start gap-3"
-          >
-            <Settings className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-sm text-ink">Account settings</h3>
-              <p className="text-xs text-muted mt-1 leading-normal">Profile, addresses, payments and privacy.</p>
-            </div>
-          </Card>
+          <Link href="/account" className={TOPIC_CARD}>
+            <Settings className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+            <span>
+              <span className="block font-bold text-sm text-ink">Account settings</span>
+              <span className="block text-xs text-muted mt-1 leading-normal">Profile, addresses, payments and privacy.</span>
+            </span>
+          </Link>
         </div>
       </section>
 
@@ -194,8 +200,10 @@ export default function HelpClient() {
           <Card className="border border-hairline p-4 rounded-xl bg-white shadow-card text-center space-y-2">
             <Mail className="h-5 w-5 text-accent-deep mx-auto" />
             <h3 className="font-bold text-sm text-ink">Email us</h3>
-            <p className="text-xs text-muted">support@urbanassist.co.uk — we reply within a day</p>
-            <a href="mailto:support@urbanassist.co.uk" className="block w-full mt-2 md:mx-auto md:max-w-xs">
+            <p className="text-xs text-muted">
+              {SUPPORT_EMAIL} · {SUPPORT_HOURS}. {SUPPORT_SLA}
+            </p>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="block w-full mt-2 md:mx-auto md:max-w-xs">
               <Button size="sm" variant="outline" className="w-full">
                 Send email
               </Button>
@@ -217,7 +225,7 @@ export default function HelpClient() {
           <p className="text-sm text-muted">
             Sign in to raise a support ticket and track its progress.
           </p>
-          <Link href="/login?redirectTo=/help" className="inline-block">
+          <Link href="/login?redirect=/help" className="inline-block">
             <Button size="sm" variant="outline">Sign in</Button>
           </Link>
         </section>
@@ -226,7 +234,7 @@ export default function HelpClient() {
         {/* Left Column: Form */}
         <section className="space-y-4">
           <h2 className="font-display text-lg font-bold text-ink">How can we help?</h2>
-          <SupportForm />
+          <SupportForm onSubmitted={() => userId && loadTickets(userId)} />
         </section>
 
         {/* Right Column: Ticket History */}

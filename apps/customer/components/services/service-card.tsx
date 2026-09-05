@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Flame } from 'lucide-react';
-import { pence } from '@urban-assist/lib';
+import { penceCompact } from '@urban-assist/utils';
 import type { ServiceItem } from '../../lib/services-data';
 import { SubcategoryIcon } from '../subcategory-icon';
 
@@ -32,19 +32,22 @@ export function ServiceCard({ service, categorySlug, subcategorySlug, icon }: Se
       </div>
 
       <div className="flex flex-col flex-1 p-4">
-        <h3 className="line-clamp-1 text-[13px] font-extrabold leading-tight text-ink group-hover:text-accent-deep">
+        <h3 className="line-clamp-2 text-[13px] font-extrabold leading-tight text-ink group-hover:text-accent-deep">
           {service.name}
         </h3>
-        <p className="mt-1 line-clamp-1 text-[11px] leading-snug text-muted">
-          {service.description}
-        </p>
+        {service.description ? (
+          <p className="mt-1 line-clamp-1 text-[11px] leading-snug text-muted">
+            {service.description}
+          </p>
+        ) : null}
 
         {/* flex-wrap + nowrap price: at two columns on a 390px screen the badge
-            crowds the price and "From £30.00" used to break across two lines.
-            The price stays whole; the badge drops beneath it instead. */}
+            crowds the price and the price used to break across two lines.
+            The price stays whole; the badge drops beneath it instead.
+            This card is one SKU, so the number is the checkout price — no "From". */}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
           <span className="whitespace-nowrap font-mono-utility text-[12px] font-extrabold tabular-nums text-ink">
-            From {pence(service.minPricePence)}
+            {penceCompact(service.minPricePence)}
           </span>
           {service.isPopular ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-accent/10 px-2 py-1 text-[11px] font-extrabold uppercase text-accent-deep-hover">

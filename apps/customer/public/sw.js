@@ -14,11 +14,17 @@
 // serves chunks at stable paths, so cache-first pins the pre-edit client bundle
 // while the document stays fresh — hydration mismatches that survive a hard reload.
 const DEV = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
-const CACHE = 'urban-assist-customer-v3';
+const CACHE = 'urban-assist-customer-v4';
 const STATIC_PREFIXES = ['/_next/static/', '/images/', '/icon-'];
+// The one document we cache: a static, auth-free page served only when a
+// navigation fails outright. Everything else stays network-only.
+const OFFLINE_URL = '/offline';
 
-self.addEventListener('install', () => {
+self.addEventListener('install', (event) => {
   self.skipWaiting();
+  if (!DEV) {
+    event.waitUntil(caches.open(CACHE).then((c) => c.add(OFFLINE_URL).catch(() => {})));
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -39,7 +45,18 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (DEV || url.origin !== self.location.origin || !isStatic(url)) return; // straight to network
+  if (DEV || url.origin !== self.location.origin) return;
+
+  // Navigations: network, and only when the network itself fails (not a 4xx/5xx
+  // the server answered) fall back to the cached offline page.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(OFFLINE_URL).then((c) => c || Response.error())),
+    );
+    return;
+  }
+
+  if (!isStatic(url)) return; // straight to network
 
   event.respondWith(
     caches.match(req).then(

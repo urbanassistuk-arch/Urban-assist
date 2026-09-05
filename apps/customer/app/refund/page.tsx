@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SUPPORT_HOURS, SUPPORT_SLA } from '@urban-assist/utils';
 import { LegalPage, Section } from '../../components/legal-page';
 
 export const metadata = {
@@ -17,7 +18,7 @@ export default function RefundPolicy() {
   return (
     <LegalPage
       title="Refund policy"
-      updated="5 August 2026"
+      updated="5 September 2026"
       intro="If your booking does not go ahead or is not carried out with reasonable care and skill, you are entitled to a full or partial refund. This policy explains when refunds apply, how to request one, and how long they take."
     >
       <Section title="Summary">
@@ -60,7 +61,10 @@ export default function RefundPolicy() {
           does not attend — you are entitled to have it done again or to a price reduction.
         </p>
         <ul>
-          <li>Report the issue from the booking screen or by email within a reasonable time.</li>
+          <li>
+            Raise the issue from <Link href="/help">Help &amp; support</Link> (Booking issue) or by
+            email within a reasonable time.
+          </li>
           <li>
             We will work with you and the professional to put it right — either by arranging a re-do at
             no extra cost or by agreeing a partial refund that reflects the shortfall.
@@ -75,7 +79,10 @@ export default function RefundPolicy() {
 
       <Section title="How to request a refund">
         <ol className="list-decimal space-y-2 [&_li]:ml-5">
-          <li>Open the booking from <Link href="/bookings">your bookings</Link> and choose Cancel or Report an issue.</li>
+          <li>
+            Open the booking from <Link href="/bookings">your bookings</Link> and choose Cancel, or
+            raise it from <Link href="/help">Help &amp; support</Link> → Booking issue.
+          </li>
           <li>
             If the Cancel button is no longer available (the professional has set off), email{' '}
             <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with your booking
@@ -84,8 +91,8 @@ export default function RefundPolicy() {
           <li>We confirm eligibility and the refund amount by email or in the app.</li>
         </ol>
         <p>
-          Support hours are 8am–8pm, seven days a week. Outside those hours your request is queued and
-          processed the next working morning.
+          Support hours are {SUPPORT_HOURS}. {SUPPORT_SLA} Outside those hours your request is
+          queued and picked up the next morning.
         </p>
       </Section>
 
@@ -125,7 +132,8 @@ export default function RefundPolicy() {
 
       <Section title="Disputes and chargebacks">
         <p>
-          Contact us first — we resolve most cases within 2 business days. If you paid by card and we
+          Contact us first. {SUPPORT_SLA} Most cases are resolved within a few days. If you paid by
+          card and we
           cannot agree, you can ask your card issuer to raise a dispute. Provide your booking reference
           and the correspondence with us; your issuer will set the timeline.
         </p>

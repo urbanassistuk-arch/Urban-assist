@@ -12,9 +12,15 @@ import {
   Badge,
   BottomSheet,
   PriceSummary,
+  toast,
 } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
-import { CANCELLATION_POLICY, londonWallTimeToUtc } from '@urban-assist/utils';
+import {
+  CANCELLATION_POLICY,
+  formatDuration,
+  londonWallTimeToUtc,
+  userFacingError,
+} from '@urban-assist/utils';
 import { priceBreakdown, walletToApply } from '@urban-assist/domain/pricing';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -182,6 +188,10 @@ export function BookFlow({
   const [cardElementRef, setCardElementRef] = React.useState<any>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [bookingError, setBookingError] = React.useState<string | null>(null);
+  // Dedupe index hit (UA-09): the prior booking is live, so the way out is to
+  // finish paying for it, not to retry here.
+  const [duplicateBooking, setDuplicateBooking] = React.useState(false);
+  const [cancelBusy, setCancelBusy] = React.useState(false);
 
   const applyPromo = async () => {
     if (!promoCodeValue) return;
@@ -305,13 +315,14 @@ export function BookFlow({
   React.useEffect(() => {
     if (!paymentSecret) return;
     let active = true;
+    let card: any = null;
 
     async function initStripe() {
       const stripe = await getStripe();
       if (!stripe || !active) return;
 
       const elements = stripe.elements();
-      const card = elements.create('card', {
+      card = elements.create('card', {
         style: {
           base: {
             fontSize: '15px',
@@ -329,8 +340,46 @@ export function BookFlow({
 
     return () => {
       active = false;
+      // "Cancel this booking" clears paymentSecret; the element must go with
+      // it or the next confirm mounts a second card input over a dead one.
+      try {
+        card?.unmount();
+      } catch {
+        /* already gone */
+      }
+      setCardElementRef(null);
     };
   }, [paymentSecret]);
+
+  /**
+   * Back out after the booking row exists (UA-09). The row is created before
+   * the card form, so without this the only exits were "pay" or "abandon a
+   * live booking that blocks any retry on the dedupe index".
+   */
+  async function cancelUnpaidBooking() {
+    if (!createdBookingId || cancelBusy) return;
+    setCancelBusy(true);
+    setPayError(null);
+    try {
+      const res = await fetch(`/api/bookings/${createdBookingId}/cancel`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reason: 'Cancelled before payment' }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(typeof j.message === 'string' ? j.message : 'Could not cancel the booking.');
+      }
+      setPaymentSecret(null);
+      setCreatedBookingId(null);
+      setStripeElements(null);
+      toast.success('Booking cancelled. Nothing was charged.');
+    } catch (e: unknown) {
+      setPayError(userFacingError(e, 'Could not cancel the booking. Try again or manage it from My bookings.'));
+    } finally {
+      setCancelBusy(false);
+    }
+  }
 
   async function confirmPayment() {
     if (!stripeElements || !cardElementRef || !paymentSecret || !createdBookingId) return;
@@ -348,8 +397,8 @@ export function BookFlow({
       } else {
         throw new Error('Payment was not completed successfully.');
       }
-    } catch (e: any) {
-      setPayError(e.message);
+    } catch (e: unknown) {
+      setPayError(userFacingError(e, 'Payment did not go through. Check your card details and try again.'));
     } finally {
       setPayBusy(false);
     }
@@ -357,6 +406,7 @@ export function BookFlow({
 
   async function onCheckoutSubmit(values: CheckoutFormValues) {
     setBookingError(null);
+    setDuplicateBooking(false);
     setSubmitting(true);
     try {
       const preferredProviderId =
@@ -394,8 +444,12 @@ export function BookFlow({
         throw new Error('Too many booking attempts. Please wait a moment and try again.');
       }
       if (!res.ok) {
+        // The route answers { code, message }: `message` is written for people,
+        // `code` is stable for branching. Older shapes fall through the same
+        // userFacingError filter, so raw codes / Postgres text never print.
         const j = await res.json().catch(() => ({}));
-        throw new Error(typeof j.error === 'string' ? j.error : 'Could not create booking');
+        if (j?.code === 'duplicate_booking') setDuplicateBooking(true);
+        throw new Error(typeof j?.message === 'string' ? j.message : '');
       }
       const data = await res.json();
       try {
@@ -412,8 +466,8 @@ export function BookFlow({
         clearBookedItemFromCart();
         router.replace(`/book/success?id=${data.booking.id}`);
       }
-    } catch (e: any) {
-      setBookingError(e.message);
+    } catch (e: unknown) {
+      setBookingError(userFacingError(e, 'We could not create your booking. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -626,11 +680,12 @@ export function BookFlow({
                   ))}
                 </ul>
               )}
-              <div className="mt-1 text-xs text-muted">{totalDurationMins} mins · Choose your preferred time window below</div>
+              <div className="mt-1 text-xs text-muted">{formatDuration(totalDurationMins)} · Choose your preferred time window below</div>
             </div>
             <div className="text-right">
-              <div className="text-[11px] uppercase tracking-wide text-muted">From</div>
-              <div className="text-sm font-extrabold text-ink">{pence(listPricePence)}</div>
+              {/* The catalogue price this checkout starts from — not a floor. */}
+              <div className="text-[11px] uppercase tracking-wide text-muted">Price</div>
+              <div className="font-mono-utility text-sm font-extrabold tabular-nums text-ink">{pence(listPricePence)}</div>
             </div>
           </Card>
 
@@ -665,6 +720,8 @@ export function BookFlow({
                             >
                               <input
                                 type="radio"
+                                name="addressId"
+                                value={a.id}
                                 checked={field.value === a.id}
                                 onChange={() => field.onChange(a.id)}
                                 aria-invalid={errors.addressId ? true : undefined}
@@ -744,13 +801,19 @@ export function BookFlow({
                             const open = nextSlots.find((s) => !s.disabled) ?? nextSlots[0];
                             if (open) setValue('scheduledAt', open.value, { shouldValidate: true });
                           }}
+                          aria-pressed={selected}
+                          aria-label={day.isToday ? `Today, ${day.label}` : day.label}
                           className={`tap flex min-h-14 min-w-[4.25rem] shrink-0 flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors active:scale-[0.98] ${
                             selected
                               ? 'border-ink bg-ink text-white'
                               : 'border-hairline bg-white text-muted hover:border-accent'
                           }`}
                         >
-                          <span className="text-[11px] font-semibold uppercase">{day.weekday}</span>
+                          {/* "Today" in place of the weekday: the chip is the only
+                              place a customer learns which day is which. */}
+                          <span className="text-[11px] font-semibold uppercase">
+                            {day.isToday ? 'Today' : day.weekday}
+                          </span>
                           <span
                             className={`text-lg font-extrabold leading-none ${selected ? 'text-white' : 'text-ink'}`}
                           >
@@ -902,7 +965,7 @@ export function BookFlow({
                           </div>
                           <span className="ml-6 text-xs text-muted">
                             {cardEnabled
-                              ? 'Card via Stripe. Secures your booking window and reduces no-shows. Charged when you confirm.'
+                              ? 'Card via Stripe. Secures your booking window and reduces no-shows. Charged on the next step, after you enter your card.'
                               : 'Card payments are not available in this environment yet.'}
                           </span>
                         </label>
@@ -938,7 +1001,23 @@ export function BookFlow({
                             id="card-element"
                             className="rounded-xl border border-hairline bg-white p-3.5 shadow-inner"
                           />
-                          {payError && <p className="text-xs font-medium text-danger">{payError}</p>}
+                          {payError && (
+                            <p role="alert" className="text-xs font-medium text-danger">
+                              {payError}
+                            </p>
+                          )}
+                          {/* The booking row already exists at this point; this is
+                              the way back out that does not leave a live, unpaid
+                              booking blocking every retry (UA-09). */}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={cancelUnpaidBooking}
+                            disabled={payBusy || cancelBusy}
+                            className="tap w-full text-danger hover:bg-danger/10"
+                          >
+                            {cancelBusy ? 'Cancelling…' : 'Cancel this booking'}
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -952,7 +1031,22 @@ export function BookFlow({
                   </Link>
                 </p>
 
-                {bookingError && <p className="text-center text-sm font-medium text-danger">{bookingError}</p>}
+                {bookingError && (
+                  <p role="alert" className="pt-3 text-center text-sm font-medium text-danger">
+                    {bookingError}
+                    {duplicateBooking && (
+                      <>
+                        {' '}
+                        <Link
+                          href={createdBookingId ? `/bookings/${createdBookingId}` : '/bookings'}
+                          className="font-bold text-accent-deep underline underline-offset-2"
+                        >
+                          Finish paying
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                )}
               </section>
             )}
 
@@ -1048,7 +1142,7 @@ export function BookFlow({
           </Button>
         ) : selectedPaymentMethod === 'card' && paymentSecret ? (
           <Button type="button" onClick={confirmPayment} disabled={payBusy} className="min-h-12 px-5">
-            {payBusy ? 'Processing…' : 'Pay card'}
+            {payBusy ? 'Processing…' : `Pay ${pence(q.total_pence)}`}
           </Button>
         ) : (
           <Button

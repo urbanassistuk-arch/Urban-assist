@@ -145,7 +145,8 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'border-b-2 pb-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
+                  // min-h-11 + py-2: a 22px text line was the whole target.
+                  'inline-flex min-h-11 items-center border-b-2 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
                   active
                     ? 'border-accent font-bold text-ink'
                     : 'border-transparent font-medium text-muted hover:text-ink',
@@ -169,12 +170,16 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
         <header> (sticky inside it would only stick within the header's own
         height), so on mobile it was the one chunk of content in no landmark at
         all — every page inherited the resulting `region` violation. */}
-    <div
-      role="search"
-      className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden"
-    >
-      <ServiceSearch inputClassName="bg-bg" />
-    </div>
+    {/* Not inside the booking wizard: a pinned catalogue search over a 3-step
+        checkout is a distraction, not a landmark the step needs. */}
+    {!pathname?.startsWith('/book') && (
+      <div
+        role="search"
+        className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden"
+      >
+        <ServiceSearch inputClassName="bg-bg" />
+      </div>
+    )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { SlidersHorizontal, Flame } from 'lucide-react';
+import { SlidersHorizontal, Flame, X } from 'lucide-react';
 import { Button, EmptyState, BottomSheet } from '@urban-assist/ui';
 import type { FlatService } from '../../lib/catalog';
 import { ServiceCard } from './service-card';
@@ -141,6 +141,19 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
             {filtered.length} {filtered.length === 1 ? 'service' : 'services'}
             {query ? ` matching "${query}"` : ''}
           </p>
+          {/* The ?category= filter is applied server-side, so none of the
+              client filters could clear it — the only way out was the URL bar.
+              A removable chip links back to the unfiltered list. */}
+          {categoryName && (
+            <Link
+              href="/browse"
+              aria-label={`Clear category filter: ${categoryName}`}
+              className="tap mt-2 inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent/10 px-3.5 py-1 text-xs font-bold text-accent-deep-hover transition hover:bg-accent/15"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              {categoryName}
+            </Link>
+          )}
         </div>
         <Link
           href="/services"
@@ -193,9 +206,9 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr]">
         <aside className="hidden h-fit space-y-6 rounded-xl border border-hairline bg-white p-5 shadow-card lg:block">
-          <div className="mb-4 border-b border-hairline pb-2 font-display font-bold text-ink">
-            FILTERS
-          </div>
+          <h2 className="mb-4 border-b border-hairline pb-2 font-display font-bold uppercase tracking-wider text-ink">
+            Filters
+          </h2>
           {categoryFilter}
           {priceFilter}
           <label className="flex tap cursor-pointer items-center gap-2 text-sm text-ink">
@@ -212,7 +225,12 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
           </Button>
         </aside>
 
-        <section aria-label="Services">
+        <section aria-labelledby="browse-results-title">
+          {/* Every card title is an h3; without this the outline jumped
+              h1 → h3 (the Filters h2 is display:none below lg). */}
+          <h2 id="browse-results-title" className="sr-only">
+            Services
+          </h2>
           {filtered.length === 0 ? (
             <EmptyState
               title="No services match those filters"

@@ -35,9 +35,10 @@ const AboutHero = () => (
       <span className="font-mono-utility text-[11px] font-bold text-accent-deep bg-bg px-3 py-1 rounded-full uppercase tracking-wider">
         About Us
       </span>
-      <h2 className="font-display text-2xl md:text-3xl font-extrabold text-white">
+      {/* Visual headline only — the page's h1 is "Our Company" in the header. */}
+      <p className="font-display text-2xl md:text-3xl font-extrabold text-white">
         We make home care effortless.
-      </h2>
+      </p>
       <p className="text-xs text-white/80 max-w-sm mx-auto leading-relaxed">
         Vetted, reliable local professionals for homes across London and the South East.
       </p>
@@ -65,7 +66,7 @@ export default function AboutPage() {
 
       {/* Mission Section */}
       <section className="space-y-2.5">
-        <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Mission</h3>
+        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Mission</h2>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card">
           <p className="font-display text-base font-bold text-ink leading-snug">
             To bring reliable, vetted home services to homes across London and the South East.
@@ -79,7 +80,7 @@ export default function AboutPage() {
 
       {/* The promise: verifiable commitments, not invented metrics. */}
       <section className="space-y-3">
-        <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Promise</h3>
+        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Our Promise</h2>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
           <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex items-start gap-3">
             <ShieldCheck className="h-5 w-5 shrink-0 text-accent-deep" aria-hidden="true" />
@@ -115,7 +116,7 @@ export default function AboutPage() {
 
       {/* Join Our Mission Section */}
       <section className="space-y-2.5 pb-8">
-        <h3 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Join Our Mission</h3>
+        <h2 className="font-display text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Join Our Mission</h2>
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent-deep-hover shrink-0">
@@ -132,12 +133,11 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
-          <Link href="/coming-soon" className="w-full md:w-auto">
-            <Button className="w-full">
-              <span className="lg:hidden">VIEW OPEN ROLES</span>
-              <span className="hidden lg:inline">View careers</span>
-            </Button>
-          </Link>
+          {/* No careers page exists, so the old button dead-ended on /coming-soon.
+              Email is the one route that reaches a person. */}
+          <a href="mailto:careers@urbanassist.co.uk" className="w-full md:w-auto">
+            <Button className="w-full">Email careers@urbanassist.co.uk</Button>
+          </a>
         </Card>
         <p className="pl-0.5 text-[11px] text-muted">
           Icons:{' '}

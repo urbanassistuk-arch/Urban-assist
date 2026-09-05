@@ -19,14 +19,13 @@ import {
   Star,
   WalletCards,
 } from 'lucide-react';
-import { pence } from '@urban-assist/lib';
 import { ArcticonIcon, BeforeAfter, toast } from '@urban-assist/ui';
 import type { ServiceItem, Subcategory } from '@/lib/services-data';
 import { ARCTICON_BY_SUB, SubcategoryIcon } from '@/components/subcategory-icon';
 import { CategoryCartSidebar } from '@/components/services/category-cart-sidebar';
 import { MobileBookingSummary } from '@/components/services/mobile-booking-summary';
 import { useCart } from '@/components/cart-context';
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, formatDuration, penceCompact } from '@urban-assist/utils';
 
 const TRANSFORM_CATEGORIES = new Set(['cleaning', 'gardening', 'painting']);
 
@@ -52,21 +51,15 @@ const QUICK_FILTERS: { id: QuickFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'popular', label: 'Popular' },
   { id: 'budget', label: 'Budget' },
-  { id: 'premium', label: 'Premium' },
+  // "Premium" is chef positioning elsewhere; here it is a price-≥-median chip,
+  // so it says what it filters by.
+  { id: 'premium', label: 'Higher price' },
   { id: 'fastest', label: 'Fastest' },
 ];
 
-function formatDuration(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.round((minutes / 60) * 10) / 10;
-  return `${hours} hr${hours === 1 ? '' : 's'}`;
-}
-
+/** One editorial badge, data-driven — no hard-coded slug map. */
 function serviceBadge(service: ServiceItem) {
-  if (service.slug === 'bathroom-deep-clean' || service.isPopular) return 'Most booked';
-  if (service.slug === 'limescale-removal') return 'Specialist';
-  if (service.slug === 'tile-grout-cleaning') return 'Deep restore';
-  return null;
+  return service.isPopular ? 'Popular' : null;
 }
 
 export function SubcategoryClient({
@@ -199,7 +192,7 @@ export function SubcategoryClient({
               </span>
             ) : null}
             <span>
-              From <strong className="font-mono-utility text-ink">{pence(minPrice)}</strong>
+              From <strong className="font-mono-utility text-ink">{penceCompact(minPrice)}</strong>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -430,8 +423,11 @@ export function SubcategoryClient({
                                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                                 {formatDuration(service.durationMins)}
                               </p>
-                              <p className="mt-1 font-mono-utility text-[18px] font-extrabold text-ink">
-                                From {pence(service.minPricePence)}
+                              {/* The SKU price, not a floor: checkout charges
+                                  min_price_pence, so "From" was a contradiction
+                                  of the "Fixed upfront price" claim below. */}
+                              <p className="mt-1 font-mono-utility text-[18px] font-extrabold tabular-nums text-ink">
+                                {penceCompact(service.minPricePence)}
                               </p>
                             </div>
                             {selected ? (
@@ -560,7 +556,7 @@ export function SubcategoryClient({
               {
                 icon: WalletCards,
                 title: 'Fixed upfront price',
-                body: 'Review the service price before you confirm.',
+                body: 'The price on the card is the price at checkout.',
               },
               { icon: CalendarClock, title: 'Flexible cancellation', body: CANCELLATION_POLICY },
               {

@@ -11,4 +11,10 @@ describe('review display formatting', () => {
     expect(reviewAuthorName('  ')).toBe('Verified customer');
     expect(reviewAuthorName('Sam')).toBe('Sam');
   });
+
+  it('masks every multi-word name to "First L."', () => {
+    expect(reviewAuthorName('Test User')).toBe('Test U.');
+    expect(reviewAuthorName('Aniket Kumar')).toBe('Aniket K.');
+    expect(reviewAuthorName('  Mary Anne  smith ')).toBe('Mary S.');
+  });
 });

@@ -10,6 +10,11 @@ import {
 
 export type { Category, Subcategory, ServiceItem };
 
+/** Fallback category tint when the DB row has no colour. 6-digit hex is
+    REQUIRED (not a token): consumers append hex-alpha suffixes
+    (`${color}14`), which break on rgb()/var() values. */
+export const DEFAULT_CATEGORY_COLOR = '#004E72';
+
 // Catalog is public and changes rarely: served from the Next data cache with a
 // 5-minute TTL (anon client — unstable_cache forbids cookies()), plus cache()
 // so getServiceBySlug → getSubcategoryBySlug → getCategoryBySlug share one
@@ -78,7 +83,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
         minPricePence: c.min_price_pence ?? 0,
         maxPricePence: c.max_price_pence ?? 0,
         sortOrder: c.sort_order ?? 0,
-        color: c.color ?? '#004E72',
+        color: c.color ?? DEFAULT_CATEGORY_COLOR,
         subcategories: mappedSubs,
       };
     });

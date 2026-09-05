@@ -58,12 +58,24 @@ async function fetchRatings(categorySlug: string) {
   }
 }
 
-function getDefaultFaqs(subcategoryName: string) {
+// Only cleaning and gardening are recurring services. The "how often" answer
+// ("weekly or fortnightly") was templated onto every subcategory — and emitted
+// as FAQ JSON-LD — so "How often should I book emergency plumbing?" shipped
+// with a recurring-visits answer.
+const RECURRING_CATEGORIES = new Set(['cleaning', 'gardening']);
+
+function getDefaultFaqs(categorySlug: string, subcategoryName: string) {
+  const frequencyFaq = RECURRING_CATEGORIES.has(categorySlug)
+    ? [
+        {
+          question: `How often should I book ${subcategoryName.toLowerCase()}?`,
+          answer: `Frequency depends on your household size and routine. Many customers choose weekly or fortnightly recurring visits for maintenance, while others book one-off deep services as needed.`,
+        },
+      ]
+    : [];
+
   return [
-    {
-      question: `How often should I book ${subcategoryName.toLowerCase()}?`,
-      answer: `Frequency depends on your household size and routine. Many customers choose weekly or fortnightly recurring visits for maintenance, while others book one-off deep services as needed.`,
-    },
+    ...frequencyFaq,
     {
       question: `Do I need to provide equipment or materials?`,
       answer: `Our verified professionals bring standard tools and supplies. If you have specific preferred products or equipment, simply inform your provider prior to their arrival.`,
@@ -100,7 +112,7 @@ export default async function SubcategoryPage(
 
   const ratings = await fetchRatings(params.category);
   const siblingSubcategories = category.subcategories.filter((s) => s.slug !== subcategory.slug);
-  const faqs = getDefaultFaqs(subcategory.name);
+  const faqs = getDefaultFaqs(category.slug, subcategory.name);
 
   const faqJsonLd = {
     '@context': 'https://schema.org',

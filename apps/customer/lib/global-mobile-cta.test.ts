@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { hasBottomTabs, resolveCta, showsGlobalCta } from './global-mobile-cta';
 
 describe('showsGlobalCta', () => {
-  it('shows only on the discovery funnel', () => {
-    expect(showsGlobalCta('/services')).toBe(true);
-    expect(showsGlobalCta('/services/cleaning')).toBe(true);
-    expect(showsGlobalCta('/services/cleaning/deep-clean')).toBe(true);
-    expect(showsGlobalCta('/services/cleaning/deep-clean/oven')).toBe(true);
-    expect(showsGlobalCta('/browse')).toBe(true);
+  // UA-01 / UA-07: every discovery surface now owns its bottom slot (detail →
+  // StickyBookBar, SKU list → MobileBookingSummary) or has no price to show
+  // (/browse, /services, /services/[cat]). A "Book now" that lands on the
+  // browse grid is a dead end, so the global bar renders nowhere.
+  it('never shows on the discovery funnel — the pages own their CTA', () => {
+    expect(showsGlobalCta('/services')).toBe(false);
+    expect(showsGlobalCta('/services/cleaning')).toBe(false);
+    expect(showsGlobalCta('/services/cleaning/deep-clean')).toBe(false);
+    expect(showsGlobalCta('/services/cleaning/deep-clean/oven')).toBe(false);
+    expect(showsGlobalCta('/browse')).toBe(false);
+    expect(showsGlobalCta('/browse/anything')).toBe(false);
+    expect(showsGlobalCta(null)).toBe(false);
   });
 
   it('never shows on task surfaces — there it is an ad over content', () => {

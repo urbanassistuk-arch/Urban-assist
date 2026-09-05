@@ -4,20 +4,34 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Button, ChatThreadSkeleton, EmptyState } from '@urban-assist/ui';
+import { Button, ChatThreadSkeleton, EmptyState, toast } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ArrowLeft, Phone } from 'lucide-react';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
+import { isContactOpen } from '@urban-assist/domain/job-status';
 
 type Conversation = {
   id: string;
   short_code: string;
-  provider: { id: string; full_name: string | null; avatar_url: string | null; phone: string | null };
+  status: string;
+  provider: { id: string; full_name: string | null; avatar_url: string | null };
   category: { name: string } | null;
   messages: DisplayMessage[];
 };
 
-export function MessagesClient({ conversations, userId }: { conversations: Conversation[]; userId: string }) {
+/** Below `lg` the open thread is a full-screen takeover; at `lg`+ it is the right pane. */
+const TAKEOVER_QUERY = '(max-width: 1023px)';
+
+export function MessagesClient({
+  conversations,
+  userId,
+  callNumber = null,
+}: {
+  conversations: Conversation[];
+  userId: string;
+  /** Twilio bridge number (E.164). Null hides every call affordance. */
+  callNumber?: string | null;
+}) {
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [search, setSearch] = React.useState('');
   const [draft, setDraft] = React.useState('');
@@ -26,8 +40,12 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
     Object.fromEntries(conversations.map((c) => [c.id, c.messages ?? []])),
   );
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  // The thread row that opened the takeover, so closing it returns focus there.
+  const openerRef = React.useRef<HTMLElement | null>(null);
+  const takeoverRef = React.useRef<HTMLDivElement>(null);
 
   const selected = conversations.find((c) => c.id === selectedId) ?? null;
+  const contactOpen = selected ? isContactOpen(selected.status) : false;
 
   // Realtime: new messages for the open conversation (same pattern as booking-detail).
   React.useEffect(() => {
@@ -113,20 +131,48 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
       )
     : conversations;
 
-  function open(id: string) {
+  function open(id: string, opener?: HTMLElement | null) {
+    openerRef.current = opener ?? null;
     setSelectedId(id);
   }
+
+  const close = React.useCallback(() => {
+    setSelectedId(null);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    // Return focus after the list has re-rendered.
+    requestAnimationFrame(() => opener?.focus());
+  }, []);
+
+  // Mobile takeover: Escape closes it and focus lands inside it on open.
+  React.useEffect(() => {
+    if (!selectedId) return;
+    if (!window.matchMedia(TAKEOVER_QUERY).matches) return;
+    takeoverRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selectedId, close]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (!draft.trim() || !selectedId) return;
     const body = draft;
     setDraft('');
-    await fetch('/api/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ booking_id: selectedId, content: body }),
-    });
+    try {
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ booking_id: selectedId, content: body }),
+      });
+      if (!res.ok) throw new Error('send_failed');
+    } catch {
+      // Keep the draft so nothing typed is lost.
+      setDraft(body);
+      toast.error('Message not sent. Try again.');
+    }
   }
 
   if (!conversations.length) {
@@ -170,7 +216,7 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                 return (
                   <li key={c.id}>
                     <button
-                      onClick={() => open(c.id)}
+                      onClick={(e) => open(c.id, e.currentTarget)}
                       className="tap flex w-full items-center gap-3 rounded-2xl border border-hairline bg-white p-4 text-left transition hover:bg-bg/25 shadow-sm"
                     >
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hairline font-bold text-ink">
@@ -200,12 +246,19 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
           </div>
         ) : (
           /* Mobile Chat Full-Screen Takeover */
-          <div className="fixed inset-0 z-sheet flex flex-col bg-bg">
+          <div
+            ref={takeoverRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Chat with ${selected.provider.full_name ?? 'your provider'}`}
+            tabIndex={-1}
+            className="fixed inset-0 z-sheet flex flex-col bg-bg focus:outline-none"
+          >
             {/* Mobile Header */}
             <div className="flex items-center justify-between border-b border-hairline bg-white px-4 py-3 shadow-sm">
               <button
                 aria-label="Back to conversations"
-                onClick={() => setSelectedId(null)}
+                onClick={close}
                 className="tap flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden /> Back
@@ -216,16 +269,17 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                   {selected.category?.name} · #{selected.short_code}
                 </p>
               </div>
-              {selected.provider.phone ? (
+              {/* Masked bridge number only, and only while the contact window is open. */}
+              {contactOpen && callNumber ? (
                 <a
-                  href={`tel:${selected.provider.phone}`}
+                  href={`tel:${callNumber}`}
                   aria-label={`Call ${selected.provider.full_name ?? 'provider'}`}
-                  className="rounded-full bg-accent/10 p-2 text-accent-deep-hover hover:bg-accent/20"
+                  className="tap grid place-items-center rounded-full bg-accent/10 text-accent-deep-hover hover:bg-accent/20"
                 >
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-4 w-4" aria-hidden />
                 </a>
               ) : (
-                <div className="w-8" />
+                <div className="w-12" aria-hidden />
               )}
             </div>
 
@@ -261,18 +315,24 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
             </div>
 
             {/* Mobile Footer Message Input */}
-            <form onSubmit={send} className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur flex gap-2">
-              <input
-                className="tap flex-1 rounded-xl border border-hairline bg-white px-3.5 py-2 text-base focus:border-ink focus:outline-none"
-                aria-label="Message"
-                placeholder="Type a message..."
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-              <Button type="submit" disabled={!draft.trim()}>
-                SEND
-              </Button>
-            </form>
+            {contactOpen ? (
+              <form onSubmit={send} className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur flex gap-2">
+                <input
+                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3.5 py-2 text-base focus:border-ink focus:outline-none"
+                  aria-label="Message"
+                  placeholder="Type a message..."
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+                <Button type="submit" disabled={!draft.trim()}>
+                  Send
+                </Button>
+              </form>
+            ) : (
+              <p className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] text-center text-xs text-muted">
+                Chat closed — this booking has ended.
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -294,7 +354,8 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
               return (
                 <li key={c.id}>
                   <button
-                    onClick={() => open(c.id)}
+                    onClick={(e) => open(c.id, e.currentTarget)}
+                    aria-current={isSelected ? 'true' : undefined}
                     className={`tap flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                       isSelected ? 'bg-accent/10' : 'hover:bg-bg'
                     }`}
@@ -338,12 +399,12 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                     ({selected.category?.name} · #{selected.short_code})
                   </span>
                 </div>
-                {selected.provider.phone && (
+                {contactOpen && callNumber && (
                   <a
-                    href={`tel:${selected.provider.phone}`}
-                    className="flex items-center gap-1 text-sm font-medium text-accent hover:underline"
+                    href={`tel:${callNumber}`}
+                    className="tap flex items-center gap-1 text-sm font-medium text-accent-deep hover:underline"
                   >
-                    <Phone className="h-4 w-4" /> Call
+                    <Phone className="h-4 w-4" aria-hidden /> Call
                   </a>
                 )}
               </div>
@@ -376,17 +437,27 @@ export function MessagesClient({ conversations, userId }: { conversations: Conve
                   </>
                 )}
               </div>
-              <form onSubmit={send} className="flex gap-2 border-t border-hairline p-3 bg-white">
-                <input
-                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-base focus:border-ink focus:outline-none"
-                  placeholder="Type your message..."
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                />
-                <Button type="submit" disabled={!draft.trim()}>
-                  SEND
-                </Button>
-              </form>
+              {contactOpen ? (
+                <form onSubmit={send} className="flex gap-2 border-t border-hairline p-3 bg-white">
+                  <label htmlFor="desktop-message-input" className="sr-only">
+                    Message
+                  </label>
+                  <input
+                    id="desktop-message-input"
+                    className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2 text-base focus:border-ink focus:outline-none"
+                    placeholder="Type your message..."
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <Button type="submit" disabled={!draft.trim()}>
+                    Send
+                  </Button>
+                </form>
+              ) : (
+                <p className="border-t border-hairline bg-white p-3 text-xs text-muted">
+                  Chat closed — this booking has ended.
+                </p>
+              )}
             </>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, RESCHEDULE_POLICY } from '@urban-assist/utils';
 
 /**
  * One FAQ list, shared by the client page that renders it and the server page
@@ -15,7 +15,7 @@ export const FAQS = [
   {
     category: 'Booking Issues',
     q: 'How do I reschedule or cancel a booking?',
-    a: `Open the booking from "Bookings" and use the Cancel button. ${CANCELLATION_POLICY} To reschedule, cancel and book a new slot, or message your provider.`,
+    a: `Open the booking from "Bookings" and use the Cancel or Reschedule button. ${CANCELLATION_POLICY} ${RESCHEDULE_POLICY}`,
   },
   {
     category: 'Payment & Refunds',

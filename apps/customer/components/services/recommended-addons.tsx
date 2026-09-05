@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Plus } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
+import { formatDuration } from '@urban-assist/utils';
 import { toast } from '@urban-assist/ui';
 import { getSupabaseBrowser } from '@urban-assist/db/browser';
 import { useCart, type CartItem } from '../cart-context';
@@ -84,14 +85,16 @@ export function RecommendedAddons({ limit = 3, compact = false }: { limit?: numb
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-ink">{r.name}</p>
               <p className="text-[11px] text-muted">
-                +{pence(r.min_price_pence ?? 0)} · {r.duration_mins ?? 60} min
+                +{pence(r.min_price_pence ?? 0)} · {formatDuration(r.duration_mins ?? 60)}
               </p>
             </div>
+            {/* No min-h-* beside `tap`: Tailwind emits min-h-10 after .tap, so
+                the 48px floor lost to 40px. */}
             <button
               type="button"
               onClick={() => add(r)}
               aria-label={`Add ${r.name} to booking`}
-              className="tap inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-accent/40 px-3 text-[12px] font-bold text-accent-deep transition hover:bg-accent/10"
+              className="tap inline-flex shrink-0 items-center gap-1 rounded-lg border border-accent/40 px-3 text-[12px] font-bold text-accent-deep transition hover:bg-accent/10"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
             </button>

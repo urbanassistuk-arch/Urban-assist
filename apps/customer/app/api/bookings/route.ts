@@ -5,6 +5,38 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { createBooking } from '@urban-assist/domain';
 import { bookingCreateRateLimit } from '@urban-assist/integrations/redis';
+import { userFacingError } from '@urban-assist/utils';
+
+/**
+ * The booking service throws snake_case codes (`address_not_found`) and, on a
+ * few paths, raw Postgres text. Neither belongs on a customer's screen. Each
+ * known code maps to a stable `code` the client can branch on and a `message`
+ * it can print verbatim; anything else collapses to a generic message via
+ * userFacingError so schema text never leaks (UA-10).
+ */
+const KNOWN_CODES: Record<string, { status: number; message: string }> = {
+  service_not_found: { status: 404, message: 'This service is no longer available. Pick another to continue.' },
+  address_not_found: { status: 400, message: 'We could not find that address. Choose another or add a new one.' },
+  addon_not_found: { status: 400, message: 'One of the add-ons is no longer available. Remove it and try again.' },
+  addon_category_mismatch: { status: 400, message: 'Add-ons must be from the same category as the main service. Remove the mismatched one and try again.' },
+  addons_require_sku_booking: { status: 400, message: 'Add-ons cannot be attached to this booking. Remove them and try again.' },
+  customer_not_found: { status: 400, message: 'We could not find your account. Sign out and sign in again.' },
+  account_suspended: { status: 403, message: 'This account cannot make bookings right now. Contact support for help.' },
+};
+
+const GENERIC_MESSAGE = 'We could not create your booking. Please try again.';
+
+function mapBookingError(e: unknown): { status: number; code: string; message: string } {
+  const raw = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
+  const known = KNOWN_CODES[raw];
+  if (known) return { code: raw, ...known };
+  // Dedupe index hit — the prose comes from booking-service and is safe to show.
+  if (/already have an active booking/i.test(raw)) {
+    return { status: 409, code: 'duplicate_booking', message: raw };
+  }
+  const message = userFacingError(e, GENERIC_MESSAGE);
+  return { status: 400, code: 'booking_failed', message };
+}
 
 const Schema = z.object({
   provider_service_id: z.string().uuid().optional(),
@@ -51,7 +83,10 @@ export async function POST(req: NextRequest) {
       addonSkuIds: body.addon_sku_ids,
     });
     return NextResponse.json(result);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? 'failed' }, { status: 400 });
+  } catch (e: unknown) {
+    const { status, code, message } = mapBookingError(e);
+    // `error` keeps the old shape for any caller still reading it; it now
+    // carries the stable code, never the raw exception text.
+    return NextResponse.json({ error: code, code, message }, { status });
   }
 }

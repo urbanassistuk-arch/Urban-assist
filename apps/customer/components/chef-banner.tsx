@@ -4,7 +4,7 @@
 // text-on-accent per the house contrast rule (white on ember is banned).
 import Link from 'next/link';
 import { ArrowRight, PhoneCall, Star } from 'lucide-react';
-import { Reveal, ServiceImage } from '@urban-assist/ui';
+import { Badge, Reveal, ServiceImage } from '@urban-assist/ui';
 
 export function ChefBanner() {
   return (
@@ -22,9 +22,12 @@ export function ChefBanner() {
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-16 -left-10 h-48 w-72 rounded-full bg-[radial-gradient(circle,rgb(var(--accent)/0.14)_0%,transparent_70%)]"
             />
-            <span className="relative inline-flex items-center gap-1 rounded bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-on-accent">
+            <Badge
+              tone="accent-solid"
+              className="relative rounded px-2 py-0.5 font-extrabold uppercase tracking-[0.04em]"
+            >
               <Star className="h-3 w-3 fill-current" aria-hidden="true" /> Premium
-            </span>
+            </Badge>
             <h2 className="relative mt-2.5 text-[22px] font-extrabold leading-tight tracking-tight text-white sm:text-[30px]">
               Book a Chef for Your Party
             </h2>
@@ -33,7 +36,7 @@ export function ChefBanner() {
             </p>
             <div className="relative mt-4 flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-on-accent transition-transform duration-base ease-out-soft group-hover:translate-x-0.5">
-                Request Callback — Free
+                Request a free callback
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white/75">

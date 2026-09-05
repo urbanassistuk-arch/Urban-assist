@@ -59,6 +59,9 @@ export function Toaster() {
   React.useEffect(() => {
     const onToast = (t: ToastItem) => {
       setItems((prev) => [...prev.slice(-2), t]);
+      // A toast that offers an action (Undo, Retry) stays until the user acts
+      // or dismisses it — a 4.5s window is not enough to read and reach it.
+      if (t.action) return;
       setTimeout(() => setItems((prev) => prev.filter((i) => i.id !== t.id)), DISMISS_MS);
     };
     listeners.add(onToast);
@@ -113,7 +116,7 @@ export function Toaster() {
             type="button"
             onClick={() => setItems((prev) => prev.filter((i) => i.id !== t.id))}
             aria-label="Dismiss"
-            className="-my-1 -mr-1 shrink-0 rounded-lg p-1 text-muted transition duration-fast hover:text-ink"
+            className="tap -my-3 -mr-3 grid shrink-0 place-items-center rounded-lg text-muted transition duration-fast hover:text-ink"
           >
             <HugeiconsIcon
               icon={Cancel01Icon}

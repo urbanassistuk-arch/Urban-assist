@@ -34,9 +34,15 @@ const nav: NavItem[] = [
 const WIDE_ROUTES = ['/', '/services', '/browse'];
 const CONTAINED_ROUTES = ['/bookings', '/messages', '/account', '/cart'];
 const PUBLIC_PREFIXES = ['/about', '/help', '/services', '/browse', '/providers'];
-const isPublicPath = (pathname: string) =>
-  pathname === '/' ||
-  PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
+// The funnel renders for guests too (UA-04): the cart is localStorage and the
+// wizard's own POST answers 401 → /login?redirect= with the draft kept. These
+// are NOT in PUBLIC_PREFIXES because a signed-in non-customer on /book should
+// still bounce to their own app, as before.
+const GUEST_PREFIXES = [...PUBLIC_PREFIXES, '/cart', '/book'];
+const matchesPrefix = (pathname: string, prefixes: string[]) =>
+  pathname === '/' || prefixes.some((p) => pathname === p || pathname.startsWith(p + '/'));
+const isPublicPath = (pathname: string) => matchesPrefix(pathname, PUBLIC_PREFIXES);
+const isGuestPath = (pathname: string) => matchesPrefix(pathname, GUEST_PREFIXES);
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const db = await getSupabaseServer();
@@ -46,7 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const pathname = headersList.get('x-next-pathname') || headersList.get('x-invoke-path') || '/';
 
   if (!user) {
-    if (isPublicPath(pathname)) {
+    if (isGuestPath(pathname)) {
       return (
         <AppShell
           nav={nav}

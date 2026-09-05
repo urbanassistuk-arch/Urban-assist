@@ -56,8 +56,8 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
   return (
     <div className="space-y-6 py-2 pb-8">
       <header>
-        <Link href="/" className="tap inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-ink">
-          <ArrowLeft className="h-4 w-4" /> Back
+        <Link href="/account" className="tap inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-ink">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Back to account
         </Link>
         <div className="mt-3">
           <p className="font-mono-utility text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
@@ -70,12 +70,14 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="space-y-4 rounded-xl border border-hairline bg-white p-5 shadow-card">
           <div className="space-y-1 text-center lg:text-left">
-            <div className="text-xs font-bold uppercase tracking-wider text-muted">Your average</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">Average rating you&apos;ve given</div>
             <div className="flex items-center justify-center gap-2 lg:justify-start">
               <span className="font-display text-3xl font-extrabold text-ink">{average.toFixed(1)}</span>
-              <RatingStars value={average} />
+              <RatingStars value={average} showValue={false} />
             </div>
-            <p className="text-xs text-muted">Based on {reviews.length} verified booking{reviews.length === 1 ? '' : 's'}</p>
+            <p className="text-xs text-muted">
+              {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+            </p>
           </div>
           <div className="border-t border-hairline pt-3">
             <button

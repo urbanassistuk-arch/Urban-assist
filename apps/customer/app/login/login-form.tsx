@@ -151,19 +151,19 @@ export function LoginForm() {
 
 
 
+  // The wrong-app banner and the inline error say the same thing when the
+  // server rejects a professional's number — show it once, in the field.
+  const phoneError = error ?? (wrongApp ? PROFESSIONAL_ACCOUNT_MESSAGE : null);
+
   return (
     <div className="space-y-6">
-      {wrongApp && (
-        <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-xs font-semibold text-danger">
-          {PROFESSIONAL_ACCOUNT_MESSAGE}
-        </div>
-      )}
       <Skeleton name="customer-login-form" loading={loading}>
         <Card className="space-y-4 shadow-card border border-hairline bg-white p-5 rounded-xl">
           {phase === 'enter' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">
-              <Field label="Mobile phone number">
-                <div className="flex gap-2">
+              <Field label="Mobile phone number" htmlFor="login-phone" error={phoneError ?? undefined}>
+                {/* Own id so Field's auto-wiring does not reuse `login-phone` on this wrapper. */}
+                <div id="login-phone-group" className="flex gap-2">
                   <select
                     aria-label="Country code"
                     value={selectedCountry.code}
@@ -180,9 +180,14 @@ export function LoginForm() {
                     ))}
                   </select>
                   <Input
+                    id="login-phone"
+                    name="phone"
                     autoFocus
                     required
                     type="tel"
+                    autoComplete="tel-national"
+                    aria-invalid={phoneError ? true : undefined}
+                    aria-describedby={phoneError ? 'login-phone-error' : undefined}
                     placeholder={selectedCountry.placeholder}
                     value={phoneVal}
                     onChange={handlePhoneChange}
@@ -203,6 +208,7 @@ export function LoginForm() {
                 {showReferralCode && (
                   <Field label="Referral code" hint="Optional">
                     <Input
+                      name="referral_code"
                       maxLength={32}
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value)}
@@ -212,27 +218,33 @@ export function LoginForm() {
                 )}
               </div>
 
-              {error && <p className="text-xs text-danger font-semibold">{error}</p>}
-
               <Button size="block" type="submit" disabled={loading || !selectedCountry.validate(phoneVal)}>
                 {loading ? 'Sending…' : 'Send code'}
               </Button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <Field label="Enter code" hint={`Sent to ${selectedCountry.dial} ${phoneVal}.`}>
+              <Field
+                label="Enter code"
+                htmlFor="login-otp"
+                hint={`Sent to ${selectedCountry.dial} ${phoneVal}.`}
+                error={error ?? undefined}
+              >
                 <Input
+                  id="login-otp"
+                  name="otp"
                   autoFocus
                   required
+                  type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]*"
                   maxLength={6}
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   className="text-center tracking-widest font-bold text-lg"
                 />
               </Field>
-
-              {error && <p className="text-xs text-danger font-semibold">{error}</p>}
 
               <Button size="block" type="submit" disabled={loading || otp.length < 6}>
                 {loading ? 'Verifying…' : 'Verify and continue'}
@@ -246,7 +258,7 @@ export function LoginForm() {
                     setOtp('');
                     setError(null);
                   }}
-                  className="text-xs text-muted hover:text-ink font-medium"
+                  className="tap -ml-2 inline-flex items-center px-2 text-xs text-muted hover:text-ink font-medium"
                 >
                   Use a different number
                 </button>
@@ -254,7 +266,7 @@ export function LoginForm() {
                   type="button"
                   onClick={() => handleSendOtp()}
                   disabled={loading || cooldown > 0}
-                  className="text-xs font-semibold text-accent-deep hover:underline disabled:opacity-50"
+                  className="tap -mr-2 inline-flex items-center px-2 text-xs font-semibold text-accent-deep hover:underline disabled:opacity-50"
                 >
                   {cooldown > 0 ? `Resend code (${cooldown}s)` : 'Resend code'}
                 </button>

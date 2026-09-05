@@ -17,7 +17,7 @@ export default function CookieReference() {
   return (
     <LegalPage
       title="Cookie reference"
-      updated="5 August 2026"
+      updated="5 September 2026"
       intro="A technical inventory of every cookie Urban Assist sets today. Pair this with our Cookies Policy for the plain-English explanation and your management options."
     >
       <Section title="About this table">
@@ -96,7 +96,7 @@ export default function CookieReference() {
                 <td className="py-3">6 months</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-mono text-[13px]">ua_cart_v4</td>
+                <td className="py-3 pr-4 font-mono text-[13px]">ua_cart_v5</td>
                 <td className="py-3 pr-4">Urban Assist</td>
                 <td className="py-3 pr-4">Remembers your cart selection</td>
                 <td className="py-3 pr-4">localStorage</td>

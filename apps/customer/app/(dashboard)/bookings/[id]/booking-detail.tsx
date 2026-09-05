@@ -11,6 +11,7 @@ import {
   Field,
   toast,
   BottomSheet,
+  Dialog,
   Spinner,
   ChatThreadSkeleton,
 } from '@urban-assist/ui';
@@ -25,6 +26,25 @@ import Link from 'next/link';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import { isContactOpen } from '@urban-assist/domain/job-status';
 import { StatusPill } from '../../../../components/status-pill';
+
+/** Stripe/DB payment enum → receipt wording. Unknown values fall back to "Pending". */
+const PAYMENT_STATUS_LABEL: Record<string, string> = {
+  succeeded: 'Paid',
+  requires_payment_method: 'Payment pending',
+  requires_action: 'Payment pending',
+  requires_confirmation: 'Payment pending',
+  requires_capture: 'Authorised',
+  processing: 'Processing',
+  pending: 'Pending',
+  canceled: 'Cancelled',
+  cancelled: 'Cancelled',
+  refunded: 'Refunded',
+  failed: 'Failed',
+};
+
+function paymentStatusLabel(status: unknown): string {
+  return (typeof status === 'string' && PAYMENT_STATUS_LABEL[status]) || 'Pending';
+}
 
 function payErrorMessage(code: unknown): string {
   switch (code) {
@@ -262,12 +282,27 @@ export function BookingDetail({
     }
   }
 
+  const [cashOpen, setCashOpen] = React.useState(false);
+  const [cashBusy, setCashBusy] = React.useState(false);
+
   async function confirmCash() {
-    await fetch('/api/cash-confirm', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ booking_id: booking.id }),
-    });
+    setCashBusy(true);
+    try {
+      const res = await fetch('/api/cash-confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ booking_id: booking.id }),
+      });
+      if (!res.ok) throw new Error('cash_confirm_failed');
+      setPayment((cur: any) => ({ ...cur, status: 'succeeded' }));
+      setCashOpen(false);
+      toast.success('Thanks — cash payment confirmed.');
+      router.refresh();
+    } catch (e: any) {
+      toast.error(userFacingError(e, 'Could not confirm the cash payment. Please try again.'));
+    } finally {
+      setCashBusy(false);
+    }
   }
 
   // Card payment left on `pending` (tab closed / connection lost at "Pay card").
@@ -362,7 +397,9 @@ export function BookingDetail({
         method: 'POST',
       });
       if (!res.ok) throw new Error('Retry failed');
-      window.location.reload();
+      setBooking((b: any) => ({ ...b, status: 'pending_match' }));
+      toast.success('Looking for a professional again.');
+      router.refresh();
     } catch (e: any) {
       toast.error(userFacingError(e, 'That payment could not be retried. Please try again.'));
     } finally {
@@ -389,7 +426,9 @@ export function BookingDetail({
             : 'Could not cancel',
         );
       }
-      window.location.reload();
+      setBooking((b: any) => ({ ...b, status: 'cancelled' }));
+      toast.success('Booking cancelled.');
+      router.refresh();
     } catch (e: any) {
       toast.error(userFacingError(e, 'Your booking could not be cancelled. Please try again.'));
     } finally {
@@ -406,10 +445,11 @@ export function BookingDetail({
   async function reschedule() {
     setBusy(true);
     try {
+      const scheduledAt = londonWallTimeToUtc(reschedAt).toISOString();
       const res = await fetch(`/api/bookings/${booking.id}/reschedule`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ scheduled_at: londonWallTimeToUtc(reschedAt).toISOString() }),
+        body: JSON.stringify({ scheduled_at: scheduledAt }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
@@ -417,7 +457,11 @@ export function BookingDetail({
           j.error === 'invalid_time' ? 'Pick a time in the future.' : 'Could not reschedule',
         );
       }
-      window.location.reload();
+      setBooking((b: any) => ({ ...b, scheduled_at: scheduledAt }));
+      setReschedOpen(false);
+      setReschedAt('');
+      toast.success('Booking rescheduled.');
+      router.refresh();
     } catch (e: any) {
       toast.error(userFacingError(e, 'Your booking could not be rescheduled. Please try again.'));
     } finally {
@@ -511,7 +555,35 @@ export function BookingDetail({
             </Card>
           </div>
         </div>
-      ) : ['cancelled', 'disputed'].includes(booking.status) ? null : (
+      ) : booking.status === 'cancelled' ? (
+        <Card>
+          <p className="text-sm text-muted">
+            This booking was cancelled.
+            {booking.payment_method === 'card' && payment?.status === 'succeeded'
+              ? ' Your card payment is being refunded in full.'
+              : ''}{' '}
+            {booking.provider_service_id ? (
+              <Link href={`/book/${booking.provider_service_id}`} className="font-semibold text-accent-deep">
+                Book again
+              </Link>
+            ) : (
+              <Link href="/services" className="font-semibold text-accent-deep">
+                Find a service
+              </Link>
+            )}
+          </p>
+        </Card>
+      ) : booking.status === 'disputed' ? (
+        <Card>
+          <p className="text-sm text-muted">
+            This booking is under review. Our support team will be in touch —{' '}
+            <Link href={`/help?booking=${booking.id}`} className="font-semibold text-accent-deep">
+              add details from Help &amp; support
+            </Link>
+            .
+          </p>
+        </Card>
+      ) : (
         <Card>
           <LiveStatusTrack stage={stage} />
         </Card>
@@ -620,16 +692,14 @@ export function BookingDetail({
         <div className="text-xs text-muted">
           Paid by {booking.payment_method === 'card' ? 'card' : 'cash'} ·{' '}
           <span className={payment?.status === 'succeeded' ? 'text-success-deep' : 'text-accent-deep'}>
-            {payment?.status ?? 'pending'}
+            {paymentStatusLabel(payment?.status)}
           </span>
         </div>
-        {booking.payment_method === 'cash' &&
-          booking.status === 'completed' &&
-          payment?.status !== 'succeeded' && (
-            <Button onClick={confirmCash}>
-              <Banknote className="mr-2 h-4 w-4" />I paid in cash
-            </Button>
-          )}
+        {cashDue && (
+          <Button onClick={() => setCashOpen(true)}>
+            <Banknote className="mr-2 h-4 w-4" aria-hidden />I paid in cash
+          </Button>
+        )}
         {cardPaymentDue && !paySecret && (
           <div className="space-y-2 border-t border-hairline pt-3">
             <p className="text-xs text-muted">
@@ -664,9 +734,9 @@ export function BookingDetail({
 
       <Card className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="text-xs font-mono-utility text-muted">
+          <h2 className="text-xs font-mono-utility text-muted">
             Chat with {booking.provider?.full_name ?? 'your provider'}
-          </div>
+          </h2>
           {contactOpen && callNumber && (
             <a
               href={`tel:${callNumber}`}
@@ -679,7 +749,7 @@ export function BookingDetail({
         {shouldShowThreadSkeleton(pending, messages) ? (
           <ChatThreadSkeleton messages={5} />
         ) : (
-          <ul className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
+          <ul aria-live="polite" className="max-h-64 space-y-1.5 overflow-y-auto text-sm">
             {messages.length === 0 && (
               <li className="text-muted">
                 {contactOpen
@@ -760,8 +830,8 @@ export function BookingDetail({
       {cashDue && (
         <StickyActionBar bottomClassName="above-tabbar">
           <StickyActionMeta label="Payment" value="Cash due" />
-          <Button className="min-h-12 px-5" onClick={confirmCash}>
-            <Banknote className="mr-2 h-4 w-4" /> Confirm cash
+          <Button className="min-h-12 px-5" onClick={() => setCashOpen(true)}>
+            <Banknote className="mr-2 h-4 w-4" aria-hidden /> Confirm cash
           </Button>
         </StickyActionBar>
       )}
@@ -777,37 +847,61 @@ export function BookingDetail({
         </Button>
       )}
 
-      {/* Reschedule Modal */}
-      {reschedOpen && (
-        <div className="fixed inset-0 z-modal flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
-          <div className="w-full rounded-t-2xl bg-white p-6 shadow-xl sm:max-w-md sm:rounded-2xl space-y-4">
-            <h3 className="font-display text-lg font-bold text-ink">Reschedule Booking</h3>
-            <p className="text-xs text-muted">
-              Please select a new date and time for your service. Tapping reschedule will notify the
-              provider or queue the job again.
-            </p>
-
-            <Field label="New Date & Time">
-              <input
-                type="datetime-local"
-                className="w-full tap rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none"
-                min={utcToLondonWallTime(new Date(Date.now() + 60 * 60 * 1000))}
-                value={reschedAt}
-                onChange={(e) => setReschedAt(e.target.value)}
-              />
-            </Field>
-
-            <div className="flex gap-2 pt-2">
-              <Button variant="ghost" className="flex-1" onClick={() => setReschedOpen(false)}>
-                Cancel
-              </Button>
-              <Button className="flex-1" onClick={reschedule} disabled={busy || !reschedAt}>
-                {busy ? 'Rescheduling…' : 'Confirm New Time'}
-              </Button>
-            </div>
+      {/* Reschedule: native <dialog> via the Dialog primitive — Esc, focus trap
+          and return-focus come with it. */}
+      <Dialog
+        open={reschedOpen}
+        onClose={() => setReschedOpen(false)}
+        title="Reschedule booking"
+        description="Pick a new date and time. We will look for a professional for the new slot."
+        footer={
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setReschedOpen(false)}>
+              Keep current time
+            </Button>
+            <Button className="flex-1" onClick={reschedule} disabled={busy || !reschedAt}>
+              {busy && <Spinner />}
+              {busy ? 'Rescheduling…' : 'Confirm new time'}
+            </Button>
           </div>
+        }
+      >
+        <div className="space-y-4">
+          <Field label="New date and time" htmlFor="reschedule-at">
+            <input
+              id="reschedule-at"
+              type="datetime-local"
+              className="w-full tap rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none"
+              min={utcToLondonWallTime(new Date(Date.now() + 60 * 60 * 1000))}
+              value={reschedAt}
+              onChange={(e) => setReschedAt(e.target.value)}
+            />
+          </Field>
+          <p className="rounded-xl border border-hairline bg-bg p-3 text-xs leading-relaxed text-charcoal">
+            <strong className="text-ink">Cancellation policy:</strong> {CANCELLATION_POLICY}
+          </p>
         </div>
-      )}
+      </Dialog>
+
+      <BottomSheet
+        open={cashOpen}
+        onClose={() => setCashOpen(false)}
+        title={`Confirm you paid ${pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))} in cash?`}
+        description="Only confirm once you have handed the cash to your professional."
+        footer={
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setCashOpen(false)}>
+              Not yet
+            </Button>
+            <Button className="flex-1" onClick={confirmCash} disabled={cashBusy}>
+              {cashBusy && <Spinner />}
+              {cashBusy ? 'Confirming…' : 'Yes, I paid'}
+            </Button>
+          </div>
+        }
+      >
+        {null}
+      </BottomSheet>
 
       <BottomSheet
         open={cancelOpen}

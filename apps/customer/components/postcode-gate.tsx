@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin, ArrowRight, Loader2 } from 'lucide-react';
+import { UK_POSTCODE_RE } from '@urban-assist/utils';
 
 interface PostcodeGateProps {
   /** Placeholder text for the input */
@@ -14,6 +15,8 @@ interface PostcodeGateProps {
   onSuccess?: (location: { postcode: string; region: string }) => void;
 }
 
+const FORMAT_ERROR = 'Enter a full UK postcode, e.g. SW1A 1AA';
+
 export function PostcodeGate({
   placeholder = 'Enter your postcode',
   className = '',
@@ -25,11 +28,16 @@ export function PostcodeGate({
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
 
+  const inputId = variant === 'compact' ? 'mobile-postcode' : 'hero-postcode';
+  const errorId = `${inputId}-error`;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = postcode.replace(/\s+/g, '').toUpperCase();
-    if (cleaned.length < 3) {
-      setError('Please enter a valid postcode.');
+    // Format check first: a typo or a partial postcode is an inline error, not
+    // a trip to /coming-soon. Only a real lookup miss means "not covered".
+    if (!UK_POSTCODE_RE.test(cleaned)) {
+      setError(FORMAT_ERROR);
       return;
     }
 
@@ -38,9 +46,13 @@ export function PostcodeGate({
 
     try {
       const res = await fetch(`/api/postcode/${encodeURIComponent(cleaned)}`);
-      if (!res.ok) {
-        // Postcode not found or not serviceable
+      if (res.status === 404) {
+        // Well-formed but unknown / not serviceable
         router.push(`/coming-soon?postcode=${encodeURIComponent(cleaned)}`);
+        return;
+      }
+      if (!res.ok) {
+        setError('We could not check that postcode. Please try again.');
         return;
       }
 
@@ -70,11 +82,11 @@ export function PostcodeGate({
   if (variant === 'compact') {
     return (
       <form onSubmit={handleSubmit} className={className} noValidate>
-        <label htmlFor="mobile-postcode" className="sr-only">Your postcode</label>
+        <label htmlFor={inputId} className="sr-only">Your postcode</label>
         <div className="relative">
           <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
-            id="mobile-postcode"
+            id={inputId}
             type="text"
             inputMode="text"
             autoComplete="postal-code"
@@ -82,7 +94,7 @@ export function PostcodeGate({
             onChange={(e) => { setPostcode(e.target.value.toUpperCase()); setError(null); }}
             placeholder={placeholder}
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'mobile-postcode-error' : undefined}
+            aria-describedby={error ? errorId : undefined}
             className="min-h-12 w-full rounded-xl border border-transparent bg-white py-3 pl-10 pr-14 text-[16px] font-semibold uppercase tracking-[0.03em] text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
           />
           <button
@@ -95,7 +107,7 @@ export function PostcodeGate({
           </button>
         </div>
         {error && (
-          <p id="mobile-postcode-error" className="mt-2 rounded-lg bg-white px-3 py-2 text-[12px] font-semibold text-danger" role="alert">
+          <p id={errorId} className="mt-2 rounded-lg bg-white px-3 py-2 text-[12px] font-semibold text-danger" role="alert">
             {error}
           </p>
         )}
@@ -105,19 +117,22 @@ export function PostcodeGate({
 
   // Hero variant (desktop)
   return (
-    <form onSubmit={handleSubmit} className={`w-full max-w-md ${className}`}>
-      <label htmlFor="hero-postcode" className="mb-2 block text-[13px] font-semibold text-ink">
+    <form onSubmit={handleSubmit} className={`w-full max-w-md ${className}`} noValidate>
+      <label htmlFor={inputId} className="mb-2 block text-[13px] font-semibold text-ink">
         Check if we serve your area
       </label>
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
-            id="hero-postcode"
+            id={inputId}
             type="text"
+            autoComplete="postal-code"
             value={postcode}
             onChange={(e) => { setPostcode(e.target.value.toUpperCase()); setError(null); }}
             placeholder={placeholder}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
             className="w-full rounded-xl border border-input-border bg-white py-3 pl-10 pr-4 text-base text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
           />
         </div>
@@ -127,13 +142,17 @@ export function PostcodeGate({
           className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <>Check <ArrowRight className="h-4 w-4" /></>
+            <>Check <ArrowRight className="h-4 w-4" aria-hidden="true" /></>
           )}
         </button>
       </div>
-      {error && <p className="mt-1.5 text-[12px] text-danger">{error}</p>}
+      {error && (
+        <p id={errorId} role="alert" className="mt-1.5 text-[12px] font-semibold text-danger">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

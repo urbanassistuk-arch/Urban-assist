@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SUPPORT_SLA } from '@urban-assist/utils';
 import { LegalPage, Section } from '../../components/legal-page';
 
 export const metadata = {
@@ -17,7 +18,7 @@ export default function ResponsibleDisclosure() {
   return (
     <LegalPage
       title="Responsible disclosure"
-      updated="5 August 2026"
+      updated="5 September 2026"
       intro="We would rather hear from you than learn the hard way. If you have found a security vulnerability in Urban Assist, this page explains how to tell us privately, what we promise in return, and how coordinated disclosure works."
     >
       <Section title="Scope">
@@ -64,7 +65,7 @@ export default function ResponsibleDisclosure() {
         <ul>
           <li>Not pursue civil action or report you to law enforcement for the report itself.</li>
           <li>Treat your report as confidential and share it only with those who need to know to fix the issue.</li>
-          <li>Acknowledge receipt within 3 business days and give you a timeline for a fix or a request for more detail.</li>
+          <li>Acknowledge receipt and give you a timeline for a fix or a request for more detail. {SUPPORT_SLA}</li>
           <li>Credit you in an advisory if you would like to be named (otherwise we keep you anonymous).</li>
         </ul>
         <p>
@@ -76,7 +77,7 @@ export default function ResponsibleDisclosure() {
       <Section title="What to expect after you report">
         <ol className="list-decimal space-y-2 [&_li]:ml-5">
           <li>
-            <strong>Acknowledgement</strong> — within 3 business days, we confirm we received your report and whether we need more detail.
+            <strong>Acknowledgement</strong> — we confirm we received your report and whether we need more detail. {SUPPORT_SLA}
           </li>
           <li>
             <strong>Triage</strong> — we assess severity and assign an owner, typically within 5 business days.
