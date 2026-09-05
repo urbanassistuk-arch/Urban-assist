@@ -1,9 +1,29 @@
+// Push the service catalogue from apps/customer/lib/services-data.ts into the
+// remote Supabase project.
+//
+// Direction matters: the TypeScript file is the SOURCE OF TRUTH and the DB rows
+// are the derived copy. The customer header search reads the TS array directly,
+// while every catalogue page reads the DB — so the two only agree for as long as
+// someone remembers to run this after editing the taxonomy.
+//
+// The local `supabase start` stack seeds ONE placeholder SKU (see supabase/seed.sql),
+// not the real catalogue, so this drift cannot be covered by a *.db.test.ts in CI.
+// `--check` is the substitute: it reports drift and writes nothing.
+//
+//   node scripts/seed-service-skus.mjs --check   # report drift, exit 1 if any
+//   node scripts/seed-service-skus.mjs           # upsert the catalogue
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = 'C:/workspace/urban-assist';
+const CHECK = process.argv.includes('--check') || process.argv.includes('--dry-run');
+
+// Derived from this file's location, not a hardcoded absolute path — the old
+// `C:/workspace/urban-assist` literal made the script unrunnable on any other
+// machine or checkout.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const env = readFileSync(`${ROOT}/apps/admin/.env`, 'utf8');
 const get = (k) => env.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim().replace(/^["']|["']$/g, '');
-const URL = get('NEXT_PUBLIC_SUPABASE_URL');
+const URL_BASE = get('NEXT_PUBLIC_SUPABASE_URL');
 const KEY = get('SUPABASE_SERVICE_ROLE_KEY');
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
 
@@ -14,7 +34,7 @@ const end = src.indexOf('\n];', start);
 const CATS = eval(src.slice(start, end + 2));
 
 async function rest(path, opts = {}) {
-  const res = await fetch(`${URL}/rest/v1/${path}`, { headers: H, ...opts });
+  const res = await fetch(`${URL_BASE}/rest/v1/${path}`, { headers: H, ...opts });
   if (!res.ok) throw new Error(`${res.status} ${path}: ${await res.text()}`);
   const txt = await res.text();
   return txt ? JSON.parse(txt) : null;
@@ -28,6 +48,64 @@ const upsert = (table, onConflict, row) =>
 
 const cats = await rest('service_categories?select=id,slug');
 const catIdBySlug = new Map(cats.map((c) => [c.slug, c.id]));
+
+/** Every leaf service in the TS taxonomy, keyed the way the DB uniquely keys it. */
+function flatFromSource() {
+  const out = new Map();
+  for (const cat of CATS) {
+    for (const sub of cat.subcategories ?? []) {
+      for (const svc of sub.services ?? []) {
+        out.set(`${cat.slug}/${sub.slug}/${svc.slug}`, { cat, sub, svc });
+      }
+    }
+  }
+  return out;
+}
+
+if (CHECK) {
+  // Compare on the natural key rather than the surrogate id, so the report reads
+  // the same way the URLs do.
+  const rows = await rest(
+    'service_skus?select=slug,name,is_active,subcategory:service_subcategories(slug,category:service_categories(slug))',
+  );
+  const live = new Map();
+  for (const r of rows) {
+    const key = `${r.subcategory?.category?.slug}/${r.subcategory?.slug}/${r.slug}`;
+    live.set(key, r);
+  }
+
+  const source = flatFromSource();
+  const missingInDb = [...source.keys()].filter((k) => !live.has(k));
+  const inactiveInDb = [...source.keys()].filter((k) => live.get(k) && live.get(k).is_active === false);
+  // Still bookable through the catalogue pages, but the header search — which
+  // reads the TS array — no longer offers it.
+  const orphanInDb = [...live.keys()].filter((k) => live.get(k).is_active !== false && !source.has(k));
+  const renamed = [...source.entries()]
+    .filter(([k, v]) => live.get(k) && live.get(k).name !== v.svc.name)
+    .map(([k, v]) => `${k}: db "${live.get(k).name}" vs source "${v.svc.name}"`);
+
+  console.log(`source: ${source.size} services · db: ${live.size} skus (${rows.filter((r) => r.is_active !== false).length} active)`);
+  const report = [
+    ['in source but MISSING from the DB (search offers it, the page 404s)', missingInDb],
+    ['in source but INACTIVE in the DB (search offers it, the page hides it)', inactiveInDb],
+    ['active in the DB but ABSENT from source (bookable, unsearchable)', orphanInDb],
+    ['name differs between source and DB', renamed],
+  ];
+  let drift = 0;
+  for (const [label, list] of report) {
+    if (!list.length) continue;
+    drift += list.length;
+    console.log(`\n${list.length} ${label}:`);
+    for (const item of list.slice(0, 20)) console.log(`  - ${item}`);
+    if (list.length > 20) console.log(`  … +${list.length - 20} more`);
+  }
+  if (drift) {
+    console.log('\ncatalogue drift: FAIL — run `node scripts/seed-service-skus.mjs` to push the source of truth\n');
+    process.exit(1);
+  }
+  console.log('\ncatalogue drift: OK (source and DB agree)\n');
+  process.exit(0);
+}
 
 let subN = 0, skuN = 0, missing = [];
 for (const cat of CATS) {
@@ -63,3 +141,4 @@ for (const cat of CATS) {
 }
 console.log(`seeded: ${subN} subcategories, ${skuN} skus`);
 if (missing.length) console.log(`WARN categories not in DB (skipped): ${missing.join(', ')}`);
+console.log('verify with: node scripts/seed-service-skus.mjs --check');
