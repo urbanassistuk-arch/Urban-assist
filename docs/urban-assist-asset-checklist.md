@@ -594,23 +594,23 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | 115 | `images/services/items/tile-replacement.webp` | Roof Repair | Tile/Slate Replacement | Replace broken or missing roof tiles | P1 | ✅ |
 | 116 | `images/services/items/flashing-repair.webp` | Roof Repair | Lead Flashing Repair | Chimney, valley and abutment flashing | P1 | ✅ |
 | 117 | `images/services/items/repointing.webp` | Roof Repair | Ridge Repointing | Re-bed and point ridge tiles | P1 | ✅ |
-| 118 | `images/services/items/full-roof-replacement.webp` | Roof Replacement | Full Roof Replacement | Strip and re-cover complete roof | P3 | ⬜ |
-| 119 | `images/services/items/flat-roof.webp` | Roof Replacement | Flat Roof | EPDM, GRP or felt flat roof systems | P3 | ⬜ |
-| 120 | `images/services/items/chimney-repair.webp` | Chimney & Guttering | Chimney Repair | Repoint, flaunch, pot and cowl work | P3 | ⬜ |
-| 121 | `images/services/items/gutter-replacement.webp` | Chimney & Guttering | Gutter Replacement | uPVC, aluminium or cast iron gutters | P3 | ⬜ |
+| 118 | `images/services/items/full-roof-replacement.webp` | Roof Replacement | Full Roof Replacement | Strip and re-cover complete roof | P3 | ✅ |
+| 119 | `images/services/items/flat-roof.webp` | Roof Replacement | Flat Roof | EPDM, GRP or felt flat roof systems | P3 | ✅ |
+| 120 | `images/services/items/chimney-repair.webp` | Chimney & Guttering | Chimney Repair | Repoint, flaunch, pot and cowl work | P3 | ✅ |
+| 121 | `images/services/items/gutter-replacement.webp` | Chimney & Guttering | Gutter Replacement | uPVC, aluminium or cast iron gutters | P3 | ✅ |
 
 ### 17.13 Locksmith (8 files to produce · 1 covered by subcategory photo)
 
 | # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
 | ---: | --- | --- | --- | --- | :---: | :---: |
-| 122 | `images/services/items/cylinder-change.webp` | Lock Replacement | Euro Cylinder Change | Anti-snap, 3-star security cylinders | P2 | ⬜ |
-| 123 | `images/services/items/mortice-lock-change.webp` | Lock Replacement | Mortice Lock Change | 5-lever BS3621 insurance-approved locks | P2 | ⬜ |
-| 124 | `images/services/items/smart-lock-install.webp` | Lock Replacement | Smart Lock Installation | Keyless entry with app control | P2 | ⬜ |
-| 125 | `images/services/items/door-alignment.webp` | Door Repair | Door Alignment | Adjust hinges, strikers and closers | P3 | ⬜ |
-| 126 | `images/services/items/door-frame-repair.webp` | Door Repair | Door Frame Repair | Repair split or damaged frames | P3 | ⬜ |
-| 127 | `images/services/items/security-assessment.webp` | Security Upgrade | Security Assessment | Home security survey and recommendations | P2 | ⬜ |
-| 128 | `images/services/items/door-reinforcement.webp` | Security Upgrade | Door Reinforcement | London bars, hinge bolts, viewers | P2 | ⬜ |
-| 129 | `images/services/items/window-locks.webp` | Security Upgrade | Window Locks | Keyed and push-button window locks | P2 | ⬜ |
+| 122 | `images/services/items/cylinder-change.webp` | Lock Replacement | Euro Cylinder Change | Anti-snap, 3-star security cylinders | P2 | ✅ |
+| 123 | `images/services/items/mortice-lock-change.webp` | Lock Replacement | Mortice Lock Change | 5-lever BS3621 insurance-approved locks | P2 | ✅ |
+| 124 | `images/services/items/smart-lock-install.webp` | Lock Replacement | Smart Lock Installation | Keyless entry with app control | P2 | ✅ |
+| 125 | `images/services/items/door-alignment.webp` | Door Repair | Door Alignment | Adjust hinges, strikers and closers | P3 | ✅ |
+| 126 | `images/services/items/door-frame-repair.webp` | Door Repair | Door Frame Repair | Repair split or damaged frames | P3 | ✅ |
+| 127 | `images/services/items/security-assessment.webp` | Security Upgrade | Security Assessment | Home security survey and recommendations | P2 | ✅ |
+| 128 | `images/services/items/door-reinforcement.webp` | Security Upgrade | Door Reinforcement | London bars, hinge bolts, viewers | P2 | ✅ |
+| 129 | `images/services/items/window-locks.webp` | Security Upgrade | Window Locks | Keyed and push-button window locks | P2 | ✅ |
 
 *Single-service subcategory in Locksmith (already covered 1:1, no new item file needed):*
 - `lockout-service` → `emergency-lockout` (uses `images/services/subs/lockout-service.webp` ✅)
@@ -619,7 +619,7 @@ files light up one at a time as they land. A dev adds each delivered slug to
 
 | # | Filename | Subcategory | Service Name | Scene Description | Tier | Status |
 | ---: | --- | --- | --- | --- | :---: | :---: |
-| 130 | `images/services/items/local-move.webp` | House Move | Local Move | Same city/town house removal | P3 | ⬜ |
+| 130 | `images/services/items/local-move.webp` | House Move | Local Move | Same city/town house removal | P3 | ✅ |
 | 131 | `images/services/items/long-distance-move.webp` | House Move | Long Distance Move | UK-wide relocation service | P3 | ⬜ |
 | 132 | `images/services/items/packing-service.webp` | Packing | Packing Service | Full or part packing with materials | P3 | ⬜ |
 | 133 | `images/services/items/unpacking-service.webp` | Packing | Unpacking Service | Unpack and organise at new home | P3 | ⬜ |
@@ -632,9 +632,9 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | Batch | What | Files |
 | --- | --- | ---: |
 | **S1** | Service photos P1 — 4+ services per shared photo (§17) | 0 remaining (85/85 ✅) |
-| **S2** | Service photos P2 — 3 per shared photo (§17) | 9 remaining (30/39 ✅) |
-| **S3** | Service photos P3 — 2 per shared photo (§17) | 10 remaining (2/12 ✅) |
-| | **Subtotal service photos** (117 / 136 shipped, 86.0% complete) | **19 remaining** |
+| **S2** | Service photos P2 — 3 per shared photo (§17) | 3 remaining (36/39 ✅) |
+| **S3** | Service photos P3 — 2 per shared photo (§17) | 3 remaining (9/12 ✅) |
+| | **Subtotal service photos** (130 / 136 shipped, 95.6% complete) | **6 remaining** |
 | **N1** | Photo-infographic banners (§14) | 4 |
 | **N2** | Empty-state + error illustrations (§15) | 6 |
 | **N3** | Promo tile art (§16) | 3 |
@@ -642,7 +642,7 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | **V1** | Loops to spec: re-encode cleaning, deliver plumbing/electrical fresh, frame-0 posters (§5) | 6 |
 | **V2** | Chef hero loop + poster (§12b #13–14 — prompt in `chef-image-prompts.md` §6) | 2 |
 | **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
-| | **Total** — 19 service photos + 17 other images + 14 video | **50 remaining** |
+| | **Total** — 6 service photos + 17 other images + 14 video | **37 remaining** |
 
 Plus, blocked on the founder (never generated): real chef portraits + names
 for `chef-content.ts` (§12), ops phone / WhatsApp numbers.

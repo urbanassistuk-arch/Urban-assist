@@ -386,15 +386,15 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 118 | `full-roof-replacement.webp` | Full Roof Replacement | Strip and re-cover complete roof | [ ] |
-| 119 | `flat-roof.webp` | Flat Roof | EPDM, GRP or felt flat roof systems | [ ] |
+| 118 | `full-roof-replacement.webp` | Full Roof Replacement | Strip and re-cover complete roof | [x] |
+| 119 | `flat-roof.webp` | Flat Roof | EPDM, GRP or felt flat roof systems | [x] |
 
 **Chimney & Guttering** · 2 services share `subs/chimney-gutter.webp` today · **P3**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 120 | `chimney-repair.webp` | Chimney Repair | Repoint, flaunch, pot and cowl work | [ ] |
-| 121 | `gutter-replacement.webp` | Gutter Replacement | uPVC, aluminium or cast iron gutters | [ ] |
+| 120 | `chimney-repair.webp` | Chimney Repair | Repoint, flaunch, pot and cowl work | [x] |
+| 121 | `gutter-replacement.webp` | Gutter Replacement | uPVC, aluminium or cast iron gutters | [x] |
 
 
 ### 13. Locksmith — 8 files to produce (1 covered 1:1)
@@ -403,24 +403,24 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 122 | `cylinder-change.webp` | Euro Cylinder Change | Anti-snap, 3-star security cylinders | [ ] |
-| 123 | `mortice-lock-change.webp` | Mortice Lock Change | 5-lever BS3621 insurance-approved locks | [ ] |
-| 124 | `smart-lock-install.webp` | Smart Lock Installation | Keyless entry with app control | [ ] |
+| 122 | `cylinder-change.webp` | Euro Cylinder Change | Anti-snap, 3-star security cylinders | [x] |
+| 123 | `mortice-lock-change.webp` | Mortice Lock Change | 5-lever BS3621 insurance-approved locks | [x] |
+| 124 | `smart-lock-install.webp` | Smart Lock Installation | Keyless entry with app control | [x] |
 
 **Door Repair** · 2 services share `subs/door-repair-locksmith.webp` today · **P3**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 125 | `door-alignment.webp` | Door Alignment | Adjust hinges, strikers and closers | [ ] |
-| 126 | `door-frame-repair.webp` | Door Frame Repair | Repair split or damaged frames | [ ] |
+| 125 | `door-alignment.webp` | Door Alignment | Adjust hinges, strikers and closers | [x] |
+| 126 | `door-frame-repair.webp` | Door Frame Repair | Repair split or damaged frames | [x] |
 
 **Security Upgrade** · 3 services share `subs/security-upgrade.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 127 | `security-assessment.webp` | Security Assessment | Home security survey and recommendations | [ ] |
-| 128 | `door-reinforcement.webp` | Door Reinforcement | London bars, hinge bolts, viewers | [ ] |
-| 129 | `window-locks.webp` | Window Locks | Keyed and push-button window locks | [ ] |
+| 127 | `security-assessment.webp` | Security Assessment | Home security survey and recommendations | [x] |
+| 128 | `door-reinforcement.webp` | Door Reinforcement | London bars, hinge bolts, viewers | [x] |
+| 129 | `window-locks.webp` | Window Locks | Keyed and push-button window locks | [x] |
 
 *Locksmith Single-Service Subcategory (covered 1:1 by subcategory photo — no new item file needed):*
 - Lockout Service: `emergency-lockout` → uses `subs/lockout-service.webp` ✅
@@ -432,7 +432,7 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 130 | `local-move.webp` | Local Move | Same city/town house removal | [ ] |
+| 130 | `local-move.webp` | Local Move | Same city/town house removal | [x] |
 | 131 | `long-distance-move.webp` | Long Distance Move | UK-wide relocation service | [ ] |
 
 **Packing** · 2 services share `subs/packing-services.webp` today · **P3**

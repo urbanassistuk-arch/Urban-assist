@@ -356,7 +356,7 @@ Photo style block + THE rule + conversion rule apply.
 | `ac-ducted-install.webp` | Ducted Installation — Concealed central air conditioning | [x] Completed |
 
 
-## Batch S12 — Roofing (8 files) — [ ] 4/8 Completed
+## Batch S12 — Roofing (8 files) — [x] 100% Completed
 
 Photo style block + THE rule + conversion rule apply.
 
@@ -371,57 +371,57 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Roof Replacement** — these 2 currently all show `subs/roof-replacement.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `full-roof-replacement.webp` | Full Roof Replacement — Strip and re-cover complete roof |
-| `flat-roof.webp` | Flat Roof — EPDM, GRP or felt flat roof systems |
+| File | Scene | Status |
+|---|---|:---:|
+| `full-roof-replacement.webp` | Full Roof Replacement — Strip and re-cover complete roof | [x] Completed |
+| `flat-roof.webp` | Flat Roof — EPDM, GRP or felt flat roof systems | [x] Completed |
 
 **Group: Chimney & Guttering** — these 2 currently all show `subs/chimney-gutter.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `chimney-repair.webp` | Chimney Repair — Repoint, flaunch, pot and cowl work |
-| `gutter-replacement.webp` | Gutter Replacement — uPVC, aluminium or cast iron gutters |
+| File | Scene | Status |
+|---|---|:---:|
+| `chimney-repair.webp` | Chimney Repair — Repoint, flaunch, pot and cowl work | [x] Completed |
+| `gutter-replacement.webp` | Gutter Replacement — uPVC, aluminium or cast iron gutters | [x] Completed |
 
 
-## Batch S13 — Locksmith (8 files)
+## Batch S13 — Locksmith (8 files) — [x] 8/8 Completed
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: Lock Replacement** — these 3 currently all show `subs/lock-replacement.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `cylinder-change.webp` | Euro Cylinder Change — Anti-snap, 3-star security cylinders |
-| `mortice-lock-change.webp` | Mortice Lock Change — 5-lever BS3621 insurance-approved locks |
-| `smart-lock-install.webp` | Smart Lock Installation — Keyless entry with app control |
+| File | Scene | Status |
+|---|---|:---:|
+| `cylinder-change.webp` | Euro Cylinder Change — Anti-snap, 3-star security cylinders | [x] Completed |
+| `mortice-lock-change.webp` | Mortice Lock Change — 5-lever BS3621 insurance-approved locks | [x] Completed |
+| `smart-lock-install.webp` | Smart Lock Installation — Keyless entry with app control | [x] Completed |
 
 **Group: Door Repair** — these 2 currently all show `subs/door-repair-locksmith.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `door-alignment.webp` | Door Alignment — Adjust hinges, strikers and closers |
-| `door-frame-repair.webp` | Door Frame Repair — Repair split or damaged frames |
+| File | Scene | Status |
+|---|---|:---:|
+| `door-alignment.webp` | Door Alignment — Adjust hinges, strikers and closers | [x] Completed |
+| `door-frame-repair.webp` | Door Frame Repair — Repair split or damaged frames | [x] Completed |
 
 **Group: Security Upgrade** — these 3 currently all show `subs/security-upgrade.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `security-assessment.webp` | Security Assessment — Home security survey and recommendations |
-| `door-reinforcement.webp` | Door Reinforcement — London bars, hinge bolts, viewers |
-| `window-locks.webp` | Window Locks — Keyed and push-button window locks |
+| File | Scene | Status |
+|---|---|:---:|
+| `security-assessment.webp` | Security Assessment — Home security survey and recommendations | [x] Completed |
+| `door-reinforcement.webp` | Door Reinforcement — London bars, hinge bolts, viewers | [x] Completed |
+| `window-locks.webp` | Window Locks — Keyed and push-button window locks | [x] Completed |
 
 
-## Batch S14 — Moving Services (7 files)
+## Batch S14 — Moving Services (7 files) — [ ] 1/7 Completed
 
 Photo style block + THE rule + conversion rule apply.
 
 **Group: House Move** — these 2 currently all show `subs/house-move.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `local-move.webp` | Local Move — Same city/town house removal |
-| `long-distance-move.webp` | Long Distance Move — UK-wide relocation service |
+| File | Scene | Status |
+|---|---|:---:|
+| `local-move.webp` | Local Move — Same city/town house removal | [x] Completed |
+| `long-distance-move.webp` | Long Distance Move — UK-wide relocation service | [ ] Pending |
 
 **Group: Packing** — these 2 currently all show `subs/packing-services.webp`; every shot below must be distinct from the others in this group.
 
