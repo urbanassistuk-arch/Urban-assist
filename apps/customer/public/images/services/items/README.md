@@ -380,7 +380,7 @@ Grouped by category, then by the subcategory photo they currently share.
 | 114 | `roof-leak-repair.webp` | Roof Leak Repair | Trace and fix roof leaks | [x] |
 | 115 | `tile-replacement.webp` | Tile/Slate Replacement | Replace broken or missing roof tiles | [x] |
 | 116 | `flashing-repair.webp` | Lead Flashing Repair | Chimney, valley and abutment flashing | [x] |
-| 117 | `repointing.webp` | Ridge Repointing | Re-bed and point ridge tiles | [ ] |
+| 117 | `repointing.webp` | Ridge Repointing | Re-bed and point ridge tiles | [x] |
 
 **Roof Replacement** · 2 services share `subs/roof-replacement.webp` today · **P3**
 

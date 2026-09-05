@@ -593,7 +593,7 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | 114 | `images/services/items/roof-leak-repair.webp` | Roof Repair | Roof Leak Repair | Trace and fix roof leaks | P1 | ✅ |
 | 115 | `images/services/items/tile-replacement.webp` | Roof Repair | Tile/Slate Replacement | Replace broken or missing roof tiles | P1 | ✅ |
 | 116 | `images/services/items/flashing-repair.webp` | Roof Repair | Lead Flashing Repair | Chimney, valley and abutment flashing | P1 | ✅ |
-| 117 | `images/services/items/repointing.webp` | Roof Repair | Ridge Repointing | Re-bed and point ridge tiles | P1 | ⬜ |
+| 117 | `images/services/items/repointing.webp` | Roof Repair | Ridge Repointing | Re-bed and point ridge tiles | P1 | ✅ |
 | 118 | `images/services/items/full-roof-replacement.webp` | Roof Replacement | Full Roof Replacement | Strip and re-cover complete roof | P3 | ⬜ |
 | 119 | `images/services/items/flat-roof.webp` | Roof Replacement | Flat Roof | EPDM, GRP or felt flat roof systems | P3 | ⬜ |
 | 120 | `images/services/items/chimney-repair.webp` | Chimney & Guttering | Chimney Repair | Repoint, flaunch, pot and cowl work | P3 | ⬜ |
@@ -631,10 +631,10 @@ files light up one at a time as they land. A dev adds each delivered slug to
 
 | Batch | What | Files |
 | --- | --- | ---: |
-| **S1** | Service photos P1 — 4+ services per shared photo (§17) | 1 remaining (84/85 ✅) |
+| **S1** | Service photos P1 — 4+ services per shared photo (§17) | 0 remaining (85/85 ✅) |
 | **S2** | Service photos P2 — 3 per shared photo (§17) | 9 remaining (30/39 ✅) |
 | **S3** | Service photos P3 — 2 per shared photo (§17) | 10 remaining (2/12 ✅) |
-| | **Subtotal service photos** (116 / 136 shipped, 85.3% complete) | **20 remaining** |
+| | **Subtotal service photos** (117 / 136 shipped, 86.0% complete) | **19 remaining** |
 | **N1** | Photo-infographic banners (§14) | 4 |
 | **N2** | Empty-state + error illustrations (§15) | 6 |
 | **N3** | Promo tile art (§16) | 3 |
@@ -642,7 +642,7 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | **V1** | Loops to spec: re-encode cleaning, deliver plumbing/electrical fresh, frame-0 posters (§5) | 6 |
 | **V2** | Chef hero loop + poster (§12b #13–14 — prompt in `chef-image-prompts.md` §6) | 2 |
 | **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
-| | **Total** — 20 service photos + 17 other images + 14 video | **51 remaining** |
+| | **Total** — 19 service photos + 17 other images + 14 video | **50 remaining** |
 
 Plus, blocked on the founder (never generated): real chef portraits + names
 for `chef-content.ts` (§12), ops phone / WhatsApp numbers.

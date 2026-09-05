@@ -241,6 +241,7 @@ const SHIPPED_SERVICE_ART = new Set<string>([
   'radiator-installation',
   'rat-treatment',
   'regular-house-cleaning',
+  'repointing',
   'roof-leak-repair',
   'room-painting',
   'rug-cleaning',

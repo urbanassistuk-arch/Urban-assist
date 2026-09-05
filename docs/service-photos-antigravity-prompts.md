@@ -356,7 +356,7 @@ Photo style block + THE rule + conversion rule apply.
 | `ac-ducted-install.webp` | Ducted Installation — Concealed central air conditioning | [x] Completed |
 
 
-## Batch S12 — Roofing (8 files) — [ ] 3/8 Completed
+## Batch S12 — Roofing (8 files) — [ ] 4/8 Completed
 
 Photo style block + THE rule + conversion rule apply.
 
@@ -367,7 +367,7 @@ Photo style block + THE rule + conversion rule apply.
 | `roof-leak-repair.webp` | Roof Leak Repair — Trace and fix roof leaks | [x] Completed |
 | `tile-replacement.webp` | Tile/Slate Replacement — Replace broken or missing roof tiles | [x] Completed |
 | `flashing-repair.webp` | Lead Flashing Repair — Chimney, valley and abutment flashing | [x] Completed |
-| `repointing.webp` | Ridge Repointing — Re-bed and point ridge tiles | [ ] Pending |
+| `repointing.webp` | Ridge Repointing — Re-bed and point ridge tiles | [x] Completed |
 
 **Group: Roof Replacement** — these 2 currently all show `subs/roof-replacement.webp`; every shot below must be distinct from the others in this group.
 
