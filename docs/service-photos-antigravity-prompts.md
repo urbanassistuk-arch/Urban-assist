@@ -412,7 +412,7 @@ Photo style block + THE rule + conversion rule apply.
 | `window-locks.webp` | Window Locks — Keyed and push-button window locks | [x] Completed |
 
 
-## Batch S14 — Moving Services (7 files) — [ ] 2/7 Completed
+## Batch S14 — Moving Services (7 files) — [x] 7/7 Completed
 
 Photo style block + THE rule + conversion rule apply.
 
@@ -425,18 +425,18 @@ Photo style block + THE rule + conversion rule apply.
 
 **Group: Packing** — these 2 currently all show `subs/packing-services.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `packing-service.webp` | Packing Service — Full or part packing with materials |
-| `unpacking-service.webp` | Unpacking Service — Unpack and organise at new home |
+| File | Scene | Status |
+|---|---|:---:|
+| `packing-service.webp` | Packing Service — Full or part packing with materials | [x] Completed |
+| `unpacking-service.webp` | Unpacking Service — Unpack and organise at new home | [x] Completed |
 
 **Group: Man & Van** — these 3 currently all show `subs/man-van.webp`; every shot below must be distinct from the others in this group.
 
-| File | Scene |
-|---|---|
-| `single-item.webp` | Single Item — Sofa, bed, appliance or large item |
-| `student-move.webp` | Student Move — Budget move for student accommodation |
-| `furniture-transport.webp` | Furniture Transport — Delivery/collection for purchased items |
+| File | Scene | Status |
+|---|---|:---:|
+| `single-item.webp` | Single Item — Sofa, bed, appliance or large item | [x] Completed |
+| `student-move.webp` | Student Move — Budget move for student accommodation | [x] Completed |
+| `furniture-transport.webp` | Furniture Transport — Delivery/collection for purchased items | [x] Completed |
 
 ---
 

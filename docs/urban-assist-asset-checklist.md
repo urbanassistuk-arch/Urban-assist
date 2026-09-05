@@ -621,20 +621,20 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | ---: | --- | --- | --- | --- | :---: | :---: |
 | 130 | `images/services/items/local-move.webp` | House Move | Local Move | Same city/town house removal | P3 | ✅ |
 | 131 | `images/services/items/long-distance-move.webp` | House Move | Long Distance Move | UK-wide relocation service | P3 | ✅ |
-| 132 | `images/services/items/packing-service.webp` | Packing | Packing Service | Full or part packing with materials | P3 | ⬜ |
-| 133 | `images/services/items/unpacking-service.webp` | Packing | Unpacking Service | Unpack and organise at new home | P3 | ⬜ |
-| 134 | `images/services/items/single-item.webp` | Man & Van | Single Item | Sofa, bed, appliance or large item | P2 | ⬜ |
-| 135 | `images/services/items/student-move.webp` | Man & Van | Student Move | Budget move for student accommodation | P2 | ⬜ |
-| 136 | `images/services/items/furniture-transport.webp` | Man & Van | Furniture Transport | Delivery/collection for purchased items | P2 | ⬜ |
+| 132 | `images/services/items/packing-service.webp` | Packing | Packing Service | Full or part packing with materials | P3 | ✅ |
+| 133 | `images/services/items/unpacking-service.webp` | Packing | Unpacking Service | Unpack and organise at new home | P3 | ✅ |
+| 134 | `images/services/items/single-item.webp` | Man & Van | Single Item | Sofa, bed, appliance or large item | P2 | ✅ |
+| 135 | `images/services/items/student-move.webp` | Man & Van | Student Move | Budget move for student accommodation | P2 | ✅ |
+| 136 | `images/services/items/furniture-transport.webp` | Man & Van | Furniture Transport | Delivery/collection for purchased items | P2 | ✅ |
 
 ## Remaining work
 
 | Batch | What | Files |
 | --- | --- | ---: |
 | **S1** | Service photos P1 — 4+ services per shared photo (§17) | 0 remaining (85/85 ✅) |
-| **S2** | Service photos P2 — 3 per shared photo (§17) | 3 remaining (36/39 ✅) |
-| **S3** | Service photos P3 — 2 per shared photo (§17) | 2 remaining (10/12 ✅) |
-| | **Subtotal service photos** (131 / 136 shipped, 96.3% complete) | **5 remaining** |
+| **S2** | Service photos P2 — 3 per shared photo (§17) | 0 remaining (39/39 ✅) |
+| **S3** | Service photos P3 — 2 per shared photo (§17) | 0 remaining (12/12 ✅) |
+| | **Subtotal service photos** (136 / 136 shipped, 100% complete ✅) | **0 remaining** |
 | **N1** | Photo-infographic banners (§14) | 4 |
 | **N2** | Empty-state + error illustrations (§15) | 6 |
 | **N3** | Promo tile art (§16) | 3 |
@@ -642,7 +642,7 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | **V1** | Loops to spec: re-encode cleaning, deliver plumbing/electrical fresh, frame-0 posters (§5) | 6 |
 | **V2** | Chef hero loop + poster (§12b #13–14 — prompt in `chef-image-prompts.md` §6) | 2 |
 | **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
-| | **Total** — 5 service photos + 17 other images + 14 video | **36 remaining** |
+| | **Total** — 0 service photos + 17 other images + 14 video | **31 remaining** |
 
 Plus, blocked on the founder (never generated): real chef portraits + names
 for `chef-content.ts` (§12), ops phone / WhatsApp numbers.

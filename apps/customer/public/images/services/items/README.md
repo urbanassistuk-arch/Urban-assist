@@ -439,16 +439,16 @@ Grouped by category, then by the subcategory photo they currently share.
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 132 | `packing-service.webp` | Packing Service | Full or part packing with materials | [ ] |
-| 133 | `unpacking-service.webp` | Unpacking Service | Unpack and organise at new home | [ ] |
+| 132 | `packing-service.webp` | Packing Service | Full or part packing with materials | [x] |
+| 133 | `unpacking-service.webp` | Unpacking Service | Unpack and organise at new home | [x] |
 
 **Man & Van** · 3 services share `subs/man-van.webp` today · **P2**
 
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
-| 134 | `single-item.webp` | Single Item | Sofa, bed, appliance or large item | [ ] |
-| 135 | `student-move.webp` | Student Move | Budget move for student accommodation | [ ] |
-| 136 | `furniture-transport.webp` | Furniture Transport | Delivery/collection for purchased items | [ ] |
+| 134 | `single-item.webp` | Single Item | Sofa, bed, appliance or large item | [x] |
+| 135 | `student-move.webp` | Student Move | Budget move for student accommodation | [x] |
+| 136 | `furniture-transport.webp` | Furniture Transport | Delivery/collection for purchased items | [x] |
 
 
 ## After delivery
