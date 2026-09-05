@@ -412,7 +412,7 @@ Photo style block + THE rule + conversion rule apply.
 | `window-locks.webp` | Window Locks — Keyed and push-button window locks | [x] Completed |
 
 
-## Batch S14 — Moving Services (7 files) — [ ] 1/7 Completed
+## Batch S14 — Moving Services (7 files) — [ ] 2/7 Completed
 
 Photo style block + THE rule + conversion rule apply.
 
@@ -421,7 +421,7 @@ Photo style block + THE rule + conversion rule apply.
 | File | Scene | Status |
 |---|---|:---:|
 | `local-move.webp` | Local Move — Same city/town house removal | [x] Completed |
-| `long-distance-move.webp` | Long Distance Move — UK-wide relocation service | [ ] Pending |
+| `long-distance-move.webp` | Long Distance Move — UK-wide relocation service | [x] Completed |
 
 **Group: Packing** — these 2 currently all show `subs/packing-services.webp`; every shot below must be distinct from the others in this group.
 

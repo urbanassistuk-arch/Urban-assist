@@ -232,6 +232,7 @@ const SHIPPED_SERVICE_ART = new Set<string>([
   'local-move',
   'lock-installation',
   'lock-replacement',
+  'long-distance-move',
   'mattress-cleaning',
   'microwave-repair',
   'minor-repairs',

@@ -433,7 +433,7 @@ Grouped by category, then by the subcategory photo they currently share.
 | # | Filename | Service | Scene must show | Status |
 | ---: | --- | --- | --- | :---: |
 | 130 | `local-move.webp` | Local Move | Same city/town house removal | [x] |
-| 131 | `long-distance-move.webp` | Long Distance Move | UK-wide relocation service | [ ] |
+| 131 | `long-distance-move.webp` | Long Distance Move | UK-wide relocation service | [x] |
 
 **Packing** · 2 services share `subs/packing-services.webp` today · **P3**
 
