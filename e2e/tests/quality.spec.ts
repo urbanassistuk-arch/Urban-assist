@@ -270,9 +270,57 @@ test.describe('quality — card step (PR3 C1)', () => {
     test.skip(!process.env.STRIPE_SECRET_KEY, 'no Stripe test key — C1 assertions degrade to a visible skip, never a false green');
     const skuId = await firstActiveSkuId();
     test.skip(!skuId, 'no active service_skus row in the local DB');
+    test.setTimeout(120_000);
     await signInAsSeededCustomer(page);
-    await page.goto(`${APP_URLS.customer}/book/${skuId}?step=confirm`);
-    await expect(page.getByText('Loading secure card form…')).toBeVisible();
+
+    // The skeleton only exists once a PaymentIntent exists, and the intent is
+    // created by "Confirm booking" — not by landing on the confirm step. So
+    // this walks the real path: address → window → card → confirm. The first
+    // version of this test jumped to ?step=confirm and asserted the skeleton
+    // cold; it could never pass, which is why it only ever skipped or failed.
+    await page.goto(`${APP_URLS.customer}/book/${skuId}`);
+    const address = page.locator('input[type="radio"][name="addressId"]').first();
+    await address.waitFor({ timeout: 30_000 });
+    await address.check({ force: true });
+    await page.getByRole('button', { name: /^Next$/ }).click();
+
+    // Both projects run in one job, as the same seeded customer, against one
+    // DB — and the dedupe index rejects a second booking on the same service
+    // + window with a 409 (UA-09). The first version of this walk let mobile
+    // and desktop pick the same "last window": mobile booked it, desktop got
+    // the 409, never received a paymentSecret, and timed out waiting for a
+    // skeleton that could not appear. Choose a different DAY per project.
+    const dayIndex = test.info().project.name === 'desktop' ? 2 : 1;
+    const days = page
+      .locator('[role="radio"]:not([disabled])')
+      .filter({ hasText: /^(today|mon|tue|wed|thu|fri|sat|sun)/i });
+    await days.first().waitFor({ timeout: 30_000 });
+    await days.nth(Math.min(dayIndex, (await days.count()) - 1)).click();
+    const slots = page.locator('[role="radio"]:not([disabled])').filter({ hasText: /\d{2}:00/ });
+    await slots.first().waitFor({ timeout: 30_000 });
+    await slots.last().click();
+    await page.getByRole('button', { name: /^Next$/ }).click();
+
+    // Card is only offered when STRIPE_SECRET_KEY reached the server; if this
+    // radio is missing the env plumbing is wrong, and that is the failure to see.
+    const card = page.getByRole('radio', { name: /Pay now/ });
+    await card.waitFor({ timeout: 30_000 });
+    await card.check({ force: true });
+    await page.getByRole('button', { name: /^Confirm( booking)?/ }).first().click();
+
+    // C1: skeleton while Stripe mounts, then the real element once `ready` fires.
+    // A dedupe 409 or any other booking error must read as what it is, not as
+    // a 30s timeout on the skeleton.
+    const skeleton = page.getByText('Loading secure card form…');
+    const bookingError = page.getByRole('alert').filter({ hasText: /already have an active booking|could not|try again/i });
+    await expect(skeleton.or(bookingError).first()).toBeVisible({ timeout: 30_000 });
+    if (await bookingError.count()) {
+      throw new Error(`booking was rejected before the card step: ${(await bookingError.first().innerText()).trim()}`);
+    }
+    await expect(page.locator('#card-element iframe').first()).toBeAttached({ timeout: 45_000 });
+    await expect(skeleton).toBeHidden({ timeout: 45_000 });
+    // Pay stays disabled until the card is complete — nothing is charged here.
+    await expect(page.getByRole('button', { name: /^Pay £/ }).first()).toBeDisabled();
   });
 });
 

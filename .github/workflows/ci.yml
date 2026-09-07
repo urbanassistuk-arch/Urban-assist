@@ -216,11 +216,20 @@ jobs:
       - name: Build customer app
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+          # NEXT_PUBLIC_* is inlined into the client bundle at build time. Without
+          # the test publishable key here, stripe-client.ts ships
+          # 'pk_test_placeholder' and the card element never fires `ready`, so the
+          # card-step gate could only ever skip or fail — never pass.
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
         run: pnpm --filter @urban-assist/customer build
 
       - name: Run quality spec (axe + viewport sweep)
         env:
+          # Server side: book/[serviceId]/page.tsx gates the card option on this,
+          # and the intent is created against Stripe's test API. Playwright's
+          # webServer (`next start`) inherits it from this step.
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
         run: pnpm exec playwright test --config e2e/playwright.quality.config.ts
 
       # LHCI bundles chrome-launcher, which needs a Chrome binary: point it at
