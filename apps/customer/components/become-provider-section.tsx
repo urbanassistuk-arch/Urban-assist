@@ -21,11 +21,23 @@ const LazyGlobe = dynamic(() => import('./provider-globe').then((m) => m.Provide
   loading: () => <div aria-hidden="true" className="aspect-square w-full" />,
 });
 
-/** Renders the globe only once the section is near the viewport. */
+/**
+ * Renders the globe only once the section is near the viewport.
+ *
+ * The observed element must have a box. The first version wrapped the globe
+ * in `display: contents`, which generates no box: its rect is 0×0 and
+ * IntersectionObserver reports it as never intersecting, so the globe never
+ * mounted on any viewport (measured on main: no canvas, cobe chunk never
+ * requested). The sentinel below is a real positioned box that fills the
+ * column, and it is REPLACED by the globe rather than wrapping it — so when
+ * ProviderGlobe bails on a lost WebGL context and returns null, the column is
+ * genuinely `:empty` again and its `empty:hidden` collapse still works.
+ */
 function ViewportGlobe({ className }: { className?: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
+  const ref = React.useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = React.useState(false);
   React.useEffect(() => {
+    if (visible) return;
     const el = ref.current;
     if (!el) return;
     if (typeof IntersectionObserver === 'undefined') {
@@ -43,12 +55,9 @@ function ViewportGlobe({ className }: { className?: string }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className="contents">
-      {visible ? <LazyGlobe className={className} /> : null}
-    </div>
-  );
+  }, [visible]);
+  if (visible) return <LazyGlobe className={className} />;
+  return <span ref={ref} aria-hidden="true" className="absolute inset-0" />;
 }
 
 /** Recruitment band. Headline, CTA, globe. Nothing else: the paragraph, the
