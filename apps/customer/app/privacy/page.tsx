@@ -25,7 +25,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Privacy notice"
-      updated="5 August 2026"
+      updated="7 September 2026"
       intro="This notice explains what personal data Urban Assist collects when you book home services, why we hold it, how long we keep it, and the rights you have over it under the UK GDPR and the Data Protection Act 2018."
     >
       <Section title="Who we are">
@@ -102,12 +102,12 @@ export default function Privacy() {
             <strong>Supabase</strong> — our database and authentication host.
           </li>
           <li>
-            <strong>Google Firebase / Firestore</strong> — push notifications (only if you enable
-            them) and chat messages. Chat content is stored in Firestore in the US. See our{' '}
+            <strong>Google Firebase</strong> — push notifications (only if you enable
+            them) and chat messages. Chat content is stored in the US. See our{' '}
             <Link href="/dpa">DPA</Link> for transfers.
           </li>
           <li>
-            <strong>Twilio (via Supabase Auth)</strong> — delivers one-time SMS codes for sign-in.
+            <strong>Twilio</strong> — delivers one-time SMS codes for sign-in.
             Twilio sees the phone number you enter and delivery metadata.
           </li>
           <li>

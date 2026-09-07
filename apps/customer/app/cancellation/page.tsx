@@ -18,15 +18,15 @@ export default function CancellationPolicy() {
   return (
     <LegalPage
       title="Cancellation policy"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="You can cancel a booking without charge before your professional sets off. This policy explains how to cancel, how to reschedule, and what happens in edge cases."
     >
       <Section title="Our rule">
         <p>{CANCELLATION_POLICY}</p>
         <p>
-          You can cancel any booking with status pending match, unmatched, or assigned in the app —
-          no time window, no fee. If we change this rule, we will update this page and the in-app
-          wording at the same time.
+          You can cancel any booking at any time before your professional sets off, including while
+          we are still finding one — no cancellation fee, no penalty. If we change this rule, we will
+          update this page and the in-app wording at the same time.
         </p>
       </Section>
 

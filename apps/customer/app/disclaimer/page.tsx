@@ -17,15 +17,14 @@ export default function Disclaimer() {
   return (
     <LegalPage
       title="Disclaimer"
-      updated="5 August 2026"
+      updated="7 September 2026"
       intro="We work hard to keep Urban Assist accurate and reliable, but no platform can guarantee perfection. This page sets out the limits of what we promise, what we are responsible for, and what we are not."
     >
       <Section title="Information on the site">
         <p>
           We keep service descriptions, prices, availability, and professional profiles up to date, but
           errors can occur. The price shown is the total you pay — no booking fee is added unless we
-          disclose it as a separate line in the price breakdown. Catalogue prices are stored net;
-          the checkout total is what you are charged. For VAT on the work itself, your contract is with
+          disclose it as a separate line in the price breakdown. For VAT on the work itself, your contract is with
           the professional — see <Link href="/terms">Terms</Link> &ldquo;Prices and payment&rdquo;.
           Catalogue pricing, area adjustments, and two-hour arrival windows are platform availability,
           not a live view of a single professional&apos;s diary. Where we discover a material error
@@ -60,9 +59,10 @@ export default function Disclaimer() {
       <Section title="Availability and interruptions">
         <p>
           We aim for high availability, but we do not guarantee that the site will always be
-          uninterrupted or error-free. Maintenance, third-party outages (for example, Supabase, Stripe,
-          or Firebase), or events beyond our control can temporarily affect access, messaging, or
-          booking. Where a booking is affected, we will update you in the app and by email.
+          uninterrupted or error-free. Maintenance, third-party outages (for example, upstream
+          infrastructure, payment, or messaging providers), or events beyond our control can
+          temporarily affect access, messaging, or booking. Where a booking is affected, we will
+          update you in the app and by email.
         </p>
       </Section>
 

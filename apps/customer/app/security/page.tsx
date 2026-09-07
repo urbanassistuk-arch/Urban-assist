@@ -17,23 +17,22 @@ export default function SecurityPolicy() {
   return (
     <LegalPage
       title="Security policy"
-      updated="5 August 2026"
+      updated="7 September 2026"
       intro="We run Urban Assist as a marketplace that handles your identity, home address, and payments. This policy explains the measures we take to keep those things safe and what happens if something goes wrong."
     >
       <Section title="How we protect your data">
         <ul>
           <li>
             <strong>Encryption in transit and at rest</strong> — all traffic is over TLS (HTTPS);
-            databases are encrypted at rest on Supabase.
+            databases are encrypted at rest.
           </li>
           <li>
             <strong>Authentication without passwords</strong> — sign-in is by one-time code, so we do
             not store passwords that could be reused elsewhere.
           </li>
           <li>
-            <strong>Least privilege and Row Level Security</strong> — access to bookings, messages,
-            and payments is scoped to the signed-in account and enforced by Row Level Security at
-            the database. We continuously review policies as new tables and views are added.
+            <strong>Least privilege and access control</strong> — access to bookings, messages,
+            and payments is scoped to the signed-in account and enforced at the database level.
           </li>
           <li>
             <strong>Isolated execution</strong> — payment handling is isolated from general application
@@ -41,7 +40,7 @@ export default function SecurityPolicy() {
           </li>
           <li>
             <strong>Logging and monitoring</strong> — access and booking events are logged so we can
-            detect and investigate anomalous activity, including error monitoring via Sentry.
+            detect and investigate anomalous activity, including automated error monitoring.
           </li>
           <li>
             <strong>Backups</strong> — automated database backups support recovery in a disaster. We
@@ -75,12 +74,9 @@ export default function SecurityPolicy() {
       <Section title="Our people and suppliers">
         <p>
           Staff access to personal data is restricted to those who need it for their role, and is
-          conditioned on confidentiality. Our sub-processors are listed in the{' '}
-          <Link href="/dpa">Data processing agreement</Link>: Supabase (database and auth), Twilio
-          (SMS via Supabase Auth), Stripe (payments), Google Firebase / Firestore (push and chat
-          messages), Sentry (error monitoring), Vercel (hosting), Postcodes.io/getAddress.io
-          (address lookup), and Google Maps (map previews). Chat messages are stored in Firestore
-          in the US.
+          conditioned on confidentiality. Our third-party processors and international transfer
+          safeguards are set out in our <Link href="/dpa">Data processing agreement</Link> and{' '}
+          <Link href="/privacy">Privacy notice</Link>.
         </p>
       </Section>
 

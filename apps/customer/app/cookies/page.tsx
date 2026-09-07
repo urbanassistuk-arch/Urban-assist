@@ -25,7 +25,7 @@ export default function CookiesPolicy() {
   return (
     <LegalPage
       title="Cookies policy"
-      updated="5 August 2026"
+      updated="7 September 2026"
       intro="We use cookies to keep Urban Assist working reliably. This policy explains what cookies are, which ones we use, why we use them, and how you can control them."
     >
       <Section title="What cookies are">
@@ -70,7 +70,7 @@ export default function CookiesPolicy() {
         </p>
         <ul>
           <li>
-            <strong>Authentication (Supabase)</strong> — keeps you signed in and protects your session
+            <strong>Authentication</strong> — keeps you signed in and protects your session
             after you verify your one-time code.
           </li>
           <li>

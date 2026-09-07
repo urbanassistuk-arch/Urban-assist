@@ -18,7 +18,7 @@ export default function AccessibilityStatement() {
   return (
     <LegalPage
       title="Accessibility statement"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="Everyone should be able to use Urban Assist. We aim to meet WCAG 2.1 AA, test with assistive technologies where we can, and fix accessibility issues quickly when you tell us about them."
     >
       <Section title="Our commitment">
@@ -38,8 +38,8 @@ export default function AccessibilityStatement() {
           <li>Keyboard-navigable flows for booking, messaging, and account actions.</li>
           <li>Semantic HTML, landmarks, and ARIA where native elements need augmentation.</li>
           <li>
-            Automated checks with axe on every route, in CI on every pull request; manual
-            screen-reader testing is ongoing.
+            Automated accessibility checks across our routes alongside ongoing manual
+            screen-reader testing.
           </li>
           <li>
             Alternative formats on request — if you need information in large print, easy read, or

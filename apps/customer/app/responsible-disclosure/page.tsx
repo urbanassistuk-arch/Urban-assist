@@ -18,14 +18,14 @@ export default function ResponsibleDisclosure() {
   return (
     <LegalPage
       title="Responsible disclosure"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="We would rather hear from you than learn the hard way. If you have found a security vulnerability in Urban Assist, this page explains how to tell us privately, what we promise in return, and how coordinated disclosure works."
     >
       <Section title="Scope">
         <p>
-          This policy covers the customer app, provider app, admin app, and any Supabase Edge Function
-          or API endpoint we operate under urbanassist.co.uk. Out-of-scope: physical attacks,
-          social-engineering of staff, and denial-of-service testing against production.
+          This policy covers all web applications, services, and API endpoints operated under
+          urbanassist.co.uk. Out-of-scope: physical attacks, social-engineering of staff, and
+          denial-of-service testing against production.
         </p>
         <p>
           If you are unsure whether something is in scope, include it and we will triage it.

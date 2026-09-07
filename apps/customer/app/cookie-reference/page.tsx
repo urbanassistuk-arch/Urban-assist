@@ -17,7 +17,7 @@ export default function CookieReference() {
   return (
     <LegalPage
       title="Cookie reference"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="A technical inventory of every cookie Urban Assist sets today. Pair this with our Cookies Policy for the plain-English explanation and your management options."
     >
       <Section title="About this table">
@@ -48,7 +48,7 @@ export default function CookieReference() {
               <tr>
                 <td className="py-3 pr-4 font-mono text-body-sm">sb-customer-auth</td>
                 <td className="py-3 pr-4">Supabase</td>
-                <td className="py-3 pr-4">Keeps you signed in (Supabase SSR auth token)</td>
+                <td className="py-3 pr-4">Keeps you signed in (authentication session token)</td>
                 <td className="py-3 pr-4">Secure, SameSite=Lax (may be split into .0 / .1)</td>
                 <td className="py-3">Session / 60 minutes (refresh 7 days)</td>
               </tr>
@@ -91,7 +91,7 @@ export default function CookieReference() {
               <tr>
                 <td className="py-3 pr-4 font-mono text-body-sm">ua_location</td>
                 <td className="py-3 pr-4">Urban Assist</td>
-                <td className="py-3 pr-4">Remembers the postcode you last searched (postcode-gate)</td>
+                <td className="py-3 pr-4">Remembers the postcode you last searched</td>
                 <td className="py-3 pr-4">localStorage</td>
                 <td className="py-3">6 months</td>
               </tr>
@@ -106,7 +106,7 @@ export default function CookieReference() {
           </table>
         </div>
         <p className="mt-3 text-sm text-muted">
-          Push notification tokens (FCM) are stored server-side in our database when you enable
+          Push notification tokens are stored server-side in our database when you enable
           notifications — not as a cookie or localStorage item on this domain.
         </p>
       </Section>

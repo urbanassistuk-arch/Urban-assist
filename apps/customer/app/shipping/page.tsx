@@ -17,7 +17,7 @@ export default function ShippingPolicy() {
   return (
     <LegalPage
       title="Service fulfilment — shipping policy"
-      updated="5 August 2026"
+      updated="7 September 2026"
       intro="Urban Assist provides in-person home services — cleaning, plumbing, electrical, gardening, and more. We do not manufacture, stock, or ship physical goods. This page exists so our fulfilment model is clear before you book, and so payment providers that expect a shipping policy see an accurate one."
     >
       <Section title="We do not ship">
@@ -47,8 +47,7 @@ export default function ShippingPolicy() {
         <p>
           The price shown is the total you pay. There is no shipping fee, packaging charge, or customs
           charge added. Some areas and time slots carry an adjustment on the catalogue rate; where one
-          applies it is shown as a named line in your price breakdown. Catalogue prices are stored net;
-          the checkout total is what you are charged. For VAT on the work itself, see{' '}
+          applies it is shown as a named line in your price breakdown. For VAT on the work itself, see{' '}
           <Link href="/terms">Terms of use</Link> &ldquo;Prices and payment&rdquo;.
         </p>
       </Section>

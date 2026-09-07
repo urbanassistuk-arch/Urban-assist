@@ -18,7 +18,7 @@ export default function RefundPolicy() {
   return (
     <LegalPage
       title="Refund policy"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="If your booking does not go ahead or is not carried out with reasonable care and skill, you are entitled to a full or partial refund. This policy explains when refunds apply, how to request one, and how long they take."
     >
       <Section title="Summary">
@@ -142,10 +142,8 @@ export default function RefundPolicy() {
       <Section title="Questions">
         <p>
           Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with your
-          booking reference. If you are not satisfied with our response, you can complain to the
-          Information Commissioner&apos;s Office as set out in our{' '}
-          <Link href="/privacy">Privacy notice</Link>, or seek advice from Citizens Advice / Trading
-          Standards.
+          booking reference. If you are not satisfied with our response, you can seek advice from
+          Citizens Advice or Trading Standards.
         </p>
       </Section>
     </LegalPage>

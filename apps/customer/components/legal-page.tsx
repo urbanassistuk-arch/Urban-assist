@@ -18,11 +18,17 @@ export function LegalPage({
 }) {
   return (
     <main className="min-h-dvh bg-bg">
-      <header className="border-b border-hairline bg-white pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-3xl items-center gap-2.5 px-5 py-4">
+      <header className="sticky top-0 z-header border-b border-hairline bg-white/95 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2.5 px-5 py-3 sm:py-3.5">
           <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="Urban Assist home">
             <Logo alt="" />
             <span className="text-body font-extrabold text-ink">Urban Assist</span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center text-body-sm font-medium text-muted transition-colors hover:text-ink"
+          >
+            Back to home
           </Link>
         </div>
       </header>
@@ -37,76 +43,6 @@ export function LegalPage({
         <p className="mt-4 text-base leading-7 text-charcoal">{intro}</p>
 
         <div className="mt-10 space-y-9">{children}</div>
-
-        <footer className="mt-14 border-t border-hairline pt-6 text-sm text-muted">
-          <p>
-            Questions about this page? Email{' '}
-            <a
-              href="mailto:support@urbanassist.co.uk"
-              className="font-medium text-accent-deep underline underline-offset-2"
-            >
-              support@urbanassist.co.uk
-            </a>
-            .
-          </p>
-          <nav className="mt-5">
-            <p className="font-mono-utility text-caption uppercase tracking-wider text-muted">
-              Legal policies
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
-              <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
-                Privacy
-              </Link>
-              <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-ink">
-                Terms
-              </Link>
-              <Link href="/cookies" className="inline-flex min-h-11 items-center hover:text-ink">
-                Cookies
-              </Link>
-              <Link href="/cookie-reference" className="inline-flex min-h-11 items-center hover:text-ink">
-                Cookie Reference
-              </Link>
-              <Link href="/refund" className="inline-flex min-h-11 items-center hover:text-ink">
-                Refund
-              </Link>
-              <Link href="/cancellation" className="inline-flex min-h-11 items-center hover:text-ink">
-                Cancellation
-              </Link>
-              <Link href="/shipping" className="inline-flex min-h-11 items-center hover:text-ink">
-                Service fulfilment
-              </Link>
-              <Link href="/disclaimer" className="inline-flex min-h-11 items-center hover:text-ink">
-                Disclaimer
-              </Link>
-              <Link href="/accessibility" className="inline-flex min-h-11 items-center hover:text-ink">
-                Accessibility
-              </Link>
-              <Link href="/dpa" className="inline-flex min-h-11 items-center hover:text-ink">
-                DPA
-              </Link>
-              <Link href="/acceptable-use" className="inline-flex min-h-11 items-center hover:text-ink">
-                Acceptable Use
-              </Link>
-              <Link href="/security" className="inline-flex min-h-11 items-center hover:text-ink">
-                Security
-              </Link>
-              <Link href="/responsible-disclosure" className="inline-flex min-h-11 items-center hover:text-ink">
-                Responsible Disclosure
-              </Link>
-              <Link href="/community" className="inline-flex min-h-11 items-center hover:text-ink">
-                Community
-              </Link>
-            </div>
-            <div className="mt-4 flex gap-5 border-t border-hairline pt-4">
-              <Link href="/" className="inline-flex min-h-11 items-center hover:text-ink">
-                Home
-              </Link>
-              <Link href="/help" className="inline-flex min-h-11 items-center hover:text-ink">
-                Help Centre
-              </Link>
-            </div>
-          </nav>
-        </footer>
       </article>
     </main>
   );

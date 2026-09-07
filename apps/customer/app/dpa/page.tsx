@@ -17,7 +17,7 @@ export default function DPA() {
   return (
     <LegalPage
       title="Data Processing Agreement"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="This Data Processing Agreement (DPA) forms part of our Terms of use and Privacy notice. It sets out how Urban Assist Services Ltd processes personal data on behalf of customers and professionals in line with UK GDPR Article 28."
     >
       <Section title="Who this is for">
@@ -86,7 +86,7 @@ export default function DPA() {
           <li>Ensure staff who access data are bound by confidentiality.</li>
           <li>
             Implement appropriate technical and organisational measures — encryption in transit and at
-            rest, Row Level Security, least-privilege access, logging, and backups — see our{' '}
+            rest, granular access controls at the database level, least-privilege access, logging, and backups — see our{' '}
             <Link href="/security">Security policy</Link>.
           </li>
           <li>Assist you with data subject requests where we hold data on your behalf.</li>
@@ -122,7 +122,7 @@ export default function DPA() {
                 <td className="py-3">UK / EEA</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-medium">Twilio (via Supabase Auth)</td>
+                <td className="py-3 pr-4 font-medium">Twilio</td>
                 <td className="py-3 pr-4">SMS delivery for one-time codes</td>
                 <td className="py-3 pr-4">Phone number, delivery metadata</td>
                 <td className="py-3">US / EEA (SCCs + IDTA)</td>
@@ -134,7 +134,7 @@ export default function DPA() {
                 <td className="py-3">US / EEA (SCCs + IDTA)</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-medium">Google Firebase / Firestore</td>
+                <td className="py-3 pr-4 font-medium">Google Firebase</td>
                 <td className="py-3 pr-4">Push delivery and chat storage</td>
                 <td className="py-3 pr-4">Push token, booking reference, chat message content</td>
                 <td className="py-3">US (SCCs + IDTA)</td>
@@ -220,9 +220,6 @@ export default function DPA() {
           This page is a public summary. The binding DPA for enterprise or public-sector customers
           may be executed as a separate annex.
         </p>
-        {/* Internal: have any executed variant reviewed by a solicitor before
-            signature. Kept out of the public page — it read as a note to us,
-            not to the customer. */}
       </Section>
     </LegalPage>
   );

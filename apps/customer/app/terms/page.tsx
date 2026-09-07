@@ -32,7 +32,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Terms of use"
-      updated="5 September 2026"
+      updated="7 September 2026"
       intro="These terms apply when you use Urban Assist to find and book home services in the UK. They sit alongside your legal rights as a consumer, which nothing here reduces."
     >
       <Section title="Who you are contracting with">
@@ -68,13 +68,12 @@ export default function Terms() {
         <p>
           The price shown is the total you pay — shown in pounds sterling with no booking fee added on
           top. Some areas and time slots carry an adjustment on the catalogue rate; where one applies
-          it is named as its own line in your price breakdown before you confirm. Prices in the
-          catalogue are stored net of any applicable tax; the checkout total is what you are charged.
-          For the supply itself, your contract is with the professional (see &ldquo;Who you are
-          contracting with&rdquo;), so any question about VAT on the work is between you and them —
-          ask your professional if you need a VAT invoice. If the job turns out to need materially
-          more work than you described, your professional will tell you before continuing and any
-          change is agreed with you first.
+          it is named as its own line in your price breakdown before you confirm. The checkout
+          total is what you are charged. For the supply itself, your contract is with the professional
+          (see &ldquo;Who you are contracting with&rdquo;), so any question about VAT on the work is
+          between you and them — ask your professional if you need a VAT invoice. If the job turns out
+          to need materially more work than you described, your professional will tell you before
+          continuing and any change is agreed with you first.
         </p>
         <p>
           You can pay by card in the app or in cash directly to the professional on completion. Card
