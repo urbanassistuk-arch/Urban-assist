@@ -355,7 +355,7 @@ Scored from gates that are green in CI on the branch (run 7 of the `a11y-perf` j
 |---|---|---|---|
 | A Visual system | 4 | **5** | `design-lint` `arbitraryTextSize` / `rawHex` / `whiteOnInk` = 0; type-scale tokens in `tailwind-preset.cjs` (414 literals replaced, 3 intentional 1–2px deltas listed in the PR) |
 | B Hierarchy & layout | 3 | **5** | `quality.spec.ts` height budgets green in CI: home ≤ 5,500px desktop, ≤ 5,000px mobile; promo carousel gone, How-it-works folded into Why-us on both trees |
-| C Interaction | 3 | **4 → 5 pending one secret** | Slot radiogroups with roving focus, `?step=` + `popstate`, focus-to-`#main-content` after navigation (asserted in CI), Stripe `ready`/`change` + skeleton, quote in-flight lock, `LinkButton`, `tapWithSmallMinH` = 0. The card-step test is a *visible skip* until `STRIPE_SECRET_KEY` exists as a repo secret; the spec refuses non-local databases, so it cannot be proven from a laptop |
+| C Interaction | 3 | **5** | Slot radiogroups with roving focus, `?step=` + `popstate`, focus-to-`#main-content` after navigation (asserted in CI), Stripe `ready`/`change` + skeleton, quote in-flight lock, `LinkButton`, `tapWithSmallMinH` = 0. Card-step gate passes on both projects (2026-09-07, #122): skeleton → Stripe iframe → `ready` → Pay disabled, against Stripe's test API — the keys had lived only in the gitignored `.env`, never as repo secrets |
 | D Booking conversion | 3 | **5** | Guest E2E green on the preview; `is_postcode_covered(postcode, category)` + 5-test DB suite green; `ZZ99 9ZZ → /coming-soon` asserted; confirmation carries calendar / message / policy. Gate default off — live coverage is 2 patterns on one provider |
 | E Trust | 4 | **5** | "Vetted" gated on `kyc_status`; policy pages equal the product; 0 test-account reviews live; referral terms; `/accessibility` claim now true; provider count = `rating_count` |
 | F Content | 4 | **5** | `capsLiteral` = 0; one `SUPPORT_SLA`; labels map one-to-one to routes |
@@ -366,7 +366,7 @@ Scored from gates that are green in CI on the branch (run 7 of the `a11y-perf` j
 | K Performance | 4 | **4** | Desktop performance medians 0.95–0.98 and best-practices 0.96 on all five URLs → `error ≥ 0.9`; CLS **0** on all 10. Mobile medians 0.62–0.71 (LCP 5.3–6.6 s, TBT 335–589 ms under Lighthouse throttling) → `error ≥ 0.55` as a regression floor; 0.9 is recorded, not asserted. Shared first-load JS 1.2 MB → 184 kB. Reaching 5 is product work: hero image weight and above-the-fold JS on mobile |
 | L Consistency | 4 | **5** | 12 `design-lint` rules at their floors; `penceCompact`, `formatDuration`, `formatRating` are the only formatters |
 
-**Overall: 3.2 → 4.75** (57 / 60). Three areas are honestly not 5: C waits on a repo secret, I needs two more viewport contexts in the matrix, K needs mobile performance work that a threshold cannot fake.
+**Overall: 3.2 → 4.83** (58 / 60). Two areas are honestly not 5: I needs two more viewport contexts in the matrix, K needs mobile performance work that a threshold cannot fake.
 
 ### Why CI was red six times before it was green (all harness, none product)
 
