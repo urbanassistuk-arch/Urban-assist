@@ -233,37 +233,98 @@ test.describe('quality — offline resilience and retry', () => {
     await admin.auth.signOut().catch(() => {});
   });
 
-  test('offline banner, transition failure retains state, and retry succeeds', async ({ page, context }) => {
+  test('a replayed client_event_id is a no-op duplicate on the API', async ({ page }) => {
     await signInAsSeededProvider(page);
+    const eventId = crypto.randomUUID();
+    const occurredAt = new Date(Date.now() - 30_000).toISOString();
+    const url = `${APP_URLS.provider}/api/jobs/${assigned.bookingId}/status`;
+    const body = { status: 'on_the_way', client_event_id: eventId, occurred_at: occurredAt };
+
+    // page.request shares the logged-in context cookies.
+    const first = await page.request.patch(url, { data: body });
+    expect(first.status()).toBe(200);
+    expect((await first.json()).status).toBe('on_the_way');
+
+    const second = await page.request.patch(url, { data: body });
+    expect(second.status()).toBe(200);
+    const dup = await second.json();
+    expect(dup.duplicate).toBe(true);
+    expect(dup.status).toBe('on_the_way');
+
+    const { data: row } = await admin
+      .from('bookings')
+      .select('status, arrived_at')
+      .eq('id', assigned.bookingId)
+      .single();
+    expect(row?.status).toBe('on_the_way');
+    expect(row?.arrived_at).toBeNull();
+  });
+
+  test('offline: the swipe queues, the queued pill shows, and reconnecting replays it', async ({
+    page,
+    context,
+  }) => {
+    await signInAsSeededProvider(page);
+    // Pin the precondition instead of trusting test order: a retry of this test
+    // (or a reordering) would otherwise find the fixture already at `arrived`.
+    await admin
+      .from('bookings')
+      .update({ status: 'on_the_way', arrived_at: null })
+      .eq('id', assigned.bookingId);
+    await admin.from('provider_job_events').delete().eq('booking_id', assigned.bookingId);
     await gotoRoute(page, `${APP_URLS.provider}/jobs/${assigned.bookingId}`);
-
-    // Go offline
-    await context.setOffline(true);
-    await expect(page.getByRole('status', { name: /offline/i })).toBeVisible();
-
     const swipeHandle = page.getByRole('button', {
-      name: /Swipe to start route.*Press Enter or Space to confirm/i,
+      name: /Swipe to mark arrived.*Press Enter or Space to confirm/i,
     });
     await expect(swipeHandle).toBeVisible();
+
+    await context.setOffline(true);
+    await expect(page.getByRole('status', { name: /offline/i })).toBeVisible();
     await swipeHandle.focus();
+    const before = Date.now();
     await page.keyboard.press('Enter');
 
-    // "Not saved" alert visible and "Swipe to start route" control still present.
-    // Next.js mounts its own role="alert" route announcer, so a bare
-    // getByRole('alert') is a strict-mode violation — scope by text.
-    await expect(page.getByRole('alert').filter({ hasText: /Not saved/i })).toBeVisible();
-    await expect(swipeHandle).toBeVisible();
+    // Queued, not saved: the pill is on, the status advanced locally, no alert.
+    // The pill renders in both the mobile drawer header and the desktop header;
+    // whichever one is display:none depends on the viewport, so pick the visible one.
+    const queuedPill = page.getByText('Queued — sends when online');
+    await expect(queuedPill.filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: /Not saved/i })).toHaveCount(0);
+    await expect(page.getByRole('status', { name: /offline/i })).toContainText(/1 job update/);
 
-    // Reconnect and retry
+    // Reconnect: the replayer sends it; the server row and the pill both settle.
     await context.setOffline(false);
-    const retryButton = page.getByRole('button', { name: 'Retry' });
-    await expect(retryButton).toBeVisible();
-    await retryButton.click();
+    await expect
+      .poll(
+        async () => {
+          const { data } = await admin
+            .from('bookings')
+            .select('status, arrived_at')
+            .eq('id', assigned.bookingId)
+            .single();
+          return data?.status;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe('arrived');
+    await expect(queuedPill).toHaveCount(0);
 
-    // The next control "Swipe to mark arrived" appears once PATCH lands
-    await expect(
-      page.getByRole('button', { name: /Swipe to mark arrived.*Press Enter or Space to confirm/i }),
-    ).toBeVisible({ timeout: 15_000 });
+    const { data: row } = await admin
+      .from('bookings')
+      .select('arrived_at')
+      .eq('id', assigned.bookingId)
+      .single();
+    // arrived_at is the client's occurred_at (the moment of the swipe), not the replay time.
+    const arrivedAt = Date.parse(row!.arrived_at as string);
+    expect(arrivedAt).toBeGreaterThanOrEqual(before - 1_000);
+    expect(arrivedAt).toBeLessThanOrEqual(before + 5_000);
+
+    // Exactly one claim: the replayed swipe. (The API test's claim was cleared above.)
+    const { count } = await admin
+      .from('provider_job_events')
+      .select('client_event_id', { count: 'exact', head: true })
+      .eq('booking_id', assigned.bookingId);
+    expect(count).toBe(1);
   });
 });
 

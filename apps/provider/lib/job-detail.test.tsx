@@ -69,6 +69,13 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
 }));
 
+// The outbox backed by memory instead of IndexedDB (jsdom has none), so tests
+// can assert what the job screen queued.
+vi.mock('./outbox', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('./outbox')>();
+  return { ...mod, outbox: mod.createOutbox(mod.memoryStore()) };
+});
+
 const snapshot = [
   {
     id: 'm1',
@@ -254,7 +261,8 @@ describe('Provider job screen interactions', () => {
     expect(vibrateMock).toHaveBeenCalledWith(10);
   });
 
-  it('fetch rejects with TypeError leaves status Badge unchanged, shows "Not saved" alert and Retry button', async () => {
+  it('a network failure queues the transition: status advances locally, the queued pill shows, no alert', async () => {
+    const { outbox } = await import('./outbox');
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
@@ -275,42 +283,35 @@ describe('Provider job screen interactions', () => {
     fireEvent.keyDown(handle, { key: 'Enter' });
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toBeTruthy();
-      expect(screen.getByRole('alert').textContent).toContain('Not saved');
+      expect(screen.getAllByText('Queued — sends when online').length).toBeGreaterThan(0);
     });
+    // Optimistic status: the badge reads "On the way" and the next swipe is offered.
+    expect(screen.getAllByText('On the way').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Swipe to mark arrived/i })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
 
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
-    expect(screen.getAllByText('Scheduled').length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /Swipe to start route/i })).toBeTruthy();
+    const queued = await outbox.list();
+    expect(queued).toHaveLength(1);
+    expect(queued[0]).toMatchObject({ kind: 'status', booking_id: 'job-1', status: 'on_the_way' });
+    expect((queued[0] as { id: string }).id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it('Retry re-issues a PATCH with the identical body', async () => {
-    let patchCount = 0;
-    let lastPatchBody: string | null = null;
-    let lastPatchUrl: string | null = null;
-
+  it('a server error (answered request) is NOT queued: the alert shows and status stays', async () => {
+    const { outbox } = await import('./outbox');
+    await outbox.replay(async () => 'applied'); // drain anything a previous test left
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string, init?: RequestInit) => {
+      vi.fn(async (url: string) => {
         if (typeof url === 'string' && url.includes('/api/chat/token')) {
           return new Response(JSON.stringify({ token: 'tok' }), {
             status: 200,
             headers: { 'content-type': 'application/json' },
           });
         }
-        if (typeof url === 'string' && url.includes('/status')) {
-          patchCount++;
-          lastPatchUrl = url;
-          lastPatchBody = (init?.body as string) ?? null;
-          if (patchCount === 1) {
-            throw new TypeError('Failed to fetch');
-          }
-          return new Response(JSON.stringify({ status: 'on_the_way' }), {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          });
-        }
-        return new Response(JSON.stringify({}), { status: 200 });
+        return new Response(JSON.stringify({ error: 'invalid_status_transition' }), {
+          status: 400,
+          headers: { 'content-type': 'application/json' },
+        });
       }),
     );
 
@@ -321,18 +322,11 @@ describe('Provider job screen interactions', () => {
     fireEvent.keyDown(handle, { key: 'Enter' });
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+      expect(screen.getByRole('alert').textContent).toContain('no longer available');
     });
-
-    const firstBody = lastPatchBody;
-    const retryBtn = screen.getByRole('button', { name: 'Retry' });
-    fireEvent.click(retryBtn);
-
-    await waitFor(() => {
-      expect(patchCount).toBe(2);
-      expect(lastPatchBody).toBe(firstBody);
-      expect(lastPatchUrl).toContain('/api/jobs/job-1/status');
-    });
+    expect(screen.getAllByText('Scheduled').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Queued — sends when online')).toBeNull();
+    expect(await outbox.list()).toHaveLength(0);
   });
 });
 

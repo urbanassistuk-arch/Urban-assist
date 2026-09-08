@@ -79,3 +79,26 @@ export const CONTACT_OPEN_STATUSES = ['assigned', 'on_the_way', 'arrived', 'in_p
 export function isContactOpen(status: string | null | undefined): boolean {
   return (CONTACT_OPEN_STATUSES as readonly string[]).includes(status ?? '');
 }
+
+/**
+ * Clamp a client-reported event time to something the server will trust.
+ *
+ * Offline-queued transitions (provider app outbox) carry the moment the
+ * provider actually swiped. The server stamps arrived_at/started_at/etc. with
+ * it so a job finished in a basement is not recorded as finishing when the
+ * phone found signal — but only inside a window: up to 24h in the past (a day
+ * offline is plausible, a week is a bug or a lie) and 2 minutes of clock skew
+ * into the future. Anything else, or anything unparseable, becomes `now`.
+ */
+export const OCCURRED_AT_MAX_PAST_MS = 24 * 60 * 60_000;
+export const OCCURRED_AT_MAX_FUTURE_MS = 2 * 60_000;
+
+export function clampOccurredAt(input: string | null | undefined, now: Date = new Date()): string {
+  const fallback = now.toISOString();
+  if (!input) return fallback;
+  const t = Date.parse(input);
+  if (Number.isNaN(t)) return fallback;
+  const delta = t - now.getTime();
+  if (delta < -OCCURRED_AT_MAX_PAST_MS || delta > OCCURRED_AT_MAX_FUTURE_MS) return fallback;
+  return new Date(t).toISOString();
+}

@@ -18,7 +18,7 @@ describe('OfflineBanner', () => {
     const { unmount } = render(<OfflineBanner />);
     const banner = screen.getByRole('status');
     expect(banner).toBeTruthy();
-    expect(banner.textContent).toContain("You're offline — job updates will not save until you reconnect.");
+    expect(banner.textContent).toContain("You're offline — job updates will be sent when you reconnect.");
 
     act(() => {
       Object.defineProperty(navigator, 'onLine', {

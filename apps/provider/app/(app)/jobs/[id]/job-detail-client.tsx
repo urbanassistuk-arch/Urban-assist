@@ -40,6 +40,11 @@ import { postCurrentLocation } from '../../../../lib/post-location';
 import { buzz } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
 import { compressImage } from '../../../../lib/compress-image';
+import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_REJECTED } from '../../../../lib/outbox';
+
+/** Columns the job screen re-reads after an outbox replay resolves. */
+const BOOKING_SYNC_COLUMNS =
+  'id, status, arrived_at, started_at, completed_at, cancelled_at, cancellation_reason, completion_report';
 
 function isNetworkError(e: unknown): boolean {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
@@ -239,18 +244,43 @@ export function JobDetailClient({
   const [enteredOtp, setEnteredOtp] = React.useState('');
   const [otpError, setOtpError] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
-  const lastActionRef = React.useRef<
-    | {
-        kind: 'status';
-        nextStatus: 'on_the_way' | 'arrived' | 'in_progress' | 'cancelled';
-        startCode?: string;
-        cancellationReason?: string;
-      }
-    | {
-        kind: 'complete';
-      }
-    | null
-  >(null);
+
+  // Offline outbox (PR6). On mount, restore the "queued" state from anything
+  // still waiting for this booking (a reload while offline); when a replay
+  // resolves for this booking, re-read the server row — applied or rejected,
+  // the truth is now on the server, and the realtime channel only fires on a
+  // change, which a rejection never produces.
+  React.useEffect(() => {
+    let alive = true;
+    void outbox.list().then((entries) => {
+      if (!alive) return;
+      const mine = entries.filter((e) => e.booking_id === initialBooking.id);
+      if (mine.length === 0) return;
+      const last = mine[mine.length - 1];
+      const status = last.kind === 'complete' ? 'completed' : last.status;
+      setBooking((cur: any) => ({ ...cur, status, queued: true }));
+    });
+    const sync = async () => {
+      const { data } = await supabase()
+        .from('bookings')
+        .select(BOOKING_SYNC_COLUMNS)
+        .eq('id', initialBooking.id)
+        .maybeSingle();
+      if (!alive) return;
+      setBooking((cur: any) => ({ ...cur, ...(data ?? {}), queued: false }));
+    };
+    const onResolved = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ booking_id?: string }>).detail;
+      if (detail?.booking_id === initialBooking.id) void sync();
+    };
+    window.addEventListener(OUTBOX_APPLIED, onResolved);
+    window.addEventListener(OUTBOX_REJECTED, onResolved);
+    return () => {
+      alive = false;
+      window.removeEventListener(OUTBOX_APPLIED, onResolved);
+      window.removeEventListener(OUTBOX_REJECTED, onResolved);
+    };
+  }, [initialBooking.id]);
   const [cancelling, setCancelling] = React.useState(false);
   const [cancelReason, setCancelReason] = React.useState('');
   const [chatError, setChatError] = React.useState<string | null>(null);
@@ -451,7 +481,6 @@ export function JobDetailClient({
       setBooking((cur: any) => ({ ...cur, ...data }));
       setCancelling(false);
       setCancelReason('');
-      lastActionRef.current = null;
       // Drives the customer's live tracking map, which subscribes to
       // provider_location changes. Never fired before, so the pin never moved.
       if (nextStatus === 'on_the_way' || nextStatus === 'arrived') {
@@ -459,16 +488,24 @@ export function JobDetailClient({
       }
     } catch (e: any) {
       if (isNetworkError(e)) {
-        setActionError('Not saved — check your connection.');
-        lastActionRef.current = {
+        // Offline outbox (PR6): keep the swipe, queue the event, replay on reconnect.
+        const at = new Date().toISOString();
+        await outbox.enqueue({
+          id: newEventId(),
           kind: 'status',
-          nextStatus,
-          startCode,
-          cancellationReason,
-        };
+          booking_id: booking.id,
+          status: nextStatus,
+          start_code: startCode,
+          cancellation_reason: cancellationReason,
+          occurred_at: at,
+          created_at: at,
+        });
+        setBooking((cur: any) => ({ ...cur, status: nextStatus, queued: true }));
+        setCancelling(false);
+        setCancelReason('');
+        setActionError(null);
       } else if (nextStatus === 'in_progress') {
-        lastActionRef.current = null;
-        setOtpError(
+          setOtpError(
           e.message === 'too_many_attempts'
             ? 'Too many attempts. Try again later.'
             : e.message === 'invalid_start_code' || e.message === 'Incorrect verification code. Please ask the customer.'
@@ -478,8 +515,7 @@ export function JobDetailClient({
                 : 'Could not start the job. Check the code and try again.',
         );
       } else {
-        lastActionRef.current = null;
-        setActionError(
+          setActionError(
           e.message === 'invalid_status_transition'
             ? 'That step is no longer available — refresh and try again.'
             : e.message === 'forbidden'
@@ -525,8 +561,10 @@ export function JobDetailClient({
     if (e) e.preventDefault();
     setBusy(true);
     setActionError(null);
+    // Declared outside the try so the network-failure branch can queue what
+    // was about to be sent (including the compressed photo).
+    const form = new FormData();
     try {
-      const form = new FormData();
       form.set('notes', notes.trim());
       if (file) {
         setUploadProgress('Compressing photo…');
@@ -542,14 +580,30 @@ export function JobDetailClient({
       if (!response.ok) throw new Error(completed.error ?? 'Completion failed');
       setBooking(completed);
       setUploadProgress(null);
-      lastActionRef.current = null;
     } catch (err: any) {
       setUploadProgress(null);
       if (isNetworkError(err)) {
-        setActionError('Not saved — check your connection.');
-        lastActionRef.current = { kind: 'complete' };
+        // Offline outbox (PR6): the compressed photo is a Blob, which IndexedDB keeps.
+        const at = new Date().toISOString();
+        const photo = form.get('photo');
+        await outbox.enqueue({
+          id: newEventId(),
+          kind: 'complete',
+          booking_id: booking.id,
+          notes: notes.trim(),
+          photo: photo instanceof Blob ? photo : undefined,
+          photo_name: photo instanceof File ? photo.name : undefined,
+          occurred_at: at,
+          created_at: at,
+        });
+        setBooking((cur: any) => ({
+          ...cur,
+          status: 'completed',
+          queued: true,
+          completion_report: JSON.stringify({ notes: notes.trim(), storage_path: null }),
+        }));
+        setActionError(null);
       } else {
-        lastActionRef.current = null;
         setActionError(err.message);
       }
     } finally {
@@ -660,6 +714,7 @@ export function JobDetailClient({
             <Badge tone={bookingStatusTone(booking.status)}>
               {bookingStatusLabel(booking.status)}
             </Badge>
+            {booking.queued && <Badge tone="warning">Queued — sends when online</Badge>}
             <span className="font-mono-utility text-xs text-muted">#{booking.short_code}</span>
           </span>
           {drawerOpen ? (
@@ -687,33 +742,18 @@ export function JobDetailClient({
             <Badge tone={bookingStatusTone(booking.status)}>
               {bookingStatusLabel(booking.status)}
             </Badge>
+            {booking.queued && <Badge tone="warning">Queued — sends when online</Badge>}
           </div>
 
           <JobTimeline status={booking.status} />
 
           {actionError && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger/5 px-3 py-2 text-xs text-danger">
-              <p role="alert" className="flex-1 font-medium">{actionError}</p>
-              {lastActionRef.current && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => {
-                    const action = lastActionRef.current;
-                    if (!action) return;
-                    if (action.kind === 'status') {
-                      void updateStatus(action.nextStatus, action.startCode, action.cancellationReason);
-                    } else if (action.kind === 'complete') {
-                      void uploadCompletion();
-                    }
-                  }}
-                >
-                  Retry
-                </Button>
-              )}
-            </div>
+            <p
+              role="alert"
+              className="rounded-xl border border-danger/20 bg-danger/5 px-3 py-2 text-xs font-medium text-danger"
+            >
+              {actionError}
+            </p>
           )}
 
           {/* Customer info card */}

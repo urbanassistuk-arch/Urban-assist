@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JOB_STATUS_TRANSITIONS } from './services/booking-service';
+import { clampOccurredAt } from './job-status';
 
 const can = (from: string, to: string) =>
   JOB_STATUS_TRANSITIONS[from]?.includes(to) ?? false;
@@ -88,5 +89,28 @@ describe('isContactOpen', () => {
     for (const s of ['pending_match', 'unmatched', 'completed', 'cancelled', 'disputed', null, undefined]) {
       expect(isContactOpen(s)).toBe(false);
     }
+  });
+});
+
+describe('clampOccurredAt', () => {
+  const now = new Date('2026-09-09T12:00:00.000Z');
+
+  it('keeps a time inside the window', () => {
+    expect(clampOccurredAt('2026-09-09T09:30:00.000Z', now)).toBe('2026-09-09T09:30:00.000Z');
+    expect(clampOccurredAt('2026-09-09T12:01:00.000Z', now)).toBe('2026-09-09T12:01:00.000Z');
+  });
+
+  it('falls back to now when more than 2 minutes in the future', () => {
+    expect(clampOccurredAt('2026-09-09T12:03:00.000Z', now)).toBe(now.toISOString());
+  });
+
+  it('falls back to now when older than 24 hours', () => {
+    expect(clampOccurredAt('2026-09-08T11:59:00.000Z', now)).toBe(now.toISOString());
+  });
+
+  it('falls back to now for missing or unparseable input', () => {
+    expect(clampOccurredAt(undefined, now)).toBe(now.toISOString());
+    expect(clampOccurredAt(null, now)).toBe(now.toISOString());
+    expect(clampOccurredAt('yesterday', now)).toBe(now.toISOString());
   });
 });

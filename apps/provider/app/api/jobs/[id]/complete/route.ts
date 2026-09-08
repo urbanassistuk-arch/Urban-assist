@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** What the duplicate path returns — the columns the job screen merges into state. */
+const BOOKING_COLUMNS =
+  'id, status, customer_id, provider_id, arrived_at, started_at, completed_at, cancelled_at, cancellation_reason, completion_report';
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'completion_failed';
@@ -20,6 +26,12 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     const form = await req.formData();
     const notes = String(form.get('notes') ?? '').trim();
     const photo = form.get('photo');
+    // Offline outbox (PR6): optional idempotency key + client event time.
+    const rawEventId = form.get('client_event_id');
+    const eventId = typeof rawEventId === 'string' && UUID_RE.test(rawEventId) ? rawEventId : null;
+    const rawOccurredAt = form.get('occurred_at');
+    const occurredAt = clampOccurredAt(typeof rawOccurredAt === 'string' ? rawOccurredAt : null);
+
     if (!notes || notes.length > 2000) throw new Error('invalid_completion_notes');
     if (
       photo instanceof File &&
@@ -29,6 +41,25 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     }
 
     const admin = createServiceRole();
+
+    if (eventId) {
+      const { data: seen } = await admin
+        .from('provider_job_events')
+        .select('client_event_id')
+        .eq('client_event_id', eventId)
+        .maybeSingle();
+      if (seen) {
+        const { data: current } = await admin
+          .from('bookings')
+          .select(BOOKING_COLUMNS)
+          .eq('id', params.id)
+          .eq('provider_id', user.id)
+          .maybeSingle();
+        if (!current) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
+        return NextResponse.json({ ...current, duplicate: true });
+      }
+    }
+
     const { data: booking } = await admin
       .from('bookings')
       .select('id, customer_id, provider_id, status')
@@ -54,7 +85,7 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       .from('bookings')
       .update({
         status: 'completed',
-        completed_at: new Date().toISOString(),
+        completed_at: occurredAt,
         completion_report: completionReport,
       })
       .eq('id', booking.id)
@@ -82,6 +113,19 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       type: 'booking.completed',
       payload: { booking_id: booking.id },
     });
+
+    if (eventId) {
+      await admin
+        .from('provider_job_events')
+        .insert({
+          client_event_id: eventId,
+          booking_id: booking.id,
+          provider_id: user.id,
+          status: 'completed',
+          occurred_at: occurredAt,
+        })
+        .then(() => undefined, () => undefined);
+    }
 
     return NextResponse.json(completed);
   } catch (error: unknown) {

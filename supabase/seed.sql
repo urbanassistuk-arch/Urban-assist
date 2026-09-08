@@ -58,6 +58,9 @@ grant select (
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
+-- 20260909020000: provider_job_events is service-role only (offline replay dedupe).
+-- The blanket grants above would re-open it; mirror the migration.
+revoke all on public.provider_job_events from anon, authenticated;
 
 -- 20260901091125 (#95): promo codes are not enumerable pre-auth. The blanket
 -- SELECT grant above re-opens them to anon; the homepage banner reads via

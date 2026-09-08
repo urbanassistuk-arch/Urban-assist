@@ -1486,6 +1486,48 @@ export type Database = {
           },
         ]
       }
+      provider_job_events: {
+        Row: {
+          booking_id: string
+          client_event_id: string
+          occurred_at: string
+          provider_id: string
+          received_at: string
+          status: string
+        }
+        Insert: {
+          booking_id: string
+          client_event_id: string
+          occurred_at: string
+          provider_id: string
+          received_at?: string
+          status: string
+        }
+        Update: {
+          booking_id?: string
+          client_event_id?: string
+          occurred_at?: string
+          provider_id?: string
+          received_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_job_events_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_job_events_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       provider_location: {
         Row: {
           lat: number

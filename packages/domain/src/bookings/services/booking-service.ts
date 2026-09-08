@@ -709,6 +709,8 @@ export interface UpdateJobStatusInput {
   providerId: string;
   status: 'on_the_way' | 'arrived' | 'in_progress' | 'completed' | 'cancelled';
   cancellationReason?: string | null;
+  /** Client-reported event time (already clamped by the route); defaults to now. */
+  occurredAt?: string;
 }
 
 // Moved to ../job-status.ts (dependency-free) so client components can import it
@@ -733,7 +735,7 @@ export async function updateJobStatus(
     throw new Error('invalid_status_transition');
 
   const patch: Record<string, any> = { status: input.status };
-  const now = new Date().toISOString();
+  const now = input.occurredAt ?? new Date().toISOString();
   // Feeds the provider's on-time-arrival metric (migration 202608020002).
   if (input.status === 'arrived') patch.arrived_at = now;
   if (input.status === 'in_progress') patch.started_at = now;
