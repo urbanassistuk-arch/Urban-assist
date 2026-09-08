@@ -9,10 +9,10 @@
  * (next.config.js sets eslint.ignoreDuringBuilds, so a build will never catch
  * these).
  *
- * Scope: apps/customer + packages/ui ONLY. apps/provider and apps/admin share
- * the preset and this README but their violation counts are unmeasured; a
- * repo-wide gate would fail CI on day one on code this plan never audited.
- * Widen deliberately (measure first), never silently.
+ * Scope: apps/customer + packages/ui (measured 2026-08-23) and apps/provider
+ * (measured 2026-09-07). apps/admin shares the preset and this README but its
+ * violation counts are unmeasured; a repo-wide gate would fail CI on day one on
+ * code this plan never audited. Widen deliberately (measure first), never silently.
  *
  * Thresholds start at the measured 2026-08-23 counts and only ratchet DOWN.
  * Lower a number when you fix violations; never raise one to make CI pass.
@@ -20,7 +20,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOTS = ['apps/customer', 'packages/ui'];
 const SKIP = /(node_modules|\.next|\.next-dev|wireframe|public[\/\\]images|\.test\.[tj]sx?$)/;
 const EXT = /\.(tsx?|jsx?)$/;
 
@@ -40,6 +39,28 @@ const THRESHOLDS = {
   tapWithSmallMinH: 0, // PR3 done (tap floor owns the height, 13 sites).
 };
 
+const THRESHOLDS_PROVIDER = {
+  tinyText: 0,
+  offMenuShadow: 10,
+  rounded3xl: 0,
+  rawGlobalZ: 0,
+  hardcodedTabbarClearance: 0,
+  googleFontsLink: 0,
+  arbitraryTextSize: 73,
+  rawHex: 2,
+  whiteOnInk: 2,
+  linkWrapsButton: 6,
+  capsLiteral: 9,
+  tapWithSmallMinH: 0,
+};
+
+const POOLS = {
+  customer: { roots: ['apps/customer', 'packages/ui'], thresholds: THRESHOLDS },
+  provider: { roots: ['apps/provider'], thresholds: THRESHOLDS_PROVIDER },
+};
+
+const poolOf = (f) => (f.replace(/\\/g, '/').startsWith('apps/provider/') ? 'provider' : 'customer');
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -51,14 +72,31 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = ROOTS.flatMap((r) => (statSync(r).existsSync?.() ?? statSync(r).isDirectory() ? walk(r) : []));
+const files = Object.values(POOLS)
+  .flatMap((p) => p.roots)
+  .flatMap((r) => (statSync(r).existsSync?.() ?? statSync(r).isDirectory() ? walk(r) : []));
 
-const findings = { tinyText: [], offMenuShadow: [], rounded3xl: [], rawGlobalZ: [], hardcodedTabbarClearance: [], googleFontsLink: [], arbitraryTextSize: [], rawHex: [], whiteOnInk: [], linkWrapsButton: [], capsLiteral: [], tapWithSmallMinH: [] };
+const mk = () => ({
+  tinyText: [],
+  offMenuShadow: [],
+  rounded3xl: [],
+  rawGlobalZ: [],
+  hardcodedTabbarClearance: [],
+  googleFontsLink: [],
+  arbitraryTextSize: [],
+  rawHex: [],
+  whiteOnInk: [],
+  linkWrapsButton: [],
+  capsLiteral: [],
+  tapWithSmallMinH: [],
+});
 
-// New-rule scope: tsx under apps/customer + packages/ui/src.
+const findings = { customer: mk(), provider: mk() };
+
+// New-rule scope: tsx under apps/customer + packages/ui/src + apps/provider.
 const isNewRuleFile = (f) => {
   const n = f.replace(/\\/g, '/');
-  return n.endsWith('.tsx') && (n.startsWith('apps/customer/') || n.startsWith('packages/ui/src/'));
+  return n.endsWith('.tsx') && (n.startsWith('apps/customer/') || n.startsWith('packages/ui/src/') || n.startsWith('apps/provider/'));
 };
 const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /\.test\./];
 const CAPS_ALLOW = new Set(['VAT', 'DPA', 'GBP', 'UK', 'FAQ', 'OTP', 'ID', 'AC', 'GDPR', 'SW1A']);
@@ -84,48 +122,49 @@ function capsHit(line) {
 }
 
 for (const file of files) {
+  const pool = poolOf(file);
   const src = readFileSync(file, 'utf8');
   const lines = src.split('\n');
   lines.forEach((line, i) => {
     const ln = i + 1;
     const loc = `${file.replace(/\\/g, '/')}:${ln}`;
-    if (/text-\[(9|10)px\]/.test(line)) findings.tinyText.push(loc);
+    if (/text-\[(9|10)px\]/.test(line)) findings[pool].tinyText.push(loc);
     if (/shadow-(sm|md|lg|xl|xs|inner)\b/.test(line)) {
       // shadow-card / shadow-hero / shadow-* custom tokens do not match the regex above.
-      findings.offMenuShadow.push(loc);
+      findings[pool].offMenuShadow.push(loc);
     }
-    if (/rounded-3xl\b/.test(line)) findings.rounded3xl.push(loc);
+    if (/rounded-3xl\b/.test(line)) findings[pool].rounded3xl.push(loc);
     if (/\bz-(4\d|5\d|[67]\d)\b/.test(line) && !/focus:z-50/.test(line) && !/\babsolute\b|\brelative\b/.test(line)) {
       // Global layers (fixed/sticky) must use named tokens. The sr-only skip
       // link's focus:z-50 is a documented exception (must top even modals).
-      if (/\bfixed\b|\bsticky\b/.test(line)) findings.rawGlobalZ.push(`${loc} (global layer)`);
+      if (/\bfixed\b|\bsticky\b/.test(line)) findings[pool].rawGlobalZ.push(`${loc} (global layer)`);
     }
-    if (/bottom-\[?[^"'`\]]*['"`]3rem/.test(line) || /calc\(3rem/.test(line)) findings.hardcodedTabbarClearance.push(loc);
-    if (/<link\b[^>]*fonts\.googleapis\.com/.test(line)) findings.googleFontsLink.push(loc);
+    if (/bottom-\[?[^"'`\]]*['"`]3rem/.test(line) || /calc\(3rem/.test(line)) findings[pool].hardcodedTabbarClearance.push(loc);
+    if (/<link\b[^>]*fonts\.googleapis\.com/.test(line)) findings[pool].googleFontsLink.push(loc);
     const nf = file.replace(/\\/g, '/');
     if (isNewRuleFile(file)) {
-      if (/text-\[(1[1-9]|2[0-9]|3[0-9])(\.5)?px\]/.test(line)) findings.arbitraryTextSize.push(loc);
-      if (/bg-ink[^"'`]*text-white|text-white[^"'`]*bg-ink/.test(line)) findings.whiteOnInk.push(loc);
-      if (/\btap\b[^"'`]*min-h-(10|11)\b/.test(line)) findings.tapWithSmallMinH.push(loc);
-      if (/<Link[^>]*>\s*<Button/.test(line)) findings.linkWrapsButton.push(`${loc} (same-line)`);
+      if (/text-\[(1[1-9]|2[0-9]|3[0-9])(\.5)?px\]/.test(line)) findings[pool].arbitraryTextSize.push(loc);
+      if (/bg-ink[^"'`]*text-white|text-white[^"'`]*bg-ink/.test(line)) findings[pool].whiteOnInk.push(loc);
+      if (/\btap\b[^"'`]*min-h-(10|11)\b/.test(line)) findings[pool].tapWithSmallMinH.push(loc);
+      if (/<Link[^>]*>\s*<Button/.test(line)) findings[pool].linkWrapsButton.push(`${loc} (same-line)`);
       const caps = capsHit(line);
-      if (caps) findings.capsLiteral.push(`${loc} (${caps})`);
+      if (caps) findings[pool].capsLiteral.push(`${loc} (${caps})`);
       if (!RAW_HEX_EXCL.some((re) => re.test(nf) || re.test(file))) {
         let hx = line;
         const c2 = hx.indexOf('//');
         if (c2 >= 0) hx = hx.slice(0, c2);
         hx = hx.replace(/\{\/\*.*?\*\/\}/g, '');
-        if (/#[0-9A-Fa-f]{6}\b/.test(hx)) findings.rawHex.push(loc);
+        if (/#[0-9A-Fa-f]{6}\b/.test(hx)) findings[pool].rawHex.push(loc);
       }
       // rawHex also covers the .ts tone file (why-us-reasons.ts) — the
       // tsx-only scope above would miss it. Placed outside the tsx guard.
     }
-    if (/\.ts$/.test(nf) && !/\.tsx$/.test(nf) && (nf.startsWith('apps/customer/') || nf.startsWith('packages/ui/src/')) && !nf.includes('.test.') && !RAW_HEX_EXCL.some((re) => re.test(nf))) {
+    if (/\.ts$/.test(nf) && !/\.tsx$/.test(nf) && (nf.startsWith('apps/customer/') || nf.startsWith('packages/ui/src/') || nf.startsWith('apps/provider/')) && !nf.includes('.test.') && !RAW_HEX_EXCL.some((re) => re.test(nf))) {
       let hx = line;
       const c2 = hx.indexOf('//');
       if (c2 >= 0) hx = hx.slice(0, c2);
       hx = hx.replace(/\{\/\*.*?\*\/\}/g, '');
-      if (/#[0-9A-Fa-f]{6}\b/.test(hx)) findings.rawHex.push(loc);
+      if (/#[0-9A-Fa-f]{6}\b/.test(hx)) findings[pool].rawHex.push(loc);
     }
   });
 }
@@ -133,6 +172,7 @@ for (const file of files) {
 // next non-blank line starts with Button. Same-line hits already counted above.
 for (const file of files) {
   if (!isNewRuleFile(file)) continue;
+  const pool = poolOf(file);
   const lines = readFileSync(file, 'utf8').split('\n');
   lines.forEach((line, i) => {
     if (/<Link[^>]*>\s*<Button/.test(line)) return;
@@ -140,21 +180,25 @@ for (const file of files) {
       let j = i + 1;
       while (j < lines.length && lines[j].trim() === '') j += 1;
       if (j < lines.length && /^\s*<Button/.test(lines[j])) {
-        findings.linkWrapsButton.push(`${file.replace(/\\/g, '/')}:${i + 1}+${j + 1} (pair)`);
+        findings[pool].linkWrapsButton.push(`${file.replace(/\\/g, '/')}:${i + 1}+${j + 1} (pair)`);
       }
     }
   });
 }
 
 let failed = false;
-for (const [rule, hits] of Object.entries(findings)) {
-  const over = hits.length > THRESHOLDS[rule];
-  if (hits.length || over) {
-    console.log(`\n${rule}: ${hits.length}/${THRESHOLDS[rule]}${over ? '  ❌ OVER THRESHOLD' : ''}`);
-    for (const h of hits.slice(0, 12)) console.log('   ' + h);
-    if (hits.length > 12) console.log(`   … +${hits.length - 12} more`);
+for (const [poolName, pool] of Object.entries(POOLS)) {
+  const poolFindings = findings[poolName];
+  for (const [rule, hits] of Object.entries(poolFindings)) {
+    const threshold = pool.thresholds[rule] ?? 0;
+    const over = hits.length > threshold;
+    if (hits.length || over) {
+      console.log(`\n${poolName}/${rule}: ${hits.length}/${threshold}${over ? '  ❌ OVER THRESHOLD' : ''}`);
+      for (const h of hits.slice(0, 12)) console.log('   ' + h);
+      if (hits.length > 12) console.log(`   … +${hits.length - 12} more`);
+    }
+    if (over) failed = true;
   }
-  if (over) failed = true;
 }
 console.log(failed ? '\ndesign-lint: FAIL\n' : '\ndesign-lint: OK (at or under all ratchet thresholds)\n');
 process.exit(failed ? 1 : 0);

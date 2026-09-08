@@ -409,6 +409,14 @@ where id in (
 
 alter table public.profiles enable trigger trg_guard_profile_protected_columns;
 
+-- ── Provider documents (approved provider has ID + selfie on file) ──────────
+insert into public.provider_documents (
+  id, provider_id, doc_type, storage_path
+) values
+  ('e1000000-0000-4000-8000-000000000001'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'id', 'seeds/provider-1-id.jpg'),
+  ('e1000000-0000-4000-8000-000000000002'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'selfie', 'seeds/provider-1-selfie.jpg')
+on conflict (id) do nothing;
+
 -- ── Addresses (real London lat/lng) ─────────────────────────────────────────
 insert into public.addresses (id, profile_id, label, line1, city, postcode, lat, lng, is_default) values
 (

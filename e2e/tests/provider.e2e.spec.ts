@@ -22,11 +22,14 @@ test.describe('provider job lifecycle', () => {
 
   async function signIn(page: import('@playwright/test').Page) {
     await page.goto(`${APP_URLS.provider}/login`);
-    await page.getByLabel(/Mobile phone number/i).locator('input').fill(SEED.provider.phoneNational);
-    await page.getByRole('button', { name: /send.*otp/i }).click();
-    const otp = page.getByLabel(/code/i).locator('input').first();
-    await otp.fill(TEST_OTP);
-    await page.getByRole('button', { name: /verify/i }).click();
+    await page.waitForFunction(() => {
+      const el = document.getElementById('phone');
+      return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
+    });
+    await page.locator('#phone').fill(SEED.provider.phoneNational);
+    await page.getByRole('button', { name: /send code/i }).click();
+    await page.locator('#otp').fill(TEST_OTP);
+    await page.getByRole('button', { name: 'Verify and continue' }).click();
     await expect(page).toHaveURL(new RegExp(`^${APP_URLS.provider}/?$`));
   }
 

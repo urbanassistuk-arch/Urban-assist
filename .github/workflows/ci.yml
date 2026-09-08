@@ -46,7 +46,8 @@ jobs:
       - run: pnpm -r lint
 
       # Enforced, not advisory — same idiom as the lint step above. Scoped to
-      # apps/customer + packages/ui; provider/admin counts are unmeasured (see
+      # apps/customer + packages/ui (measured 2026-08-23) and apps/provider
+      # (measured 2026-09-07); admin counts remain unmeasured (see
       # scripts/design-lint.mjs header before widening).
       - run: pnpm design:lint
 
@@ -260,3 +261,85 @@ jobs:
       - name: Stop Supabase
         if: always()
         run: supabase stop
+
+  a11y-perf-provider:
+    name: a11y + perf gates (provider)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Start Supabase
+        run: supabase start
+
+      # Load-bearing order: NEXT_PUBLIC_* is inlined at build time and
+      # readPublicEnv() throws at request time, so the env export must happen
+      # BEFORE the build or / SSRs a 500.
+      - name: Export local Supabase credentials
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=${API_URL//\"/}"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${ANON_KEY//\"/}"
+            echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY//\"/}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install Playwright chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build provider app
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm --filter @urban-assist/provider build
+
+      - name: Run quality spec (axe + viewport sweep)
+        run: pnpm exec playwright test --config e2e/playwright.quality.provider.config.ts
+
+      - name: Run Lighthouse (desktop + mobile)
+        run: |
+          export CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
+          echo "CHROME_PATH=$CHROME_PATH"
+          export PROVIDER_COOKIES="$(node -e "
+            try {
+              const auth = JSON.parse(require('fs').readFileSync('e2e/.auth/provider.json', 'utf8'));
+              const c = (auth.cookies || []).map(x => x.name + '=' + x.value).join('; ');
+              console.log(c);
+            } catch {
+              console.log('');
+            }
+          ")"
+          if [ -n "$PROVIDER_COOKIES" ]; then
+            pnpm exec lhci autorun --config=lighthouserc.provider.json --collect.settings.extraHeaders="{\"Cookie\":\"$PROVIDER_COOKIES\"}"
+            pnpm exec lhci autorun --config=lighthouserc.provider.mobile.json --collect.settings.extraHeaders="{\"Cookie\":\"$PROVIDER_COOKIES\"}"
+          else
+            pnpm exec lhci autorun --config=lighthouserc.provider.json
+            pnpm exec lhci autorun --config=lighthouserc.provider.mobile.json
+          fi
+
+      - name: Upload quality artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports-provider
+          include-hidden-files: true
+          path: |
+            playwright-report-provider/
+            .lighthouseci/
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop
+

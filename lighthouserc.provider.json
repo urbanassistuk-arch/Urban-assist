@@ -1,0 +1,53 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "pnpm --filter @urban-assist/provider start",
+      "url": [
+        "http://127.0.0.1:3001/login",
+        "http://127.0.0.1:3001/",
+        "http://127.0.0.1:3001/offers",
+        "http://127.0.0.1:3001/jobs",
+        "http://127.0.0.1:3001/schedule",
+        "http://127.0.0.1:3001/earnings"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop",
+        "chromeFlags": "--no-sandbox"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.05
+          }
+        ],
+        "categories:performance": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:best-practices": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/provider-desktop"
+    },
+    "_note": "PR1 ratchet (measured 2026-09-08, run 34199246659, desktop, 3 runs per URL, pinned Chromium): a11y / 0.9, /offers 0.97, /earnings 0.98, /login /jobs /schedule 1.0. The seeded pending offer (seed.sql booking_offers) keeps the takeover open on / and a row on /offers, so the misses are deterministic: color-contrast on the Accept button (bg-success + text-bg, 3.45:1) and definition-list in the takeover <dl> (both PR3, offer-card.tsx); color-contrast on the /offers countdown (text-accent-deep at 11px on ember-50, 4.39:1 — PR3 moves it to amber-deep); heading-order on /earnings (h3 after h1, PR2). Ratchet accessibility to 1 in PR4 once PR2+PR3 land. perf/best-practices stay warn until PR7 sets floors from the medians. chromeFlags --no-sandbox: pinned Chromium refuses to start as root on the runner otherwise."
+  }
+}

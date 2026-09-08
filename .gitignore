@@ -119,5 +119,9 @@ docs/perf/**/lighthouse_*.json
 # ──────────────────────────────────────────────────
 test-results/
 playwright-report/
+playwright-report-provider/
 blob-report/
 playwright/.cache/
+e2e/.auth/
+.lighthouseci/
+0.26.0

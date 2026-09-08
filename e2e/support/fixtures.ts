@@ -79,12 +79,85 @@ export async function createOfferedBooking(
   return { bookingId, offerId: (offer as any).id };
 }
 
+/**
+ * An assigned booking for the seeded provider, with matched_at set.
+ * Slot +121 days so it never overlaps an offered one.
+ */
+export async function createAssignedBooking(
+  admin: SupabaseClient,
+  overrides: Partial<{ providerId: string }> = {},
+): Promise<CreatedBooking> {
+  const scheduledAt = new Date(Date.now() + 121 * 24 * 60 * 60_000).toISOString();
+
+  let categoryId: string | undefined;
+  {
+    const { data } = await admin
+      .from('provider_services')
+      .select('category_id')
+      .eq('provider_id', SEED.provider.id)
+      .limit(1)
+      .maybeSingle();
+    categoryId = (data as any)?.category_id;
+  }
+  if (!categoryId) throw new Error('seeded provider has no services — run pnpm db:reset?');
+
+  const { data: booking, error } = await admin
+    .from('bookings')
+    .insert({
+      customer_id: SEED.customer.id,
+      category_id: categoryId,
+      address_id: SEED.addressId,
+      scheduled_at: scheduledAt,
+      status: 'assigned',
+      provider_id: overrides.providerId ?? SEED.provider.id,
+      matched_at: new Date().toISOString(),
+      price_pence: 20000,
+      vat_pence: 4000,
+      total_pence: 24000,
+      payment_method: 'cash',
+    })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return { bookingId: (booking as any).id as string };
+}
+
 export async function deleteBooking(admin: SupabaseClient, bookingId: string): Promise<void> {
   await admin.from('booking_offers').delete().eq('booking_id', bookingId);
   await admin.from('payouts').delete().eq('booking_id', bookingId);
   await admin.from('payments').delete().eq('booking_id', bookingId);
   await admin.from('booking_start_codes').delete().eq('booking_id', bookingId);
   await admin.from('bookings').delete().eq('id', bookingId);
+}
+
+/** Ensure seeded provider has the required identity documents so they aren't bounced to /onboarding. */
+export async function ensureProviderDocuments(
+  admin: SupabaseClient,
+  providerId = SEED.provider.id,
+): Promise<void> {
+  const { data: existing } = await admin
+    .from('provider_documents')
+    .select('doc_type')
+    .eq('provider_id', providerId);
+
+  const docTypes = new Set(((existing as any[]) ?? []).map((d) => d.doc_type));
+  const missing = [
+    { doc_type: 'id', storage_path: 'seeds/provider-1-id.jpg' },
+    { doc_type: 'selfie', storage_path: 'seeds/provider-1-selfie.jpg' },
+  ].filter((d) => !docTypes.has(d.doc_type));
+
+  if (missing.length > 0) {
+    const { error } = await admin.from('provider_documents').insert(
+      missing.map((m) => ({
+        provider_id: providerId,
+        doc_type: m.doc_type,
+        storage_path: m.storage_path,
+      }))
+    );
+    if (error) {
+      console.warn('ensureProviderDocuments insert failed:', error);
+    }
+  }
 }
 
 /** The customer-side start code for a job — read straight from the local DB. */

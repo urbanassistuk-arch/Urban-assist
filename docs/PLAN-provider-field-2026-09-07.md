@@ -9,6 +9,11 @@
      in the body, and stop. Do not start PR<n+1>."
 
   Claude reviews each PR against its acceptance list before the next one starts.
+
+  STATUS 2026-09-08: PR1 is DONE — PR #126 on branch feat/provider-field-pr1-gates,
+  CI green at 0c0386a. Do not redo PR1. Start at PR2, branching from main after
+  #126 is merged. The "As landed" note under PR1 records where the landed gate
+  differs from the text below; later PRs must respect the landed state.
 -->
 
 # Plan: Provider app field ergonomics — Codex execution brief
@@ -130,11 +135,42 @@ login selector (`:25` `getByLabel(/Mobile phone number/i)`) no longer matches th
 - The local lifecycle spec (`e2e/tests/provider.e2e.spec.ts`) is the owner's manual smoke
   test; PR1 fixes its login selector and PR4 updates its swipe-label selector. Keep it
   runnable.
+- **`supabase/seed.sql:752` seeds a pending `booking_offers` row for provider 1.** In CI
+  the home route `/` therefore ALWAYS mounts the offer takeover (`OfferCard`, a modal
+  `<dialog>` that traps focus), and `/offers` always lists one live offer with a running
+  countdown. Consequences: any Playwright test that needs focus or a clean DOM on `/` must
+  decline the offer first or use another route (assertion 5 runs `/schedule` → `/earnings`
+  for this reason); Lighthouse scores `/` and `/offers` with the takeover/row present, so
+  their a11y misses are deterministic, not flaky. Do not delete the seed row to make a
+  test pass — the local lifecycle spec depends on it.
+- **The provider Lighthouse accessibility floor is 0.9, not 1** (`lighthouserc.provider.json`
+  and `.mobile.json`, measured 2026-09-08, identical on both presets). Four owned misses:
+  `/` Accept button contrast (`variant="success"` = `bg-success text-bg`, 3.45:1) and
+  `<p>` inside the takeover `<dl>` — PR3; `/offers` countdown `text-accent-deep` at 11px on
+  ember-50 (4.39:1) — PR3; `/earnings` heading order (`weekly-earnings-chart.tsx:37` is an
+  `h3` under an `h1`) — PR2. PR4 ratchets both configs back to `minScore: 1`. The
+  Playwright axe allowlist (`e2e/quality-allowlist.provider.json`, 5 entries) excuses the
+  same defects; entries match on axe's target selector OR on the node's outer HTML, so name
+  a class from the markup, never a positional selector. An entry is removed in the PR that
+  fixes it, never earlier.
+- Lighthouse authenticates with the cookies the quality spec writes to `e2e/.auth/provider.json`
+  (gitignored) via `--collect.settings.extraHeaders`. This works; do not replace it.
 - Never add Claude-Session / session links to commits or PRs.
 
 ---
 
-## PR1 — Gates first (design-lint widened, provider quality spec, provider Lighthouse, CI job) — green on landing
+## PR1 — Gates first (design-lint widened, provider quality spec, provider Lighthouse, CI job) — DONE (#126)
+
+**As landed (differs from the text below in three places):**
+1. `categories:accessibility` is `error, minScore 0.9` in both provider Lighthouse configs,
+   not 1 — see the gotcha above. `_note` in each config records the per-URL medians.
+2. `checkRoute`'s allowlist match also tests the node's outer HTML (axe's target
+   selector for the `/earnings` scroll region was `.py-2`, which no sane allowlist names).
+3. Assertion 5 navigates `/schedule` → `/earnings`, not `/` → `/schedule`, because of the
+   seeded offer dialog.
+Provider Lighthouse medians (3 runs per URL, pinned Chromium) are in the #126 body; PR7
+sets perf/best-practices floors from them. Mobile perf: `/` 0.73, `/offers` 0.67,
+`/jobs` 0.69, `/schedule` 0.71, `/earnings` 0.70, `/login` 0.85. Desktop perf 0.96–1.00.
 
 ### Files
 - `scripts/design-lint.mjs`
@@ -304,7 +340,9 @@ after the extraction); `THRESHOLDS` values for the customer pool; any app source
    font-semibold` + `ArrowRight01Icon`. Replaces the "New Requests" `Stat`.
 5. **Weekly chart** stays; in `weekly-earnings-chart.tsx:35` drop `border border-hairline
    shadow-card`, use `bg-surface-sunk`; tooltip `:60` `text-white` → `text-bg`
-   (whiteOnInk −1). `/earnings` inherits the same tonal look — intended.
+   (whiteOnInk −1); the title at `:37` becomes an `h2` (same classes) — it is an `h3`
+   under an `h1` on `/earnings` and is the only Lighthouse `heading-order` miss.
+   `/earnings` inherits the same tonal look — intended.
 6. **KYC block** (`:152-164`): `<div className="rounded-2xl bg-amber/10 p-4">`, heading
    `text-amber-deep font-semibold`, body `text-ink`,
    `<LinkButton href="/onboarding" size="sm">Continue</LinkButton>` (linkWrapsButton −2
@@ -367,7 +405,9 @@ bg-surface-sunk p-5` with two `Skeleton` lines) → three inline skeleton cells 
 
 ### Acceptance (PR2)
 Provider pool: `linkWrapsButton` −2, `whiteOnInk` −1, `arbitraryTextSize` reduced by every
-`text-[11px]` the diff touches (`dashboard.tsx` 2 → 0); home density ≤ 2 at 390;
+`text-[11px]` the diff touches (`dashboard.tsx` 2 → 0); Lighthouse a11y on `/earnings`
+= 1.0 on both presets (paste the medians from the `a11y-perf-provider` artifact) — the
+0.9 floor stays until PR4; home density ≤ 2 at 390;
 `getByRole('switch', { name: /Accept job offers/i })` resolves to exactly one element at
 both viewports; local lifecycle spec's toggle step still passes; screenshots of `/` at 390
 and 1440 attached; the offer takeover still opens from a realtime `offer.new` (manual:
@@ -449,7 +489,10 @@ badge `:130-135` text → `text-amber-deep`; sticky actions `:309-325` → stack
 
 ### Acceptance (PR3)
 Provider `arbitraryTextSize` −14 (offer-card 6, offer-detail 6, offers-list 2);
-`linkWrapsButton` −2 (pairs); tap-target step reports zero sub-44 on `/offers` and
+`linkWrapsButton` −2 (pairs); the three PR3 entries are deleted from
+`e2e/quality-allowlist.provider.json` (`/` color-contrast `.bg-success`, `/` definition-list
+`dl`, `/offers` color-contrast `.text-accent-deep`) and the spec is still green without
+them; Lighthouse a11y on `/` and `/offers` = 1.0 on both presets (paste the medians); tap-target step reports zero sub-44 on `/offers` and
 `/offers/[id]`; a fixture offer created with `responds_by = offered_at + 90s` shows the bar
 at ≈100% on open (Codex screenshot); local lifecycle spec's `getByRole('button', { name:
 'Accept job' })` still resolves; keyboard: Tab order Accept → Decline.
@@ -489,6 +532,15 @@ so they render at the base `text-sm`; chat input `:968` `py-1.5 text-xs` → `py
 Customer info / payment / chat `Card`s keep their borders (job-screen density is not the
 complaint); no card removal here.
 
+### D5 · Ratchet the accessibility gates to final
+Delete the two PR4 entries from `e2e/quality-allowlist.provider.json` (`/earnings` and
+`/account` `scrollable-region-focusable`) — fix the cause, not the symptom: the
+`overflow-y-auto` regions at `earnings-client.tsx:144` and `account-client.tsx:357,379`
+get `tabIndex={0}` + an `aria-label`, so keyboard users can scroll them. The allowlist file
+must then be `[]`. Set `categories:accessibility` back to `["error", { "minScore": 1 }]`
+in both `lighthouserc.provider.json` and `lighthouserc.provider.mobile.json` (PR2 and PR3
+removed the other misses); update each `_note`.
+
 ### Must NOT change
 `updateStatus` `:405-462` and its error mapping; `uploadCompletion` `:491-514` (PR5 touches
 it); OTP step `:722-752`; the `h-[calc(100dvh-4rem)]` shell `:579`; Firestore/realtime
@@ -503,7 +555,8 @@ subscriptions; `PATCH /api/jobs/[id]/status`.
 
 ### Acceptance (PR4)
 `capsLiteral` −2, `arbitraryTextSize` −4 (job-detail-client 4 → 0);
-`quality-allowlist.provider.json` has no `/jobs/` entries; local lifecycle spec passes end
+`quality-allowlist.provider.json` is `[]`; `a11y-perf-provider` green with
+`categories:accessibility` at `minScore: 1` on both presets; local lifecycle spec passes end
 to end against `supabase start` (Codex pastes the `list` reporter output); reduced-motion
 emulation (`page.emulateMedia({ reducedMotion: 'reduce' })`) still lets the keyboard path
 confirm.
