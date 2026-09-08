@@ -3,6 +3,7 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { AppShell, Logo, AnimatedIcon, type NavItem } from '@urban-assist/ui';
 import { NotificationBell } from './notification-bell';
 import { PushRegistrar } from './push-registrar';
+import { OfflineBanner } from '../../components/offline-banner';
 import {
   Briefcase01Icon,
   Calendar03Icon,
@@ -100,6 +101,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       headerRight={<NotificationBell initialUnread={count ?? 0} />}
     >
       <PushRegistrar />
+      <OfflineBanner />
       {children}
     </AppShell>
   );

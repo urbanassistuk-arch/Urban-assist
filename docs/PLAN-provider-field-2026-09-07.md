@@ -10,10 +10,12 @@
 
   Claude reviews each PR against its acceptance list before the next one starts.
 
-  STATUS 2026-09-08: PR1 (#126), PR2 (#127), PR3 (#128) and PR4 (#129) are DONE. Do
-  not redo them. Start at PR5, branching from main after #129 is merged. The "As
-  landed" notes under PR1–PR4 record where the landed code differs from the text
-  below; later PRs must respect the landed state.
+  STATUS 2026-09-09: PR1 (#126), PR2 (#127), PR3 (#128), PR4 (#129) and PR5 (#130)
+  are DONE — the core of the brief has shipped. Do not redo them. What remains is
+  optional: PR6 (outbox) and PR7 (type-scale ratchet + final Lighthouse perf floors);
+  the owner picks which, if either, runs next, branching from main after #130 is
+  merged. The "As landed" notes under PR1–PR5 record where the landed code differs
+  from the text below; later PRs must respect the landed state.
 -->
 
 # Plan: Provider app field ergonomics — Codex execution brief
@@ -627,7 +629,34 @@ confirm.
 
 ---
 
-## PR5 — Offline foundations (route, SW fallback, banner, retry, photo compression)
+## PR5 — Offline foundations (route, SW fallback, banner, retry, photo compression) — DONE (#130)
+
+**As landed:**
+1. `apps/provider/middleware.ts` has a `PUBLIC_PATHS` set (`/login`, `/offline`). It was
+   protecting everything but `/login`, so `/offline` redirected to `/login`: the SW
+   precache would have stored the login page under the `/offline` key and the public-route
+   axe check of `/offline` was really checking `/login`. Any future auth-free route goes
+   in that set.
+2. Network-failure detection is `isNetworkError(e)` at the top of `job-detail-client.tsx`
+   (`!navigator.onLine || e instanceof TypeError`); the last failed action lives in
+   `lastActionRef` (`{ kind: 'status', nextStatus, startCode, cancellationReason } |
+   { kind: 'complete' }`), and the Retry button re-invokes `updateStatus` /
+   `uploadCompletion`. PR6 enqueues from exactly that branch — do not add a second
+   detection path.
+3. The banner is `<p role="status" aria-label="Offline status">` with `text-amber-deeper`;
+   the offline test selects it with `getByRole('status', { name: /offline/i })`, and the
+   "Not saved" alert with `getByRole('alert').filter({ hasText: /Not saved/i })` — Next.js
+   mounts its own `role="alert"` route announcer, so a bare alert locator is a strict-mode
+   violation. PR6's queued-state test must use the same scoping.
+4. `sw.js` is cache `urban-assist-provider-v4`: precaches `/offline` on install (not in
+   dev), navigations are network-first with the cached `/offline` only on a real network
+   failure, everything else unchanged.
+5. `compressImage` (`lib/compress-image.ts`) returns the original file below 600 KB or on
+   any failure; PR6 stores the compressed Blob it produces.
+6. Lint counts unchanged from PR4 (`arbitraryTextSize` 52, `capsLiteral` 7).
+7. Not delivered and accepted: the Vercel-preview recording of the SW fallback (cannot be
+   proven on `127.0.0.1`) and the storage-object size of a compressed 4 MB upload; the
+   unit tests cover `fitWithin` and the fallbacks.
 
 ### Files
 - `apps/provider/app/offline/page.tsx`, `offline-actions.tsx` (new; copy of

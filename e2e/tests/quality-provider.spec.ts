@@ -16,7 +16,7 @@ try {
   mkdirSync('e2e/.auth', { recursive: true });
 } catch {}
 
-const PUBLIC_ROUTES = ['/login'];
+const PUBLIC_ROUTES = ['/login', '/offline'];
 
 const AUTH_STATE = 'e2e/.auth/provider.json';
 const AUTH_STATE_MAX_AGE_MS = 10 * 60_000;
@@ -216,5 +216,56 @@ test.describe('quality — reduced-motion swipe keyboard confirmation', () => {
     ).toBeVisible({ timeout: 15_000 });
   });
 });
+
+test.describe('quality — offline resilience and retry', () => {
+  let admin: ReturnType<typeof serviceClient>;
+  let assigned: CreatedBooking;
+
+  test.beforeAll(async () => {
+    admin = serviceClient();
+    await ensureProviderDocuments(admin);
+    await ensureProviderLocation(admin);
+    assigned = await createAssignedBooking(admin);
+  });
+
+  test.afterAll(async () => {
+    if (assigned?.bookingId) await deleteBooking(admin, assigned.bookingId);
+    await admin.auth.signOut().catch(() => {});
+  });
+
+  test('offline banner, transition failure retains state, and retry succeeds', async ({ page, context }) => {
+    await signInAsSeededProvider(page);
+    await gotoRoute(page, `${APP_URLS.provider}/jobs/${assigned.bookingId}`);
+
+    // Go offline
+    await context.setOffline(true);
+    await expect(page.getByRole('status', { name: /offline/i })).toBeVisible();
+
+    const swipeHandle = page.getByRole('button', {
+      name: /Swipe to start route.*Press Enter or Space to confirm/i,
+    });
+    await expect(swipeHandle).toBeVisible();
+    await swipeHandle.focus();
+    await page.keyboard.press('Enter');
+
+    // "Not saved" alert visible and "Swipe to start route" control still present.
+    // Next.js mounts its own role="alert" route announcer, so a bare
+    // getByRole('alert') is a strict-mode violation — scope by text.
+    await expect(page.getByRole('alert').filter({ hasText: /Not saved/i })).toBeVisible();
+    await expect(swipeHandle).toBeVisible();
+
+    // Reconnect and retry
+    await context.setOffline(false);
+    const retryButton = page.getByRole('button', { name: 'Retry' });
+    await expect(retryButton).toBeVisible();
+    await retryButton.click();
+
+    // The next control "Swipe to mark arrived" appears once PATCH lands
+    await expect(
+      page.getByRole('button', { name: /Swipe to mark arrived.*Press Enter or Space to confirm/i }),
+    ).toBeVisible({ timeout: 15_000 });
+  });
+});
+
 
 

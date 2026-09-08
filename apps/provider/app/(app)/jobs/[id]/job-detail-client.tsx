@@ -39,6 +39,13 @@ import {
 import { postCurrentLocation } from '../../../../lib/post-location';
 import { buzz } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
+import { compressImage } from '../../../../lib/compress-image';
+
+function isNetworkError(e: unknown): boolean {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
+  if (e instanceof TypeError) return true;
+  return false;
+}
 
 const LIFECYCLE_STEPS = [
   'assigned',
@@ -232,6 +239,18 @@ export function JobDetailClient({
   const [enteredOtp, setEnteredOtp] = React.useState('');
   const [otpError, setOtpError] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
+  const lastActionRef = React.useRef<
+    | {
+        kind: 'status';
+        nextStatus: 'on_the_way' | 'arrived' | 'in_progress' | 'cancelled';
+        startCode?: string;
+        cancellationReason?: string;
+      }
+    | {
+        kind: 'complete';
+      }
+    | null
+  >(null);
   const [cancelling, setCancelling] = React.useState(false);
   const [cancelReason, setCancelReason] = React.useState('');
   const [chatError, setChatError] = React.useState<string | null>(null);
@@ -432,13 +451,23 @@ export function JobDetailClient({
       setBooking((cur: any) => ({ ...cur, ...data }));
       setCancelling(false);
       setCancelReason('');
+      lastActionRef.current = null;
       // Drives the customer's live tracking map, which subscribes to
       // provider_location changes. Never fired before, so the pin never moved.
       if (nextStatus === 'on_the_way' || nextStatus === 'arrived') {
         void postCurrentLocation();
       }
     } catch (e: any) {
-      if (nextStatus === 'in_progress') {
+      if (isNetworkError(e)) {
+        setActionError('Not saved — check your connection.');
+        lastActionRef.current = {
+          kind: 'status',
+          nextStatus,
+          startCode,
+          cancellationReason,
+        };
+      } else if (nextStatus === 'in_progress') {
+        lastActionRef.current = null;
         setOtpError(
           e.message === 'too_many_attempts'
             ? 'Too many attempts. Try again later.'
@@ -449,6 +478,7 @@ export function JobDetailClient({
                 : 'Could not start the job. Check the code and try again.',
         );
       } else {
+        lastActionRef.current = null;
         setActionError(
           e.message === 'invalid_status_transition'
             ? 'That step is no longer available — refresh and try again.'
@@ -491,15 +521,19 @@ export function JobDetailClient({
     }
   }
 
-  async function uploadCompletion(e: React.FormEvent) {
-    e.preventDefault();
+  async function uploadCompletion(e?: React.FormEvent) {
+    if (e) e.preventDefault();
     setBusy(true);
     setActionError(null);
-    setUploadProgress('Uploading completion report…');
     try {
       const form = new FormData();
       form.set('notes', notes.trim());
-      if (file) form.set('photo', file);
+      if (file) {
+        setUploadProgress('Compressing photo…');
+        const compressed = await compressImage(file);
+        form.set('photo', compressed);
+      }
+      setUploadProgress('Uploading completion report…');
       const response = await fetch(`/api/jobs/${booking.id}/complete`, {
         method: 'POST',
         body: form,
@@ -508,9 +542,16 @@ export function JobDetailClient({
       if (!response.ok) throw new Error(completed.error ?? 'Completion failed');
       setBooking(completed);
       setUploadProgress(null);
+      lastActionRef.current = null;
     } catch (err: any) {
-      setActionError(err.message);
       setUploadProgress(null);
+      if (isNetworkError(err)) {
+        setActionError('Not saved — check your connection.');
+        lastActionRef.current = { kind: 'complete' };
+      } else {
+        lastActionRef.current = null;
+        setActionError(err.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -651,9 +692,28 @@ export function JobDetailClient({
           <JobTimeline status={booking.status} />
 
           {actionError && (
-            <p role="alert" className="rounded-xl border border-danger/20 bg-danger/5 px-3 py-2 text-xs text-danger">
-              {actionError}
-            </p>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger/5 px-3 py-2 text-xs text-danger">
+              <p role="alert" className="flex-1 font-medium">{actionError}</p>
+              {lastActionRef.current && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    const action = lastActionRef.current;
+                    if (!action) return;
+                    if (action.kind === 'status') {
+                      void updateStatus(action.nextStatus, action.startCode, action.cancellationReason);
+                    } else if (action.kind === 'complete') {
+                      void uploadCompletion();
+                    }
+                  }}
+                >
+                  Retry
+                </Button>
+              )}
+            </div>
           )}
 
           {/* Customer info card */}
