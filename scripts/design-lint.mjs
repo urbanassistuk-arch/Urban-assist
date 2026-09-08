@@ -46,10 +46,10 @@ const THRESHOLDS_PROVIDER = {
   rawGlobalZ: 0,
   hardcodedTabbarClearance: 0,
   googleFontsLink: 0,
-  arbitraryTextSize: 73,
+  arbitraryTextSize: 70,
   rawHex: 2,
-  whiteOnInk: 2,
-  linkWrapsButton: 6,
+  whiteOnInk: 1,
+  linkWrapsButton: 4,
   capsLiteral: 9,
   tapWithSmallMinH: 0,
 };

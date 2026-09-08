@@ -19,11 +19,10 @@ export default async function Home() {
   const { start: weekStart, end: weekEnd } = weeklyWindow(now);
   const thirtyDaysAgo = new Date(now);
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  // All seven queries are independent — one parallel round instead of a
+  // All six queries are independent — one parallel round instead of a
   // sequential waterfall (matters: the DB is a long network hop away).
   const [
     { data: profile },
-    { data: services },
     { data: jobsToday },
     { data: rawOffer },
     commissionTable,
@@ -31,10 +30,9 @@ export default async function Home() {
     { data: terminalBookings },
   ] = await Promise.all([
     db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', user.id).single(),
-    db.from('provider_services').select('id, title').eq('provider_id', user.id),
     db
       .from('bookings')
-      .select('id, short_code, scheduled_at, status, price_pence, total_pence, category:service_categories(name), address:addresses(line1,postcode)')
+      .select('id, short_code, scheduled_at, status, price_pence, total_pence, category:service_categories(name), address:addresses(line1,postcode,lat,lng)')
       .eq('provider_id', user.id)
       .gte('scheduled_at', today.toISOString())
       .lt('scheduled_at', tomorrow.toISOString())
@@ -86,7 +84,6 @@ export default async function Home() {
       jobsToday={jobsToday ?? []}
       openOffer={openOffer}
       commissionTable={commissionTable}
-      servicesCount={services?.length ?? 0}
       weeklyEarnings={buildWeeklyEarnings(completedBookings ?? [], now)}
       completionRate={
         completionDenominator === 0

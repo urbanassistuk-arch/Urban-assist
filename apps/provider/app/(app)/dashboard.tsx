@@ -1,25 +1,32 @@
 'use client';
+
 import * as React from 'react';
 import Link from 'next/link';
-import { Button, Card, Badge, EmptyState, RatingStars, Switch, AnimatedIcon } from '@urban-assist/ui';
+import {
+  Badge,
+  EmptyState,
+  RatingStars,
+  Switch,
+  AnimatedIcon,
+  LinkButton,
+  toast,
+} from '@urban-assist/ui';
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { OfferCard } from './offer-card';
 import type { WeeklyEarning } from '../../lib/weekly-earnings';
-// Plain DOM chart, so no dynamic({ssr:false}) wrapper: that existed only to
-// keep three.js/R3F out of the initial bundle. It now renders server-side with
-// no loading skeleton to flash through.
 import { WeeklyEarningsChart } from '../../components/weekly-earnings-chart';
 import { commissionResolver, type CommissionTable } from '../../lib/provider-data';
 import { postCurrentLocation } from '../../lib/post-location';
+import { nextJob } from '../../lib/next-job';
+import { DirectionsLink } from '../../components/directions-link';
 
 export function Dashboard({
   profile,
   jobsToday,
   openOffer: initialOffer,
   commissionTable,
-  servicesCount,
   weeklyEarnings,
   completionRate,
 }: {
@@ -27,7 +34,6 @@ export function Dashboard({
   jobsToday: any[];
   openOffer: any | null;
   commissionTable: CommissionTable;
-  servicesCount: number;
   weeklyEarnings: WeeklyEarning[];
   completionRate: number | null;
 }) {
@@ -55,9 +61,6 @@ export function Dashboard({
             )
             .eq('id', n.payload.offer_id)
             .single();
-          // Without price_pence + commission the takeover cannot state earnings,
-          // and a realtime offer would show "—" where the server-rendered one
-          // shows a figure.
           if (data)
             setOffer({
               ...(data as any),
@@ -71,33 +74,45 @@ export function Dashboard({
     };
   }, [profile.id, commissionFor]);
 
+  const shown = toggling ? !online : online;
+
   async function toggleOnline() {
     setToggling(true);
     const next = !online;
-    await fetch('/api/online', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ online: next }),
-    });
-    // Refresh position on going online so distance scoring in findCandidates() works
-    // off where the provider actually is, not the postcode geocoded at registration.
-    if (next) void postCurrentLocation();
-    setOnline(next);
-    setToggling(false);
+    try {
+      const res = await fetch('/api/online', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ online: next }),
+      });
+      if (!res.ok) {
+        toast('Could not change your status', 'error');
+        return;
+      }
+      setOnline(next);
+      if (next) void postCurrentLocation();
+    } catch {
+      toast('Could not change your status', 'error');
+    } finally {
+      setToggling(false);
+    }
   }
 
   const earningsToday = jobsToday
     .filter((j) => j.status === 'completed')
     .reduce((s, j) => s + (j.price_pence ?? 0), 0);
 
+  const next = nextJob(jobsToday, new Date());
+
   return (
-    <div className="space-y-4 py-2">
+    <div className="space-y-4 py-2 pb-24 lg:pb-0">
+      {/* Header: greeting left, desktop switch right */}
       <header className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">{greet()}</h1>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-ink">{online ? 'Online' : 'Offline'}</span>
+        <div className="hidden lg:flex items-center gap-2">
+          <span className="text-xs font-medium text-ink">{shown ? 'Online' : 'Offline'}</span>
           <Switch
             checked={online}
             pending={toggling}
@@ -107,152 +122,185 @@ export function Dashboard({
         </div>
       </header>
 
-      {/* All five stats in ONE grid. They used to be a 3-up followed by a
-          separate 2-up, so the two rows sized their columns independently and
-          the cards never lined up at 810px or 1440px. One grid, one column
-          track, and `items-stretch` (the default) keeps equal heights. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Today's Earnings" value={pence(earningsToday)} />
-        <Stat
-          label="Completion Rate"
-          value={completionRate === null ? '—' : `${completionRate}%`}
-          tone="success"
-        />
-        {/* Links to the offers list — otherwise the only way to see an offer is to
-            catch the realtime modal while the app happens to be open. */}
-        <Link href="/offers" className="tap col-span-2 sm:col-span-1">
-          <Stat
-            label="New Requests"
-            value={offer ? '1 Pending' : '0 Pending'}
-            sub={
-              <span className="flex items-center gap-1 font-semibold text-accent-deep">
-                View all offers <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" />
-              </span>
-            }
-          />
-        </Link>
-        <Stat label="Rating" sub={`${profile.rating_count ?? 0} reviews`}>
-          <span className="flex items-center gap-1.5">
-            <span className="font-mono-utility text-2xl font-extrabold tabular-nums text-ink">
-              {Number(profile.rating_avg ?? 0).toFixed(1)}
-            </span>
-            {/* showValue off: the bold numeral on the left already prints it. */}
-            <RatingStars value={Number(profile.rating_avg ?? 0)} showValue={false} />
-          </span>
-        </Stat>
-        <Stat
-          label="Accept rate"
-          value={`${Math.round(Number(profile.acceptance_rate ?? 1) * 100)}%`}
-        />
-      </div>
+      {/* Hero (tonal, borderless) */}
+      <section className="rounded-2xl bg-surface-sunk p-5">
+        <div className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+          Today
+        </div>
+        <div className="mt-1 font-mono-utility text-display-sm font-extrabold tabular-nums text-ink">
+          {pence(earningsToday)}
+        </div>
 
-      {/* Weekly earnings */}
+        <div className="mt-4 pt-3">
+          {next ? (
+            <div className="flex items-center justify-between gap-3">
+              <Link href={`/jobs/${next.id}`} className="tap flex-1 min-w-0">
+                <div className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+                  Next job
+                </div>
+                <div className="text-body-sm font-medium text-ink truncate">
+                  {next.category?.name ?? 'Job'} · {ukDateTime(next.scheduled_at)}
+                </div>
+                <div className="text-body-sm text-ink truncate">
+                  {[next.address?.line1, next.address?.postcode].filter(Boolean).join(', ')}
+                </div>
+              </Link>
+              {next.address?.lat != null && next.address?.lng != null && (
+                <DirectionsLink
+                  lat={next.address.lat}
+                  lng={next.address.lng}
+                  size="sm"
+                  variant="outline"
+                >
+                  Directions
+                </DirectionsLink>
+              )}
+            </div>
+          ) : (
+            <div className="text-body-sm text-ink">No more jobs today</div>
+          )}
+        </div>
+      </section>
+
+      {/* Metric ribbon: 3-cell dl with divide-x divide-hairline */}
+      <dl className="grid grid-cols-3 divide-x divide-hairline">
+        <div className="px-3 text-center">
+          <dt className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+            Completion
+          </dt>
+          <dd className="mt-1 font-mono-utility text-title-xs font-bold tabular-nums text-ink">
+            {completionRate === null ? '—' : `${completionRate}%`}
+          </dd>
+        </div>
+        <div className="px-3 text-center">
+          <dt className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+            Accept rate
+          </dt>
+          <dd className="mt-1 font-mono-utility text-title-xs font-bold tabular-nums text-ink">
+            {`${Math.round(Number(profile?.acceptance_rate ?? 1) * 100)}%`}
+          </dd>
+        </div>
+        <div className="px-3 text-center">
+          <dt className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+            Rating
+          </dt>
+          <dd className="mt-1 flex items-center justify-center gap-1 font-mono-utility text-title-xs font-bold tabular-nums text-ink">
+            <span>{Number(profile?.rating_avg ?? 0).toFixed(1)}</span>
+            <RatingStars value={Number(profile?.rating_avg ?? 0)} showValue={false} />
+          </dd>
+          <dd className="font-mono-utility text-caption text-muted">
+            ({profile?.rating_count ?? 0})
+          </dd>
+        </div>
+      </dl>
+
+      {/* Pending offers row */}
+      <Link
+        href="/offers"
+        className="tap flex items-center justify-between border-y border-hairline py-3 text-ink font-semibold"
+      >
+        <span>{offer ? '1 offer waiting' : 'No offers waiting'}</span>
+        <AnimatedIcon
+          icon={ArrowRight01Icon}
+          size={16}
+          strokeWidth={2.25}
+          variant="slide-right"
+          className="text-ink"
+        />
+      </Link>
+
+      {/* Weekly earnings chart */}
       <WeeklyEarningsChart data={weeklyEarnings} />
 
-      {profile.kyc_status !== 'approved' && (
-        <Card className="border-accent/50 bg-accent/5">
+      {/* KYC block */}
+      {profile?.kyc_status !== 'approved' && (
+        <div className="rounded-2xl bg-amber/10 p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="font-medium">Verification pending</div>
-              <p className="text-sm text-muted">
+              <div className="font-semibold text-amber-deep">Verification pending</div>
+              <p className="text-body-sm text-ink">
                 Upload your ID, insurance and any certifications to start accepting jobs.
               </p>
             </div>
-            <Link href="/onboarding"><Button>Continue</Button></Link>
+            <LinkButton href="/onboarding" size="sm">Continue</LinkButton>
           </div>
-        </Card>
-      )}
-
-      {servicesCount === 0 && (
-        <Card>
-          <div className="font-medium">Set up your services</div>
-          <p className="mt-1 text-sm text-muted">
-            Pick the categories you cover and set your prices.
-          </p>
-          <Link href="/onboarding/services"><Button className="mt-3">Add services</Button></Link>
-        </Card>
+        </div>
       )}
 
       {offer && <OfferCard offer={offer} onResolved={() => setOffer(null)} />}
 
+      {/* Today's schedule */}
       <section>
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="font-display text-lg font-bold text-ink">Today&apos;s schedule</h2>
-          <Link href="/jobs" className="tap group inline-flex items-center gap-1 text-xs font-semibold text-accent-deep hover:underline">
-            All jobs <AnimatedIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.25} variant="slide-right" />
+          <Link
+            href="/jobs"
+            className="tap group inline-flex items-center gap-1 text-xs font-semibold text-accent-deep hover:underline"
+          >
+            All jobs{' '}
+            <AnimatedIcon
+              icon={ArrowRight01Icon}
+              size={14}
+              strokeWidth={2.25}
+              variant="slide-right"
+            />
           </Link>
         </div>
         {!jobsToday.length ? (
           <EmptyState
             title="No jobs scheduled today"
-            description={online ? "We'll send offers when there's a match nearby." : 'Go online to start receiving offers.'}
+            description={
+              online
+                ? "We'll send offers when there's a match nearby."
+                : 'Go online to start receiving offers.'
+            }
           />
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-hairline">
             {jobsToday.map((j) => (
               <li key={j.id}>
-                <Link href={`/jobs/${j.id}`}>
-                  <Card className="flex items-center gap-3 transition hover:border-ink">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{j.category?.name ?? 'Job'}</span>
-                        <Badge tone={j.status === 'completed' ? 'success' : 'accent'}>{j.status.replace(/_/g, ' ')}</Badge>
-                      </div>
-                      <div className="text-xs text-muted">
-                        {ukDateTime(j.scheduled_at)} · {[j.address?.line1, j.address?.postcode].filter(Boolean).join(', ')}
-                      </div>
-                      <div className="font-mono-utility text-muted">#{j.short_code}</div>
+                <Link href={`/jobs/${j.id}`} className="tap flex items-center gap-3 py-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-ink">{j.category?.name ?? 'Job'}</span>
+                      <Badge tone={j.status === 'completed' ? 'success' : 'accent'}>
+                        {j.status.replace(/_/g, ' ')}
+                      </Badge>
                     </div>
-                    <div className="text-right font-mono-utility text-lg font-bold tabular-nums">{pence(j.total_pence)}</div>
-                  </Card>
+                    <div className="text-body-sm text-ink">
+                      {ukDateTime(j.scheduled_at)} ·{' '}
+                      {[j.address?.line1, j.address?.postcode].filter(Boolean).join(', ')}
+                    </div>
+                    <div className="font-mono-utility text-caption text-muted">#{j.short_code}</div>
+                  </div>
+                  <div className="text-right font-mono-utility text-title-xs font-bold tabular-nums text-ink">
+                    {pence(j.total_pence)}
+                  </div>
                 </Link>
               </li>
             ))}
           </ul>
         )}
       </section>
-    </div>
-  );
-}
 
-/**
- * The one stat card. Every dashboard figure goes through this so the label and
- * value typography cannot drift apart again — before this the five stats used
- * three different value fonts at two different sizes, and `Rating` was the only
- * one in display type while its neighbour was mono.
- *
- * Values are numbers, so they are mono + tabular-nums: the column does not
- * jiggle as figures change. `tone` colours the value only.
- */
-function Stat({
-  label,
-  value,
-  sub,
-  tone = 'ink',
-  children,
-}: {
-  label: string;
-  value?: string;
-  sub?: React.ReactNode;
-  tone?: 'ink' | 'success';
-  children?: React.ReactNode;
-}) {
-  return (
-    <Card className="flex h-full flex-col gap-1 rounded-xl border border-hairline bg-white p-4 shadow-card">
-      <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
-        {label}
-      </span>
-      {children ?? (
-        <span
-          className={`font-mono-utility text-2xl font-extrabold tabular-nums ${
-            tone === 'success' ? 'text-success-deep' : 'text-ink'
-          }`}
-        >
-          {value}
+      {/* Docked availability bar (mobile). A region, not a nav: it holds one
+          control and no links, so a nav landmark would mislead screen readers. */}
+      <div
+        role="region"
+        aria-label="Availability"
+        className="fixed inset-x-0 above-tabbar z-sticky flex items-center justify-between border-t border-hairline bg-white px-4 py-3 lg:hidden"
+      >
+        <span className="font-semibold text-ink">
+          {shown ? 'Online — receiving offers' : 'Offline'}
         </span>
-      )}
-      {sub && <span className="text-[11px] text-muted">{sub}</span>}
-    </Card>
+        <Switch
+          checked={online}
+          pending={toggling}
+          onCheckedChange={toggleOnline}
+          label="Accept job offers"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -262,4 +310,3 @@ function greet() {
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
 }
-

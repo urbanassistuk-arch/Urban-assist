@@ -102,3 +102,43 @@ test.describe('quality — focus after client navigation (assertion 5)', () => {
     await expect.poll(async () => page.evaluate(() => document.activeElement?.id), { timeout: 15_000 }).toBe('main-content');
   });
 });
+
+test.describe('quality — home density', () => {
+  test('home border count at mobile is <= 2', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport || viewport.width >= 768) {
+      test.skip();
+    }
+
+    await signInAsSeededProvider(page);
+    await gotoRoute(page, `${APP_URLS.provider}/`);
+
+    const borderCount = await page.evaluate(() => {
+      // The metric counts in-flow content containers. App chrome is excluded by
+      // what it IS (fixed/sticky bars: the tab bar, the docked availability
+      // bar) and by tag (header, form controls) — never by an element choosing
+      // a landmark role to dodge the count.
+      const EXCLUDED_TAGS = new Set(['HEADER', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT']);
+      const allElements = Array.from(document.querySelectorAll('*'));
+      let count = 0;
+      for (const el of allElements) {
+        if (EXCLUDED_TAGS.has(el.tagName)) continue;
+        if (el.getAttribute('role') === 'switch') continue;
+        const style = window.getComputedStyle(el);
+        if (style.position === 'fixed' || style.position === 'sticky') continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width >= 240) {
+          const btWidth = parseFloat(style.borderTopWidth) || 0;
+          const btStyle = style.borderTopStyle;
+          if (btWidth >= 1 && btStyle === 'solid') {
+            count++;
+          }
+        }
+      }
+      return count;
+    });
+
+    expect(borderCount).toBeLessThanOrEqual(2);
+  });
+});
+

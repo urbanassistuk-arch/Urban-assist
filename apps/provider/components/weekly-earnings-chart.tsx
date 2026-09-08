@@ -32,9 +32,9 @@ export function WeeklyEarningsChart({
   const computedMax = maxPence ?? Math.max(...data.map((d) => d.amountPence), 10000);
 
   return (
-    <Card className={`border border-hairline bg-white shadow-card ${isFull ? '!p-6' : 'p-4'} ${className}`}>
+    <Card className={`border-0 bg-surface-sunk shadow-none rounded-2xl ${isFull ? '!p-6' : 'p-4'} ${className}`}>
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-display text-xs font-bold uppercase tracking-wider text-ink">{title}</h3>
+        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-ink">{title}</h2>
         {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
       </div>
 
@@ -57,7 +57,7 @@ export function WeeklyEarningsChart({
                 {/* Tooltip positioned safely above the bar without clipping */}
                 <div
                   role="tooltip"
-                  className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 font-mono-utility text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity duration-fast group-hover:opacity-100"
+                  className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 font-mono-utility text-caption font-medium text-bg opacity-0 shadow-sm transition-opacity duration-fast group-hover:opacity-100"
                 >
                   {pence(bar.amountPence)}
                 </div>
