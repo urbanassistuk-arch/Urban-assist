@@ -651,8 +651,9 @@ else network-only as today (documents/RSC/API never cached — personal data).
 `useSyncExternalStore` over `navigator.onLine` with `online`/`offline` listeners (server
 snapshot `true`). Renders `null` when online; otherwise an in-flow block (**not** fixed —
 keeps the sticky-overlap gate quiet): `<p role="status" className="rounded-xl bg-amber/10
-px-4 py-3 text-body-sm font-semibold text-amber-deep">You're offline — job updates will not
-save until you reconnect.</p>`.
+px-4 py-3 text-body-sm font-semibold text-amber-deeper">You're offline — job updates will
+not save until you reconnect.</p>`. `text-amber-deeper`, not `-deep`: amber-deep on an
+amber tint over `--bg` is 4.4–4.6:1 (the PR3 badge lesson); `-deeper` clears 6:1.
 
 ### E3 · Failed transitions keep pending state + retry (`job-detail-client.tsx`)
 In `updateStatus` `catch`: when the failure is a network failure (`!navigator.onLine` or
@@ -660,8 +661,10 @@ In `updateStatus` `catch`: when the failure is a network failure (`!navigator.on
 store `lastAction = { nextStatus, startCode, cancellationReason }` in a ref; render a
 `Button size="sm" variant="outline"` "Retry" next to the alert that re-invokes
 `updateStatus(...lastAction)`. Booking status is never mutated on failure (already true —
-`setBooking` is inside the success path `:429`); the swipe handle already resets when `busy`
-flips back (`:153-158`). Same treatment in `uploadCompletion`.
+`setBooking` is inside the success path, `:432` after PR4); the swipe handle already resets
+when `busy` flips back (the effect at `:156`). Same treatment in `uploadCompletion` (`:494`).
+Note `buzz()` already fires in `SwipeToConfirm.confirm()` on gesture completion (PR4) —
+do not add a second buzz on retry.
 
 ### E4 · Photo compression
 `compressImage(file, { maxEdge: 1600, quality: 0.8, minBytes: 600_000 })`: return the
@@ -684,10 +687,14 @@ report…". Server cap (10MB, `complete/route.ts:5-6`) unchanged.
 - `job-detail.test.tsx` (+2): fetch rejects with `TypeError` → status Badge unchanged,
   "Not saved" alert + Retry visible; Retry re-issues a PATCH with the identical body.
 - Playwright (`quality-provider.spec.ts`): `/offline` added to the public matrix; new
-  test: on `/jobs/[id]`, `context.setOffline(true)` → banner visible, press Enter on the
-  swipe handle → "Not saved" alert and Badge still "Assigned"; `setOffline(false)` → click
-  Retry → Badge "On the way". Restore the fixture to `assigned` via the admin client
-  afterwards (or order this test last).
+  describe with **its own** `createAssignedBooking` fixture and `afterAll` delete (copy the
+  shape of the PR4 "reduced-motion swipe" describe — never reuse the matrix fixture, never
+  "restore" state). On `/jobs/[id]`: `context.setOffline(true)` → `role="status"` banner
+  visible; press Enter on the swipe handle → `role="alert"` "Not saved" visible **and** the
+  "Swipe to start route" control still present (proves no optimistic mutation);
+  `setOffline(false)` → click Retry → the "Swipe to mark arrived" control appears (proves
+  the PATCH landed). Assert controls or the Badge, never text that is always on screen.
+  Sign in through `signInAsSeededProvider` only (OTP rate limit).
 
 ### Acceptance (PR5)
 CI green including the offline Playwright test; `/offline` passes axe/overflow at both
