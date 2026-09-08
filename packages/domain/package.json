@@ -29,10 +29,10 @@
     "@urban-assist/types": "workspace:*",
     "@urban-assist/utils": "workspace:*",
     "@urban-assist/integrations": "workspace:*",
-    "zod": "^4.4.3"
+    "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.112.4",
+    "@supabase/supabase-js": "^2.115.0",
     "typescript": "^5.4.5"
   }
 }
