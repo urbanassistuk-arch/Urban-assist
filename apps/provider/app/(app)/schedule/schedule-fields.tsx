@@ -235,7 +235,7 @@ export function DateField({
             {WEEKDAY_LABELS.map((d) => (
               <span
                 key={d}
-                className="py-0.5 text-center font-mono-utility text-[11px] font-semibold text-muted"
+                className="py-0.5 text-center font-mono-utility text-caption font-semibold text-muted"
               >
                 {d}
               </span>

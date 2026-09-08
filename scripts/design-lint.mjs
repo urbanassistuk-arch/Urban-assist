@@ -46,8 +46,8 @@ const THRESHOLDS_PROVIDER = {
   rawGlobalZ: 0,
   hardcodedTabbarClearance: 0,
   googleFontsLink: 0,
-  arbitraryTextSize: 52, // PR4 done (-4: job-detail-client 4)
-  rawHex: 2,
+  arbitraryTextSize: 0, // PR7 done (codemod over apps/provider, 52 sites)
+  rawHex: 0, // PR7 done (login bg-[#F9F9F9] -> bg-bg)
   whiteOnInk: 1,
   linkWrapsButton: 2, // PR3 done (-2: offers-list, offer-detail)
   capsLiteral: 7, // PR4 done (-2: job-detail-client swipe labels)

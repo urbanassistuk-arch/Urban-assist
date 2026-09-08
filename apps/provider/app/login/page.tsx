@@ -7,7 +7,7 @@ export const metadata = { title: 'Provider sign in — Urban Assist Pro' };
 export default function Page() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-[#F9F9F9]">
+      <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/login-bg.png"
@@ -20,7 +20,7 @@ export default function Page() {
           <div className="flex items-center gap-2">
             <Logo className="h-7 w-7" />
             <span className="font-display font-bold text-ink">Urban Assist</span>
-            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-[11px] uppercase tracking-[0.14em] text-accent-deep-hover">
+            <span className="rounded-md bg-accent/10 px-1.5 py-0.5 font-mono-utility text-caption uppercase tracking-[0.14em] text-accent-deep-hover">
               Pro
             </span>
           </div>

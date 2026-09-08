@@ -292,7 +292,7 @@ export function ServicesEditor({
                           <Field label="Price">
                             <div className="flex h-[42px] items-center rounded-xl border border-hairline bg-bg/60 px-3 text-sm text-muted">
                               {pence(m.price_pence)}
-                              <span className="ml-1.5 text-[11px] uppercase tracking-wider">
+                              <span className="ml-1.5 text-caption uppercase tracking-wider">
                                 set by Urban Assist
                               </span>
                             </div>

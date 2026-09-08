@@ -245,7 +245,7 @@ export function EarningsClient({
                              +{pence(split ? split.net_pence : job.amount_pence)}
                            </div>
                            {split && split.commission_pence > 0 && (
-                             <div className="text-[11px] text-muted font-mono-utility mt-0.5">
+                             <div className="text-caption text-muted font-mono-utility mt-0.5">
                                {pence(job.amount_pence)} − {pence(split.commission_pence)} fee ({split.bps / 100}%)
                              </div>
                            )}
@@ -275,7 +275,7 @@ export function EarningsClient({
                            <span className="text-muted">{ukDate(payout.date)}</span>
                            {/* payout.status was loaded and thrown away — "paid" and
                                "still in flight" are not the same news. */}
-                           <span className="ml-2 text-[11px] font-medium text-muted">
+                           <span className="ml-2 text-caption font-medium text-muted">
                              {PAYOUT_STATUS[payout.status] ?? payout.status}
                            </span>
                          </span>

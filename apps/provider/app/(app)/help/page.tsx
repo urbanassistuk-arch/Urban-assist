@@ -161,7 +161,7 @@ export default function HelpPage() {
 
       {FAQ_SECTIONS.map((section) => (
         <section key={section.title} className="space-y-2">
-          <h2 className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+          <h2 className="font-mono-utility text-caption uppercase tracking-wider text-muted">
             {section.title}
           </h2>
           <div className="space-y-2">

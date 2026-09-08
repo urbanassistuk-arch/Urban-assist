@@ -382,7 +382,7 @@ export function AccountClient({
                 <div className="flex justify-between items-start">
                   <div>
                     <span className="text-xs font-semibold">{r.author?.full_name ?? 'Customer'}</span>
-                    <span className="text-[11px] text-muted ml-2">{ukDate(r.created_at)}</span>
+                    <span className="text-caption text-muted ml-2">{ukDate(r.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-0.5 text-xs text-accent-deep">
                     ★ {r.rating.toFixed(1)}

@@ -102,7 +102,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
 
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex-1 min-w-[130px] flex flex-col gap-1">
-            <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+            <span className="font-mono-utility text-caption uppercase tracking-wider text-muted">
               From
             </span>
             <input
@@ -114,7 +114,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
             />
           </label>
           <label className="flex-1 min-w-[130px] flex flex-col gap-1">
-            <span className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+            <span className="font-mono-utility text-caption uppercase tracking-wider text-muted">
               To
             </span>
             <input
@@ -189,7 +189,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
                         <p className="text-xs text-danger">Reason: {j.cancellation_reason}</p>
                       )}
                       {j.status === 'completed' && j.completed_at && (
-                        <p className="text-[11px] text-muted font-mono-utility">
+                        <p className="text-caption text-muted font-mono-utility">
                           Completed {ukDate(j.completed_at)} · #{j.short_code}
                         </p>
                       )}
@@ -197,7 +197,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
 
                     <div className="text-right shrink-0 space-y-1">
                       <div
-                        className={`font-mono-utility text-[16px] font-extrabold ${
+                        className={`font-mono-utility text-base font-extrabold ${
                           j.status === 'completed' ? 'text-success-deep' : 'text-ink'
                         }`}
                       >

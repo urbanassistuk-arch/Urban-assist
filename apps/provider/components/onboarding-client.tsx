@@ -255,7 +255,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                   <span className="font-bold text-xs text-success-deep block truncate">
                     ✓ ID Uploaded
                   </span>
-                  <span className="text-[11px] text-muted block mt-0.5 truncate">
+                  <span className="text-caption text-muted block mt-0.5 truncate">
                     {governmentIdDoc.storage_path.split('/').pop()}
                   </span>
                 </div>
@@ -272,7 +272,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                 <div className="flex flex-col items-center text-center space-y-1">
                   <AnimatedIcon icon={CloudUploadIcon} size={32} variant="bounce" className="text-muted mx-auto" />
                   <span className="text-xs font-bold text-ink">Drag and drop file here, or</span>
-                  <span className="mt-1 inline-block rounded-lg bg-ink px-3 py-1.5 text-[11px] font-bold text-white">BROWSE FILES</span>
+                  <span className="mt-1 inline-block rounded-lg bg-ink px-3 py-1.5 text-caption font-bold text-white">BROWSE FILES</span>
                 </div>
                 <input
                   type="file"
@@ -301,7 +301,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                   <span className="font-bold text-xs text-success-deep block truncate">
                     ✓ Selfie Uploaded
                   </span>
-                  <span className="text-[11px] text-muted block mt-0.5 truncate">
+                  <span className="text-caption text-muted block mt-0.5 truncate">
                     {selfieDoc.storage_path.split('/').pop()}
                   </span>
                 </div>

@@ -41,7 +41,7 @@ export function WeeklyEarningsChart({
       <div className={isFull ? 'h-48' : 'h-32'}>
         <div className="flex h-full items-end gap-3 border-b border-hairline pb-2">
           {isFull && (
-            <div className="flex h-full flex-col justify-between pr-2 font-mono-utility text-[11px] text-muted">
+            <div className="flex h-full flex-col justify-between pr-2 font-mono-utility text-caption text-muted">
               <span>{pence(computedMax)}</span>
               <span>{pence(Math.round(computedMax / 2))}</span>
               <span>{pence(0)}</span>
@@ -74,7 +74,7 @@ export function WeeklyEarningsChart({
           </div>
         </div>
 
-        <div className={`flex justify-between pt-2 font-mono-utility text-[11px] text-muted ${isFull ? 'pl-10' : 'px-1'}`}>
+        <div className={`flex justify-between pt-2 font-mono-utility text-caption text-muted ${isFull ? 'pl-10' : 'px-1'}`}>
           {data.map((bar) => (
             <span key={bar.date || bar.day} className="flex-1 text-center">
               {bar.day}

@@ -38,9 +38,9 @@
           }
         ],
         "categories:performance": [
-          "warn",
+          "error",
           {
-            "minScore": 0.9
+            "minScore": 0.7
           }
         ],
         "categories:best-practices": [
@@ -55,6 +55,6 @@
       "target": "filesystem",
       "outputDir": ".lighthouseci/provider-mobile"
     },
-    "_note": "Accessibility floor is FINAL at 1 (measured 2026-09-08, run 34223941730, mobile, 3 runs per URL, pinned Chromium: every URL 1.0 after PR2 fixed the /earnings heading order and PR3 fixed the takeover <dl>, the Accept button contrast and the countdown contrast). perf/best-practices stay warn until PR7 sets floors from the PR1 medians (see the #126 body)."
+    "_note": "Final thresholds (PR7). Measured 2026-09-09, run 34270510842, mobile, 3 runs per URL, pinned Chromium: performance medians / 0.73, /offers 0.75, /jobs 0.77, /schedule 0.77, /earnings 0.88, /login 0.94 (lowest single run 0.70 on /jobs); best-practices 0.93-0.96; accessibility 1.0 everywhere; CLS <= 0.005. The error floor is the lowest median minus 0.03 = 0.70: it fails a regression, it does not pretend the pages are fast. Raising it means shrinking the shared client bundle, not editing this number. best-practices stays warn on mobile, as in the customer config."
   }
 }

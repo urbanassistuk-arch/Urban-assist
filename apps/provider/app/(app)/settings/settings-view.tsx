@@ -188,10 +188,10 @@ export function SettingsView({
       </Card>
 
       <div className="pt-2 text-center">
-        <p className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+        <p className="font-mono-utility text-caption uppercase tracking-wider text-muted">
           Urban Assist Pro
         </p>
-        <p className="text-[11px] text-muted mt-0.5">
+        <p className="text-caption text-muted mt-0.5">
           Version {process.env.NEXT_PUBLIC_APP_VERSION ?? '0.1.0'}
         </p>
       </div>

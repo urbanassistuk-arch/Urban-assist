@@ -31,13 +31,13 @@
           }
         ],
         "categories:performance": [
-          "warn",
+          "error",
           {
             "minScore": 0.9
           }
         ],
         "categories:best-practices": [
-          "warn",
+          "error",
           {
             "minScore": 0.9
           }
@@ -48,6 +48,6 @@
       "target": "filesystem",
       "outputDir": ".lighthouseci/provider-desktop"
     },
-    "_note": "Accessibility floor is FINAL at 1 (measured 2026-09-08, run 34223941730, desktop, 3 runs per URL, pinned Chromium: every URL 1.0 after PR2 fixed the /earnings heading order and PR3 fixed the takeover <dl>, the Accept button contrast and the countdown contrast). perf/best-practices stay warn until PR7 sets floors from the PR1 medians (see the #126 body)."
+    "_note": "Final thresholds (PR7). Measured 2026-09-09, run 34270510842, desktop, 3 runs per URL, pinned Chromium: performance medians /login 1.00, / 0.98, /offers 0.99, /jobs 0.98, /schedule 0.99, /earnings 0.99 (lowest single run 0.71 on /login, 0.87 on /); best-practices 0.93 on /, 0.96 elsewhere; accessibility 1.0 everywhere; CLS 0. performance and best-practices >= 0.9 are therefore error. chromeFlags --no-sandbox: the pinned Chromium refuses to start as root on the runner otherwise."
   }
 }

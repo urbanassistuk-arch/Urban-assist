@@ -22,7 +22,9 @@
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOTS = ['apps/customer', 'packages/ui/src'];
+// Roots default to the PR2 customer scope; pass roots as arguments to run elsewhere
+// (PR7 ran it as `node scripts/codemod-text-scale.mjs apps/provider`).
+const ROOTS = process.argv.length > 2 ? process.argv.slice(2) : ['apps/customer', 'packages/ui/src'];
 const SKIP = /(node_modules|\.next|\.next-dev|wireframe|public[\/\\]images|\.test\.[tj]sx?$)/;
 const EXT = /\.(tsx?|jsx?)$/;
 
