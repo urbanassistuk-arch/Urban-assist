@@ -10,12 +10,11 @@
 
   Claude reviews each PR against its acceptance list before the next one starts.
 
-  STATUS 2026-09-09: PR1 (#126), PR2 (#127), PR3 (#128), PR4 (#129) and PR5 (#130)
-  are DONE — the core of the brief has shipped. Do not redo them. What remains is
-  optional: PR6 (outbox) and PR7 (type-scale ratchet + final Lighthouse perf floors);
-  the owner picks which, if either, runs next, branching from main after #130 is
-  merged. The "As landed" notes under PR1–PR5 record where the landed code differs
-  from the text below; later PRs must respect the landed state.
+  STATUS 2026-09-09: ALL SEVEN PRs ARE MERGED — PR1 #126, PR2 #127, PR3 #128,
+  PR4 #129, PR5 #130, PR7 #131, PR6 #132 (main @ 0c4232f). This brief is closed.
+  The "As landed" notes under each PR are the record of where the landed code
+  differs from the text; any follow-up work starts from those, not from the
+  original steps.
 -->
 
 # Plan: Provider app field ergonomics — Codex execution brief
@@ -734,7 +733,37 @@ bucket).
 
 ---
 
-## PR6 — Outbox: queued status transitions + completion, replayed on `online` (LAST; optional)
+## PR6 — Outbox: queued status transitions + completion, replayed on `online` — DONE (#132)
+
+**As landed:**
+1. Queue: `apps/provider/lib/outbox.ts` — `createOutbox(store)` with `enqueue / list /
+   remove / replay(send)`; default store is one idb-keyval key `job-outbox`, degrading to
+   an empty no-op store when `indexedDB` is absent (jsdom, locked-down profiles). Events on
+   `window`: `outbox:changed`, `outbox:applied`, `outbox:rejected` (detail `{ booking_id }`).
+2. Replayer: `components/outbox-replayer.tsx` (mounted in `(app)/layout.tsx` next to the
+   banner) replays on mount, `online`, and `visibilitychange` → visible; `sendOutboxEntry`
+   maps 200 → applied / `duplicate: true` → duplicate / fetch throw → network / any other
+   answer → rejected. A rejection toasts "This job moved on — refreshed".
+3. Server: `provider_job_events` (migration `20260909020000`, service-role only, mirrored
+   in `seed.sql`, `generated.ts` hand-edited). Both job routes take `client_event_id` +
+   `occurred_at`; a claimed id answers the current booking (named columns) with
+   `{ duplicate: true }` and no side effects; the claim is inserted after success, errors
+   swallowed. `clampOccurredAt` lives in `@urban-assist/domain/job-status` (window −24h /
+   +2min) and `updateJobStatus` takes `occurredAt` for every timestamp column.
+4. Job screen: the `isNetworkError` branch of `updateStatus` / `uploadCompletion` now
+   enqueues (PR5's Retry button and `lastActionRef` are gone — answered errors still show
+   the alert); a "Queued — sends when online" `Badge tone="warning"` renders beside the
+   status badge in **both** headers (mobile drawer + desktop), restored from the queue on
+   reload; `outbox:applied` / `outbox:rejected` for this booking re-read
+   `BOOKING_SYNC_COLUMNS` from the browser client. The banner shows the queued count.
+5. Tests as written, plus: the Playwright offline test pins its own precondition
+   (`update status='on_the_way', arrived_at=null` + delete the booking's claims) instead
+   of trusting order, and selects the pill with `.filter({ visible: true }).first()` — the
+   other instance is `display:none` at the current viewport. Expect **1** claim after the
+   replay.
+6. Gotchas hit: `job-detail-client.tsx` has mixed line endings, so multi-line
+   `perl -0` patches silently skip — use exact-string edits; `pnpm typecheck` rewrites
+   `apps/provider/next-env.d.ts` (`.next-dev` ↔ `.next`) — never commit that churn.
 
 ### Files
 - `supabase/migrations/<ts>_provider_job_events.sql` (new), `supabase/seed.sql` re-grant
@@ -836,7 +865,20 @@ dependency change and appears only in `apps/provider/package.json`.
 
 ---
 
-## PR7 (optional) — Provider type-scale ratchet to zero + final Lighthouse thresholds
+## PR7 — Provider type-scale ratchet to zero + final Lighthouse thresholds — DONE (#131)
+
+**As landed:** `scripts/codemod-text-scale.mjs` takes roots as arguments
+(`node scripts/codemod-text-scale.mjs apps/provider`); 52 replacements in 20 files (51×
+`text-[11px]` → `text-caption`, 1× `text-[16px]` → `text-base`); the two login
+`bg-[#F9F9F9]` literals became `bg-bg`; provider pool `arbitraryTextSize` **0**, `rawHex`
+**0** (remaining non-zero: `offMenuShadow` 10, `whiteOnInk` 1, `linkWrapsButton` 2,
+`capsLiteral` 7 — all outside this brief's screens). Final Lighthouse floors from run
+34270510842: desktop performance and best-practices `error ≥ 0.9` (medians 0.98–1.00 /
+0.93–0.96); mobile performance `error ≥ 0.70` (lowest median 0.73 on `/`, minus 0.03),
+best-practices `warn ≥ 0.9`; accessibility `error = 1` on both. Raising the mobile floor
+means shrinking the shared client bundle, not editing the number.
+
+**Original text (for the record):**
 
 Run the existing `scripts/codemod-text-scale.mjs` over `apps/provider` (its `ROOTS` at
 `:25` is customer-only — add the root or pass it; the map is prefix-preserving and
