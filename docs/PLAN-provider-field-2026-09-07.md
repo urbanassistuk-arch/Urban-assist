@@ -10,10 +10,10 @@
 
   Claude reviews each PR against its acceptance list before the next one starts.
 
-  STATUS 2026-09-08: PR1 is DONE — PR #126 on branch feat/provider-field-pr1-gates,
-  CI green at 0c0386a. Do not redo PR1. Start at PR2, branching from main after
-  #126 is merged. The "As landed" note under PR1 records where the landed gate
-  differs from the text below; later PRs must respect the landed state.
+  STATUS 2026-09-08: PR1 (#126) and PR2 (#127, merged as 254e0d6) are DONE. Do not
+  redo them. Start at PR3, branching from main. The "As landed" notes under PR1 and
+  PR2 record where the landed code differs from the text below; later PRs must
+  respect the landed state.
 -->
 
 # Plan: Provider app field ergonomics — Codex execution brief
@@ -89,6 +89,11 @@ login selector (`:25` `getByLabel(/Mobile phone number/i)`) no longer matches th
 
 - **Gate before fix.** PR1 lands every measurement at today's counts. Later PRs ratchet
   **down** only in the files they touch; never land a red gate.
+- **Meet a gate by changing what it measures, never by relabelling or excluding.** PR2
+  shipped the docked bar as a `<nav>` because the density test excluded `NAV` by tag; the
+  review reverted it to a `role="region"` and made the test exclude by position. If a gate
+  is wrong, say so in the PR body and leave it red for the reviewer; do not widen an
+  allowlist, an exclusion set, or a threshold to get past it.
 - **The offer TTL machinery is delicate** (`docs/redesign-plan-2026-08.md:262`): the
   countdown effect, the expire POST, the stale-on-open guard and `respond()` in
   `offer-card.tsx:29-101` are untouched; only classes, the pct/valuemax denominator and
@@ -302,7 +307,25 @@ after the extraction); `THRESHOLDS` values for the customer pool; any app source
 
 ---
 
-## PR2 — Home restructure + docked availability + Switch bugs
+## PR2 — Home restructure + docked availability + Switch bugs — DONE (#127, 254e0d6)
+
+**As landed:**
+1. The docked bar is `<div role="region" aria-label="Availability">` (not a `<nav>`), and
+   the home-density test excludes fixed/sticky elements by computed position, not `NAV`
+   by tag. Home density at 390 is ≤ 2 under that rule.
+2. `DirectionsLink` lives at `apps/provider/components/directions-link.tsx` and takes
+   `lat`, `lng`, `variant`, `size`, `className`, `children` (defaults to "Directions");
+   `mapsDirectionsHref(lat, lng, ua?)` at `lib/maps-link.ts`; `nextJob(jobs, now)` at
+   `lib/next-job.ts`. PR3 and PR4 import these — do not reimplement.
+3. `weekly-earnings-chart.tsx` keeps the `Card` primitive with `border-0 shadow-none
+   bg-surface-sunk rounded-2xl` overrides; its title is an `h2`; tooltip is
+   `text-caption`.
+4. Provider design-lint pool after PR2: `arbitraryTextSize` 70, `whiteOnInk` 1,
+   `linkWrapsButton` 4, `capsLiteral` 9, `rawHex` 2, `offMenuShadow` 10.
+5. Lighthouse a11y: `/earnings` 1.0 on both presets; `/` 0.9 and `/offers` 0.97 remain
+   (PR3). The floor stays 0.9 until PR4.
+6. Not delivered and accepted by the owner: preview screenshots at 390/1440 and the
+   manual realtime `offer.new` check (the takeover code path was untouched).
 
 ### Files
 - `apps/provider/app/(app)/page.tsx`, `dashboard.tsx`, `loading.tsx`
