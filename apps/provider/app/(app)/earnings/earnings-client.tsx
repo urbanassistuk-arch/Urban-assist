@@ -141,7 +141,7 @@ export function EarningsClient({
 
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] pb-20 md:pb-0 printable-container">
-      <div className="flex-1 space-y-6 py-2 overflow-y-auto px-4 md:px-0">
+      <div tabIndex={0} aria-label="Earnings and payouts" className="flex-1 space-y-6 py-2 overflow-y-auto px-4 md:px-0">
         <header className="flex items-center justify-between">
           <div>
             <h1 className="font-display text-2xl font-bold text-ink">

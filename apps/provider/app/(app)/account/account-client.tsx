@@ -354,7 +354,7 @@ export function AccountClient({
         {tickets.length > 0 && (
           <div className="border-t border-hairline pt-3 mt-3 space-y-2">
             <span className="font-mono-utility text-xs text-muted">Your tickets</span>
-            <ul className="space-y-1.5 max-h-40 overflow-y-auto">
+            <ul tabIndex={0} aria-label="Your tickets" className="space-y-1.5 max-h-40 overflow-y-auto">
               {tickets.map((t) => (
                 <li key={t.id} className="flex justify-between items-center text-xs">
                   <span className="truncate max-w-[200px] text-muted">{t.description}</span>
@@ -376,7 +376,7 @@ export function AccountClient({
         {!reviews.length ? (
           <p className="text-xs text-muted">You haven't received any customer reviews yet.</p>
         ) : (
-          <ul className="space-y-2.5 divide-y divide-hairline max-h-60 overflow-y-auto pr-1">
+          <ul tabIndex={0} aria-label="Reviews received" className="space-y-2.5 divide-y divide-hairline max-h-60 overflow-y-auto pr-1">
             {reviews.map((r) => (
               <li key={r.id} className="pt-2.5 first:pt-0">
                 <div className="flex justify-between items-start">

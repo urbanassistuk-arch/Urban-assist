@@ -46,11 +46,11 @@ const THRESHOLDS_PROVIDER = {
   rawGlobalZ: 0,
   hardcodedTabbarClearance: 0,
   googleFontsLink: 0,
-  arbitraryTextSize: 56, // PR3 done (-14: offer-card 6, offer-detail 6, offers-list 2)
+  arbitraryTextSize: 52, // PR4 done (-4: job-detail-client 4)
   rawHex: 2,
   whiteOnInk: 1,
   linkWrapsButton: 2, // PR3 done (-2: offers-list, offer-detail)
-  capsLiteral: 9,
+  capsLiteral: 7, // PR4 done (-2: job-detail-client swipe labels)
   tapWithSmallMinH: 0,
 };
 

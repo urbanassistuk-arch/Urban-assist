@@ -116,6 +116,14 @@ test.describe('quality — provider authenticated routes', () => {
             /^https:\/\/(www\.google\.com\/maps\/dir\/|maps\.apple\.com\/)/,
           );
         }
+        if (route === `/jobs/${assigned.bookingId}`) {
+          const directionsLink = page.getByRole('link', { name: 'Directions' });
+          await expect(directionsLink).toBeVisible();
+          await expect(directionsLink).toHaveAttribute(
+            'href',
+            /^https:\/\/(www\.google\.com\/maps\/dir\/|maps\.apple\.com\/)/,
+          );
+        }
       });
     }
   });
@@ -173,4 +181,40 @@ test.describe('quality — home density', () => {
     expect(borderCount).toBeLessThanOrEqual(2);
   });
 });
+
+test.describe('quality — reduced-motion swipe keyboard confirmation', () => {
+  let admin: ReturnType<typeof serviceClient>;
+  let assigned: CreatedBooking;
+
+  test.beforeAll(async () => {
+    admin = serviceClient();
+    await ensureProviderDocuments(admin);
+    await ensureProviderLocation(admin);
+    assigned = await createAssignedBooking(admin);
+  });
+
+  test.afterAll(async () => {
+    if (assigned?.bookingId) await deleteBooking(admin, assigned.bookingId);
+    await admin.auth.signOut().catch(() => {});
+  });
+
+  test('reduced-motion lets the keyboard path confirm swipe', async ({ page }) => {
+    await signInAsSeededProvider(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await gotoRoute(page, `${APP_URLS.provider}/jobs/${assigned.bookingId}`);
+    const swipeHandle = page.getByRole('button', {
+      name: /Swipe to start route.*Press Enter or Space to confirm/i,
+    });
+    await expect(swipeHandle).toBeVisible();
+    await swipeHandle.focus();
+    await page.keyboard.press('Enter');
+    // "En route" is the timeline's permanent label for the on_the_way step and is
+    // visible at every status, so it proves nothing. The next swipe control only
+    // renders once the PATCH landed and the booking is on_the_way.
+    await expect(
+      page.getByRole('button', { name: /Swipe to mark arrived.*Press Enter or Space to confirm/i }),
+    ).toBeVisible({ timeout: 15_000 });
+  });
+});
+
 

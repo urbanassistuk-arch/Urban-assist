@@ -56,7 +56,7 @@ test.describe('provider job lifecycle', () => {
     await expect(page).toHaveURL(new RegExp(`/jobs/[0-9a-f-]{36}$`));
 
     // Swipe-to-start: drag the handle across its track.
-    const track = page.getByText('SWIPE TO START ROUTE').locator('..');
+    const track = page.getByText('Swipe to start route').locator('..');
     await track.waitFor({ state: 'visible' });
     const box = await track.boundingBox();
     if (!box) throw new Error('swipe track not visible');

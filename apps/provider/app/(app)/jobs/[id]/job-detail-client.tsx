@@ -37,6 +37,8 @@ import {
   isContactOpen,
 } from '@urban-assist/domain/job-status';
 import { postCurrentLocation } from '../../../../lib/post-location';
+import { buzz } from '../../../../lib/haptics';
+import { DirectionsLink } from '../../../../components/directions-link';
 
 const LIFECYCLE_STEPS = [
   'assigned',
@@ -66,7 +68,7 @@ function JobTimeline({ status }: { status: string }) {
               className={`h-1.5 w-full rounded-full ${done ? 'bg-ink' : 'bg-hairline'}`}
               aria-hidden
             />
-            <span className={`text-[11px] leading-tight ${done ? 'text-ink font-medium' : 'text-muted'}`}>
+            <span className={`text-caption leading-tight ${done ? 'text-ink font-medium' : 'text-muted'}`}>
               {step === 'on_the_way' ? 'En route' : step.replace(/_/g, ' ')}
             </span>
           </li>
@@ -97,6 +99,7 @@ function SwipeToConfirm({
     setCurrentX(maxSlide);
     setIsSwiped(true);
     onConfirm();
+    buzz();
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -168,7 +171,7 @@ function SwipeToConfirm({
         type="button"
         disabled={disabled || isSwiped}
         aria-label={`${label}. Press Enter or Space to confirm.`}
-        className="absolute bottom-1 left-1 top-1 z-10 flex w-12 cursor-grab items-center justify-center rounded-full bg-ink text-bg transition-transform duration-75 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset disabled:cursor-default"
+        className="absolute bottom-1 left-1 top-1 z-10 flex w-12 cursor-grab items-center justify-center rounded-full bg-ink text-bg motion-safe:transition-transform motion-safe:duration-75 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset disabled:cursor-default"
         style={{ transform: `translateX(${currentX}px)` }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -663,9 +666,20 @@ export function JobDetailClient({
                 </h3>
               </div>
               <div className="flex gap-2">
+                {booking.address?.lat != null && booking.address?.lng != null && (
+                  <DirectionsLink
+                    lat={booking.address.lat}
+                    lng={booking.address.lng}
+                    size="sm"
+                    variant="outline"
+                  >
+                    Directions
+                  </DirectionsLink>
+                )}
                 {isContactOpen(booking.status) && process.env.NEXT_PUBLIC_CALL_BRIDGE_NUMBER && (
                   <a
                     href={`tel:${process.env.NEXT_PUBLIC_CALL_BRIDGE_NUMBER}`}
+                    aria-label="Call customer"
                     className="tap p-2 border border-hairline rounded-xl hover:bg-bg transition text-ink"
                   >
                     <AnimatedIcon icon={Call02Icon} size={16} variant="wiggle" />
@@ -693,7 +707,7 @@ export function JobDetailClient({
             <div className="space-y-4">
               {booking.status === 'in_progress' && (
                 <div className="flex flex-col items-center justify-center py-4 bg-accent/5 rounded-2xl border border-accent/15">
-                  <span className="font-mono-utility text-[11px] text-muted flex items-center gap-1">
+                  <span className="font-mono-utility text-caption text-muted flex items-center gap-1">
                     <AnimatedIcon icon={Clock01Icon} size={12} variant="pulse" className="text-accent animate-pulse" /> In Progress Timer
                   </span>
                   <span className="font-display text-2xl font-bold mt-1 text-ink">
@@ -706,7 +720,7 @@ export function JobDetailClient({
               {booking.status === 'assigned' && (
                 <SwipeToConfirm
                   disabled={busy}
-                  label={busy ? 'Starting route…' : 'SWIPE TO START ROUTE'}
+                  label={busy ? 'Starting route…' : 'Swipe to start route'}
                   onConfirm={() => updateStatus('on_the_way')}
                 />
               )}
@@ -714,7 +728,7 @@ export function JobDetailClient({
               {booking.status === 'on_the_way' && (
                 <SwipeToConfirm
                   disabled={busy}
-                  label={busy ? 'Arriving…' : 'SWIPE TO MARK ARRIVED'}
+                  label={busy ? 'Arriving…' : 'Swipe to mark arrived'}
                   onConfirm={() => updateStatus('arrived')}
                 />
               )}
@@ -825,7 +839,7 @@ export function JobDetailClient({
                         <Button
                           type="button"
                           variant="outline"
-                          className="flex-1 text-xs"
+                          className="flex-1"
                           disabled={busy}
                           onClick={() => {
                             setCancelling(false);
@@ -836,7 +850,7 @@ export function JobDetailClient({
                         </Button>
                         <Button
                           type="button"
-                          className="flex-1 text-xs"
+                          className="flex-1"
                           disabled={busy || cancelReason.trim().length < 3}
                           onClick={() =>
                             void updateStatus('cancelled', undefined, cancelReason.trim())
@@ -859,7 +873,7 @@ export function JobDetailClient({
               <span className="text-sm font-medium">Customer Pays:</span>
               <span className="font-display text-base font-bold">{pence(booking.total_pence)}</span>
             </div>
-            <div className="text-xs text-muted">
+            <div className="text-xs text-ink">
               Method:{' '}
               {booking.payment_method === 'card' ? 'Pay now (card)' : 'Pay after service (cash)'} ·{' '}
               <span
@@ -873,14 +887,14 @@ export function JobDetailClient({
             {booking.payment_method === 'cash' &&
               booking.status === 'completed' &&
               payment?.status !== 'succeeded' && (
-                <Button onClick={confirmCash} disabled={busy} className="w-full mt-2 text-xs">
+                <Button onClick={confirmCash} disabled={busy} className="w-full mt-2">
                   Confirm cash collected
                 </Button>
               )}
             {booking.payment_method === 'card' &&
               booking.status === 'completed' &&
               payment?.status !== 'succeeded' && (
-                <p className="text-[11px] text-muted mt-2">
+                <p className="text-caption text-ink mt-2">
                   Card payment still pending — customer may need to finish checkout. You can still
                   open the job statement.
                 </p>
@@ -945,7 +959,7 @@ export function JobDetailClient({
                       }`}
                     >
                       <span>{m.content}</span>
-                      <span className="text-[11px] text-muted self-end mt-0.5">
+                      <span className="text-caption text-muted self-end mt-0.5">
                         {new Date(m.created_at).toLocaleTimeString('en-GB', {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -965,12 +979,12 @@ export function JobDetailClient({
             {isContactOpen(booking.status) && (
               <form onSubmit={sendChatMessage} className="flex gap-2">
                 <input
-                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-1.5 text-xs focus:border-ink focus:outline-none"
+                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
                   placeholder="Message customer..."
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                 />
-                <Button type="submit" disabled={!draft.trim()} className="px-3 py-1.5 text-xs">
+                <Button type="submit" disabled={!draft.trim()} className="px-3">
                   Send
                 </Button>
               </form>

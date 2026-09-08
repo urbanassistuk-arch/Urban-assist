@@ -1,14 +1,1 @@
-[
-  {
-    "route": "/earnings",
-    "ruleId": "scrollable-region-focusable",
-    "selector": "overflow-y-auto",
-    "pr": "PR4"
-  },
-  {
-    "route": "/account",
-    "ruleId": "scrollable-region-focusable",
-    "selector": "overflow-y-auto",
-    "pr": "PR4"
-  }
-]
+[]

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { JobDetailClient } from '../app/(app)/jobs/[id]/job-detail-client';
 
 // The firebase mock captures the onMessages callback so a test can deliver the
@@ -212,3 +212,46 @@ describe('Provider job page chat pending state', () => {
     });
   });
 });
+
+describe('Provider job screen interactions', () => {
+  it('renders a Directions link pointing to the job coordinates', () => {
+    renderPage();
+    const link = screen.getByRole('link', { name: 'Directions' });
+    expect(link.getAttribute('href')).toContain('destination=51.5,-0.1');
+  });
+
+  it('uses motion-safe transitions on the swipe handle', () => {
+    renderPage();
+    const handle = screen.getByRole('button', {
+      name: /Swipe to start route.*Press Enter or Space to confirm/i,
+    });
+    expect(handle.className).toContain('motion-safe:transition-transform');
+  });
+
+  it('calls navigator.vibrate when pressing Enter on the swipe handle with a 200 fetch stub', async () => {
+    const vibrateMock = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', {
+      value: vibrateMock,
+      configurable: true,
+      writable: true,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ status: 'on_the_way' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
+    );
+
+    renderPage();
+    const handle = screen.getByRole('button', {
+      name: /Swipe to start route.*Press Enter or Space to confirm/i,
+    });
+    fireEvent.keyDown(handle, { key: 'Enter' });
+
+    expect(vibrateMock).toHaveBeenCalledWith(10);
+  });
+});
+

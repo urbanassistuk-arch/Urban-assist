@@ -10,10 +10,10 @@
 
   Claude reviews each PR against its acceptance list before the next one starts.
 
-  STATUS 2026-09-08: PR1 (#126), PR2 (#127) and PR3 (#128) are DONE. Do not redo
-  them. Start at PR4, branching from main after #128 is merged. The "As landed"
-  notes under PR1–PR3 record where the landed code differs from the text below;
-  later PRs must respect the landed state.
+  STATUS 2026-09-08: PR1 (#126), PR2 (#127), PR3 (#128) and PR4 (#129) are DONE. Do
+  not redo them. Start at PR5, branching from main after #129 is merged. The "As
+  landed" notes under PR1–PR4 record where the landed code differs from the text
+  below; later PRs must respect the landed state.
 -->
 
 # Plan: Provider app field ergonomics — Codex execution brief
@@ -547,7 +547,24 @@ at ≈100% on open (Codex screenshot); local lifecycle spec's `getByRole('button
 
 ---
 
-## PR4 — Job screen (directions, haptics, motion-safe, contrast, sentence-case labels)
+## PR4 — Job screen (directions, haptics, motion-safe, contrast, sentence-case labels) — DONE (#129)
+
+**As landed:**
+1. `e2e/quality-allowlist.provider.json` is `[]`; the scroll regions at
+   `earnings-client.tsx:144` and `account-client.tsx:357,379` carry `tabIndex={0}` + an
+   `aria-label`. Any new axe hit is red — fix the cause.
+2. `buzz()` fires in `SwipeToConfirm.confirm()` on gesture completion (before the PATCH
+   resolves), as written. PR6's queued path inherits that — no second buzz on replay.
+3. The quality spec has a reduced-motion describe that presses Enter on the swipe handle
+   against a fresh `createAssignedBooking` fixture and waits for the **"Swipe to mark
+   arrived"** control (the status change), not a timeline label. PR5's offline test should
+   copy that shape: assert the next control or the Badge, never text that is always on
+   screen. The `/jobs/[id]` matrix step also asserts the Directions link href.
+4. Provider design-lint pool after PR4: `arbitraryTextSize` 52, `capsLiteral` 7,
+   `linkWrapsButton` 2, `whiteOnInk` 1, `rawHex` 2, `offMenuShadow` 10.
+5. Not delivered and accepted: the local lifecycle spec run (`pnpm e2e`, needs Docker);
+   its swipe selector was updated to `'Swipe to start route'` and CI's reduced-motion test
+   exercises the same path.
 
 ### Files
 - `apps/provider/app/(app)/jobs/[id]/job-detail-client.tsx`
