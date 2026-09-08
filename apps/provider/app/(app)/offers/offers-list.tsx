@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Button, Card, Badge, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
+import { LinkButton, Card, Badge, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
 import { Clock01Icon, Location01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { commissionNote, offerEarnings } from '../../../lib/provider-data';
@@ -92,9 +92,9 @@ export function OffersList({
           // to find the dashboard themselves.
           action={
             filter === 'live' ? (
-              <Link href="/">
-                <Button size="sm">Go to dashboard</Button>
-              </Link>
+              <LinkButton href="/" size="sm">
+                Go to dashboard
+              </LinkButton>
             ) : undefined
           }
         />
@@ -151,14 +151,14 @@ function OfferRow({
               <OfferStatusBadge offer={offer} left={left} />
             </div>
 
-            <p className="text-xs text-muted">{ukDateTime(b.scheduled_at)}</p>
+            <p className="text-xs text-ink">{ukDateTime(b.scheduled_at)}</p>
 
-            <p className="text-xs text-muted flex items-center gap-1 min-w-0">
-              <AnimatedIcon icon={Location01Icon} size={14} variant="bounce" className="shrink-0" />
+            <p className="text-xs text-ink flex items-center gap-1 min-w-0">
+              <AnimatedIcon icon={Location01Icon} size={14} variant="bounce" className="shrink-0 text-muted" />
               <span className="truncate">
                 {[b.address?.line1, b.address?.postcode].filter(Boolean).join(', ') || '—'}
               </span>
-              {distance && <span className="shrink-0">· {distance}</span>}
+              {distance && <span className="shrink-0">· ~{distance} straight line</span>}
             </p>
 
             {b.customer && (
@@ -181,20 +181,20 @@ function OfferRow({
                 VAT-inclusive gross next to the word earnings. */}
             {earnings ? (
               <>
-                <div className="font-display text-lg font-bold text-success-deep">
+                <div className="font-mono-utility text-title-xs font-bold tabular-nums text-ink">
                   {pence(earnings.net)}
                 </div>
-                <div className="text-[11px] text-muted">
+                <div className="text-caption text-ink">
                   {pence(earnings.gross)} · {commissionNote(earnings.bps)}
                 </div>
               </>
             ) : (
-              <div className="font-display text-lg font-bold text-muted">—</div>
+              <div className="font-mono-utility text-title-xs font-bold tabular-nums text-muted">—</div>
             )}
             {/* left === null pre-mount: the badge still says "Awaiting you", but the
                 countdown itself is withheld until there is a real clock. */}
             {isLive && left !== null && (
-              <div className="flex items-center justify-end gap-1 text-[11px] font-mono-utility text-accent-deep">
+              <div className="flex items-center justify-end gap-1 text-caption font-mono-utility text-amber-deep">
                 <AnimatedIcon icon={Clock01Icon} size={12} variant="pulse" />
                 {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
               </div>

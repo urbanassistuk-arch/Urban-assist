@@ -39,7 +39,7 @@ export default async function Home() {
       .order('scheduled_at'),
     db
       .from('booking_offers')
-      .select('id, booking_id, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))')
+      .select('id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))')
       .eq('provider_id', user.id)
       .eq('status', 'pending')
       .order('offered_at', { ascending: false })

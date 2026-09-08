@@ -9,20 +9,16 @@
 import * as React from 'react';
 import { Button, BottomSheet, Spinner, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
-import { OFFER_TTL_SECONDS } from '@urban-assist/utils/constants';
-import { Clock01Icon, Location01Icon, SecurityWarningIcon } from '@hugeicons/core-free-icons';
+import { Clock01Icon, SecurityWarningIcon } from '@hugeicons/core-free-icons';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { commissionNote, offerEarnings } from '../../lib/provider-data';
+import { commissionNote, offerEarnings, offerWindowSeconds } from '../../lib/provider-data';
+import { buzz } from '../../lib/haptics';
+import { DirectionsLink } from '../../components/directions-link';
 
 function formatTimer(seconds: number) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
-
-/** Short confirmation buzz. Progressive — silently absent where unsupported. */
-function buzz(ms = 10) {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms);
 }
 
 export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () => void }) {
@@ -68,7 +64,8 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
     return () => clearInterval(t);
   }, [respondsBy, onResolved]);
 
-  const pct = Math.max(0, Math.min(100, (secsLeft / OFFER_TTL_SECONDS) * 100));
+  const windowSecs = offerWindowSeconds(offer);
+  const pct = Math.max(0, Math.min(100, (secsLeft / windowSecs) * 100));
 
   async function respond(accept: boolean) {
     setBusy(accept ? 'accept' : 'decline');
@@ -91,7 +88,7 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
         setTimeout(onResolved, 2500);
         return;
       }
-      if (accept) buzz();
+      buzz();
       onResolved();
     } catch (e: any) {
       setErr(e.message);
@@ -104,12 +101,12 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
   const earnings = offerEarnings(b, offer.commission_bps);
   const jobLat = b.address?.lat;
   const jobLng = b.address?.lng;
-  const hasRouteCoords = providerLoc && jobLat && jobLng;
+  const hasRouteCoords = providerLoc && jobLat != null && jobLng != null;
 
   // Both coordinate pairs were already fetched for the map; the card just showed a
   // literal "~ 2.5 Miles" regardless. Straight-line, so it reads as an approximation.
   const distanceLabel = hasRouteCoords
-    ? `~ ${miles(haversineKm(providerLoc.lat, providerLoc.lng, jobLat, jobLng))}`
+    ? `~${miles(haversineKm(providerLoc.lat, providerLoc.lng, jobLat, jobLng))}`
     : null;
 
   return (
@@ -122,14 +119,14 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
       className="w-full sm:max-w-2xl"
     >
       <div className="-mx-5 -mt-4">
-        {/* Header — ink, not accent: accent behind ink text was 2.85:1. */}
-        <header className="flex items-center justify-between gap-3 bg-ink px-5 py-4 text-bg">
+        {/* Header — light surface */}
+        <header className="flex items-center justify-between gap-3 bg-surface-sunk px-5 py-4 text-ink">
           <h2 className="flex items-center gap-2 font-display text-base font-bold">
-            <AnimatedIcon icon={SecurityWarningIcon} size={20} variant="wiggle" className="text-amber" aria-hidden />
+            <AnimatedIcon icon={SecurityWarningIcon} size={20} variant="wiggle" className="text-amber-deep" aria-hidden />
             New job offer
           </h2>
           <p
-            className="flex items-center gap-1.5 rounded-md border border-white/20 bg-white/15 px-2.5 py-1 font-mono-utility text-xs font-bold"
+            className="flex items-center gap-1.5 font-mono-utility text-title-xs font-bold tabular-nums text-amber-deep"
             aria-live="off"
           >
             <AnimatedIcon icon={Clock01Icon} size={14} variant="pulse" />
@@ -145,77 +142,86 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
             role="progressbar"
             aria-valuenow={secsLeft}
             aria-valuemin={0}
-            aria-valuemax={OFFER_TTL_SECONDS}
+            aria-valuemax={windowSecs}
             aria-label="Time left to respond"
           />
         </div>
       </div>
 
       <div className="space-y-5 pt-5">
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt className="font-mono-utility text-[11px] uppercase text-muted">Service</dt>
+        <div>
+          <p className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+            You earn
+          </p>
+          <p className="font-mono-utility text-display-sm font-extrabold tabular-nums text-ink">
+            {earnings ? pence(earnings.net) : '—'}
+          </p>
+          {earnings && (
+            <p className="text-body-sm text-ink">
+              {pence(earnings.gross)} job · {commissionNote(earnings.bps)}
+            </p>
+          )}
+        </div>
+
+        <dl className="divide-y divide-hairline text-sm">
+          <div className="py-2.5 first:pt-0">
+            <dt className="font-mono-utility text-caption uppercase text-muted">Service</dt>
             <dd className="font-medium text-ink">{b.category?.name ?? 'General service'}</dd>
           </div>
-          <div>
-            <dt className="font-mono-utility text-[11px] uppercase text-muted">You earn</dt>
-            <dd className="font-mono-utility text-lg font-bold text-success-deep">
-              {earnings ? pence(earnings.net) : '—'}
-            </dd>
-            {earnings && (
-              <p className="text-[11px] text-muted">
-                {pence(earnings.gross)} · {commissionNote(earnings.bps)}
-              </p>
-            )}
-          </div>
-        </dl>
-
-        <dl className="grid grid-cols-2 gap-3 border-t border-hairline pt-3 text-sm">
-          <div>
-            <dt className="font-mono-utility text-[11px] uppercase text-muted">Date &amp; time</dt>
+          <div className="py-2.5">
+            <dt className="font-mono-utility text-caption uppercase text-muted">When</dt>
             <dd className="text-ink">{ukDateTime(b.scheduled_at)}</dd>
           </div>
-          <div>
-            <dt className="font-mono-utility text-[11px] uppercase text-muted">Distance</dt>
-            <dd className="text-ink">{distanceLabel ?? '—'}</dd>
+          <div className="py-2.5">
+            <dt className="font-mono-utility text-caption uppercase text-muted">Where</dt>
+            <dd className="text-ink">
+              {[b.address?.line1, b.address?.postcode].filter(Boolean).join(', ') || '—'}
+            </dd>
           </div>
-          <div className="col-span-2">
-            <dt className="font-mono-utility text-[11px] uppercase text-muted">Location</dt>
-            <dd className="flex items-center gap-1 text-ink">
-              <AnimatedIcon icon={Location01Icon} size={14} variant="bounce" className="text-muted shrink-0" />
-              <span>{[b.address?.line1, b.address?.postcode].filter(Boolean).join(', ') || '—'}</span>
+          <div className="py-2.5">
+            <dt className="font-mono-utility text-caption uppercase text-muted">Distance</dt>
+            <dd className="flex items-center justify-between gap-2 text-ink">
+              <span>{distanceLabel ? `${distanceLabel} straight line` : '—'}</span>
+              {jobLat != null && jobLng != null && (
+                <DirectionsLink lat={jobLat} lng={jobLng} size="sm" variant="outline">
+                  Open in Maps
+                </DirectionsLink>
+              )}
             </dd>
           </div>
         </dl>
 
-        {b.customer_notes && (
-          <div className="rounded-xl border border-hairline bg-bg p-3">
-            <p className="text-xs text-muted">Customer notes</p>
-            <p className="mt-1 text-sm text-charcoal">{b.customer_notes}</p>
+        {b.notes && (
+          <div className="rounded-xl bg-surface-sunk p-3">
+            <p className="font-mono-utility text-caption uppercase tracking-wider text-muted mb-1">
+              Customer notes
+            </p>
+            <p className="text-sm text-ink whitespace-pre-wrap">{b.notes}</p>
           </div>
         )}
 
         {err && <p className="text-xs text-danger font-semibold">{err}</p>}
       </div>
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-col gap-2">
         <Button
-          variant="outline"
-          className="flex-1 py-4"
-          onClick={() => respond(false)}
-          disabled={!!busy}
-        >
-          {busy === 'decline' && <Spinner />}
-          {busy === 'decline' ? 'Declining…' : 'Decline'}
-        </Button>
-        <Button
-          variant="success"
-          className="flex-1 py-4 font-semibold"
+          variant="primary"
+          size="block"
+          className="font-semibold"
           onClick={() => respond(true)}
           disabled={!!busy}
         >
           {busy === 'accept' && <Spinner />}
           {busy === 'accept' ? 'Accepting…' : 'Accept job'}
+        </Button>
+        <Button
+          variant="outline"
+          size="block"
+          onClick={() => respond(false)}
+          disabled={!!busy}
+        >
+          {busy === 'decline' && <Spinner />}
+          {busy === 'decline' ? 'Declining…' : 'Decline'}
         </Button>
       </div>
     </BottomSheet>

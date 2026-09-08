@@ -288,8 +288,9 @@ const badgeStyles = cva(
         /** Solid Ember fill, Ink text (house contrast rule) — editorial
             "Premium" / "Browse" chips on art tiles. */
         'accent-solid': 'bg-accent text-on-accent',
-        /** Amber — in-progress / on-the-way (DESIGN §8) */
-        warning: 'bg-[rgb(var(--amber)/0.18)] text-amber-deep',
+        /** Amber — in-progress / on-the-way (DESIGN §8). -deeper, not -deep:
+            amber-deep measures 4.44:1 on the amber tint over --bg (16px badge). */
+        warning: 'bg-[rgb(var(--amber)/0.18)] text-amber-deeper',
       },
     },
     defaultVariants: { tone: 'muted' },

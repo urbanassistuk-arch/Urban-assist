@@ -46,6 +46,7 @@
      * #E4E3DC. One step darker to 5.79 there, 7.08 on --bg. */
     --success-deeper: 63 92 65;  /* #3F5C41 */
     --amber-deep: 138 101 22;    /* #8A6516 */
+    --amber-deeper: 112 82 18;   /* #705212 — badge text on the amber tint: -deep is 4.44:1 there on --bg */
   /* Ramp shades the DESIGN doc defines but never tokenised - promoted 2026-08-23
      so components stop hand-carrying raw hex (32 off-token sites at audit). */
   --ember-50: 255 243 239;     /* #FFF3EF */

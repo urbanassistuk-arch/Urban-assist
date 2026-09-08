@@ -5,6 +5,7 @@ import {
   offerEarnings,
   commissionNote,
   commissionResolver,
+  offerWindowSeconds,
 } from './provider-data';
 
 describe('offerEarnings', () => {
@@ -194,5 +195,28 @@ describe('loadCommissionTable', () => {
       from: () => ({ select: async () => ({ data: null, error: new Error('boom') }) }),
     } as never;
     await expect(loadCommissionTable(admin)).rejects.toThrow('boom');
+  });
+});
+
+describe('offerWindowSeconds', () => {
+  it('returns 90 for a 90s cascade row', () => {
+    const offer = {
+      offered_at: '2026-09-08T12:00:00.000Z',
+      responds_by: '2026-09-08T12:01:30.000Z',
+    };
+    expect(offerWindowSeconds(offer)).toBe(90);
+  });
+
+  it('returns 600 for a 10-minute row', () => {
+    const offer = {
+      offered_at: '2026-09-08T12:00:00.000Z',
+      responds_by: '2026-09-08T12:10:00.000Z',
+    };
+    expect(offerWindowSeconds(offer)).toBe(600);
+  });
+
+  it('falls back to OFFER_TTL_SECONDS when offered_at is absent', () => {
+    expect(offerWindowSeconds({ responds_by: '2026-09-08T12:10:00.000Z' })).toBe(600);
+    expect(offerWindowSeconds(null)).toBe(600);
   });
 });

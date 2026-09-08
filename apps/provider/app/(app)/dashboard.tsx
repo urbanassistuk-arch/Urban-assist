@@ -57,7 +57,7 @@ export function Dashboard({
           const { data } = await sb
             .from('booking_offers')
             .select(
-              'id, booking_id, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))',
+              'id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))',
             )
             .eq('id', n.payload.offer_id)
             .single();

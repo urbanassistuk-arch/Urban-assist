@@ -29,6 +29,7 @@ module.exports = {
         'accent-deep-hover': 'rgb(var(--accent-deep-hover) / <alpha-value>)',
         'success-deep': 'rgb(var(--success-deep) / <alpha-value>)',
         'success-deeper': 'rgb(var(--success-deeper) / <alpha-value>)',
+        'amber-deeper': 'rgb(var(--amber-deeper) / <alpha-value>)',
         'amber-deep': 'rgb(var(--amber-deep) / <alpha-value>)',
         'ember-50': 'rgb(var(--ember-50) / <alpha-value>)',
         'ember-100': 'rgb(var(--ember-100) / <alpha-value>)',

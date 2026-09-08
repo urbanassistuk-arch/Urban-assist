@@ -10,10 +10,10 @@
 
   Claude reviews each PR against its acceptance list before the next one starts.
 
-  STATUS 2026-09-08: PR1 (#126) and PR2 (#127, merged as 254e0d6) are DONE. Do not
-  redo them. Start at PR3, branching from main. The "As landed" notes under PR1 and
-  PR2 record where the landed code differs from the text below; later PRs must
-  respect the landed state.
+  STATUS 2026-09-08: PR1 (#126), PR2 (#127) and PR3 (#128) are DONE. Do not redo
+  them. Start at PR4, branching from main after #128 is merged. The "As landed"
+  notes under PR1–PR3 record where the landed code differs from the text below;
+  later PRs must respect the landed state.
 -->
 
 # Plan: Provider app field ergonomics — Codex execution brief
@@ -148,18 +148,26 @@ login selector (`:25` `getByLabel(/Mobile phone number/i)`) no longer matches th
   for this reason); Lighthouse scores `/` and `/offers` with the takeover/row present, so
   their a11y misses are deterministic, not flaky. Do not delete the seed row to make a
   test pass — the local lifecycle spec depends on it.
-- **The provider Lighthouse accessibility floor is 0.9, not 1** (`lighthouserc.provider.json`
-  and `.mobile.json`, measured 2026-09-08, identical on both presets). Four owned misses:
-  `/` Accept button contrast (`variant="success"` = `bg-success text-bg`, 3.45:1) and
-  `<p>` inside the takeover `<dl>` — PR3; `/offers` countdown `text-accent-deep` at 11px on
-  ember-50 (4.39:1) — PR3; `/earnings` heading order (`weekly-earnings-chart.tsx:37` is an
-  `h3` under an `h1`) — PR2. PR4 ratchets both configs back to `minScore: 1`. The
-  Playwright axe allowlist (`e2e/quality-allowlist.provider.json`, 5 entries) excuses the
-  same defects; entries match on axe's target selector OR on the node's outer HTML, so name
-  a class from the markup, never a positional selector. An entry is removed in the PR that
-  fixes it, never earlier.
+- **The provider Lighthouse accessibility floor is FINAL at 1** (`lighthouserc.provider.json`
+  and `.mobile.json`, both presets): every URL measured 1.0 after PR2 (earnings heading
+  order) and PR3 (takeover `<dl>`, Accept button contrast, countdown contrast). Any PR that
+  drops it is red; fix the cause, never the threshold. The Playwright axe allowlist
+  (`e2e/quality-allowlist.provider.json`) has **2** entries left, both PR4
+  (`/earnings` and `/account` `scrollable-region-focusable`); entries match on axe's target
+  selector OR on the node's outer HTML, so name a class from the markup, never a positional
+  selector. An entry is removed in the PR that fixes it, never earlier.
+- **Tinted badges need a `-deeper` text token.** `amber-deep` on the 18 % amber tint over
+  `--bg` blends to 4.44:1 (axe fail at 16 px); `--amber-deeper` (#705212, 6.05:1) exists
+  for exactly this, mirroring `--success-deeper`. `Badge tone="warning"` already uses it —
+  use the tone, never `tone="accent"` plus a text-colour override.
 - Lighthouse authenticates with the cookies the quality spec writes to `e2e/.auth/provider.json`
   (gitignored) via `--collect.settings.extraHeaders`. This works; do not replace it.
+- **OTP send is rate-limited (5 per 15 min per number).** `signInAsSeededProvider` reuses
+  `e2e/.auth/provider.json` when it is under ten minutes old and only does a real OTP login
+  when those cookies no longer land on `/`. Never add a describe that logs in from scratch;
+  call the helper.
+- **The mobile Playwright project runs with an iPhone user agent**, so `DirectionsLink`
+  renders an Apple Maps href there. Assert `google.com/maps/dir/` OR `maps.apple.com/`.
 - Never add Claude-Session / session links to commits or PRs.
 
 ---
@@ -438,7 +446,24 @@ insert a `booking_offers` row via the local admin client while `/` is open).
 
 ---
 
-## PR3 — Offer takeover, offers list, offer detail (money hierarchy, real window, notes, maps, stacked actions)
+## PR3 — Offer takeover, offers list, offer detail (money hierarchy, real window, notes, maps, stacked actions) — DONE (#128)
+
+**As landed:**
+1. `offerWindowSeconds(offer)` is in `lib/provider-data.ts`; `buzz()` is in `lib/haptics.ts`
+   (PR4 imports it). Both feeding selects carry `offered_at` and `notes`.
+2. The offer-detail countdown badge is `<Badge tone="warning">`, and that tone's text is
+   the new `text-amber-deeper` (see the gotcha). Do not reintroduce `tone="accent"` with a
+   text override.
+3. `e2e/quality-allowlist.provider.json` has 2 entries left (both PR4). Both provider
+   Lighthouse configs already assert `categories:accessibility` `minScore: 1`, measured 1.0
+   on every URL and preset in run 34223941730 — PR4's D5 no longer touches the configs.
+4. The quality spec's sign-in helper reuses saved cookies (OTP rate limit) and the
+   "Open in Maps" assertion accepts the Apple Maps href on the iPhone project.
+5. Provider design-lint pool after PR3: `arbitraryTextSize` 56, `linkWrapsButton` 2,
+   `whiteOnInk` 1, `capsLiteral` 9, `rawHex` 2, `offMenuShadow` 10.
+6. Not delivered and accepted: the "bar at ≈100 % on open" screenshot (the unit test on
+   `aria-valuemax` covers the same denominator) and the keyboard Tab-order recording (DOM
+   order is asserted in `offer-card.test.tsx`).
 
 ### Files
 - `apps/provider/app/(app)/offer-card.tsx`, `page.tsx` (`:44` select), `dashboard.tsx`
@@ -555,14 +580,13 @@ so they render at the base `text-sm`; chat input `:968` `py-1.5 text-xs` → `py
 Customer info / payment / chat `Card`s keep their borders (job-screen density is not the
 complaint); no card removal here.
 
-### D5 · Ratchet the accessibility gates to final
-Delete the two PR4 entries from `e2e/quality-allowlist.provider.json` (`/earnings` and
-`/account` `scrollable-region-focusable`) — fix the cause, not the symptom: the
+### D5 · Empty the axe allowlist
+Delete the two remaining entries from `e2e/quality-allowlist.provider.json` (`/earnings`
+and `/account` `scrollable-region-focusable`) — fix the cause, not the symptom: the
 `overflow-y-auto` regions at `earnings-client.tsx:144` and `account-client.tsx:357,379`
 get `tabIndex={0}` + an `aria-label`, so keyboard users can scroll them. The allowlist file
-must then be `[]`. Set `categories:accessibility` back to `["error", { "minScore": 1 }]`
-in both `lighthouserc.provider.json` and `lighthouserc.provider.mobile.json` (PR2 and PR3
-removed the other misses); update each `_note`.
+must then be `[]`. The Lighthouse accessibility floor is already at its final `minScore: 1`
+(landed in PR3) — do not touch the `lighthouserc.provider*.json` files in this PR.
 
 ### Must NOT change
 `updateStatus` `:405-462` and its error mapping; `uploadCompletion` `:491-514` (PR5 touches

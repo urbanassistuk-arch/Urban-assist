@@ -21,7 +21,7 @@
         "categories:accessibility": [
           "error",
           {
-            "minScore": 0.9
+            "minScore": 1
           }
         ],
         "cumulative-layout-shift": [
@@ -48,6 +48,6 @@
       "target": "filesystem",
       "outputDir": ".lighthouseci/provider-desktop"
     },
-    "_note": "PR1 ratchet (measured 2026-09-08, run 34199246659, desktop, 3 runs per URL, pinned Chromium): a11y / 0.9, /offers 0.97, /earnings 0.98, /login /jobs /schedule 1.0. The seeded pending offer (seed.sql booking_offers) keeps the takeover open on / and a row on /offers, so the misses are deterministic: color-contrast on the Accept button (bg-success + text-bg, 3.45:1) and definition-list in the takeover <dl> (both PR3, offer-card.tsx); color-contrast on the /offers countdown (text-accent-deep at 11px on ember-50, 4.39:1 — PR3 moves it to amber-deep); heading-order on /earnings (h3 after h1, PR2). Ratchet accessibility to 1 in PR4 once PR2+PR3 land. perf/best-practices stay warn until PR7 sets floors from the medians. chromeFlags --no-sandbox: pinned Chromium refuses to start as root on the runner otherwise."
+    "_note": "Accessibility floor is FINAL at 1 (measured 2026-09-08, run 34223941730, desktop, 3 runs per URL, pinned Chromium: every URL 1.0 after PR2 fixed the /earnings heading order and PR3 fixed the takeover <dl>, the Accept button contrast and the countdown contrast). perf/best-practices stay warn until PR7 sets floors from the PR1 medians (see the #126 body)."
   }
 }

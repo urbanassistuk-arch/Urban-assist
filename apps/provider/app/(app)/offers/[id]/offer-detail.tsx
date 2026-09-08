@@ -3,10 +3,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Card, Button, Badge, RatingStars, AnimatedIcon } from '@urban-assist/ui';
+import { Card, Button, LinkButton, Badge, RatingStars, AnimatedIcon } from '@urban-assist/ui';
 import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
 import { Clock01Icon, Location01Icon, ArrowLeft01Icon, AlertCircleIcon } from '@hugeicons/core-free-icons';
 import { offerEarnings } from '../../../../lib/provider-data';
+import { DirectionsLink } from '../../../../components/directions-link';
 
 /**
  * Reasons written to booking_offers.decline_reason, which already exists and is
@@ -127,7 +128,7 @@ export function OfferDetail({
             {b.category?.name ?? 'Job offer'}
           </h1>
           {isLive ? (
-            <Badge tone="accent">
+            <Badge tone="warning">
               <AnimatedIcon icon={Clock01Icon} size={12} variant="pulse" />
               {secsLeft === null
                 ? 'Awaiting you'
@@ -145,16 +146,21 @@ export function OfferDetail({
       </header>
 
       {/* Payment breakdown — commission was previously invisible to providers. */}
-      <Card className="!p-4 bg-white space-y-2">
-        <h2 className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
-          What you earn
-        </h2>
+      <Card className="!p-4 bg-white space-y-3">
+        <div>
+          <h2 className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+            You receive
+          </h2>
+          <p className="font-mono-utility text-display-sm font-extrabold tabular-nums text-ink">
+            {earnings ? pence(earnings.net) : '—'}
+          </p>
+        </div>
         {earnings ? (
           <>
-            <dl className="space-y-1.5 text-sm">
+            <dl className="space-y-1.5 text-body-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Job value</dt>
-                <dd className="font-mono-utility">{pence(earnings.gross)}</dd>
+                <dd className="font-mono-utility text-ink">{pence(earnings.gross)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">
@@ -163,12 +169,8 @@ export function OfferDetail({
                 </dt>
                 <dd className="font-mono-utility text-danger">−{pence(earnings.commission)}</dd>
               </div>
-              <div className="flex justify-between border-t border-hairline pt-1.5">
-                <dt className="font-semibold text-ink">You receive</dt>
-                <dd className="font-display font-bold text-success-deep">{pence(earnings.net)}</dd>
-              </div>
             </dl>
-            <p className="text-[11px] text-muted">
+            <p className="text-caption text-muted">
               Paid by {b.payment_method === 'cash' ? 'cash on completion' : 'card'}.
             </p>
           </>
@@ -182,18 +184,29 @@ export function OfferDetail({
 
       {/* Location */}
       <Card className="!p-4 bg-white space-y-3">
-        <h2 className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+        <h2 className="font-mono-utility text-caption uppercase tracking-wider text-muted">
           Where
         </h2>
-        <p className="text-sm text-ink flex items-start gap-1.5">
-          <AnimatedIcon icon={Location01Icon} size={16} variant="bounce" className="shrink-0 text-muted mt-0.5" />
-          <span>
-            {[b.address?.line1, b.address?.line2, b.address?.city, b.address?.postcode]
-              .filter(Boolean)
-              .join(', ') || 'Address available after accepting'}
-            {distance && <span className="block text-xs text-muted mt-0.5">{distance} away</span>}
-          </span>
-        </p>
+        <div className="space-y-1">
+          <p className="text-sm text-ink flex items-start gap-1.5">
+            <AnimatedIcon icon={Location01Icon} size={16} variant="bounce" className="shrink-0 text-muted mt-0.5" />
+            <span>
+              {[b.address?.line1, b.address?.line2, b.address?.city, b.address?.postcode]
+                .filter(Boolean)
+                .join(', ') || 'Address available after accepting'}
+            </span>
+          </p>
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <p className="text-sm text-ink">
+              {distance ? `~${distance} straight line` : '—'}
+            </p>
+            {lat != null && lng != null && (
+              <DirectionsLink lat={lat} lng={lng} size="sm" variant="outline">
+                Open in Maps
+              </DirectionsLink>
+            )}
+          </div>
+        </div>
         {mapUrl && (
           <div className="h-48 rounded-xl overflow-hidden border border-hairline skeleton-shimmer">
             <iframe
@@ -211,7 +224,7 @@ export function OfferDetail({
 
       {/* Customer + notes */}
       <Card className="!p-4 bg-white space-y-3">
-        <h2 className="font-mono-utility text-[11px] uppercase tracking-wider text-muted">
+        <h2 className="font-mono-utility text-caption uppercase tracking-wider text-muted">
           Customer
         </h2>
         <div className="flex items-center gap-2 text-sm">
@@ -227,7 +240,7 @@ export function OfferDetail({
         </div>
         {b.notes && (
           <div className="rounded-xl bg-bg/60 p-3">
-            <p className="font-mono-utility text-[11px] uppercase tracking-wider text-muted mb-1">
+            <p className="font-mono-utility text-caption uppercase tracking-wider text-muted mb-1">
               Notes from customer
             </p>
             <p className="text-sm text-charcoal whitespace-pre-wrap">{b.notes}</p>
@@ -289,7 +302,7 @@ export function OfferDetail({
                   {busy === 'decline' ? 'Declining…' : 'Confirm decline'}
                 </Button>
               </div>
-              <p className="text-[11px] text-muted text-center">
+              <p className="text-caption text-muted text-center">
                 Declining is optional to explain, but it helps us send you better jobs.
               </p>
             </div>
@@ -306,21 +319,23 @@ export function OfferDetail({
                   </Link>
                 </div>
               )}
-              <div className="flex gap-3">
+              <div className="flex flex-col gap-2">
                 <Button
-                  variant="outline"
-                  className="flex-1 py-4"
-                  onClick={() => setDeclining(true)}
-                  disabled={!!busy}
-                >
-                  Decline
-                </Button>
-                <Button
-                  className="flex-1 py-4"
+                  variant="primary"
+                  size="block"
+                  className="font-semibold"
                   onClick={() => respond(true)}
                   disabled={!!busy || Boolean(trainingGate)}
                 >
                   {busy === 'accept' ? 'Accepting…' : 'Accept job'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="block"
+                  onClick={() => setDeclining(true)}
+                  disabled={!!busy}
+                >
+                  Decline
                 </Button>
               </div>
             </div>
@@ -329,9 +344,9 @@ export function OfferDetail({
       )}
 
       {!isLive && offer.status === 'accepted' && (
-        <Link href={`/jobs/${offer.booking_id}`}>
-          <Button className="w-full">Open job</Button>
-        </Link>
+        <LinkButton href={`/jobs/${offer.booking_id}`} className="w-full">
+          Open job
+        </LinkButton>
       )}
     </div>
   );

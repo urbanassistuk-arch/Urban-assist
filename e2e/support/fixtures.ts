@@ -160,6 +160,22 @@ export async function ensureProviderDocuments(
   }
 }
 
+/** Ensure seeded provider has a recorded location so distance and maps links resolve. */
+export async function ensureProviderLocation(
+  admin: SupabaseClient,
+  providerId = SEED.provider.id,
+): Promise<void> {
+  const { error } = await admin.from('provider_location').upsert({
+    provider_id: providerId,
+    lat: 51.5074,
+    lng: -0.1278,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.warn('ensureProviderLocation upsert failed:', error);
+  }
+}
+
 /** The customer-side start code for a job — read straight from the local DB. */
 export async function getStartCode(admin: SupabaseClient, bookingId: string): Promise<string> {
   const { data, error } = await admin

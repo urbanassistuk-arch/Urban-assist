@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { OWN_PROFILE_COLUMNS } from '@urban-assist/db';
+import { OFFER_TTL_SECONDS } from '@urban-assist/utils/constants';
 
 /**
  * Server-side loaders shared by the onboarding pages and their post-onboarding twins.
@@ -187,6 +188,22 @@ export function offerEarnings(booking: any, bps: unknown): OfferEarnings | null 
 /** "after 15% commission" — the subtext that sits under every net figure. */
 export function commissionNote(bps: number): string {
   return bps > 0 ? `after ${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}% commission` : 'no commission on this job';
+}
+
+/**
+ * Window from the offer row in seconds:
+ * round((Date.parse(responds_by) − Date.parse(offered_at)) / 1000), clamped ≥ 1;
+ * falls back to OFFER_TTL_SECONDS when offered_at is missing.
+ */
+export function offerWindowSeconds(offer?: {
+  responds_by?: string | null;
+  offered_at?: string | null;
+} | null): number {
+  if (!offer?.responds_by || !offer?.offered_at) return OFFER_TTL_SECONDS;
+  const start = Date.parse(offer.offered_at);
+  const end = Date.parse(offer.responds_by);
+  if (Number.isNaN(start) || Number.isNaN(end)) return OFFER_TTL_SECONDS;
+  return Math.max(1, Math.round((end - start) / 1000));
 }
 
 /** Booking statuses grouped the way a provider thinks about their day. */

@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { APP_URLS, SEED, TEST_OTP } from '../support/env';
 import {
@@ -6,6 +6,7 @@ import {
   createAssignedBooking,
   deleteBooking,
   ensureProviderDocuments,
+  ensureProviderLocation,
   serviceClient,
   type CreatedBooking,
 } from '../support/fixtures';
@@ -17,9 +18,29 @@ try {
 
 const PUBLIC_ROUTES = ['/login'];
 
+const AUTH_STATE = 'e2e/.auth/provider.json';
+const AUTH_STATE_MAX_AGE_MS = 10 * 60_000;
+
 async function signInAsSeededProvider(page: import('@playwright/test').Page) {
   const admin = serviceClient();
   await ensureProviderDocuments(admin);
+
+  // OTP send is rate-limited (5 per 15 min per number). One run logs in from
+  // three describes across two projects, plus retries — enough to hit the
+  // limit and make `#otp` never appear. Reuse the cookies the first login
+  // saved whenever they are fresh; fall through to a real login otherwise.
+  try {
+    if (existsSync(AUTH_STATE) && Date.now() - statSync(AUTH_STATE).mtimeMs < AUTH_STATE_MAX_AGE_MS) {
+      const state = JSON.parse(readFileSync(AUTH_STATE, 'utf8')) as { cookies: Parameters<import('@playwright/test').BrowserContext['addCookies']>[0] };
+      await page.context().addCookies(state.cookies);
+      await gotoRoute(page, `${APP_URLS.provider}/`);
+      if (new RegExp(`^${APP_URLS.provider}/?$`).test(page.url())) return;
+      await page.context().clearCookies();
+    }
+  } catch {
+    /* stale or unreadable state — log in for real */
+  }
+
   await gotoRoute(page, `${APP_URLS.provider}/login`);
   await page.waitForFunction(() => {
     const el = document.getElementById('phone');
@@ -52,6 +73,7 @@ test.describe('quality — provider authenticated routes', () => {
   test.beforeAll(async () => {
     admin = serviceClient();
     await ensureProviderDocuments(admin);
+    await ensureProviderLocation(admin);
     offered = await createOfferedBooking(admin);
     assigned = await createAssignedBooking(admin);
   });
@@ -84,6 +106,16 @@ test.describe('quality — provider authenticated routes', () => {
     for (const route of routes) {
       await test.step(`auth ${route}`, async () => {
         await checkRoute(page, APP_URLS.provider, route, allowlist, { reportOnlyTapTargets: true });
+        if (route === `/offers/${offered.offerId}`) {
+          await expect(page.getByText(/straight line/i)).toBeVisible();
+          const mapsLink = page.getByRole('link', { name: 'Open in Maps' });
+          await expect(mapsLink).toBeVisible();
+          // The mobile project runs with an iPhone UA, so DirectionsLink swaps to Apple Maps.
+          await expect(mapsLink).toHaveAttribute(
+            'href',
+            /^https:\/\/(www\.google\.com\/maps\/dir\/|maps\.apple\.com\/)/,
+          );
+        }
       });
     }
   });

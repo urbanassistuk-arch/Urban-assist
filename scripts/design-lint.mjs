@@ -46,10 +46,10 @@ const THRESHOLDS_PROVIDER = {
   rawGlobalZ: 0,
   hardcodedTabbarClearance: 0,
   googleFontsLink: 0,
-  arbitraryTextSize: 70,
+  arbitraryTextSize: 56, // PR3 done (-14: offer-card 6, offer-detail 6, offers-list 2)
   rawHex: 2,
   whiteOnInk: 1,
-  linkWrapsButton: 4,
+  linkWrapsButton: 2, // PR3 done (-2: offers-list, offer-detail)
   capsLiteral: 9,
   tapWithSmallMinH: 0,
 };

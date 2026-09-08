@@ -28,7 +28,7 @@
         "categories:accessibility": [
           "error",
           {
-            "minScore": 0.9
+            "minScore": 1
           }
         ],
         "cumulative-layout-shift": [
@@ -55,6 +55,6 @@
       "target": "filesystem",
       "outputDir": ".lighthouseci/provider-mobile"
     },
-    "_note": "PR1 ratchet (measured 2026-09-08, run 34201497836, mobile, 3 runs per URL, pinned Chromium): a11y / 0.9, /offers 0.97, /earnings 0.98, /login /jobs /schedule 1.0 — identical to desktop, the four misses are viewport-independent (see lighthouserc.provider.json). Mobile performance medians: / 0.73, /earnings 0.70, /jobs 0.69, /login 0.85, /offers 0.67, /schedule 0.71; best-practices 0.93-0.96; CLS <= 0.005. perf/best-practices stay warn until PR7 sets floors from these medians. Ratchet accessibility to 1 in PR4."
+    "_note": "Accessibility floor is FINAL at 1 (measured 2026-09-08, run 34223941730, mobile, 3 runs per URL, pinned Chromium: every URL 1.0 after PR2 fixed the /earnings heading order and PR3 fixed the takeover <dl>, the Accept button contrast and the countdown contrast). perf/best-practices stay warn until PR7 sets floors from the PR1 medians (see the #126 body)."
   }
 }
