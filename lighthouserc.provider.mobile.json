@@ -40,7 +40,7 @@
         "categories:performance": [
           "error",
           {
-            "minScore": 0.7
+            "minScore": 0.55
           }
         ],
         "categories:best-practices": [
@@ -55,6 +55,6 @@
       "target": "filesystem",
       "outputDir": ".lighthouseci/provider-mobile"
     },
-    "_note": "Final thresholds (PR7). Measured 2026-09-09, run 34270510842, mobile, 3 runs per URL, pinned Chromium: performance medians / 0.73, /offers 0.75, /jobs 0.77, /schedule 0.77, /earnings 0.88, /login 0.94 (lowest single run 0.70 on /jobs); best-practices 0.93-0.96; accessibility 1.0 everywhere; CLS <= 0.005. The error floor is the lowest median minus 0.03 = 0.70: it fails a regression, it does not pretend the pages are fast. Raising it means shrinking the shared client bundle, not editing this number. best-practices stays warn on mobile, as in the customer config."
+    "_note": "Final thresholds (PR7, floor revised after the first main runs). Mobile performance on this runner is bimodal: /jobs LCP lands at ~2.6 s or ~5.0 s on identical code (PR6 branch run 34279512379: 0.77/0.75/0.61; main run 34281667107: 0.66/0.61/0.65), so the 0.70 floor set from one run's medians was inside run-to-run noise and failed main twice. 0.55 mirrors the customer config: it fails a real regression (the observed band is 0.61-0.77 across 6 runs) and does not pretend the pages are fast. Raising it means shrinking the shared client bundle and fixing the /jobs LCP element, not editing this number. Other medians (2026-09-09): / 0.73, /offers 0.75, /schedule 0.77, /earnings 0.88, /login 0.94; best-practices 0.93-0.96 (warn); accessibility 1.0 everywhere; CLS <= 0.005."
   }
 }
