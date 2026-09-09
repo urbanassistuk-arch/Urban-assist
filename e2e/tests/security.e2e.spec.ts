@@ -1,0 +1,228 @@
+import { createClient } from '@supabase/supabase-js';
+import { expect, test } from '@playwright/test';
+import { APP_URLS, SEED, TEST_OTP, supabaseConfig } from '../support/env';
+import {
+  createAssignedBooking,
+  deleteBooking,
+  serviceClient,
+} from '../support/fixtures';
+
+// Adversarial probe suite: the repeatable version of "attack your own app".
+// Each probe asserts an authorization boundary with a negative case — a
+// logged-in caller reaching for something that is not theirs, or no caller at
+// all. Probes 3 (PR2), 6 (PR1) and 7b (PR3) assert the post-hardening
+// behaviour and fail on a stack without those migrations/limits; probes 1, 2,
+// 4 and 5 hold on any stack and guard against regressions of older controls.
+//
+// Serial by config (workers: 1): probes share the seeded stack and the TOTP
+// budget, so parallel execution would flake on rate limits.
+test.describe('security probes', () => {
+  // Probe 4 fixture: a live booking assigned to the SECOND provider, so the
+  // seeded provider's complete call is genuinely cross-user.
+  let admin: ReturnType<typeof serviceClient> | null = null;
+  let foreignBookingId: string | null = null;
+
+  test.beforeAll(async () => {
+    admin = serviceClient();
+    const fixture = await createAssignedBooking(admin, { providerId: SEED.secondProviderId });
+    foreignBookingId = fixture.bookingId;
+  });
+
+  test.afterAll(async () => {
+    if (admin && foreignBookingId) await deleteBooking(admin, foreignBookingId);
+    await admin?.auth.signOut().catch(() => {});
+  });
+
+  async function signInCustomer(page: import('@playwright/test').Page, national: string) {
+    await page.goto(`${APP_URLS.customer}/login`);
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() => {
+      const el = document.getElementById('login-phone');
+      return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
+    });
+    await page.getByLabel('Mobile phone number').fill(national);
+    await expect(page.getByRole('button', { name: 'Send code' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Send code' }).click();
+    await page.getByLabel('Enter code').fill(TEST_OTP);
+    await expect(page.getByRole('button', { name: 'Verify and continue' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Verify and continue' }).click();
+    await expect(page).toHaveURL(`${APP_URLS.customer}/`);
+  }
+
+  async function signInProvider(page: import('@playwright/test').Page) {
+    await page.goto(`${APP_URLS.provider}/login`);
+    await page.waitForFunction(() => {
+      const el = document.getElementById('phone');
+      return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
+    });
+    await page.locator('#phone').fill(SEED.provider.phoneNational);
+    await page.getByRole('button', { name: /send code/i }).click();
+    await page.locator('#otp').fill(TEST_OTP);
+    await page.getByRole('button', { name: 'Verify and continue' }).click();
+    await expect(page).toHaveURL(new RegExp(`^${APP_URLS.provider}/?$`));
+  }
+
+  // Password login WITHOUT the TOTP step: the session cookie is aal1.
+  async function aal1Login(
+    page: import('@playwright/test').Page,
+  ): Promise<import('@playwright/test').APIResponse> {
+    return page.request.post(`${APP_URLS.admin}/api/auth/login`, {
+      data: { email: process.env.E2E_ADMIN_EMAIL, password: process.env.E2E_ADMIN_PASSWORD },
+    });
+  }
+
+  test('1 — aal1 admin session cannot read the bookings API', async ({ page }) => {
+    const login = await aal1Login(page);
+    expect(login.status()).toBe(200);
+    const body = await login.json();
+    // Fresh enrollment or pending challenge: either way the cookie is aal1.
+    expect(body.mfa_required ?? body.mfa_enrollment_required).toBeTruthy();
+
+    const res = await page.request.get(`${APP_URLS.admin}/api/bookings?limit=5`);
+    // requirePermission throws mfa_required; the route maps it to 401.
+    expect(res.status()).toBe(401);
+    await expect(res.json()).resolves.toMatchObject({ error: 'mfa_required' });
+  });
+
+  test('2 — customer A can neither pay nor view customer B\u2019s booking', async ({ page }) => {
+    await signInCustomer(page, SEED.customer.phoneNational);
+    // Seeded DONE0002, owned by customer …04 — never by the signed-in …03.
+    const otherId = 'e1000000-0000-4000-8000-000000000005';
+
+    const pay = await page.request.post(`${APP_URLS.customer}/api/bookings/${otherId}/pay`);
+    expect(pay.status()).toBe(404);
+
+    const view = await page.goto(`${APP_URLS.customer}/bookings/${otherId}`);
+    expect(view?.status()).toBe(404);
+  });
+
+  test('3 — forged booking totals via PostgREST are rejected (PR2)', async () => {
+    const { url, anonKey } = supabaseConfig();
+    test.skip(!anonKey, 'no local Supabase keys — local stack only');
+
+    const authed = createClient(url, anonKey!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await authed.auth.signInWithOtp({ phone: SEED.customer.phoneE164 });
+    const { error: otpErr } = await authed.auth.verifyOtp({
+      phone: SEED.customer.phoneE164,
+      token: TEST_OTP,
+      type: 'sms',
+    });
+    expect(otpErr).toBeNull();
+
+    const { data: cat } = await authed
+      .from('service_categories')
+      .select('id')
+      .limit(1)
+      .maybeSingle();
+
+    const { data, error } = await authed.from('bookings').insert({
+      customer_id: SEED.customer.id,
+      category_id: (cat as any)?.id,
+      address_id: SEED.addressId,
+      scheduled_at: new Date(Date.now() + 86_400_000).toISOString(),
+      status: 'completed',
+      price_pence: 1,
+      vat_pence: 0,
+      total_pence: 1,
+      payment_method: 'cash',
+      provider_id: SEED.provider.id,
+    });
+    // Best-effort cleanup for a stack without the PR2 revoke (where the
+    // insert succeeds and the assertion below fails): leave no forged row.
+    if (!error && (data as any)?.[0]?.id && admin) {
+      await deleteBooking(admin, (data as any)[0].id);
+    }
+    // INSERT is revoked for session clients; writes go through createBooking.
+    expect(error?.code).toBe('42501');
+  });
+
+  test('4 — provider cannot complete a booking assigned to someone else', async ({ page }) => {
+    await signInProvider(page);
+    expect(foreignBookingId).toBeTruthy();
+
+    const res = await page.request.post(
+      `${APP_URLS.provider}/api/jobs/${foreignBookingId}/complete`,
+      { multipart: { notes: 'probe attempt' } },
+    );
+    expect(res.status()).toBe(403);
+    await expect(res.json()).resolves.toMatchObject({ error: 'forbidden' });
+  });
+
+  test('5 — unauthenticated requests never reach a protected handler', async ({ request }) => {
+    const id = 'b0000000-0000-4000-8000-000000000001';
+    const responses = await Promise.all([
+      request.get(`${APP_URLS.customer}/api/bookings`),
+      request.post(`${APP_URLS.customer}/api/quote`, { data: {} }),
+      request.post(`${APP_URLS.customer}/api/bookings/${id}/pay`),
+      request.patch(`${APP_URLS.provider}/api/offers/${id}`, { data: { accept: true } }),
+      request.patch(`${APP_URLS.provider}/api/jobs/${id}/status`, {
+        data: { status: 'arrived' },
+      }),
+      request.get(`${APP_URLS.admin}/api/bookings`),
+    ]);
+    for (const res of responses) {
+      expect(res.status()).not.toBe(200);
+      expect([401, 403]).toContain(res.status());
+    }
+  });
+
+  test('6 — repeated wrong TOTP codes are rate-limited (PR1)', async ({ page }) => {
+    const login = await aal1Login(page);
+    expect(login.status()).toBe(200);
+
+    // The factor id is bogus on purpose: the limiter runs before the
+    // challenge, so attempts 1–5 fail as 400 and the 6th must be 429.
+    const statuses: number[] = [];
+    for (let i = 0; i < 8 && !statuses.includes(429); i++) {
+      const res = await page.request.post(`${APP_URLS.admin}/api/auth/mfa/verify`, {
+        data: { factor_id: 'probe-factor', code: '000000' },
+      });
+      statuses.push(res.status());
+    }
+    expect(statuses).toContain(429);
+    expect(statuses.every((s) => s === 400 || s === 429)).toBe(true);
+  });
+
+  test('7 — wrong-MIME avatar upload is rejected at the storage layer (PR3)', async () => {
+    const { url, anonKey } = supabaseConfig();
+    test.skip(!anonKey, 'no local Supabase keys — local stack only');
+
+    const html = new Blob(['<h1>not an image</h1>'], { type: 'text/html' });
+
+    // Baseline, true before and after: a logged-out client fails RLS.
+    const anon = createClient(url, anonKey!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const anonRes = await anon.storage
+      .from('avatars')
+      .upload(`${SEED.provider.id}/probe-anon.html`, html, {
+        contentType: 'text/html',
+        upsert: true,
+      });
+    expect(anonRes.error).not.toBeNull();
+
+    // The PR3 assertion: an authenticated owner uploading text/html must fail
+    // the bucket MIME allowlist, not land a serveable object.
+    const authed = createClient(url, anonKey!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await authed.auth.signInWithOtp({ phone: SEED.provider.phoneE164 });
+    const { error: otpErr } = await authed.auth.verifyOtp({
+      phone: SEED.provider.phoneE164,
+      token: TEST_OTP,
+      type: 'sms',
+    });
+    expect(otpErr).toBeNull();
+
+    const path = `${SEED.provider.id}/probe-${Date.now()}.html`;
+    const res = await authed.storage
+      .from('avatars')
+      .upload(path, html, { contentType: 'text/html', upsert: true });
+    if (!res.error && admin) {
+      await admin.storage.from('avatars').remove([path]);
+    }
+    expect(res.error).not.toBeNull();
+  });
+});

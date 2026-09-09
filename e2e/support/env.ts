@@ -26,10 +26,21 @@ export function appPort(app: 'customer' | 'provider' | 'admin', fallback: number
   return fallback;
 }
 
+/**
+ * Preview override for the attack harness (`pnpm attack`): point these at a
+ * deployed preview to probe it instead of the local stack. Supabase-backed
+ * probes (3, 7) still require local keys and skip without them.
+ */
+function appUrl(app: 'customer' | 'provider' | 'admin', fallback: number): string {
+  const override = process.env[`${app.toUpperCase()}_URL`];
+  if (override) return override.replace(/\/$/, '');
+  return `http://127.0.0.1:${appPort(app, fallback)}`;
+}
+
 export const APP_URLS = {
-  customer: `http://127.0.0.1:${appPort('customer', 3000)}`,
-  provider: `http://127.0.0.1:${appPort('provider', 3001)}`,
-  admin: `http://127.0.0.1:${appPort('admin', 3002)}`,
+  customer: appUrl('customer', 3000),
+  provider: appUrl('provider', 3001),
+  admin: appUrl('admin', 3002),
 };
 
 // Seed fixtures from supabase/seed.sql. Local only — never reused against any

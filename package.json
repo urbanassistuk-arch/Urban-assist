@@ -22,6 +22,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "playwright test --config e2e/playwright.config.ts",
+    "attack": "playwright test --config e2e/playwright.security.config.ts",
     "e2e:quality": "playwright test --config e2e/playwright.quality.config.ts",
     "e2e:quality:provider": "playwright test --config e2e/playwright.quality.provider.config.ts",
     "e2e:headed": "playwright test --config e2e/playwright.config.ts --headed",
