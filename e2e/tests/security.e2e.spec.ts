@@ -95,7 +95,13 @@ test.describe('security probes', () => {
     await expect(pay.json()).resolves.toMatchObject({ error: 'not_found' });
 
     const view = await page.goto(`${APP_URLS.customer}/bookings/${otherId}`);
-    expect(view?.status()).toBe(404);
+    // The route has a loading.tsx, so the shell streams with a 200 before
+    // notFound() fires; the not-found page is the proof, and nothing of B's
+    // booking (its short code) may appear in the document.
+    const html = await page.content();
+    expect(html).toContain('Page not found');
+    expect(html).not.toContain('DONE0002');
+    await expect(page.locator('h1')).toContainText(/not found/i);
   });
 
   test('3 — forged booking totals via PostgREST are rejected (PR2)', async () => {
@@ -155,7 +161,8 @@ test.describe('security probes', () => {
   test('5 — unauthenticated requests never reach a protected handler', async ({ request }) => {
     const id = 'b0000000-0000-4000-8000-000000000001';
     const responses = await Promise.all([
-      request.get(`${APP_URLS.customer}/api/bookings`),
+      // POST: the route has no GET, and a 405 proves nothing about auth.
+      request.post(`${APP_URLS.customer}/api/bookings`, { data: {} }),
       request.post(`${APP_URLS.customer}/api/quote`, { data: {} }),
       request.post(`${APP_URLS.customer}/api/bookings/${id}/pay`),
       request.patch(`${APP_URLS.provider}/api/offers/${id}`, { data: { accept: true } }),
