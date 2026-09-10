@@ -3,6 +3,7 @@ import { Users, ChevronRight } from 'lucide-react';
 import { Button, Input } from '@urban-assist/ui';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
+import { orSearchTerm } from '@urban-assist/utils';
 import { readCustomerListFilters } from '../../../lib/admin-customer-filters';
 import {
   PageHeader,
@@ -63,7 +64,10 @@ export default async function CustomersPage(
     .limit(50);
   // ponytail: OR-ilike search over name+email; add a trigram index if the
   // customer table outgrows a seq scan at 50-row pages.
-  if (filters.q) query = query.or(`full_name.ilike.%${filters.q}%,email.ilike.%${filters.q}%`);
+  if (filters.q) {
+    const safe = orSearchTerm(filters.q);
+    query = query.or(`full_name.ilike.%${safe}%,email.ilike.%${safe}%`);
+  }
   if (areaIds) query = query.in('id', Array.from(areaIds));
 
   const { data } = await query;

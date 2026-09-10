@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
 import type { Json } from '@urban-assist/db';
 import { AccountClient, type AccountPromo } from './account-client';
 
@@ -16,8 +17,9 @@ export default async function AccountPage() {
   const [profileResult, promoResult, bookingResult, walletResult] = await Promise.all([
     // Service role for the own-row read: the account page edits email, and
     // email is out of the authenticated column grant (#98). Session validated
-    // above; the query is pinned to user.id.
-    createServiceRole().from('profiles').select('*').eq('id', user.id).single(),
+    // above; the query is pinned to user.id. Explicit columns — select('*')
+    // would bypass the profiles column grant via service role.
+    createServiceRole().from('profiles').select(`${OWN_PROFILE_COLUMNS}, email`).eq('id', user.id).single(),
     db
       .from('promo_codes')
       .select('id,code,discount_type,discount_value,expires_at,max_redemptions,redemption_count'),

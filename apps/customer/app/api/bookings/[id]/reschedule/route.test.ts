@@ -13,12 +13,12 @@ const { POST } = await import('./route');
 
 function post() {
   return POST(
-    new Request('http://local/api/bookings/booking-1/reschedule', {
+    new Request('http://local/api/bookings/b0000000-0000-4000-8000-000000000001/reschedule', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ scheduled_at: '2030-01-01T12:00:00.000Z' }),
     }) as any,
-    { params: Promise.resolve({ id: 'booking-1' }) },
+    { params: Promise.resolve({ id: 'b0000000-0000-4000-8000-000000000001' }) },
   );
 }
 

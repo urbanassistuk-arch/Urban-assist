@@ -3,12 +3,14 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
+import { isUuid } from '@urban-assist/utils';
 import { assignTicket, getTicket, updateTicketStatus } from '@urban-assist/domain';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
   try {
     const db = await getSupabaseServer();
     const data = await getTicket(db, params.id);
@@ -30,6 +32,7 @@ const Schema = z
 
 export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
   try {
     const db = await getSupabaseServer();
     const parsed = Schema.safeParse(await req.json());

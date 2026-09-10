@@ -2,6 +2,7 @@ import * as React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { isUuid } from '@urban-assist/utils';
 import { ChevronLeft } from 'lucide-react';
 import { TicketClient } from './ticket-client';
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function SupportTicketDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) notFound();
   const db = await getSupabaseServer();
 
   // 1. Fetch support ticket details

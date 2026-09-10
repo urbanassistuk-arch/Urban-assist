@@ -179,7 +179,7 @@ export async function getTicket(db: SupabaseClient, ticketId: string) {
   await requirePermission(db, 'can_manage_tickets');
   const { data, error } = await db
     .from('support_tickets')
-    .select('*, profiles!raised_by(full_name, email), bookings(short_code, status)')
+    .select('id, booking_id, raised_by, assigned_to, category, description, evidence_url, status, resolved_at, created_at, profiles!raised_by(full_name, email), bookings(short_code, status)')
     .eq('id', ticketId)
     .single();
   if (error) throw error;

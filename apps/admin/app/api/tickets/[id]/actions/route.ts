@@ -6,6 +6,7 @@ import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
 import { isFullRefund, refundablePence } from '../../../../../lib/admin-ticket-macros';
+import { isUuid } from '@urban-assist/utils';
 import { getRequestContext } from '../../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,7 @@ const ActionSchema = z.discriminatedUnion('action', [
 
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
   try {
     const { db: admin, user, roles } = await requireAdminPermission('can_manage_tickets');
     const { ipAddress, userAgent } = getRequestContext(req);
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
 
       const { data: payment } = await admin
         .from('payments')
-        .select('*')
+        .select('id, booking_id, method, status, amount_pence, stripe_payment_intent_id')
         .eq('booking_id', booking.id)
         .in('status', ['succeeded', 'authorized', 'refunded'])
         .order('created_at', { ascending: false })

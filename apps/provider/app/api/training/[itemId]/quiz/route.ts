@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { scoreQuizAttempt, track } from '@urban-assist/domain';
+import { isUuid } from '@urban-assist/utils';
 
 const AnswerSchema = z.object({
   questionId: z.string().uuid(),
@@ -16,6 +17,7 @@ const SubmitSchema = z.object({
 /** Public quiz payload — never includes correct_index. */
 export async function GET(_req: NextRequest, props: { params: Promise<{ itemId: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
   const {
     data: { user },
@@ -60,6 +62,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ itemId: 
 /** Score answers server-side; upsert completion only on pass. */
 export async function POST(req: NextRequest, props: { params: Promise<{ itemId: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
   const {
     data: { user },

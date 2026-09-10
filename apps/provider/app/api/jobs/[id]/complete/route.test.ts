@@ -11,11 +11,12 @@ vi.mock('@urban-assist/integrations/firebase', () => ({ appendBookingStatus: vi.
 
 const { POST } = await import('./route');
 
+const JOB_ID = 'b0000000-0000-4000-8000-000000000002';
+
 function post(form: FormData) {
-  return POST(
-    new Request('http://local/api/jobs/job-1/complete', { method: 'POST', body: form }),
-    { params: Promise.resolve({ id: 'job-1' }) },
-  );
+  return POST(new Request(`http://local/api/jobs/${JOB_ID}/complete`, { method: 'POST', body: form }), {
+    params: Promise.resolve({ id: JOB_ID }),
+  });
 }
 
 describe('provider completion authorization boundary', () => {
@@ -41,7 +42,7 @@ describe('provider completion authorization boundary', () => {
       eq: () => builder,
       single: vi.fn().mockResolvedValue({
         data: {
-          id: 'job-1',
+          id: JOB_ID,
           customer_id: 'customer-1',
           provider_id: 'other-provider',
           status: 'in_progress',

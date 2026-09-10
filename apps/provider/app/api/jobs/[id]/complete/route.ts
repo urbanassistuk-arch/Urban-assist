@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
+import { isUuid } from '@urban-assist/utils';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** What the duplicate path returns — the columns the job screen merges into state. */
 const BOOKING_COLUMNS =
@@ -17,6 +17,7 @@ function errorMessage(error: unknown): string {
 
 export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   const {
     data: { user },
   } = await (await getSupabaseServer()).auth.getUser();
@@ -28,7 +29,7 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     const photo = form.get('photo');
     // Offline outbox (PR6): optional idempotency key + client event time.
     const rawEventId = form.get('client_event_id');
-    const eventId = typeof rawEventId === 'string' && UUID_RE.test(rawEventId) ? rawEventId : null;
+    const eventId = typeof rawEventId === 'string' && isUuid(rawEventId) ? rawEventId : null;
     const rawOccurredAt = form.get('occurred_at');
     const occurredAt = clampOccurredAt(typeof rawOccurredAt === 'string' ? rawOccurredAt : null);
 

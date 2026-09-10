@@ -1,18 +1,24 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { pageParams } from '@urban-assist/utils';
 import { listTickets } from '@urban-assist/domain';
 
 export const dynamic = 'force-dynamic';
 
+const QuerySchema = z.object({
+  status: z.enum(['open', 'in_review', 'resolved', 'closed']).optional(),
+});
+
 export async function GET(req: NextRequest) {
   try {
     const db = await getSupabaseServer();
-    const url = new URL(req.url);
-    const limit = parseInt(url.searchParams.get('limit') ?? '50', 10);
-    const offset = parseInt(url.searchParams.get('offset') ?? '0', 10);
-    const statusFilter = url.searchParams.get('status') ?? undefined;
-    const result = await listTickets(db, limit, offset, statusFilter);
+    const searchParams = new URL(req.url).searchParams;
+    const { limit, offset } = pageParams(searchParams);
+    const parsed = QuerySchema.safeParse({ status: searchParams.get('status') ?? undefined });
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_status' }, { status: 400 });
+    const result = await listTickets(db, limit, offset, parsed.data.status);
     return NextResponse.json(result);
   } catch (e: any) {
     const status = e.message === 'forbidden' ? 403 : e.message === 'unauthorized' || e.message === 'mfa_required' ? 401 : 400;

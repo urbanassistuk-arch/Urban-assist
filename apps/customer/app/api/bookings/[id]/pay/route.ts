@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { isUuid } from '@urban-assist/utils';
 import { createBookingIntent, stripe, stripeConfigured } from '@urban-assist/integrations/stripe';
 
 /**
@@ -13,6 +14,7 @@ import { createBookingIntent, stripe, stripeConfigured } from '@urban-assist/int
  */
 export async function POST(_req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const {
     data: { user },
   } = await (await getSupabaseServer()).auth.getUser();

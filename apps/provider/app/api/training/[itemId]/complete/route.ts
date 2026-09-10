@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { isUuid } from '@urban-assist/utils';
 
 const Schema = z.object({
   completed: z.boolean(),
@@ -19,6 +20,7 @@ const Schema = z.object({
  */
 export async function POST(req: NextRequest, props: { params: Promise<{ itemId: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
   const {
     data: { user },

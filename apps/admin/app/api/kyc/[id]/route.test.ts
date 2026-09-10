@@ -13,12 +13,12 @@ const { POST } = await import('./route');
 
 function post(body: unknown) {
   return POST(
-    new Request('http://local/api/kyc/provider-1', {
+    new Request('http://local/api/kyc/a0000000-0000-4000-8000-000000000001', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }) as any,
-    { params: Promise.resolve({ id: 'provider-1' }) },
+    { params: Promise.resolve({ id: 'a0000000-0000-4000-8000-000000000001' }) },
   );
 }
 

@@ -2,7 +2,15 @@
 // offers server-side; that edge function is not deployed yet, so short offers
 // just died silently. Drop back toward 90 once the cascade tick is live.
 export const OFFER_TTL_SECONDS = 600;
-export const VAT_RATE = Number(process.env.NEXT_PUBLIC_VAT_RATE ?? 0.2);
+// Fail fast on a misconfigured VAT rate: money math silently charging 0% or
+// NaN% VAT is worse than a crashed boot. NEXT_PUBLIC_VAT_RATE is client-set,
+// so validate at module load.
+const _vatRaw = (process.env.NEXT_PUBLIC_VAT_RATE ?? '').trim();
+const _vat = _vatRaw === '' ? 0.2 : Number(_vatRaw);
+if (!Number.isFinite(_vat) || _vat < 0 || _vat > 1) {
+  throw new Error(`Invalid NEXT_PUBLIC_VAT_RATE: ${process.env.NEXT_PUBLIC_VAT_RATE}`);
+}
+export const VAT_RATE = _vat;
 
 /**
  * Human duration for offer-expiry copy. Every "you have N to accept" string must

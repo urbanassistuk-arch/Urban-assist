@@ -11,10 +11,12 @@ vi.mock('@urban-assist/domain', () => ({ cancelBooking }));
 
 const { POST } = await import('./route');
 
-function post() {
+const BOOKING_ID = 'b0000000-0000-4000-8000-000000000001';
+
+function post(id: string = BOOKING_ID) {
   return POST(
-    new Request('http://local/api/bookings/booking-1/cancel', { method: 'POST' }) as any,
-    { params: Promise.resolve({ id: 'booking-1' }) },
+    new Request(`http://local/api/bookings/${id}/cancel`, { method: 'POST' }) as any,
+    { params: Promise.resolve({ id }) },
   );
 }
 
@@ -40,9 +42,16 @@ describe('customer cancellation authorization boundary', () => {
 
     expect(res.status).toBe(403);
     expect(cancelBooking).toHaveBeenCalledWith(undefined, {
-      bookingId: 'booking-1',
+      bookingId: BOOKING_ID,
       userId: 'customer-1',
       reason: null,
     });
+  });
+
+  it('returns 404 for a malformed booking id without touching the domain', async () => {
+    const res = await post('not-a-uuid');
+
+    expect(res.status).toBe(404);
+    expect(cancelBooking).not.toHaveBeenCalled();
   });
 });

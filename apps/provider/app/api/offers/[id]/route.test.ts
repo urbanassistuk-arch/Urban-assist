@@ -14,14 +14,16 @@ vi.mock('@urban-assist/integrations/redis', () => ({
 
 const { PATCH } = await import('./route');
 
-function patch(body: unknown) {
+const OFFER_ID = 'c0000000-0000-4000-8000-000000000001';
+
+function patch(body: unknown, id: string = OFFER_ID) {
   return PATCH(
-    new Request('http://local/api/offers/offer-1', {
+    new Request(`http://local/api/offers/${id}`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }) as any,
-    { params: Promise.resolve({ id: 'offer-1' }) },
+    { params: Promise.resolve({ id }) },
   );
 }
 
@@ -48,5 +50,12 @@ describe('provider offer authorization boundary', () => {
     expect(res.status).toBe(400);
     await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
     expect(respondToOffer).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns 404 for a malformed offer id without touching the domain', async () => {
+    const res = await patch({ accept: true }, 'not-a-uuid');
+
+    expect(res.status).toBe(404);
+    expect(respondToOffer).not.toHaveBeenCalled();
   });
 });

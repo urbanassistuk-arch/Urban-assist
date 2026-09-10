@@ -15,14 +15,16 @@ vi.mock('@urban-assist/integrations/redis', () => ({
 
 const { PATCH } = await import('./route');
 
+const JOB_ID = 'b0000000-0000-4000-8000-000000000002';
+
 function patch(body: unknown) {
   return PATCH(
-    new Request('http://local/api/jobs/job-1/status', {
+    new Request(`http://local/api/jobs/${JOB_ID}/status`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }) as any,
-    { params: Promise.resolve({ id: 'job-1' }) },
+    { params: Promise.resolve({ id: JOB_ID }) },
   );
 }
 
@@ -49,7 +51,7 @@ describe('provider job status authorization boundary', () => {
     expect(res.status).toBe(403);
     expect(updateJobStatus).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ bookingId: 'job-1', providerId: 'provider-1', status: 'arrived' }),
+      expect.objectContaining({ bookingId: JOB_ID, providerId: 'provider-1', status: 'arrived' }),
     );
   });
 });

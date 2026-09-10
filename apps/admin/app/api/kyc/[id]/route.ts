@@ -2,6 +2,7 @@ import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { isUuid } from '@urban-assist/utils';
 import { getProviderKyc } from '@urban-assist/domain';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
     const db = await getSupabaseServer();
     const data = await getProviderKyc(db, params.id);
@@ -43,6 +45,7 @@ const ActionSchema = z.object({
 
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
     const parsed = ActionSchema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

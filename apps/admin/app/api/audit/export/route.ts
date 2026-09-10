@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireAdminRole } from '../../../../lib/admin-auth';
 import { ROLES_BY_PERMISSION } from '../../../../lib/admin-policy';
 import { getRequestContext } from '../../../../lib/request-context';
@@ -11,11 +12,22 @@ function csvCell(value: unknown) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
+const DateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
 export async function GET(request: Request) {
   try {
     const { db, user, roles } = await requireAdminRole(ROLES_BY_PERMISSION.can_view_audit_log);
     const params = new URL(request.url).searchParams;
     const value = (key: string) => params.get(key)?.trim() || null;
+
+    // Dates feed `from + 'T00:00:00'` string-concat into the RPC: reject
+    // anything that is not a bare YYYY-MM-DD before it gets there.
+    for (const key of ['from', 'to'] as const) {
+      const v = value(key);
+      if (v !== null && !DateSchema.safeParse(v).success) {
+        return NextResponse.json({ error: `invalid_${key}` }, { status: 400 });
+      }
+    }
 
     const filters = {
       action_type: value('action_type'),

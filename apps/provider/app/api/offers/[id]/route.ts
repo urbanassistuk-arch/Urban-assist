@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { respondToOffer, track } from '@urban-assist/domain';
+import { isUuid } from '@urban-assist/utils';
 import { offerRespondRateLimit } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
@@ -12,6 +13,7 @@ const Schema = z.object({
 
 export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'offer_not_found' }, { status: 404 });
   const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

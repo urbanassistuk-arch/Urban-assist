@@ -16,9 +16,14 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
 const { POST } = await import('./route');
 
 function post() {
-  return POST(new Request('http://local/api/bookings/booking-1/pay', { method: 'POST' }), {
-    params: Promise.resolve({ id: 'booking-1' }),
-  });
+  return POST(
+    new Request('http://local/api/bookings/b0000000-0000-4000-8000-000000000001/pay', {
+      method: 'POST',
+    }),
+    {
+      params: Promise.resolve({ id: 'b0000000-0000-4000-8000-000000000001' }),
+    },
+  );
 }
 
 describe('customer booking payment authorization boundary', () => {

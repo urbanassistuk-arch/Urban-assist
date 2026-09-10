@@ -1,4 +1,5 @@
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { orSearchTerm } from '@urban-assist/utils';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -53,8 +54,7 @@ export default async function SearchPage(
   let skus: any[] = [];
 
   if (q) {
-    // Strip characters that break PostgREST or() filter syntax.
-    const safe = q.replace(/[%,()]/g, '');
+    const safe = orSearchTerm(q);
     const isUuid = UUID_RE.test(q);
     const idClause = isUuid ? `id.eq.${q},` : '';
     const [p, b, bAddr, t, pay, pr, sk] = await Promise.all([

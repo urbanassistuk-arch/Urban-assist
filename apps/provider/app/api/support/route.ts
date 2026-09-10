@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       description: parsed.data.description,
       evidence_url: parsed.data.evidence_url ?? null,
     })
-    .select()
+    .select('id, booking_id, category, description, evidence_url, status, created_at')
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

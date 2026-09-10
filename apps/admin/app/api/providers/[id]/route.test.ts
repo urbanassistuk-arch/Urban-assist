@@ -12,12 +12,12 @@ const { PATCH } = await import('./route');
 
 function patch(body: unknown) {
   return PATCH(
-    new Request('http://local/api/providers/provider-1', {
+    new Request('http://local/api/providers/a0000000-0000-4000-8000-000000000001', {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }) as any,
-    { params: Promise.resolve({ id: 'provider-1' }) },
+    { params: Promise.resolve({ id: 'a0000000-0000-4000-8000-000000000001' }) },
   );
 }
 

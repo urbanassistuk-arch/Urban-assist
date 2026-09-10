@@ -1,6 +1,7 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { pageParams } from '@urban-assist/utils';
 import { listBookings } from '@urban-assist/domain';
 
 export const dynamic = 'force-dynamic';
@@ -8,9 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   try {
     const db = await getSupabaseServer();
-    const url = new URL(req.url);
-    const limit = parseInt(url.searchParams.get('limit') ?? '50', 10);
-    const offset = parseInt(url.searchParams.get('offset') ?? '0', 10);
+    const { limit, offset } = pageParams(new URL(req.url).searchParams);
     const result = await listBookings(db, limit, offset);
     return NextResponse.json(result);
   } catch (e: any) {

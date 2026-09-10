@@ -13,12 +13,12 @@ const { POST } = await import('./route');
 
 function post(body: unknown) {
   return POST(
-    new Request('http://local/api/tickets/ticket-1/actions', {
+    new Request('http://local/api/tickets/d0000000-0000-4000-8000-000000000001/actions', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }) as any,
-    { params: Promise.resolve({ id: 'ticket-1' }) },
+    { params: Promise.resolve({ id: 'd0000000-0000-4000-8000-000000000001' }) },
   );
 }
 

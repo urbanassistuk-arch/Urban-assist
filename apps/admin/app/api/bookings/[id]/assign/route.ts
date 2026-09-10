@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isUuid } from '@urban-assist/utils';
 import { appendBookingStatus, sendPush } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
 
@@ -17,6 +18,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   try {
     const { db, user, roles } = await requireAdminPermission('can_manage_bookings');
     const parsed = Schema.safeParse(await req.json());

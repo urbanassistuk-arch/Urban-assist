@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isUuid } from '@urban-assist/utils';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { updateJobStatus } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
@@ -29,6 +30,7 @@ function errorMessage(error: unknown): string {
 
 export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   const {
     data: { user },
   } = await (await getSupabaseServer()).auth.getUser();

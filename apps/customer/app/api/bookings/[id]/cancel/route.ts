@@ -1,20 +1,21 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { isUuid } from '@urban-assist/utils';
 import { cancelBooking } from '@urban-assist/domain';
+
+const Schema = z.object({ reason: z.string().trim().max(200).optional().nullable() });
 
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  let reason: string | null = null;
-  try {
-    const body = await req.json();
-    if (typeof body?.reason === 'string') reason = body.reason.slice(0, 200);
-  } catch {
-    // no body — reason stays null
-  }
+  const parsed = Schema.safeParse(await req.json().catch(() => ({})));
+  if (!parsed.success) return NextResponse.json({ error: 'invalid_reason' }, { status: 400 });
+  const reason = parsed.data.reason?.trim() || null;
 
   try {
     await cancelBooking(createServiceRole(), {

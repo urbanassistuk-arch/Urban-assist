@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getAdminProviderDetail } from '../../../../lib/admin-providers';
+import { isUuid } from '@urban-assist/utils';
 import { requireAdminPermission, requireAdminRole } from '../../../../lib/admin-auth';
 import { getRequestContext } from '../../../../lib/request-context';
 
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
     const data = await getAdminProviderDetail(params.id);
     return NextResponse.json(data);
@@ -35,6 +37,7 @@ const MutationSchema = z.discriminatedUnion('action', [
 
 export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
     const parsed = MutationSchema.safeParse(await req.json());
     if (!parsed.success) {
