@@ -98,7 +98,7 @@ const isNewRuleFile = (f) => {
   const n = f.replace(/\\/g, '/');
   return n.endsWith('.tsx') && (n.startsWith('apps/customer/') || n.startsWith('packages/ui/src/') || n.startsWith('apps/provider/'));
 };
-const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /\.test\./];
+const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /opengraph-image\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /\.test\./];
 const CAPS_ALLOW = new Set(['VAT', 'DPA', 'GBP', 'UK', 'FAQ', 'OTP', 'ID', 'AC', 'GDPR', 'SW1A']);
 const CAPS_RE = /(^|[>'"`\s])[A-Z][A-Z0-9]*( [A-Z0-9%!&]{2,})+(?=[<'"`\s$])/;
 const POSTCODE_RE = /[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/;

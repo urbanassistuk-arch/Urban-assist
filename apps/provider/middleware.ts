@@ -4,7 +4,9 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 // /offline is the service worker's navigation fallback: it is precached at SW
 // install and served when the network is down, so it must be reachable without
 // a session — otherwise the precache stores the /login redirect under that key.
-const PUBLIC_PATHS = new Set(['/login', '/offline']);
+// /robots.txt must be reachable without a session too: crawlers never have one,
+// and a 307 to /login would leave the disallow rules unreadable (PR1).
+const PUBLIC_PATHS = new Set(['/login', '/offline', '/robots.txt']);
 
 export function middleware(request: NextRequest) {
   return updateSupabaseSession(request, {

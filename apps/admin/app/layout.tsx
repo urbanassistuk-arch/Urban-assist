@@ -24,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Urban Assist Admin',
   description: 'Internal admin panel for Urban Assist platform operations.',
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

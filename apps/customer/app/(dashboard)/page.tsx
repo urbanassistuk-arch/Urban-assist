@@ -33,6 +33,9 @@ async function getCustomerLocation() {
 }
 
 export const metadata = {
+  // Per-route <title> (the layout default is only a fallback — PR1 gates that
+  // no indexable crawled route renders it bare).
+  title: 'Trusted Home Services in London & the South East',
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Urban Assist — Trusted Home Services in London & the South East',

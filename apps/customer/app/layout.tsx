@@ -34,7 +34,6 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Urban Assist',
     locale: 'en_GB',
-    images: ['/login-bg.png'],
   },
   twitter: { card: 'summary_large_image' },
   manifest: '/manifest.webmanifest',

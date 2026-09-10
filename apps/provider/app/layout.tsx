@@ -24,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Urban Assist Pro — earn on your schedule',
   description: 'Provider app for Urban Assist — manage jobs, schedule and earnings.',
+  robots: { index: false, follow: false },
   manifest: '/manifest.webmanifest',
 };
 

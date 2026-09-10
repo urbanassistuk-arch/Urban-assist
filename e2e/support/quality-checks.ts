@@ -2,8 +2,32 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { APP_URLS } from './env';
 
 export type AllowEntry = { route: string; ruleId: string; selector: string; pr?: string };
+
+// PR1 gate: bare root-layout defaults. A crawled INDEXABLE route rendering one
+// of these has no per-route metadata.
+const BARE_DEFAULT_TITLES = [
+  'Urban Assist — Home Services in the UK', // apps/customer/app/layout.tsx:28
+  'Urban Assist Pro — earn on your schedule', // apps/provider/app/layout.tsx:25
+  'Urban Assist Admin', // apps/admin/app/layout.tsx:25
+];
+
+// Crawled routes excused from the per-route-title assertion: auth-gated,
+// robots-disallowed AND noindex, so crawlers never see their titles. PR1
+// "Must NOT change" forbids titling them (they add nothing). Any indexable
+// route added to a sweep without metadata fails the gate instead of shipping
+// the bare default.
+const TITLE_EXEMPT_ROUTES = new Set(['/account', '/notifications']);
+
+// Provider/admin sweeps share checkRoute, but both apps are fully
+// robots-disallowed + noindex (PR1) with no per-route titles by design —
+// their acceptance is the robots/noindex curls, not titles. The ≠default
+// assertion only applies to the indexed customer app.
+function isCustomerBaseUrl(baseUrl: string): boolean {
+  return baseUrl === APP_URLS.customer;
+}
 
 export function loadAllowlist(fileName = 'quality-allowlist.json'): AllowEntry[] {
   try {
@@ -62,6 +86,20 @@ export async function checkRoute(
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(800);
+
+  await test.step('page title is per-route, not the bare default (PR1)', async () => {
+    const title = (await page.title()).trim();
+    expect(title, `empty document.title on ${route}`).not.toBe('');
+    // Exact-equality denylist, not substring: the customer template
+    // '%s — Urban Assist' means a titled page (e.g. 'Cleaners — Urban Assist')
+    // never EQUALS the default, so only the bare fallback fails.
+    if (isCustomerBaseUrl(baseUrl) && !TITLE_EXEMPT_ROUTES.has(route.split('?')[0])) {
+      expect(
+        BARE_DEFAULT_TITLES,
+        `bare default title "${title}" on ${route} — add per-route metadata`,
+      ).not.toContain(title);
+    }
+  });
 
   await test.step('no horizontal overflow', async () => {
     const dx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
