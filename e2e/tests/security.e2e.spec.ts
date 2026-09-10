@@ -91,6 +91,8 @@ test.describe('security probes', () => {
 
     const pay = await page.request.post(`${APP_URLS.customer}/api/bookings/${otherId}/pay`);
     expect(pay.status()).toBe(404);
+    // The route's own not-found body, not a Next 404 page for a mistyped path.
+    await expect(pay.json()).resolves.toMatchObject({ error: 'not_found' });
 
     const view = await page.goto(`${APP_URLS.customer}/bookings/${otherId}`);
     expect(view?.status()).toBe(404);
@@ -183,6 +185,10 @@ test.describe('security probes', () => {
     }
     expect(statuses).toContain(429);
     expect(statuses.every((s) => s === 400 || s === 429)).toBe(true);
+    // Fresh server (CI): exactly five 400s then the 429. Locally a re-run
+    // inside the 15-minute window may 429 sooner, which is still a pass.
+    if (process.env.CI) expect(statuses).toEqual([400, 400, 400, 400, 400, 429]);
+    else expect(statuses.length).toBeLessThanOrEqual(6);
   });
 
   test('7 — wrong-MIME avatar upload is rejected at the storage layer (PR3)', async () => {
@@ -216,6 +222,18 @@ test.describe('security probes', () => {
     });
     expect(otpErr).toBeNull();
 
+    // Positive path: the owner CAN put a real image in the same folder, so the
+    // rejection below is the MIME allowlist, not RLS or a bad path.
+    const okPath = `${SEED.provider.id}/probe-${Date.now()}.png`;
+    const ok = await authed.storage
+      .from('avatars')
+      .upload(okPath, new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], { type: 'image/png' }), {
+        contentType: 'image/png',
+        upsert: true,
+      });
+    expect(ok.error).toBeNull();
+    if (admin) await admin.storage.from('avatars').remove([okPath]);
+
     const path = `${SEED.provider.id}/probe-${Date.now()}.html`;
     const res = await authed.storage
       .from('avatars')
@@ -223,6 +241,6 @@ test.describe('security probes', () => {
     if (!res.error && admin) {
       await admin.storage.from('avatars').remove([path]);
     }
-    expect(res.error).not.toBeNull();
+    expect(res.error?.message ?? '').toMatch(/mime/i);
   });
 });

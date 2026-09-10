@@ -15,6 +15,17 @@ const remoteTarget = Boolean(
 );
 const reuseExistingServer = remoteTarget || !process.env.CI;
 
+// Probes 1, 5 and 6 fire real login and TOTP attempts and would lock a live
+// admin out for 15 minutes: only localhost and Vercel previews are targets
+// unless the operator explicitly opts in.
+for (const u of Object.values(APP_URLS)) {
+  const host = new URL(u).hostname;
+  const ok = host === '127.0.0.1' || host === 'localhost' || host.endsWith('.vercel.app');
+  if (!ok && process.env.ATTACK_ALLOW_HOST !== host) {
+    throw new Error(`[attack] Refusing to probe ${host}. Set ATTACK_ALLOW_HOST=${host} to override.`);
+  }
+}
+
 export default defineConfig({
   testDir: './tests',
   testMatch: /security\.e2e\.spec\.ts/,

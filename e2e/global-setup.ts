@@ -14,6 +14,16 @@ const ADMIN_NAME = process.env.E2E_ADMIN_NAME ?? 'E2E Super Admin';
  * Mirrors scripts/bootstrap-admin.mjs inline so `pnpm e2e` is one command.
  */
 export default async function globalSetup(_config: FullConfig) {
+  // Preview target (`pnpm attack` with CUSTOMER_URL/PROVIDER_URL/ADMIN_URL): no
+  // local stack to bootstrap. The admin probes then need E2E_ADMIN_EMAIL and
+  // E2E_ADMIN_PASSWORD for an account that exists on that deployment.
+  if (process.env.CUSTOMER_URL ?? process.env.PROVIDER_URL ?? process.env.ADMIN_URL) {
+    if (!process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD) {
+      throw new Error('[e2e] Remote target: set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD.');
+    }
+    return;
+  }
+
   const { url, anonKey, serviceKey } = supabaseConfig();
 
   if (!anonKey || !serviceKey) {
