@@ -62,14 +62,16 @@ serve(async (req) => {
       });
       
       if (!res.ok) {
-        console.error('Webhook failed', await res.text());
+        // Status only: the body can echo the ticket payload (PII).
+        console.error(`Webhook failed: ${res.status}`);
         return new Response(JSON.stringify({ error: 'Webhook delivery failed' }), { status: 502, headers: { 'Content-Type': 'application/json' } });
       }
     }
 
     return new Response(JSON.stringify({ success: true }), { headers: { 'Content-Type': 'application/json' } })
   } catch (error: any) {
-    console.error('Edge function error', error);
+    // Message only: the error object can carry the ticket record.
+    console.error('Edge function error', error?.message ?? error);
     return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { 'Content-Type': 'application/json' } })
   }
 })

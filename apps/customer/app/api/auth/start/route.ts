@@ -78,7 +78,8 @@ export async function POST(req: NextRequest) {
 
   if (profileLookupError) {
     // Silent 503 here made a dead Supabase project look like a generic sign-in failure.
-    console.error('[auth/start] role_for_phone failed', profileLookupError.message);
+    // Code only: the full error can echo the phone number.
+    console.error('[auth/start] role_for_phone failed', profileLookupError.code);
     return NextResponse.json({ error: 'auth_check_failed' }, { status: 503 });
   }
 

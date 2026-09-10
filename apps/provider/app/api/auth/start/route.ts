@@ -43,7 +43,8 @@ export async function POST(req: NextRequest) {
     { p_phone: phone },
   );
   if (profileLookupError) {
-    console.error('[auth/start] role_for_phone failed', profileLookupError.message);
+    // Code only: the full error can echo the phone number.
+    console.error('[auth/start] role_for_phone failed', profileLookupError.code);
     return NextResponse.json({ error: 'auth_check_failed' }, { status: 503 });
   }
   if (!isProviderRoleAllowed(existingRole)) {

@@ -139,7 +139,7 @@ export function AccountClient({
       .eq('id', user.id);
     if (error) {
       setNotifPrefs(previous);
-      console.error('Failed to save notification preferences', error);
+      console.error('Failed to save notification preferences', error.message);
     }
   }
 
@@ -185,10 +185,13 @@ export function AccountClient({
             setReferralCode(typeof j.code === 'string' ? j.code : null);
           }
         } catch (err) {
-          console.error('Failed to load referral code', err);
+          console.error('Failed to load referral code', err instanceof Error ? err.message : err);
         }
       } catch (err) {
-        console.error('Failed to load customer account details', err);
+        console.error(
+          'Failed to load customer account details',
+          err instanceof Error ? err.message : err,
+        );
       } finally {
         setLoading(false);
       }

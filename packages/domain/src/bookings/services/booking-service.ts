@@ -180,7 +180,11 @@ export async function computeNetServicePrice(
       if (covered === false) throw new Error('postcode_not_covered');
     } catch (e) {
       if (e instanceof Error && e.message === 'postcode_not_covered') throw e;
-      console.error('[coverage] is_postcode_covered lookup failed, continuing', e);
+      // Message only: the error object can echo the postcode (PII).
+      console.error(
+        '[coverage] is_postcode_covered lookup failed, continuing',
+        e instanceof Error ? e.message : e,
+      );
     }
   }
 
@@ -204,7 +208,10 @@ export async function computeNetServicePrice(
       },
     );
   } catch (err) {
-    console.error('[pricing] modifier lookup failed, charging base price', err);
+    console.error(
+      '[pricing] modifier lookup failed, charging base price',
+      err instanceof Error ? err.message : err,
+    );
     netPence = basePence;
   }
 
@@ -450,7 +457,11 @@ export async function createBooking(
   } catch (err) {
     // Non-fatal for the booking, but a swallowed throw here leaves the booking
     // with no offer and no trace — always leave a log line.
-    console.error('[matching] sendNextOffer failed for booking', booking.id, err);
+    console.error(
+      '[matching] sendNextOffer failed for booking',
+      booking.id,
+      err instanceof Error ? err.message : err,
+    );
   }
 
   track(admin, input.customerId, { type: 'booking.created', payload: { booking_id: booking.id } });

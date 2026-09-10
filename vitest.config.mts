@@ -14,6 +14,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./apps/customer', import.meta.url)),
+      // Test-only stub (see test-support/server-only-stub.ts): the real
+      // package throws outside React Server Components, including vitest.
+      // Next builds resolve the real package and keep the guard.
+      'server-only': fileURLToPath(new URL('./test-support/server-only-stub.ts', import.meta.url)),
     },
   },
   test: {

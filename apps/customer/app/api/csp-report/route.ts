@@ -39,12 +39,13 @@ export async function POST(req: NextRequest) {
 
   for (const entry of entries) {
     const e = entry as Record<string, unknown>;
+    // documentURL is the authenticated page the user was on — never logged.
+    // blockedURL is reduced to its host: enough to identify the offender.
     console.warn(
       '[csp-report]',
       JSON.stringify({
         directive: str(e['effectiveDirective'] ?? e['effective-directive'] ?? e['violatedDirective']),
-        blocked: str(e['blockedURL'] ?? e['blocked-uri']),
-        document: str(e['documentURL'] ?? e['document-uri']),
+        blocked: host(str(e['blockedURL'] ?? e['blocked-uri'])),
         disposition: str(e['disposition']),
       }),
     );
@@ -58,4 +59,14 @@ export async function POST(req: NextRequest) {
 function str(v: unknown): string | null {
   if (typeof v !== 'string') return null;
   return v.slice(0, 300);
+}
+
+// Host only: a full blocked URL can carry query-string tokens.
+function host(v: string | null): string | null {
+  if (!v) return null;
+  try {
+    return new URL(v).host.slice(0, 300);
+  } catch {
+    return v.slice(0, 300);
+  }
 }

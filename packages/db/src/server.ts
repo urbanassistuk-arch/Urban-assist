@@ -9,6 +9,9 @@
 // Use createServiceRole() for trusted server-only code that bypasses RLS
 // (webhooks, matching engine, admin actions).
 
+// Build-time guard: importing this module from a 'use client' component fails
+// the build instead of shipping the service key to the browser.
+import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { authCookieName, readPublicEnv, readServerEnv } from './env';

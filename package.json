@@ -13,6 +13,7 @@
     "clean": "node -e \"for (const a of ['customer','provider','admin']) for (const d of ['.next','.next-dev']) require('fs').rmSync('apps/'+a+'/'+d, {recursive:true, force:true})\"",
     "lint": "pnpm -r lint",
     "design:lint": "node scripts/design-lint.mjs",
+    "security:lint": "node scripts/security-lint.mjs",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\" --ignore-path .gitignore",
     "db:types": "node tooling/generate-db-types.mjs",
@@ -39,9 +40,9 @@
       "brace-expansion@1": "1.1.18",
       "brace-expansion@2": "2.1.4",
       "postcss@<8.5.23": "8.5.23",
-      "sharp@<0.35.0": "0.35.0"
+      "sharp@<0.35.4": "0.35.4"
     },
-    "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS, postcss sourceMappingURL file-read/traversal 2026-08 batch, sharp libvips CVE-2026-33327/8+35590). postcss/sharp are re-pinned because next@15.5.23 carries vulnerable versions again; drop these two floors when a Next release catches up. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug."
+    "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS, postcss sourceMappingURL file-read/traversal 2026-08 batch, sharp libvips CVE-2026-33327/8+35590 incl. libheif GHSA-rgj7-g3m4-5g8c fixed in 0.35.4). postcss/sharp are re-pinned because next@15.5.23 carries vulnerable versions again; drop these two floors when a Next release catches up. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug."
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

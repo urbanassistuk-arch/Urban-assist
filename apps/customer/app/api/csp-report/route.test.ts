@@ -59,4 +59,24 @@ describe('POST /api/csp-report (public by design)', () => {
 
     expect(res.status).toBe(204);
   });
+
+  it('logs directive plus blocked host only — never the authenticated document URL', async () => {
+    const res = await post(
+      { 'content-type': 'application/json' },
+      JSON.stringify({
+        'csp-report': {
+          'effective-directive': 'script-src',
+          'blocked-uri': 'https://evil.example/x.js?token=secret',
+          'document-uri': 'https://app.example/bookings/secret-id',
+        },
+      }),
+    );
+
+    expect(res.status).toBe(204);
+    const logged = String(warn.mock.calls[0]?.[1] ?? '');
+    expect(logged).toContain('evil.example');
+    expect(logged).not.toContain('token=secret');
+    expect(logged).not.toContain('secret-id');
+    expect(logged).not.toContain('document');
+  });
 });

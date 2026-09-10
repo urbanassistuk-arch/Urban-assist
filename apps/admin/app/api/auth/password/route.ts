@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     // ponytail: audit failure must not roll back a successful password change
-    console.error('[password] audit log failed', err);
+    console.error('[password] audit log failed', err instanceof Error ? err.message : err);
   }
 
   return NextResponse.json({ ok: true });

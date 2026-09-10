@@ -1,5 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { OWN_PROFILE_COLUMNS } from '@urban-assist/db';
+// Client-safe entry: client components import the pure helpers below (commission
+// maths, JOB_FILTERS), and the root barrel re-exports server.ts, which is
+// 'server-only' — the provider build fails on the transitive import.
+import { OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
 import { OFFER_TTL_SECONDS } from '@urban-assist/utils/constants';
 
 /**

@@ -66,9 +66,8 @@ export function PostcodeGate({
         router.push(`/coming-soon?postcode=${encodeURIComponent(cleaned)}`);
         return;
       }
-      if (data.covered === false) {
-        console.info(`[coverage] ${cleaned} is not covered yet (gate off — continuing)`);
-      }
+      // No log here: the postcode is PII and the console ships to the log
+      // drain via the Sentry tunnel. Gate-off continuation needs no record.
       const stored = {
         postcode: data.postcode,
         lat: data.lat,

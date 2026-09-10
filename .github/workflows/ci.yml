@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# Least privilege: jobs that need more (none currently) declare it per-job.
+permissions:
+  contents: read
+
 concurrency:
   # A new push supersedes an in-flight run for the same ref.
   group: ci-${{ github.ref }}
@@ -50,6 +54,16 @@ jobs:
       # (measured 2026-09-07); admin counts remain unmeasured (see
       # scripts/design-lint.mjs header before widening).
       - run: pnpm design:lint
+
+      # High-and-above only: the one remaining moderate (uuid@9 bounds check,
+      # unreachable via gaxios/teeny-request) is a documented override decision
+      # in package.json, not a gate failure. Transitive advisories with a fix
+      # get a pnpm.overrides floor (see the sharp 0.35.4 bump); never lower
+      # this level to make CI pass.
+      - run: pnpm audit --prod --audit-level=high
+
+      # select('*') ratchet, api-route guard coverage, service-role-in-client.
+      - run: pnpm security:lint
 
   test:
     name: tests (with database)

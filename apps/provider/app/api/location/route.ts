@@ -32,8 +32,12 @@ export async function POST(req: NextRequest) {
       TTL.PROVIDER_LOC
     );
   } catch (redisErr) {
-    // Fail silently so location update still succeeds even if Redis is down
-    console.error('Failed to update provider location in Redis:', redisErr);
+    // Fail silently so location update still succeeds even if Redis is down.
+    // Message only: the error object can carry connection strings.
+    console.error(
+      'Failed to update provider location in Redis:',
+      redisErr instanceof Error ? redisErr.message : redisErr,
+    );
   }
 
   return NextResponse.json({ ok: true });

@@ -64,7 +64,7 @@ export default function HelpClient() {
         setUserId(authUser.id);
         await loadTickets(authUser.id);
       } catch (err) {
-        console.error('Failed to load tickets', err);
+        console.error('Failed to load tickets', err instanceof Error ? err.message : err);
         setAuthed(false);
       }
     }

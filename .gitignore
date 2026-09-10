@@ -102,6 +102,7 @@ vitest-report.json
 .antigravity/mcp_config.json
 .gemini/settings.json
 opencode.json
+.opencode/opencode.json
 
 # Impeccable design-hook cache — per-session, machine-local
 .impeccable/hook.cache.json

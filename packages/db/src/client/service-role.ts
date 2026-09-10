@@ -1,3 +1,6 @@
+// Build-time guard: importing this module from a 'use client' component fails
+// the build instead of shipping the service-role key to the browser.
+import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { readServerEnv } from './env';
 

@@ -62,7 +62,7 @@ export default async function AdminDashboardPage() {
     const r = redis();
     cachedStats = await r.get('admin:dashboard:stats');
   } catch (e) {
-    console.error('Redis fetch error:', e);
+    console.error('Redis fetch error:', e instanceof Error ? e.message : e);
   }
 
   // Live database fetches to serve as fallbacks & for current queues

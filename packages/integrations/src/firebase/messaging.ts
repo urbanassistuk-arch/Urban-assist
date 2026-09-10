@@ -83,9 +83,10 @@ export async function sendPush(
 
   const sa = getServiceAccount();
   if (!sa) {
+    // Never log the notification body or tokens: bodies carry booking
+    // addresses and message text. Title + count is enough to debug config.
     console.warn(
-      `[urban-assist] FCM service account missing — would push to ${tokens.length} tokens`,
-      notification,
+      `[urban-assist] FCM service account missing — would push title=${JSON.stringify(notification.title)} to ${tokens.length} tokens`,
     );
     return 0;
   }
@@ -118,7 +119,8 @@ export async function sendPush(
       // UNREGISTERED / INVALID_ARGUMENT — token is dead, prune it
       await db.from('fcm_tokens').delete().eq('token', token);
     } else {
-      console.warn(`[urban-assist] FCM send failed: ${res.status} ${await res.text()}`);
+      // Status only: the response body can echo the device token.
+      console.warn(`[urban-assist] FCM send failed: ${res.status}`);
     }
   }
   return delivered;

@@ -489,7 +489,10 @@ export async function respondToOffer(
           try {
             await sendNextOffer(db, offer.booking_id);
           } catch (cascadeErr) {
-            console.error('[matching] cascade after schedule conflict failed', cascadeErr);
+            console.error(
+              '[matching] cascade after schedule conflict failed',
+              cascadeErr instanceof Error ? cascadeErr.message : cascadeErr,
+            );
           }
           throw new Error('provider_schedule_conflict');
         }
