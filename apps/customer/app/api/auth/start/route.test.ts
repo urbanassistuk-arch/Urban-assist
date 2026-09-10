@@ -9,8 +9,8 @@ vi.mock('@urban-assist/db/server', () => ({
 }));
 
 vi.mock('@urban-assist/integrations/redis', () => ({
-  otpIpRateLimit: () => undefined,
-  otpPhoneRateLimit: () => undefined,
+  otpIpRateLimit: () => ({ limit: async () => ({ success: true }) }),
+  otpPhoneRateLimit: () => ({ limit: async () => ({ success: true }) }),
 }));
 
 const { POST } = await import('./route');

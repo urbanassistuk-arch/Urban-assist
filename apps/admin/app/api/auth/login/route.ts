@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { adminLoginRateLimit } from '@urban-assist/integrations/redis';
+import { getClientIp } from '@urban-assist/utils';
 import { getAdminMembership } from '../../../../lib/admin-login';
 
 const LoginSchema = z.object({
@@ -12,6 +14,15 @@ export async function POST(request: Request) {
   const parsed = LoginSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: 'Enter a valid email and password.' }, { status: 400 });
+  }
+
+  // 10 attempts per 15m per ip+email, checked BEFORE signInWithPassword so credential
+  // stuffing cannot burn Supabase auth quota or enumerate accounts for free.
+  const ip = getClientIp(request.headers);
+  const loginKey = `ip:${ip ?? 'unknown'}:email:${parsed.data.email.toLowerCase()}`;
+  const { success: loginOk } = await adminLoginRateLimit().limit(loginKey);
+  if (!loginOk) {
+    return NextResponse.json({ error: 'Too many attempts — try again in a few minutes.' }, { status: 429 });
   }
 
   const sessionDb = await getSupabaseServer();

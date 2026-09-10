@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { updateJobStatus } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
-import { otpRateLimit } from '@urban-assist/integrations/redis';
+import { otpPhoneRateLimit } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
   status: z.enum(['on_the_way', 'arrived', 'in_progress', 'cancelled']),
@@ -79,11 +79,10 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       if (booking.provider_id !== user.id) throw new Error('forbidden');
       if (booking.status !== 'arrived') throw new Error('invalid_status_transition');
 
-      const limiter = otpRateLimit();
-      if (limiter) {
-        const { success } = await limiter.limit(`job-start:${user.id}:${params.id}`);
-        if (!success) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
-      }
+      // 4-digit start codes have 10k possibilities: bound guesses per
+      // provider+job even when Upstash is unconfigured (memory fallback).
+      const { success } = await otpPhoneRateLimit().limit(`job-start:${user.id}:${params.id}`);
+      if (!success) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
       const { data: verification, error: verificationError } = await admin.rpc(
         'verify_booking_start_code',
         {

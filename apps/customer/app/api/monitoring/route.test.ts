@@ -9,8 +9,10 @@ const limiterHolder: { current: { limit: typeof limit } | null } = {
 };
 
 vi.mock('@urban-assist/integrations/redis', () => ({
-  sentryTunnelRateLimit: () => limiterHolder.current,
+  sentryTunnelRateLimit: () => limiterHolder.current ?? { limit },
+  hasSharedRateLimit: () => sharedHolder.current,
 }));
+const sharedHolder: { current: boolean } = { current: true };
 vi.mock('@urban-assist/utils', () => ({
   rateLimitKey: () => 'proxy:1.2.3.4',
 }));
@@ -35,6 +37,7 @@ describe('POST /api/monitoring (Sentry tunnel)', () => {
     vi.clearAllMocks();
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', OUR_DSN);
     limiterHolder.current = { limit };
+    sharedHolder.current = true;
     limit.mockResolvedValue({ success: true });
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 200 })));
     ({ POST: POST_HOLDER } = await loadRoute());
@@ -64,7 +67,7 @@ describe('POST /api/monitoring (Sentry tunnel)', () => {
   });
 
   it('fails closed with 503 when Upstash is unconfigured — the limiter is the only control', async () => {
-    limiterHolder.current = null;
+    sharedHolder.current = false;
     try {
       const res = await post({ 'content-length': '10' }, envelope(OUR_DSN));
 
@@ -72,7 +75,7 @@ describe('POST /api/monitoring (Sentry tunnel)', () => {
       expect(res.headers.get('retry-after')).toBe('300');
       expect(globalThis.fetch).not.toHaveBeenCalled();
     } finally {
-      limiterHolder.current = { limit };
+      sharedHolder.current = true;
     }
   });
 

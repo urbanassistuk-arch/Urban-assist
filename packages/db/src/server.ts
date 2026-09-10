@@ -28,8 +28,20 @@ type CookieStore = {
 export function createServer(cookies: CookieStore) {
   const { url, anon } = readPublicEnv();
   const name = authCookieName();
+  // httpOnly is deliberately NOT set: getSupabaseBrowser (realtime, uploads,
+  // signOut) reads this cookie client-side. maxAge is not set either: @supabase/ssr
+  // overwrites it with its own default (cookies.js: maxAge: DEFAULT_COOKIE_OPTIONS.maxAge),
+  // so session lifetime is the refresh-token TTL configured on the hosted project.
+  // Secure follows the app's own scheme, not NODE_ENV: a production build served
+  // over http://127.0.0.1 (CI e2e, `pnpm attack`) would otherwise never get its
+  // cookie back from an API request context.
+  const cookieOptions = {
+    ...(name ? { name } : {}),
+    sameSite: 'lax' as const,
+    secure: (process.env.NEXT_PUBLIC_APP_URL ?? '').startsWith('https://'),
+  };
   return createServerClient(url, anon, {
-    ...(name ? { cookieOptions: { name } } : {}),
+    cookieOptions,
     cookies: {
       get(name: string) {
         return cookies.get(name)?.value;

@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { submitReview } from '@urban-assist/domain';
 
 const Schema = z.object({
@@ -13,6 +14,9 @@ const Schema = z.object({
 export async function POST(req: NextRequest) {
   const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+
+  const { success } = await writeRateLimit('reviews').limit(user.id);
+  if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

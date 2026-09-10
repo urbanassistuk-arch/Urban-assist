@@ -1,9 +1,16 @@
 // Start phone OTP for providers — UK and Indian mobiles, rate-limited via Upstash if configured.
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { otpRateLimit } from '@urban-assist/integrations/redis';
-import { normaliseMobile } from '@urban-assist/utils';
+import { otpIpRateLimit, otpPhoneRateLimit } from '@urban-assist/integrations/redis';
+import { getClientIp, normaliseMobile } from '@urban-assist/utils';
 import { isProviderRoleAllowed } from '../../../../lib/auth-login';
+
+function tooManyAttempts() {
+  return NextResponse.json(
+    { error: 'Too many attempts — try again in a few minutes.' },
+    { status: 429 },
+  );
+}
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -15,16 +22,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Rate limit per phone number (falls back to IP if limiter keys need it).
-  const limiter = otpRateLimit();
-  if (limiter) {
-    const { success } = await limiter.limit(phone);
-    if (!success) {
-      return NextResponse.json(
-        { error: 'Too many attempts — try again in a few minutes.' },
-        { status: 429 },
-      );
-    }
+  // Two buckets, mirroring the customer flow: a loose per-IP budget bounds
+  // enumeration across many numbers (tolerates CGNAT), and a tight per-number
+  // budget bounds SMS cost abuse even when the caller rotates IPs.
+  const ip = getClientIp(req.headers);
+  if (ip) {
+    const { success } = await otpIpRateLimit().limit(`ip:${ip}`);
+    if (!success) return tooManyAttempts();
   }
 
   // Mirror of the customer app's pre-OTP gate: a number that already belongs to a
@@ -45,6 +49,11 @@ export async function POST(req: NextRequest) {
   if (!isProviderRoleAllowed(existingRole)) {
     return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
   }
+
+  // Tight per-number budget, checked after validation so mistyping cannot burn the
+  // real number's allowance. normaliseMobile already canonicalised to E.164.
+  const { success: phoneOk } = await otpPhoneRateLimit().limit(`phone:${phone}`);
+  if (!phoneOk) return tooManyAttempts();
 
   const db = await getSupabaseServer();
   const { error } = await db.auth.signInWithOtp({

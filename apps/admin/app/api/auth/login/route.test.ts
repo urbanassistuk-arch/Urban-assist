@@ -12,6 +12,14 @@ vi.mock('@urban-assist/db/server', () => ({
     auth: { signInWithPassword, signOut, mfa: { listFactors, challenge, enroll, unenroll } },
   })),
 }));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  adminLoginRateLimit: () => ({ limit: limitLogin }),
+}));
+const limitLogin = vi.fn(async () => ({ success: true }));
+vi.mock('@urban-assist/utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@urban-assist/utils')>()),
+  getClientIp: () => '203.0.113.7',
+}));
 vi.mock('../../../../lib/admin-login', () => ({ getAdminMembership: getAdminMembership }));
 const getAdminMembership = vi.fn();
 
@@ -30,6 +38,7 @@ function post(body: unknown) {
 describe('POST /api/auth/login', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    limitLogin.mockResolvedValue({ success: true });
     getAdminMembership.mockResolvedValue({ role: 'super_admin' });
     listFactors.mockResolvedValue({
       data: { all: [], totp: [] },
@@ -123,5 +132,14 @@ describe('POST /api/auth/login', () => {
     expect(signOut).toHaveBeenCalled();
     expect(challenge).not.toHaveBeenCalled();
     expect(enroll).not.toHaveBeenCalled();
+  });
+
+  it('returns 429 when the login rate limit is hit, before touching Supabase auth', async () => {
+    limitLogin.mockResolvedValueOnce({ success: false });
+
+    const res = await post({ email: 'a@b.co', password: 'x' });
+
+    expect(res.status).toBe(429);
+    expect(signInWithPassword).not.toHaveBeenCalled();
   });
 });

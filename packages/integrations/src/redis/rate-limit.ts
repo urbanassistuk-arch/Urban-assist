@@ -3,10 +3,66 @@ import { Redis } from '@upstash/redis';
 import { Ratelimit } from '@upstash/ratelimit';
 import type { Duration } from '@upstash/ratelimit';
 
-function limiter(prefix: string, max: number, window: Duration) {
+export type RateLimitResult = { success: boolean; reset: number; remaining?: number };
+export type RateLimiter = { limit: (key: string) => Promise<RateLimitResult> };
+
+function windowToSeconds(window: Duration): number {
+  const m = String(window).trim().match(/^(\d+)\s*(ms|s|m|h|d)$/);
+  if (!m) return 900;
+  const n = Number(m[1]);
+  switch (m[2]) {
+    case 'ms': return Math.max(1, Math.ceil(n / 1000));
+    case 's': return n;
+    case 'm': return n * 60;
+    case 'h': return n * 3600;
+    case 'd': return n * 86400;
+    default: return 900;
+  }
+}
+
+// ponytail: per-instance memory limiter; set UPSTASH_* for a shared one.
+// The Upstash Ratelimit sliding window needs Lua scripts the in-memory shim
+// cannot run, so when Redis is absent we fall back to a local sliding window
+// with the same { limit(key) -> { success, reset } } shape. It bounds a single
+// instance (good enough for tests and single-replica previews); multi-replica
+// prod still needs UPSTASH_REDIS_REST_URL/TOKEN for a shared budget.
+const memoryBuckets = new Map<string, number[]>();
+
+function memoryLimiter(prefix: string, max: number, window: Duration): RateLimiter {
+  const windowSec = windowToSeconds(window);
+  const windowMs = windowSec * 1000;
+  return {
+    async limit(key: string): Promise<RateLimitResult> {
+      const now = Date.now();
+      const bucket = `${prefix}:${key}`;
+      const cutoff = now - windowMs;
+      const hits = (memoryBuckets.get(bucket) ?? []).filter((t) => t > cutoff);
+      if (hits.length >= max) {
+        const oldest = hits[0] ?? now;
+        return { success: false, reset: oldest + windowMs, remaining: 0 };
+      }
+      hits.push(now);
+      memoryBuckets.set(bucket, hits);
+      return { success: true, reset: now + windowMs, remaining: max - hits.length };
+    },
+  };
+}
+
+export function _clearMemoryRateLimitsForTests() {
+  memoryBuckets.clear();
+}
+
+function limiter(prefix: string, max: number, window: Duration): RateLimiter {
   const r = redis();
-  if (!(r instanceof Redis)) return null;
-  return new Ratelimit({ redis: r, limiter: Ratelimit.slidingWindow(max, window), prefix });
+  if (r instanceof Redis) {
+    return new Ratelimit({ redis: r, limiter: Ratelimit.slidingWindow(max, window), prefix }) as unknown as RateLimiter;
+  }
+  return memoryLimiter(prefix, max, window);
+}
+
+/** True when Upstash is configured and budgets are shared across instances. */
+export function hasSharedRateLimit(): boolean {
+  return redis() instanceof Redis;
 }
 
 export function bookingCreateRateLimit() {
@@ -48,4 +104,28 @@ export function otpIpRateLimit() {
 // from, so rotating IP addresses does not help an attacker.
 export function otpPhoneRateLimit() {
   return limiter('rl:otp:phone', 5, '15 m');
+}
+
+// Admin email+password login: 10 attempts per 15m per ip+email. Generous enough for
+// mistypes, tight enough that credential stuffing needs a botnet.
+export function adminLoginRateLimit() {
+  return limiter('rl:admin:login', 10, '15 m');
+}
+
+// Admin TOTP verify: 5 attempts per 15m per user. A 6-digit code has 1M possibilities;
+// 5 guesses per window makes brute force infeasible while a real admin who mistypes
+// twice is unaffected.
+export function adminMfaRateLimit() {
+  return limiter('rl:admin:mfa', 5, '15 m');
+}
+
+// Authenticated write endpoints (reviews, support, messages, quote): 30 per 15m per
+// user. Stops spam/flood without touching normal use.
+export function writeRateLimit(name: string) {
+  return limiter(`rl:write:${name}`, 30, '15 m');
+}
+
+// Cheap public lookups (postcode): 60 per 15m per ip. Bounds enumeration/scraping.
+export function lookupRateLimit() {
+  return limiter('rl:lookup', 60, '15 m');
 }

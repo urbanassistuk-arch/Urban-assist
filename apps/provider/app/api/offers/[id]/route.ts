@@ -16,10 +16,8 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const rl = offerRespondRateLimit();
-  if (rl) {
-    const { success } = await rl.limit(user.id);
-    if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
-  }
+  const { success } = await rl.limit(user.id);
+  if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { adminMfaRateLimit } from '@urban-assist/integrations/redis';
 import { auditAdminLogin, getAdminMembership } from '../../../../../lib/admin-login';
 
 const Schema = z.object({
@@ -24,6 +25,14 @@ export async function POST(request: Request) {
   } catch {
     await db.auth.signOut();
     return NextResponse.json({ error: 'This account does not have admin access.' }, { status: 403 });
+  }
+
+  // 5 attempts per 15m per user. The aal1 cookie already identifies the account, so
+  // keying on user.id bounds TOTP guessing even when the attacker rotates IPs.
+  // Checked before challenge/verify — this closes the sharpest finding in the audit.
+  const { success: mfaOk } = await adminMfaRateLimit().limit(user.id);
+  if (!mfaOk) {
+    return NextResponse.json({ error: 'Too many attempts — try again in a few minutes.' }, { status: 429 });
   }
 
   let challengeId = parsed.data.challenge_id;

@@ -64,11 +64,18 @@ export async function updateSupabaseSession(
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   const { url, anon } = readPublicEnv();
   const name = authCookieName();
+  // Matches server.ts: lax, Secure only over https, no httpOnly, no maxAge
+  // (see the comment there).
+  const cookieOptions = {
+    ...(name ? { name } : {}),
+    sameSite: 'lax' as const,
+    secure: (process.env.NEXT_PUBLIC_APP_URL ?? '').startsWith('https://'),
+  };
   const db = createServerClient(
     url,
     anon,
     {
-      ...(name ? { cookieOptions: { name } } : {}),
+      cookieOptions,
       cookies: {
         getAll() {
           return request.cookies.getAll();

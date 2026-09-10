@@ -34,10 +34,8 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (ip) {
     const ipLimiter = otpIpRateLimit();
-    if (ipLimiter) {
-      const { success } = await ipLimiter.limit(`ip:${ip}`);
-      if (!success) return tooManyAttempts();
-    }
+    const { success } = await ipLimiter.limit(`ip:${ip}`);
+    if (!success) return tooManyAttempts();
   }
 
   const { mode, value, referralCode: rawReferralCode } = (await req.json()) as {
@@ -93,10 +91,8 @@ export async function POST(req: NextRequest) {
   // after validation, so mistyping a number cannot burn the real number's allowance.
   // normaliseMobile has already canonicalised to E.164, so formatting cannot split buckets.
   const phoneLimiter = otpPhoneRateLimit();
-  if (phoneLimiter) {
-    const { success } = await phoneLimiter.limit(`phone:${phone}`);
-    if (!success) return tooManyAttempts();
-  }
+  const { success: phoneOk } = await phoneLimiter.limit(`phone:${phone}`);
+  if (!phoneOk) return tooManyAttempts();
 
   const db = await getSupabaseServer();
   const { error } = await db.auth.signInWithOtp({

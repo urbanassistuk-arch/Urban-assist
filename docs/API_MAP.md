@@ -241,13 +241,16 @@ Deno functions at `/functions/v1/<name>`. All are machine-to-machine — authori
 
 ## 5. Rate limits (Upstash sliding windows)
 
-All limiters live in `packages/integrations/src/redis/rate-limit.ts` (+ `otpRateLimit` in `client.ts`). Every limiter returns `null` when Upstash is unconfigured — routes then skip limiting except the Sentry tunnel, which fails closed (503).
+All limiters live in `packages/integrations/src/redis/rate-limit.ts` and never fail open: with Upstash configured they are shared sliding windows, otherwise a per-instance in-memory fallback (`hasSharedRateLimit()` distinguishes). Only the Sentry tunnel fails closed with 503 without Upstash.
 
 | Limiter (prefix) | Limit | Keyed by | Applied at |
 | --- | --- | --- | --- |
-| `rl:otp:ip` | 30 / 15 min | trusted client IP | customer `/api/auth/start` (skipped if no trusted IP) |
-| `rl:otp:phone` | 5 / 15 min | E.164 phone number | customer `/api/auth/start` |
-| `rl:otp` | 5 / 15 min | phone number | provider `/api/auth/start`, job start-code verify (`job-start:{user}:{booking}`) |
+| `rl:otp:ip` | 30 / 15 min | trusted client IP | customer+provider `/api/auth/start` (skipped if no trusted IP) |
+| `rl:otp:phone` | 5 / 15 min | E.164 phone / `job-start:{user}:{booking}` | customer+provider `/api/auth/start`, provider job start-code verify |
+| `rl:admin:login` | 10 / 15 min | ip+email | admin `/api/auth/login` |
+| `rl:admin:mfa` | 5 / 15 min | user id | admin `/api/auth/mfa/verify` |
+| `rl:write:*` | 30 / 15 min | user id | reviews, support, messages, quote |
+| `rl:lookup` | 60 / 15 min | trusted IP | postcode lookup |
 | `rl:booking:create` | 10 / 1 h | user id | POST `/api/bookings` |
 | `rl:offer:respond` | 20 / 1 h | provider id | PATCH `/api/offers/[id]` |
 | `rl:payment:intent` | 5 / 1 h | user id | POST `/api/tips` |

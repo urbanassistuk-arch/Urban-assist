@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { sentryTunnelRateLimit } from '@urban-assist/integrations/redis';
+import { hasSharedRateLimit, sentryTunnelRateLimit } from '@urban-assist/integrations/redis';
 import { rateLimitKey } from '@urban-assist/utils';
 
 export const runtime = 'nodejs';
@@ -38,11 +38,11 @@ export async function POST(req: NextRequest) {
     return new NextResponse(null, { status: 413 });
   }
 
-  const limiter = sentryTunnelRateLimit();
   // Fail closed when Upstash is not configured. The limiter is the ONLY control on this
   // endpoint, and a preview deployment with a DSN but no Upstash would otherwise be an
   // unmetered relay into the production Sentry quota.
-  if (!limiter) return new NextResponse(null, { status: 503, headers: { 'Retry-After': '300' } });
+  if (!hasSharedRateLimit()) return new NextResponse(null, { status: 503, headers: { 'Retry-After': '300' } });
+  const limiter = sentryTunnelRateLimit();
 
   // Trusted proxy headers only — keying on X-Forwarded-For would let a caller mint a fresh
   // bucket per request.

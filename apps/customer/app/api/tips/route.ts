@@ -7,7 +7,7 @@ import { paymentIntentRateLimit } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
   booking_id: z.string().uuid(),
-  amount_pence: z.number().int().min(100), // min £1
+  amount_pence: z.number().int().min(100).max(50_000), // min £1, max £500 per tip
 });
 
 export async function POST(req: NextRequest) {
@@ -17,10 +17,8 @@ export async function POST(req: NextRequest) {
     if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
     const rl = paymentIntentRateLimit();
-    if (rl) {
-      const { success } = await rl.limit(user.id);
-      if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
-    }
+    const { success } = await rl.limit(user.id);
+    if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
     const parsed = Schema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

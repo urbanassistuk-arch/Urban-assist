@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { computeNetServicePrice } from '@urban-assist/domain';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,9 @@ const Schema = z.object({
 export async function POST(req: Request) {
   const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+
+  const { success } = await writeRateLimit('quote').limit(user.id);
+  if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
   const parsed = Schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

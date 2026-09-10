@@ -9,7 +9,9 @@ vi.mock('@urban-assist/db/server', () => ({
   createServiceRole: vi.fn(() => ({ from })),
 }));
 vi.mock('@urban-assist/domain', () => ({ updateJobStatus }));
-vi.mock('@urban-assist/integrations/redis', () => ({ otpRateLimit: vi.fn(() => undefined) }));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  otpPhoneRateLimit: vi.fn(() => ({ limit: vi.fn(async () => ({ success: true })) })),
+}));
 
 const { PATCH } = await import('./route');
 

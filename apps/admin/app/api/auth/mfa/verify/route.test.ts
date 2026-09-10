@@ -12,6 +12,10 @@ vi.mock('@urban-assist/db/server', () => ({
     auth: { getUser, signOut, mfa: { challenge, verify } },
   })),
 }));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  adminMfaRateLimit: () => ({ limit: limitMfa }),
+}));
+const limitMfa = vi.fn(async () => ({ success: true }));
 vi.mock('../../../../../lib/admin-login', () => ({
   getAdminMembership,
   auditAdminLogin,
@@ -32,6 +36,7 @@ function post(body: unknown) {
 describe('POST /api/auth/mfa/verify', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    limitMfa.mockResolvedValue({ success: true });
     getUser.mockResolvedValue({ data: { user: { id: 'admin-1' } } });
     getAdminMembership.mockResolvedValue({ role: 'super_admin' });
     challenge.mockResolvedValue({ data: { id: 'ch_1' }, error: null });
@@ -85,6 +90,16 @@ describe('POST /api/auth/mfa/verify', () => {
 
     expect(res.status).toBe(400);
     expect(challenge).not.toHaveBeenCalled();
+    expect(auditAdminLogin).not.toHaveBeenCalled();
+  });
+
+  it('returns 429 when the MFA rate limit is hit, before verifying the code', async () => {
+    limitMfa.mockResolvedValueOnce({ success: false });
+
+    const res = await post({ factor_id: 'f1', challenge_id: 'ch_9', code: '000000' });
+
+    expect(res.status).toBe(429);
+    expect(verify).not.toHaveBeenCalled();
     expect(auditAdminLogin).not.toHaveBeenCalled();
   });
 });

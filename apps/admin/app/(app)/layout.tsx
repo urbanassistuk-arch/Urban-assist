@@ -30,6 +30,12 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
 
   if (!user) redirect('/login');
 
+  // Defence-in-depth behind middleware's requireAal2: an aal1 session (password
+  // only, TOTP not yet verified) must never render admin pages even if the
+  // middleware matcher ever misses this subtree.
+  const { data: assurance } = await sessionDb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assurance?.currentLevel !== 'aal2') redirect('/login?error=mfa_required');
+
   // All admin application data reads use the service-role client.
   const db = createServiceRole();
   const [{ data: profile }, kycPendingRes, { data: memberships }, chefNewRes] = await Promise.all([

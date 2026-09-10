@@ -1,5 +1,4 @@
 import { Redis } from '@upstash/redis';
-import { Ratelimit } from '@upstash/ratelimit';
 
 type Shim = {
   get<T>(k: string): Promise<T | null>;
@@ -58,14 +57,6 @@ export function redis(): Redis | Shim {
   return _redis;
 }
 
-let _otpLimit: Ratelimit | null = null;
-export function otpRateLimit() {
-  const r = redis();
-  if (!(r instanceof Redis)) return null;
-  _otpLimit ??= new Ratelimit({
-    redis: r,
-    limiter: Ratelimit.slidingWindow(5, '15 m'),
-    prefix: 'rl:otp',
-  });
-  return _otpLimit;
-}
+// otpRateLimit removed: use otpIpRateLimit + otpPhoneRateLimit from rate-limit.ts,
+// which fall back to an in-memory sliding window when Upstash is unconfigured
+// instead of failing open (returning null).

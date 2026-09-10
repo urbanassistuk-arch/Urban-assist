@@ -143,12 +143,25 @@ async function releaseBooking(
   }
 }
 
+// Constant-time string compare: no early exit on first mismatch.
+function timingSafeEqual(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  const max = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < max; i++) {
+    diff |= a.charCodeAt(i % a.length) ^ b.charCodeAt(i % b.length);
+  }
+  return diff === 0;
+}
+
 function isAuthorized(req: Request): boolean {
   const secret = req.headers.get('x-edge-function-secret') ?? '';
   const bearer = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
+  // Service-role-as-bearer kept for manual/legacy invocation; both branches
+  // compare in constant time.
   return Boolean(
-    (EDGE_FUNCTION_SECRET && secret === EDGE_FUNCTION_SECRET) ||
-      (SERVICE_ROLE_KEY && bearer === SERVICE_ROLE_KEY),
+    (EDGE_FUNCTION_SECRET && timingSafeEqual(secret, EDGE_FUNCTION_SECRET)) ||
+      (SERVICE_ROLE_KEY && timingSafeEqual(bearer, SERVICE_ROLE_KEY)),
   );
 }
 

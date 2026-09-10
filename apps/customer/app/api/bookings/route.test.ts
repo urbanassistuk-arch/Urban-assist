@@ -8,7 +8,9 @@ vi.mock('@urban-assist/db/server', () => ({
   createServiceRole: vi.fn(),
 }));
 vi.mock('@urban-assist/domain', () => ({ createBooking }));
-vi.mock('@urban-assist/integrations/redis', () => ({ bookingCreateRateLimit: vi.fn(() => undefined) }));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  bookingCreateRateLimit: vi.fn(() => ({ limit: vi.fn(async () => ({ success: true })) })),
+}));
 
 const { POST } = await import('./route');
 

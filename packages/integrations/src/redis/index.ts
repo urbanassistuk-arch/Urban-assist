@@ -1,4 +1,4 @@
-export { redis, otpRateLimit } from './client';
+export { redis } from './client';
 export {
   getCached, setCached, setActiveOffer, clearActiveOffer,
   searchCacheKey, offerKey, bookingLockKey,
@@ -14,4 +14,9 @@ export {
   sentryTunnelRateLimit,
   otpIpRateLimit,
   otpPhoneRateLimit,
+  adminLoginRateLimit,
+  adminMfaRateLimit,
+  writeRateLimit,
+  lookupRateLimit,
+  hasSharedRateLimit,
 } from './rate-limit';
