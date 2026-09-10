@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { submitProviderDocumentsForReview } from '@urban-assist/domain/providers';
 
 const Schema = z.object({
@@ -11,6 +12,11 @@ export async function POST(req: Request) {
   const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+
+  // KYC submissions trigger document review work — bound resubmission floods.
+  // ponytail: limits where abuse costs money or data; the rest are read-only or admin aal2.
+  const { success: rlOk } = await writeRateLimit('kyc-verify').limit(user.id);
+  if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
   const parsed = Schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {

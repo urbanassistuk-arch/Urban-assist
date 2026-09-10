@@ -13,9 +13,11 @@ export const runtime = 'nodejs';
 // served on public pages. That makes it spammable, so nothing is persisted — entries are
 // logged for aggregation by the platform log drain, with the payload trimmed to the fields
 // that matter and capped in size.
-// Real violation reports are a couple of hundred bytes. Rejected before parsing, so an
-// unauthenticated caller cannot make the route materialise a large JSON payload.
-const MAX_BODY_BYTES = 16 * 1024;
+// Real violation reports are a couple of hundred bytes. Size-capped before
+// parsing (req.text ≤ 8KB, JSON.parse in try) so an unauthenticated caller
+// cannot make the route materialise a large payload. Schema-less by nature:
+// browsers own the report shape.
+const MAX_BODY_BYTES = 8 * 1024;
 const MAX_ENTRIES = 10;
 
 export async function POST(req: NextRequest) {
@@ -23,9 +25,14 @@ export async function POST(req: NextRequest) {
     return new NextResponse(null, { status: 204 });
   }
 
+  const text = await req.text();
+  if (text.length > MAX_BODY_BYTES) {
+    return new NextResponse(null, { status: 204 });
+  }
+
   let body: unknown;
   try {
-    body = await req.json();
+    body = JSON.parse(text);
   } catch {
     return new NextResponse(null, { status: 204 });
   }

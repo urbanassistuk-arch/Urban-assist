@@ -9,7 +9,7 @@ This document outlines the comprehensive security strategy and compliance framew
 ### 1.1 Secure Authentication
 *   **Supabase Auth:** Leverage Supabase's built-in authentication for secure email/password and phone-based OTP (One-Time Password) logins.
 *   **Multi-Factor Authentication (MFA):** Mandatory MFA for all Admin accounts and optional MFA for high-volume Service Providers.
-*   **Session Management:** Secure, HTTP-only cookies for session storage to prevent XSS-based session hijacking. Short-lived access tokens with automatic refresh mechanisms.
+*   **Session Management:** Supabase auth cookies with `sameSite: lax` and `secure` when `NEXT_PUBLIC_APP_URL` is https (`packages/db/src/server.ts`). Deliberately **not** `httpOnly`: the browser client reads the session for realtime subscriptions and storage uploads (`getSupabaseBrowser`). XSS defence is Content-Security-Policy (report-only today, reports collected at `/api/csp-report`) plus no `dangerouslySetInnerHTML` outside JSON-LD. Short-lived access tokens with automatic refresh mechanisms. (`httpOnly` needs a server-only auth refactor — tracked as a separate project.)
 
 ### 1.2 Granular Authorization (RBAC & RLS)
 *   **Role-Based Access Control (RBAC):** Strict separation of roles (Customer, Provider, Admin, Super-Admin) with specific permissions for each.

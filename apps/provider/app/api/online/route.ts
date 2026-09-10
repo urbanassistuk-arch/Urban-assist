@@ -1,15 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+
+const Schema = z.object({
+  online: z.boolean(),
+});
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body.online !== 'boolean') {
+  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_online_status' }, { status: 400 });
   }
-  const { online } = body;
+  const { online } = parsed.data;
   // is_online/last_seen_at are no longer client-writable — migration 202608020001
   // narrowed the authenticated UPDATE grant on profiles to five presentation columns.
   // The row is still pinned to the caller's own id, so service-role adds no reach.

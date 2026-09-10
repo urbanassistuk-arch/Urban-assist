@@ -1,6 +1,7 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { registerToken } from '@urban-assist/integrations/firebase';
 import { z } from 'zod';
 
@@ -13,6 +14,10 @@ export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  // Push-token registration fans out to FCM — bound per-user rewrite floods.
+  // ponytail: limits where abuse costs money or data; the rest are read-only or admin aal2.
+  const { success: rlOk } = await writeRateLimit('fcm-token').limit(user.id);
+  if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_fcm_token' }, { status: 400 });

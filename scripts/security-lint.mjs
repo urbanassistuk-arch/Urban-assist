@@ -19,6 +19,18 @@
  *  3. service-role-in-client — createServiceRole( inside a 'use client' module
  *     ships the service key to the browser (mitigated by the server-only
  *     guard, but the lint catches the intent). Must be 0.
+ *  4. server-only-secrets — any non-test file under apps/packages reading
+ *     process.env.(STRIPE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|
+ *     EDGE_FUNCTION_SECRET|CRON_SECRET) must contain `import 'server-only'`
+ *     or live under an exempt path (supabase/functions, scripts, *.config.*,
+ *     instrumentation.ts). Catches a secret read added to a client-bundled
+ *     module before it ships.
+ *  5. rls-coverage — every `create table [if not exists] public.<t>` across
+ *     supabase/migrations/*.sql + supabase/bootstrap.sql has a matching
+ *     `alter table [only] public.<t> enable row level security` somewhere,
+ *     unless the table is later dropped.
+ *     // ponytail: static grep over migrations; a pg_class assertion needs a
+ *     // definer RPC — add if a table ever gets created outside migrations.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,13 +38,12 @@ import { join } from 'node:path';
 const SKIP = /(node_modules|\.next|\.next-dev|wireframe|public[\/\\]images|\.test\.[tj]sx?$)/;
 const EXT = /\.(tsx?|jsx?)$/;
 
-// Measured 2026-09-09 (PR5 landing, before PR4's trims merge — counts only
-// fall from here). Ratchet down as select('*') sites are converted to
-// explicit column lists.
+// Measured 2026-09-10 (PR4 ratchet — live counts 10/11/6). Ratchet down as
+// select('*') sites are converted to explicit column lists.
 const SELECT_STAR_THRESHOLDS = {
-  customer: 12,
-  provider: 13,
-  admin: 7,
+  customer: 10,
+  provider: 11,
+  admin: 6,
 };
 
 // Evidence of a per-route boundary. Case-insensitive on purpose: the limiter
@@ -161,6 +172,83 @@ if (clientLeaks.length > 0) {
   fail(`createServiceRole( in client modules (${clientLeaks.length}):\n` + clientLeaks.map((f) => `  ${f}`).join('\n'));
 } else {
   console.log('security-lint: no createServiceRole( in client modules ok');
+}
+
+// --- check 4: secret reads outside server-only modules ---
+// Any non-test file under apps/packages reading one of the four server-side
+// secrets must prove it is server-bundled via `import 'server-only'`, or live
+// under an exempt path (edge functions own their env, scripts run in node,
+// bundler configs and instrumentation run before/without the client graph).
+const SECRET_READ_RE =
+  /process\.env\.(STRIPE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|EDGE_FUNCTION_SECRET|CRON_SECRET)/;
+const SERVER_ONLY_RE = /import\s+['"]server-only['"]/;
+function secretExempt(file) {
+  const n = norm(file);
+  return (
+    n.includes('supabase/functions/') ||
+    n.startsWith('scripts/') ||
+    /(^|\/)instrumentation\.tsx?$/.test(n) ||
+    /\.config\.[mc]?[jt]s$/.test(n)
+  );
+}
+const secretLeaks = [];
+for (const root of ['apps/customer', 'apps/provider', 'apps/admin', 'packages']) {
+  for (const f of walk(root)) {
+    const src = readFileSync(f, 'utf8');
+    if (!SECRET_READ_RE.test(src)) continue;
+    if (secretExempt(f)) continue;
+    if (!SERVER_ONLY_RE.test(src)) secretLeaks.push(norm(f));
+  }
+}
+if (secretLeaks.length > 0) {
+  fail(
+    `server-side secret read without import 'server-only' (${secretLeaks.length}):\n` +
+      secretLeaks.map((f) => `  ${f}`).join('\n'),
+  );
+} else {
+  console.log("security-lint: all server-side secret reads guarded by server-only ok");
+}
+
+// --- check 5: RLS coverage (static over migrations) ---
+// Every public table created across supabase/migrations/*.sql +
+// supabase/bootstrap.sql must have RLS enabled somewhere, unless dropped.
+// ponytail: static grep over migrations; a pg_class assertion needs a definer
+// RPC — add if a table ever gets created outside migrations.
+import { existsSync as _existsSync } from 'node:fs';
+{
+  const migDir = 'supabase/migrations';
+  const sqlFiles = [];
+  if (_existsSync(migDir)) {
+    for (const name of readdirSync(migDir)) {
+      if (name.endsWith('.sql')) sqlFiles.push(join(migDir, name));
+    }
+  }
+  if (_existsSync('supabase/bootstrap.sql')) sqlFiles.push('supabase/bootstrap.sql');
+  const created = new Set();
+  const rlsed = new Set();
+  const dropped = new Set();
+  const CREATE_RE =
+    /create\s+table\s+(if\s+not\s+exists\s+)?public\.([a-z_0-9]+)/gi;
+  const RLS_RE =
+    /alter\s+table\s+(only\s+)?public\.([a-z_0-9]+)\s+enable\s+row\s+level\s+security/gi;
+  const DROP_RE = /drop\s+table\s+(if\s+exists\s+)?public\.([a-z_0-9]+)/gi;
+  for (const f of sqlFiles) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(CREATE_RE)) created.add(m[2].toLowerCase());
+    for (const m of src.matchAll(RLS_RE)) rlsed.add(m[2].toLowerCase());
+    for (const m of src.matchAll(DROP_RE)) dropped.add(m[2].toLowerCase());
+  }
+  const missing = [...created].filter((t) => !rlsed.has(t) && !dropped.has(t)).sort();
+  if (missing.length > 0) {
+    fail(
+      `tables without RLS enable (${missing.length}):\n` +
+        missing.map((t) => `  public.${t}`).join('\n'),
+    );
+  } else {
+    console.log(
+      `security-lint: RLS enabled on all ${created.size} migrated public tables ok`,
+    );
+  }
 }
 
 if (failures > 0) {

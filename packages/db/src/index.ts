@@ -4,7 +4,8 @@ export { createBrowser, getSupabaseBrowser } from './client/browser';
 // surface a future security edit could miss half of) and is now deleted.
 export { createServer, getSupabaseServer } from './server';
 export { createServiceRole } from './client/service-role';
-export { readPublicEnv, readServerEnv } from './client/env';
+export { readPublicEnv } from './client/env';
+export { readServerEnv } from './server-env';
 export { OWN_PROFILE_COLUMNS } from './profile-columns';
 export type { Database, Json } from './types/generated';
 export type {

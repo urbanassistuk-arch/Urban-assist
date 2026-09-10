@@ -14,7 +14,8 @@
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
-import { authCookieName, readPublicEnv, readServerEnv } from './env';
+import { authCookieName, readPublicEnv } from './env';
+import { readServerEnv } from './server-env';
 import { cache } from 'react';
 
 type CookieStore = {

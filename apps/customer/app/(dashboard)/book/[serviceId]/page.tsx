@@ -1,3 +1,5 @@
+// Build-time guard: cardEnabled reads STRIPE_SECRET_KEY server-side.
+import 'server-only';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
