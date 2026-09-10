@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { sendBookingMessage } from '@urban-assist/domain/messages';
+import { detectCrisis } from '@urban-assist/utils';
 
 const Schema = z.object({
   booking_id: z.string().uuid(),
@@ -28,7 +29,24 @@ export async function POST(req: NextRequest) {
       senderId: user.id,
       content: parsed.data.content,
     });
-    return NextResponse.json(message);
+    // Crisis language never blocks or delays the message — detection only adds
+    // a safeguarding ticket for the admin inbox and a flag for the client.
+    const crisis = detectCrisis(parsed.data.content);
+    if (crisis) {
+      try {
+        await createServiceRole()
+          .from('support_tickets')
+          .insert({
+            raised_by: user.id,
+            booking_id: parsed.data.booking_id,
+            category: 'safeguarding',
+            description: `Auto-flag: crisis language in messages ${message.id}`,
+          });
+      } catch (flagError) {
+        console.error('[messages] safeguarding flag insert failed', flagError);
+      }
+    }
+    return NextResponse.json({ ...message, crisis });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'message_send_failed';
     const status = message === 'forbidden' ? 403 : message === 'booking_not_found' ? 404 : 400;

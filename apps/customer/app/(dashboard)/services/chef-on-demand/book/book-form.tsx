@@ -275,7 +275,7 @@ export function BookChefForm({
           />
         </Field>
 
-        <Field label="Notes (anything else for the chef)" htmlFor="chef-notes">
+        <Field label="Notes (anything else for the chef)" htmlFor="chef-notes" error={error ?? undefined}>
           <Textarea
             id="chef-notes"
             rows={3}
@@ -291,8 +291,6 @@ export function BookChefForm({
           Our team will <strong className="text-ink">call you within 30 min</strong> to finalize the
           menu &amp; exact price. No payment now.
         </p>
-
-        {error && <p className="text-xs text-danger">{error}</p>}
 
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? 'Sending…' : 'Submit Request'}

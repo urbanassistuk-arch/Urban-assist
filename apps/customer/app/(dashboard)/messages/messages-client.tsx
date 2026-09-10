@@ -8,6 +8,7 @@ import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ArrowLeft, Phone } from 'lucide-react';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
 import { isContactOpen } from '@urban-assist/domain/job-status';
+import { CrisisCard } from '@/components/crisis-card';
 
 type Conversation = {
   id: string;
@@ -35,6 +36,8 @@ export function MessagesClient({
   const [search, setSearch] = React.useState('');
   const [draft, setDraft] = React.useState('');
   const [pending, setPending] = React.useState(false);
+  // Stays true once a sent message flags crisis language, until page unload.
+  const [crisis, setCrisis] = React.useState(false);
   const [history, setHistory] = React.useState<Record<string, DisplayMessage[]>>(() =>
     Object.fromEntries(conversations.map((c) => [c.id, c.messages ?? []])),
   );
@@ -167,6 +170,8 @@ export function MessagesClient({
         body: JSON.stringify({ booking_id: selectedId, content: body }),
       });
       if (!res.ok) throw new Error('send_failed');
+      const payload = (await res.json()) as { crisis?: boolean };
+      if (payload.crisis === true) setCrisis(true);
     } catch {
       // Keep the draft so nothing typed is lost.
       setDraft(body);
@@ -313,7 +318,13 @@ export function MessagesClient({
 
             {/* Mobile Footer Message Input */}
             {contactOpen ? (
-              <form onSubmit={send} className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur flex gap-2">
+              <>
+                {crisis ? (
+                  <div className="border-t border-hairline bg-white px-4 pt-3">
+                    <CrisisCard />
+                  </div>
+                ) : null}
+                <form onSubmit={send} className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur flex gap-2">
                 <input
                   className="tap flex-1 rounded-xl border border-hairline bg-white px-3.5 py-2 text-base focus:border-ink focus:outline-none"
                   aria-label="Message"
@@ -324,7 +335,8 @@ export function MessagesClient({
                 <Button type="submit" disabled={!draft.trim()}>
                   Send
                 </Button>
-              </form>
+                </form>
+              </>
             ) : (
               <p className="border-t border-hairline bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] text-center text-xs text-muted">
                 Chat closed — this booking has ended.
@@ -435,7 +447,13 @@ export function MessagesClient({
                 )}
               </div>
               {contactOpen ? (
-                <form onSubmit={send} className="flex gap-2 border-t border-hairline p-3 bg-white">
+                <>
+                  {crisis ? (
+                    <div className="border-t border-hairline bg-white px-3 pt-3">
+                      <CrisisCard />
+                    </div>
+                  ) : null}
+                  <form onSubmit={send} className="flex gap-2 border-t border-hairline p-3 bg-white">
                   <label htmlFor="desktop-message-input" className="sr-only">
                     Message
                   </label>
@@ -449,7 +467,8 @@ export function MessagesClient({
                   <Button type="submit" disabled={!draft.trim()}>
                     Send
                   </Button>
-                </form>
+                  </form>
+                </>
               ) : (
                 <p className="border-t border-hairline bg-white p-3 text-xs text-muted">
                   Chat closed — this booking has ended.

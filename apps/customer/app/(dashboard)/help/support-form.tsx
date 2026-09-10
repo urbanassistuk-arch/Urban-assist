@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate } from '@urban-assist/lib';
 import { userFacingError } from '@urban-assist/utils';
+import { CrisisCard } from '@/components/crisis-card';
 
 const CATEGORIES = ['Booking issue', 'Payment or refund', 'Service quality', 'Account', 'Other'];
 
@@ -22,6 +23,8 @@ export function SupportForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [sent, setSent] = React.useState(false);
+  // Stays true once a submitted ticket flags crisis language, until page unload.
+  const [crisis, setCrisis] = React.useState(false);
 
   React.useEffect(() => {
     async function loadBookings() {
@@ -54,6 +57,8 @@ export function SupportForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
         }),
       });
       if (!res.ok) throw new Error('Could not submit — check your message is at least 10 characters.');
+      const payload = (await res.json()) as { crisis?: boolean };
+      if (payload.crisis === true) setCrisis(true);
       setSent(true);
       setDescription('');
       setBookingId('');
@@ -71,6 +76,7 @@ export function SupportForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
         <p className="text-sm font-medium text-success-deep" role="status">
           Ticket submitted — we&apos;ll reply in the app, and by email if you&apos;ve added one.
         </p>
+        {crisis ? <CrisisCard /> : null}
         <Button variant="outline" size="sm" onClick={() => setSent(false)}>Raise another</Button>
       </Card>
     );
@@ -78,6 +84,11 @@ export function SupportForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
 
   return (
     <Card className="border border-hairline bg-white shadow-card rounded-xl">
+      {crisis ? (
+        <div className="mb-4">
+          <CrisisCard />
+        </div>
+      ) : null}
       <form onSubmit={submit} className="space-y-4">
         
         <Field label="What is this regarding?" htmlFor="support-category">
@@ -107,7 +118,7 @@ export function SupportForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
           </select>
         </Field>
 
-        <Field label="Describe the problem" htmlFor="support-description">
+        <Field label="Describe the problem" htmlFor="support-description" error={error ?? undefined}>
           <Textarea
             id="support-description"
             rows={5}
@@ -121,8 +132,6 @@ export function SupportForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
           />
         </Field>
 
-        {error && <p role="alert" className="text-xs text-danger mt-2">{error}</p>}
-        
         <div className="pt-2">
            <Button type="submit" disabled={busy || description.trim().length < 10} className="w-full">
              {busy ? 'Submitting…' : 'Submit ticket'}

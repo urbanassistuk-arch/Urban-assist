@@ -225,6 +225,7 @@ export function RatingPrompt({
         <Field label="Comment (optional)">
           <textarea
             rows={3}
+            maxLength={2000}
             placeholder="Share anything that would help the next customer…"
             value={reviewComment}
             onChange={(e) => setReviewComment(e.target.value)}

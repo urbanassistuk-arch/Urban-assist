@@ -39,6 +39,7 @@ import {
 import { postCurrentLocation } from '../../../../lib/post-location';
 import { buzz } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
+import { CrisisCard } from '../../../../components/crisis-card';
 import { compressImage } from '../../../../lib/compress-image';
 import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_REJECTED } from '../../../../lib/outbox';
 
@@ -284,6 +285,8 @@ export function JobDetailClient({
   const [cancelling, setCancelling] = React.useState(false);
   const [cancelReason, setCancelReason] = React.useState('');
   const [chatError, setChatError] = React.useState<string | null>(null);
+  // Stays true once a sent message flags crisis language, until page unload.
+  const [crisis, setCrisis] = React.useState(false);
 
   // Geolocation
   const [providerLoc, setProviderLoc] = React.useState<{ lat: number; lng: number } | null>(null);
@@ -650,7 +653,10 @@ export function JobDetailClient({
     if (!res.ok) {
       setDraft(body);
       setChatError('Message failed to send. Try again.');
+      return;
     }
+    const payload = (await res.json()) as { crisis?: boolean };
+    if (payload.crisis === true) setCrisis(true);
   }
 
 
@@ -1077,17 +1083,20 @@ export function JobDetailClient({
               </p>
             )}
             {isContactOpen(booking.status) && (
-              <form onSubmit={sendChatMessage} className="flex gap-2">
-                <input
-                  className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
-                  placeholder="Message customer..."
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                />
-                <Button type="submit" disabled={!draft.trim()} className="px-3">
-                  Send
-                </Button>
-              </form>
+              <>
+                {crisis ? <CrisisCard /> : null}
+                <form onSubmit={sendChatMessage} className="flex gap-2">
+                  <input
+                    className="tap flex-1 rounded-xl border border-hairline bg-white px-3 py-2.5 text-sm focus:border-ink focus:outline-none"
+                    placeholder="Message customer..."
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <Button type="submit" disabled={!draft.trim()} className="px-3">
+                    Send
+                  </Button>
+                </form>
+              </>
             )}
             {chatError && <p className="text-xs text-danger">{chatError}</p>}
           </Card>

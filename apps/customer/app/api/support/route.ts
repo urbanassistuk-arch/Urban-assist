@@ -3,8 +3,9 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
+import { detectCrisis } from '@urban-assist/utils';
 
 const Schema = z.object({
   booking_id: z.string().uuid().optional().nullable(),
@@ -50,6 +51,24 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
+  // Crisis language never blocks the ticket — detection only adds a
+  // safeguarding ticket for the admin inbox and a flag for the client.
+  const crisis = detectCrisis(parsed.data.description);
+  if (crisis) {
+    try {
+      await createServiceRole()
+        .from('support_tickets')
+        .insert({
+          raised_by: user.id,
+          booking_id: parsed.data.booking_id ?? null,
+          category: 'safeguarding',
+          description: `Auto-flag: crisis language in support ${data.id}`,
+        });
+    } catch (flagError) {
+      console.error('[support] safeguarding flag insert failed', flagError);
+    }
+  }
+
   // Webhook is now handled by Edge Function via pg_net database trigger
-  return NextResponse.json(data);
+  return NextResponse.json({ ...data, crisis });
 }

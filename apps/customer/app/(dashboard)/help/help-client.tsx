@@ -5,6 +5,7 @@ import { Card, Badge, Button, LinkButton, PageSkeleton } from '@urban-assist/ui'
 import { ukDateTime } from '@urban-assist/lib';
 import { SUPPORT_EMAIL, SUPPORT_HOURS, SUPPORT_SLA } from '@urban-assist/utils';
 import { SupportForm } from './support-form';
+import { CrisisCard } from '@/components/crisis-card';
 import Link from 'next/link';
 import { Search, CalendarClock, CreditCard, ShieldAlert, Mail, ArrowLeft, ThumbsUp, Settings } from 'lucide-react';
 import { FAQS } from './faqs';
@@ -259,6 +260,12 @@ export default function HelpClient() {
         </section>
       </div>
       )}
+
+      {/* Crisis resources — always visible, no account needed. */}
+      <section className="space-y-3 pb-12">
+        <h2 className="text-xs font-bold text-muted uppercase tracking-wider pl-0.5">Need urgent help?</h2>
+        <CrisisCard />
+      </section>
     </div>
   );
 }
