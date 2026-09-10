@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Card, Button, Badge, useConfirm, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
+import { extensionForMime } from '@urban-assist/utils';
 import { CloudUploadIcon, Camera01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 
 interface DocumentRow {
@@ -52,6 +53,14 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
 
   const handleFileSelect = async (type: string, file: File) => {
     if (!file) return;
+    // Extension from the MIME type, never the filename — a `.bin` fallback
+    // would upload with an undeclared type and die at the bucket allowlist
+    // with a confusing error. Reject here with the existing toast instead.
+    const ext = extensionForMime(file.type, true);
+    if (!ext) {
+      setErr('Choose a JPEG, PNG, WebP image or PDF.');
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       setErr('File too large (max 5 MB)');
       return;
@@ -66,10 +75,8 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
       const { data: { user } } = await sb.auth.getUser();
       if (!user) throw new Error('Sign in required');
 
-      const rawExt = (file.name.split('.').pop() ?? '').toLowerCase();
-      const ext = ['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(rawExt) ? rawExt : 'bin';
       const path = `${user.id}/${type}-${Date.now()}.${ext}`;
-      
+
       const { error: upErr } = await sb.storage.from('provider_documents').upload(path, file, {
         upsert: false,
         contentType: file.type,
@@ -79,7 +86,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
       const { data: newDoc, error: rowErr } = await sb
         .from('provider_documents')
         .insert({ provider_id: user.id, doc_type: type, storage_path: path })
-        .select('*')
+        .select('id, doc_type, storage_path, uploaded_at')
         .single();
       if (rowErr) throw rowErr;
 
@@ -276,7 +283,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                 </div>
                 <input
                   type="file"
-                  accept="image/*,.pdf"
+                  accept="image/jpeg,image/png,image/webp,.pdf"
                   className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -371,7 +378,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
                   Upload Photo
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     className="sr-only"
                     onChange={(e) => {
                       const file = e.target.files?.[0];

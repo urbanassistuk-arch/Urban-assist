@@ -3,7 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase, OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
-import { downscaleImage, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
+import { downscaleImage, extensionForMime, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
   Gift,
@@ -252,6 +252,14 @@ export function AccountClient({
 
   async function handleAvatarUpload(file: File) {
     if (!file || !user) return;
+    // Extension comes from the MIME type, never the filename: a renamed
+    // `.html` keeps its real type and is rejected here (the bucket allowlist
+    // is the backstop). downscaleImage re-encodes real images to JPEG.
+    const ext = extensionForMime(file.type);
+    if (!ext) {
+      setProfileError('Choose a JPEG, PNG or WebP image.');
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       setProfileError('Image too large. Choose an image under 5 MB.');
       return;
@@ -262,9 +270,10 @@ export function AccountClient({
       // Downscale before upload: a raw phone photo renders in a 40px circle,
       // and message lists render many of these. Fix it at the source.
       const toUpload = await downscaleImage(file, 256, 0.82);
+      // downscaleImage re-encodes to JPEG, so the extension follows the bytes.
+      const finalExt = extensionForMime(toUpload.type) ?? ext;
       const sb = supabase();
-      const ext = toUpload.name.split('.').pop() || 'jpg';
-      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const path = `${user.id}/avatar-${Date.now()}.${finalExt}`;
       const { error: upErr } = await sb.storage
         .from('avatars')
         .upload(path, toUpload, { upsert: true, contentType: toUpload.type });
@@ -349,7 +358,7 @@ export function AccountClient({
             {avatarBusy ? 'Uploading…' : 'Change photo'}
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               className="sr-only"
               disabled={avatarBusy}
               onChange={(e) => {

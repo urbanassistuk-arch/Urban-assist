@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Card, Button, Badge, Field, Input, useConfirm, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate } from '@urban-assist/lib';
-import { downscaleImage, normaliseMobile } from '@urban-assist/utils';
+import { downscaleImage, extensionForMime, normaliseMobile } from '@urban-assist/utils';
 import Link from 'next/link';
 import {
   StarIcon,
@@ -143,6 +143,12 @@ export function AccountClient({
 
   async function handleAvatarUpload(file: File) {
     if (!file || !user) return;
+    // Extension from MIME, never filename (see customer account-client).
+    const ext = extensionForMime(file.type);
+    if (!ext) {
+      setProfileError('Choose a JPEG, PNG or WebP image.');
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       setProfileError('Image too large (max 5 MB).');
       return;
@@ -153,9 +159,10 @@ export function AccountClient({
       // Downscale before upload — mirrors the customer app; see
       // packages/utils/src/image.ts for why this lives at the source.
       const toUpload = await downscaleImage(file, 256, 0.82);
+      // downscaleImage re-encodes to JPEG, so the extension follows the bytes.
+      const finalExt = extensionForMime(toUpload.type) ?? ext;
       const sb = supabase();
-      const ext = toUpload.name.split('.').pop() || 'jpg';
-      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const path = `${user.id}/avatar-${Date.now()}.${finalExt}`;
       const { error: upErr } = await sb.storage
         .from('avatars')
         .upload(path, toUpload, { upsert: true, contentType: toUpload.type });
@@ -272,7 +279,7 @@ export function AccountClient({
               {avatarBusy ? 'Uploading…' : 'Change photo'}
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="sr-only"
                 disabled={avatarBusy}
                 onChange={(e) => {

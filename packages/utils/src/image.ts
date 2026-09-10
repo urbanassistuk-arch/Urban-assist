@@ -43,3 +43,24 @@ export async function downscaleImage(
     return file;
   }
 }
+
+/**
+ * Extension derived from the client-declared MIME type, never the filename.
+ * A `shell.php.jpg` or `x.html` renamed to `.jpg` keeps its real
+ * `file.type`, so deriving from the name lets a mismatched upload through
+ * client checks (the bucket allowlist is the backstop). Returns null for
+ * anything outside the allowlist so callers reject with the existing toast.
+ */
+const MIME_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+};
+
+export function extensionForMime(mime: string, allowPdf = false): string | null {
+  const ext = MIME_EXT[mime.toLowerCase()] ?? null;
+  if (!ext) return null;
+  if (ext === 'pdf' && !allowPdf) return null;
+  return ext;
+}
