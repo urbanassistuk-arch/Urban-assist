@@ -1,3 +1,6 @@
+// Build-time guard: importing this module from a 'use client' component fails
+// the build instead of shipping STRIPE_SECRET_KEY to the browser.
+import 'server-only';
 import Stripe from 'stripe';
 
 let _stripe: Stripe | null = null;

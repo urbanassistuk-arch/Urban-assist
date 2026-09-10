@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { isUuid } from '@urban-assist/utils';
@@ -6,6 +7,16 @@ import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+// The string fields actually read from the multipart form. client_event_id and
+// occurred_at stay lenient (.catch(null)): a malformed idempotency key must
+// not turn a valid completion into a 400 — it degrades to no dedupe, and
+// occurred_at is clamped by clampOccurredAt anyway.
+const FormSchema = z.object({
+  notes: z.string().trim().min(1).max(2000),
+  client_event_id: z.string().uuid().nullish().catch(null),
+  occurred_at: z.string().max(64).nullish().catch(null),
+});
 
 /** What the duplicate path returns — the columns the job screen merges into state. */
 const BOOKING_COLUMNS =
@@ -25,15 +36,18 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
 
   try {
     const form = await req.formData();
-    const notes = String(form.get('notes') ?? '').trim();
+    const fieldParsed = FormSchema.safeParse({
+      notes: form.get('notes'),
+      client_event_id: form.get('client_event_id'),
+      occurred_at: form.get('occurred_at'),
+    });
+    if (!fieldParsed.success) throw new Error('invalid_completion_notes');
+    const notes = fieldParsed.data.notes;
     const photo = form.get('photo');
     // Offline outbox (PR6): optional idempotency key + client event time.
-    const rawEventId = form.get('client_event_id');
-    const eventId = typeof rawEventId === 'string' && isUuid(rawEventId) ? rawEventId : null;
-    const rawOccurredAt = form.get('occurred_at');
-    const occurredAt = clampOccurredAt(typeof rawOccurredAt === 'string' ? rawOccurredAt : null);
+    const eventId = fieldParsed.data.client_event_id;
+    const occurredAt = clampOccurredAt(fieldParsed.data.occurred_at);
 
-    if (!notes || notes.length > 2000) throw new Error('invalid_completion_notes');
     if (
       photo instanceof File &&
       (photo.size > MAX_PHOTO_BYTES || !ALLOWED_PHOTO_TYPES.has(photo.type))

@@ -1,9 +1,17 @@
 // Start phone OTP for providers — UK and Indian mobiles, rate-limited via Upstash if configured.
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { otpIpRateLimit, otpPhoneRateLimit } from '@urban-assist/integrations/redis';
 import { getClientIp, normaliseMobile } from '@urban-assist/utils';
 import { isProviderRoleAllowed } from '../../../../lib/auth-login';
+
+// Mirrors the customer app's phone schema (customer/api/auth/start): the wire
+// shape is `{ phone }` here (no email mode, no referral), validated up front
+// so a non-string body cannot reach normaliseMobile.
+const Schema = z.object({
+  phone: z.string().trim().min(1).max(32),
+});
 
 function tooManyAttempts() {
   return NextResponse.json(
@@ -13,8 +21,14 @@ function tooManyAttempts() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const phone = normaliseMobile(typeof body?.phone === 'string' ? body.phone : '');
+  const parsed = Schema.safeParse(await req.json().catch(() => ({})));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: 'Enter a valid mobile number (UK starting 07/+447 or India +91).' },
+      { status: 400 },
+    );
+  }
+  const phone = normaliseMobile(parsed.data.phone);
   if (!phone) {
     return NextResponse.json(
       { error: 'Enter a valid mobile number (UK starting 07/+447 or India +91).' },

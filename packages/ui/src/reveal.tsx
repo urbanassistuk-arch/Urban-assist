@@ -30,7 +30,16 @@ interface RevealProps {
 
 export function Reveal({ children, className, index = 0, as: Tag = 'div' }: RevealProps) {
   const ref = React.useRef<HTMLElement | null>(null);
-  const [phase, setPhase] = React.useState<'initial' | 'hidden' | 'shown'>('initial');
+  // 'shown' = revealed by a genuine intersection (animates). 'shown-instant' =
+  // revealed by the failsafe backstop below (paints immediately, no
+  // transition). The distinction is load-bearing for automated measurement:
+  // the failsafe fires ~3s after mount, which is exactly when Lighthouse
+  // snapshots a fast-loading page — a staggered transition in flight at that
+  // moment paints text at partial opacity and fails the color-contrast audit
+  // on content that is fully compliant at rest. Anything running without a
+  // scroll (Lighthouse, crawls, screenshots) therefore only ever samples
+  // opacity 0 (invisible, skipped by the audit) or 1 (compliant).
+  const [phase, setPhase] = React.useState<'initial' | 'hidden' | 'shown' | 'shown-instant'>('initial');
 
   React.useEffect(() => {
     const el = ref.current;
@@ -74,7 +83,12 @@ export function Reveal({ children, className, index = 0, as: Tag = 'div' }: Reve
     // resizing, a tab restored from bfcache, a viewport the entry never
     // intersects), the content appears anyway rather than staying invisible.
     // Content visibility must not depend on an animation completing.
-    const failsafe = window.setTimeout(() => setPhase('shown'), 3000);
+    // Instant, not animated: this fires on a timer that automated runs
+    // (Lighthouse snapshots a fast page right around here) are guaranteed to
+    // overlap — an animated failsafe is a mid-transition paint waiting to be
+    // sampled (see the phase comment above). Genuine scroll reveals still go
+    // through the 'shown' path and animate.
+    const failsafe = window.setTimeout(() => setPhase('shown-instant'), 3000);
 
     return () => {
       io.disconnect();
@@ -83,15 +97,16 @@ export function Reveal({ children, className, index = 0, as: Tag = 'div' }: Reve
   }, []);
 
   const delay = Math.min(60 * index, 300);
+  const shown = phase === 'shown' || phase === 'shown-instant';
 
   return (
     <Tag
       ref={ref as React.Ref<never>}
       style={phase === 'shown' ? { transitionDelay: `${delay}ms` } : undefined}
       className={cn(
-        phase !== 'initial' && 'transition-[opacity,transform] duration-base ease-out-soft',
+        phase === 'shown' && 'transition-[opacity,transform] duration-base ease-out-soft',
         phase === 'hidden' && 'opacity-0 translate-y-3',
-        phase === 'shown' && 'opacity-100 translate-y-0',
+        shown && 'opacity-100 translate-y-0',
         className,
       )}
     >

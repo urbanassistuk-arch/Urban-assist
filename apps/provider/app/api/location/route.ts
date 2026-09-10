@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { setCached, providerLocKey, TTL } from '@urban-assist/integrations/redis';
+import { lookupRateLimit, setCached, providerLocKey, TTL } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
   lat: z.number().min(-90).max(90),
@@ -12,6 +12,11 @@ export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  // Heartbeat endpoint (mobile posts every ~30s while online): lookup budget
+  // 60/15m per user bounds a runaway client without touching normal use.
+  // ponytail: limits where abuse costs money or data; the rest are read-only or admin aal2.
+  const { success: rlOk } = await lookupRateLimit().limit(user.id);
+  if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const { error } = await db

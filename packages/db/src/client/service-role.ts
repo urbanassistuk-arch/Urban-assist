@@ -2,7 +2,7 @@
 // the build instead of shipping the service-role key to the browser.
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
-import { readServerEnv } from './env';
+import { readServerEnv } from '../server-env';
 
 export function createServiceRole() {
   const { url, service } = readServerEnv();

@@ -29,10 +29,14 @@ vi.mock('@urban-assist/db/server', () => ({
   })),
 }));
 vi.mock('@urban-assist/integrations/postcode', () => ({ lookupPostcode }));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  writeRateLimit: vi.fn(() => ({ limit: vi.fn(async () => ({ success: true })) })),
+}));
 
 let candidate: { id: string; role: string } | null = null;
 
 const { POST } = await import('./route');
+const { writeRateLimit } = await import('@urban-assist/integrations/redis');
 
 const profileUpdateChain = {
   eq: () => ({
@@ -114,6 +118,19 @@ describe('POST /api/provider register', () => {
       error: 'Postcode not recognised — check and try again.',
     });
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it('returns 429 without touching the db when the register budget is spent', async () => {
+    vi.mocked(writeRateLimit).mockReturnValueOnce({
+      limit: vi.fn(async () => ({ success: false, reset: Date.now() + 60_000 })),
+    } as any);
+
+    const res = await post(validBody());
+
+    expect(res.status).toBe(429);
+    await expect(res.json()).resolves.toEqual({ error: 'too_many_requests' });
+    expect(update).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
   });
 
 });

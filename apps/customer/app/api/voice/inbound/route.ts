@@ -8,11 +8,21 @@
 //
 // Env: TWILIO_AUTH_TOKEN, CALL_BRIDGE_NUMBER (E.164), TWILIO_VOICE_WEBHOOK_URL.
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { createServiceRole } from '@urban-assist/db/server';
 import { resolveCallTarget, twimlDial, twimlSay, verifyTwilioSignature } from '@urban-assist/domain';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+// Twilio posts application/x-www-form-urlencoded. Only From is read (To and
+// CallSid are accepted and ignored so a rotated Twilio payload stays visible
+// to the signature check rather than failing closed on a new field).
+const InboundSchema = z.object({
+  From: z.string().trim().min(1).max(32),
+  To: z.string().trim().max(32).optional(),
+  CallSid: z.string().trim().max(64).optional(),
+});
 
 function xml(body: string, status = 200) {
   return new NextResponse(body, { status, headers: { 'content-type': 'text/xml; charset=utf-8' } });
@@ -38,7 +48,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'bad_signature' }, { status: 403 });
   }
 
-  const result = await resolveCallTarget(createServiceRole(), params.From ?? '');
+  const bodyParsed = InboundSchema.safeParse(params);
+  // A malformed (but correctly signed) payload gets the same no-profile
+  // message as an unknown caller — never a JSON error Twilio would retry.
+  if (!bodyParsed.success) return xml(twimlSay(SAY.no_profile));
+
+  const result = await resolveCallTarget(createServiceRole(), bodyParsed.data.From);
   if (result.kind !== 'dial') return xml(twimlSay(SAY[result.kind]));
   return xml(twimlDial(result.target, bridge));
 }

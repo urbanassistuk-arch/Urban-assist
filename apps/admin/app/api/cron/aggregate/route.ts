@@ -1,3 +1,5 @@
+// Build-time guard: this route reads CRON_SECRET — never import from client code.
+import 'server-only';
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';

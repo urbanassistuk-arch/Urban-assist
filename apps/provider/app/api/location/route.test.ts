@@ -11,6 +11,7 @@ vi.mock('@urban-assist/integrations/redis', () => ({
   setCached,
   providerLocKey: (id: string) => `provider:loc:${id}`,
   TTL: { PROVIDER_LOC: 300 },
+  lookupRateLimit: vi.fn(() => ({ limit: vi.fn(async () => ({ success: true })) })),
 }));
 
 const { POST } = await import('./route');
