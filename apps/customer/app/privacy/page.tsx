@@ -115,8 +115,9 @@ export default function Privacy() {
             personal data where possible.
           </li>
           <li>
-            <strong>Vercel</strong> — hosting for the web apps. Vercel logs include IP address and
-            request metadata.
+            <strong>Vercel Inc.</strong> — hosting plus cookieless product analytics (Vercel Web
+            Analytics — no cookies, no persistent identifier, no cross-site tracking). Data held
+            in the US under SCCs/DPF. Hosting logs include IP address and request metadata.
           </li>
           <li>
             <strong>Postcodes.io and getAddress.io</strong> — turning a postcode into an address

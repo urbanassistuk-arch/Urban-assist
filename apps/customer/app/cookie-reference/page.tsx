@@ -122,9 +122,13 @@ export default function CookieReference() {
 
       <Section title="Analytics and advertising">
         <p>
-          <strong>We do not set analytics or advertising cookies today.</strong> If we introduce them,
-          they will appear here first, with a new category, purpose, and expiry — and a consent banner
-          will be shown before they are set.
+          <strong>We do not set analytics or advertising cookies today.</strong> Our product
+          analytics — Vercel Web Analytics — is cookieless: it sets no cookie, stores no
+          persistent identifier, and performs no cross-site tracking. It sits alongside the
+          strictly-necessary cookies above as a strictly-necessary, cookieless sibling. If we
+          introduce a cookie-setting tag (for example GA or a Meta pixel), it will appear here
+          first, with a new category, purpose, and expiry — and a consent banner will be shown
+          before it is set.
         </p>
       </Section>
 

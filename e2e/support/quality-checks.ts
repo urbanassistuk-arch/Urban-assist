@@ -87,6 +87,21 @@ export async function checkRoute(
   });
   await page.waitForTimeout(800);
 
+  await test.step('cookies: allowlist only — any new cookie fails (PR2)', async () => {
+    // PR2: only strictly-necessary cookies exist (Supabase session + Stripe
+    // fraud/payment) and Vercel Web Analytics is cookieless. Any new cookie
+    // name here means a cookie-setting tag shipped — that forces the consent-
+    // banner conversation before it goes live.
+    // ponytail: prefix allowlist, not an exact set — sb- covers Supabase
+    // session splits (.0/.1); add a banner the day a non-matching name appears.
+    const cookies = await page.context().cookies();
+    const bad = cookies.filter((c) => !/^(sb-|__stripe_)/.test(c.name));
+    expect(
+      bad.map((c) => `${c.name} (${c.domain})`),
+      `new cookie(s) on ${route} — update cookie-reference + add a consent banner`,
+    ).toEqual([]);
+  });
+
   await test.step('page title is per-route, not the bare default (PR1)', async () => {
     const title = (await page.title()).trim();
     expect(title, `empty document.title on ${route}`).not.toBe('');

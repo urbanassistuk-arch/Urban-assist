@@ -24,6 +24,7 @@
     "@urban-assist/types": "workspace:*",
     "@urban-assist/ui": "workspace:*",
     "@urban-assist/utils": "workspace:*",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "boneyard-js": "^1.10.0",
     "class-variance-authority": "^0.7.1",

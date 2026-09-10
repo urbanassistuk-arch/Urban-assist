@@ -3,6 +3,7 @@ import './globals.css';
 import { Providers } from './providers';
 import { Footer } from '@/components/footer';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Analytics } from '@vercel/analytics/next';
 import { Outfit, JetBrains_Mono } from 'next/font/google';
 
 // next/font self-hosts and preloads: no render-blocking request to fonts.googleapis.com,
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </Providers>
         <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );
