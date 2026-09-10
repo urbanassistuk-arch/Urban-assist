@@ -212,10 +212,15 @@ export async function computeNetServicePrice(
 }
 
 export async function createBooking(
-  db: SupabaseClient,
+  _db: SupabaseClient,
   admin: SupabaseClient,
   input: CreateBookingInput,
 ): Promise<CreateBookingResult> {
+  // _db (session client) is intentionally unused: authorization happens at the
+  // route layer (auth.getUser + ownership checks) and the insert below is
+  // service-role only since the bookings INSERT grant is revoked. Kept in the
+  // signature so the six call sites do not churn.
+  void _db;
   // Fail fast before creating anything: a card booking with no Stripe key would
   // otherwise insert the booking, dispatch offers, and THEN die at intent
   // creation — leaving ghost pending_match bookings with live provider offers.
@@ -264,7 +269,12 @@ export async function createBooking(
 
   const q = quote(netPence, promo);
 
-  const { data: booking, error: bErr } = await db
+  // Service-role insert: the `booking customer insert` RLS policy is dropped
+  // (bookings_insert_lock migration) so a session client can no longer POST
+  // forged total_pence/status/provider_id rows to /rest/v1/bookings. The route
+  // already authorizes via the session client before calling here; the write
+  // itself is trusted server logic with server-computed money.
+  const { data: booking, error: bErr } = await admin
     .from('bookings')
     .insert({
       customer_id: input.customerId,

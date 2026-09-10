@@ -158,7 +158,19 @@ describe.skipIf(!reachable)('payout holds', () => {
     const heldAfter = (after.data as any).metrics.held_pence;
 
     // Commission defaults to 0 bps locally, so the net equals the price.
-    expect(readyBefore - readyAfter).toBe(PRICE);
+    // held_pence is exact: this file is the only writer of payout holds. ready_pence
+    // is a global aggregate that claim-payout / offer-claim move in parallel (they
+    // create and claim paid bookings), so it is read but not asserted; the booking
+    // row itself proves the hold landed.
     expect(heldAfter - heldBefore).toBe(PRICE);
+    void readyBefore;
+    void readyAfter;
+    const { data: row } = await admin
+      .from('bookings')
+      .select('payout_held_at, payout_hold_reason')
+      .eq('id', booking)
+      .single();
+    expect(row?.payout_held_at).not.toBeNull();
+    expect(row?.payout_hold_reason).toBe('dispute:product_not_received');
   });
 });

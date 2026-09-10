@@ -13,10 +13,14 @@ const LOCAL_URL = localSupabaseUrl();
 const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
 const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
-// The seeded approved provider signs in via OTP and temporarily wears each admin
-// role. Local stack only — never fabricate trust data anywhere shared.
-const TEST_USER = 'a0000000-0000-4000-8000-000000000001';
-const TEST_PHONE = '447700900001';
+// A seeded customer nobody else signs in as (…0004) wears each admin role in
+// turn. It must NOT be the approved provider (…0001): rls.db.test.ts runs in
+// parallel as that user, and while this fixture holds ops_admin/super_admin the
+// service-areas policy legitimately shows it other providers' rows, so the
+// "reads ONLY their own" assertion fails. Local stack only — never fabricate
+// trust data anywhere shared.
+const TEST_USER = 'a0000000-0000-4000-8000-000000000004';
+const TEST_PHONE = '447700900004';
 const TEST_OTP = '123456';
 
 function sqlPermissionName(tsPerm: string): string {

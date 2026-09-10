@@ -424,6 +424,104 @@ describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
   });
 });
 
+// Bookings write lock (20260909030000) + cross-user isolation. Seeded reality:
+// booking e1000000-...-000001 belongs to customer a0000000-...-000003 (phone
+// 447700900003); every seeded booking sits with provider a0000000-...-000001,
+// so the pending provider (447700900002) is on none of them. Customer B
+// (919876543210) owns nothing.
+describe.skipIf(!reachable)('bookings isolation (local Supabase)', () => {
+  const CUSTOMER_A_PHONE = '447700900003';
+  const CUSTOMER_B_PHONE = '919876543210';
+  const PROVIDER_OTHER_PHONE = '447700900002';
+
+  const BOOKING_A = 'e1000000-0000-4000-8000-000000000001';
+  const PAYMENT_A = 'f2000000-0000-4000-8000-000000000004';
+  const ADDRESS_A = 'c1000000-0000-4000-8000-000000000001';
+
+  let customerA: SupabaseClient;
+  let customerB: SupabaseClient;
+  let providerOther: SupabaseClient;
+  let aId: string;
+
+  beforeAll(async () => {
+    const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+    customerA = createClient(LOCAL_URL, ANON_KEY!, opts);
+    customerB = createClient(LOCAL_URL, ANON_KEY!, opts);
+    providerOther = createClient(LOCAL_URL, ANON_KEY!, opts);
+
+    for (const [client, phone] of [
+      [customerA, CUSTOMER_A_PHONE],
+      [customerB, CUSTOMER_B_PHONE],
+      [providerOther, PROVIDER_OTHER_PHONE],
+    ] as const) {
+      await requestOtpWithBackoff(client, phone);
+      const { error } = await client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' });
+      if (error) throw error;
+    }
+    const { data } = await customerA.auth.getUser();
+    aId = data.user!.id;
+  });
+
+  afterAll(async () => {
+    await customerA?.auth.signOut();
+    await customerB?.auth.signOut();
+    await providerOther?.auth.signOut();
+  });
+
+  it('customer CANNOT insert a bookings row directly (42501, service-role only)', async () => {
+    const { error } = await customerA.from('bookings').insert({
+      customer_id: aId,
+      address_id: ADDRESS_A,
+      scheduled_at: new Date(Date.now() + 86_400_000).toISOString(),
+      status: 'completed',
+      price_pence: 1,
+      vat_pence: 0,
+      total_pence: 1,
+      payment_method: 'cash',
+      provider_id: PROVIDER_APPROVED,
+    });
+    expect(error?.code).toBe('42501');
+  });
+
+  it("customer B reads 0 rows of A's booking", async () => {
+    const { data: own } = await customerA.from('bookings').select('id').eq('id', BOOKING_A);
+    expect(own?.length).toBe(1);
+    const { data } = await customerB.from('bookings').select('id').eq('id', BOOKING_A);
+    expect(data?.length ?? 0).toBe(0);
+  });
+
+  it('a provider not on the booking reads 0 rows', async () => {
+    const { data } = await providerOther.from('bookings').select('id').eq('id', BOOKING_A);
+    expect(data?.length ?? 0).toBe(0);
+  });
+
+  it("customer B reads 0 rows of A's payments, messages and addresses", async () => {
+    const { data: payment } = await customerB.from('payments').select('id').eq('id', PAYMENT_A);
+    expect(payment?.length ?? 0).toBe(0);
+    const { data: messages } = await customerB
+      .from('messages')
+      .select('id')
+      .eq('booking_id', BOOKING_A);
+    expect(messages?.length ?? 0).toBe(0);
+    const { data: addresses } = await customerB.from('addresses').select('id').eq('id', ADDRESS_A);
+    expect(addresses?.length ?? 0).toBe(0);
+  });
+
+  it('provider CANNOT update own provider_sensitive_details (42501)', async () => {
+    const { error } = await providerOther
+      .from('provider_sensitive_details')
+      .update({ nino: 'QQ123456C' })
+      .eq('provider_id', PROVIDER_PENDING);
+    expect(error?.code).toBe('42501');
+  });
+
+  it('wallet_balance denies a non-owner', async () => {
+    const { data: bUser } = await customerB.auth.getUser();
+    const { error } = await customerA.rpc('wallet_balance', { p_profile_id: bUser.user!.id });
+    expect(error).not.toBeNull();
+  });
+});
+
 if (!reachable) {
   // Visible in CI / local without Docker — suite still passes.
   console.warn(

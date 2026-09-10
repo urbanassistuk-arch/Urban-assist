@@ -62,6 +62,14 @@ revoke insert, update, delete, truncate on public.booking_offers from anon, auth
 -- The blanket grants above would re-open it; mirror the migration.
 revoke all on public.provider_job_events from anon, authenticated;
 
+-- 20260909030000: bookings INSERT is service-role only (forged total_pence /
+-- status via POST /rest/v1/bookings). The blanket grants above would re-open
+-- it; mirror the migration. createBooking() inserts via service_role.
+revoke insert, update, delete, truncate on public.bookings from anon, authenticated;
+-- 202608170001: provider_sensitive_details is service-role write-only. Mirror
+-- here so local `supabase db reset` stays honest with hosted.
+revoke update, delete, truncate on public.provider_sensitive_details from anon, authenticated;
+
 -- 20260901091125 (#95): promo codes are not enumerable pre-auth. The blanket
 -- SELECT grant above re-opens them to anon; the homepage banner reads via
 -- service_role instead.
