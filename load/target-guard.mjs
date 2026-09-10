@@ -36,9 +36,15 @@ export function forbiddenHosts(env = process.env) {
     try {
       const raw = readFileSync(file, 'utf8');
       const url = raw.match(/^NEXT_PUBLIC_SUPABASE_URL=(.*)$/m)?.[1]?.trim();
-      if (url) hosts.add(new URL(url).hostname.toLowerCase());
+      if (!url) continue;
+      const host = new URL(url).hostname.toLowerCase();
+      // Local backends must never poison the forbidden set: rule 2 says local
+      // hosts are always allowed, and a checkout aimed at the local stack
+      // would otherwise forbid localhost load runs entirely.
+      if (LOCAL_HOSTS.has(host)) continue;
+      hosts.add(host);
     } catch {
-      /* file absent — fine */
+      /* file absent - fine */
     }
   }
 
