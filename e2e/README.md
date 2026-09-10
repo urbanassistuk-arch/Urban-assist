@@ -8,6 +8,7 @@ release but were never automated:
 | `tests/customer.e2e.spec.ts` | OTP login → mobile home tree → category → subcategory → 3-step wizard → **cash** booking → bookings list |
 | `tests/provider.e2e.spec.ts` | login → go online → receive offer → accept → `on_the_way → arrived → in_progress` (4-digit start code) → complete with photo |
 | `tests/admin.e2e.spec.ts` | login incl. **TOTP enrollment** → assign an unassigned booking → audit row lands in `audit.admin_action_logs` and renders on `/audit` |
+| `tests/security.e2e.spec.ts` | **attack harness**: aal1 session vs admin API, cross-user pay/view, forged PostgREST insert, cross-provider complete, unauthenticated sweep, TOTP brute force, wrong-MIME upload |
 
 ## Prerequisites
 
@@ -26,7 +27,12 @@ release but were never automated:
 ```bash
 pnpm e2e            # boots next start for :3000/:3001/:3002 itself
 pnpm e2e:headed     # watch it happen
+pnpm attack         # security probes only (tests/security.e2e.spec.ts)
 ```
+
+Point `CUSTOMER_URL` / `PROVIDER_URL` / `ADMIN_URL` at a preview deployment
+to attack it instead of the local stack; the Supabase-backed probes (forged
+insert, wrong-MIME upload) skip without local keys.
 
 Servers you already started manually are reused. The admin account is created
 idempotently by `global-setup.ts` (`e2e-admin@urban-assist.test`, local stack

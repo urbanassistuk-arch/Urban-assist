@@ -276,6 +276,68 @@ jobs:
         if: always()
         run: supabase stop
 
+  security-e2e:
+    name: adversarial probes (all apps)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Start Supabase
+        run: supabase start
+
+      # Load-bearing order (see a11y-perf): NEXT_PUBLIC_* is inlined at build
+      # time, so the env export must happen BEFORE the builds.
+      - name: Export local Supabase credentials
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=${API_URL//\"/}"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${ANON_KEY//\"/}"
+            echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY//\"/}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install Playwright chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Sequential, not parallel: parallel Next builds OOM the runner.
+      - name: Build all three apps
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          pnpm --filter @urban-assist/customer build
+          pnpm --filter @urban-assist/provider build
+          pnpm --filter @urban-assist/admin build
+
+      - name: Run attack harness
+        run: pnpm attack
+
+      - name: Upload attack artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-reports
+          include-hidden-files: true
+          path: |
+            playwright-report/
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop
+
   a11y-perf-provider:
     name: a11y + perf gates (provider)
     runs-on: ubuntu-latest
