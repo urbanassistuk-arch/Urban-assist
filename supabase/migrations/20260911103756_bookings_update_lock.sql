@@ -1,0 +1,24 @@
+-- Bookings UPDATE/DELETE is service-role only.
+--
+-- 20260909030000_bookings_insert_lock closed the forged-INSERT path, but the
+-- UPDATE path was still open in production and defeats the same protection:
+-- `authenticated` held UPDATE on all 32 columns, and 0002_rls.sql's
+-- "booking customer update" policy is `for update using (customer_id = auth.uid())`
+-- with NO `with check`. Postgres then reuses USING as the check, which pins only
+-- the owner column -- so a customer could create a legitimate booking and then
+--   PATCH /rest/v1/bookings?id=eq.<own booking>  {"total_pence": 1}
+-- (or status='completed', or provider_id=...) before paying.
+--
+-- 0017_secure_job_start_and_completion:84-85 dropped both update policies, but
+-- supabase/bootstrap.sql:378-380 re-creates them, which is why the hosted project
+-- still had them while a fresh local stack does not.
+--
+-- supabase/seed.sql:68 has revoked these locally since the insert-lock round, so
+-- the whole test suite (666 unit + 7 attack probes) has always run against this
+-- configuration. This migration is what makes the hosted project match it.
+--
+-- Safe: every bookings UPDATE in the app goes through the service-role client
+-- (admin-service.ts:95, booking-service.ts:369,628, admin financials payout);
+-- no session client updates bookings. DELETE has no policy at all, so it is
+-- already 0-row -- revoked here for defence in depth alongside TRUNCATE.
+revoke update, delete, truncate on public.bookings from anon, authenticated;
