@@ -51,11 +51,12 @@ Illustrated assets follow the existing category badge style
 | Service photo | webp q80, ≤ 20 KB | 512×512 (1:1) | one per **service** (the tier below subcategory, 146 of them). Same camera and pipeline as the subcategory photo, but each must be a recognisably **different job** — within a subcategory vary the subject of the work, not the angle. Renders `object-cover` in a 4:3 browse card, a 96–128 px square row, and a small badge, so keep the subject centred with margin on all four sides. Full per-service brief: `public/images/services/items/README.md` |
 | Reviewer avatar | webp, ≤15 KB | 256×256 | believable UK-diverse faces, warm light, plain background |
 | How-it-works step art | webp | square, ~640×640 | flat spot illustration in the palette above, transparent background |
-| Video loop | mp4 H.264, ≤2 MB | **exactly 1280×720**, 10–20 s seamless loop | **no audio track** (`-an` — it always plays muted) and **web-optimised/faststart** on; poster webp 1280×720 ≤ 50 KB exported from **frame 0 of the final encode** |
+| Video loop | mp4 H.264, ≤2 MB | **exactly 1280×720**, 10–20 s seamless loop | **no audio track** (`-an` — it always plays muted) and **web-optimised/faststart** on; poster webp 1280×720 ≤ 50 KB exported from **frame 0 of the final encode**. Lock the camera off and pick a cyclic action, so the last frame can cut back to the first invisibly. **If a shot cannot yield ≥ 10 s of usable footage, deliver the poster still alone and flag the loop** — the slot falls back to the still, and a short stutter is worse than no video |
 | Before/after pair | webp q80, ≤ 60 KB each | 800×600 (4:3) | one scene, one **locked-off camera**, both frames: same position/lens/light/furniture. Only what the service changes may differ (dirt, clutter, overgrowth) — nothing added, replaced or grown. Reference: the painting pair |
 | Hero collage art | webp q80 | `home-cleaning-big` 960×1200 (4:5) · `plumbing-solution` 800×800 (1:1) | the two floating cards in the desktop home hero; frames crop hard, so match the ratio exactly |
 | Photo-infographic banner | webp q80, ≤ 120 KB | 1680×720 (21:9) | photograph + **flat illustrated overlay motifs from the step-art family composed into the image** (dotted journey lines, icon nodes, arrows — brand palette). The photo carries warmth, the illustration carries the explanation. **Zero baked-in text**; keep the specified text zone visually quiet. Only visualise real processes — nothing invented |
-| Empty-state / error illustration | webp, ≤ 40 KB | 640×640, transparent | same flat spot-illustration family as step art; one clear focal object; calm, never alarming |
+| Empty-state / error illustration | webp, ≤ 40 KB | 640×640, transparent | same flat spot-illustration family as step art; one clear focal object; calm, never alarming. Alpha is load-bearing — these sit on tinted cards, so a flattened white background reads as a broken image |
+| Why-us trust tile | webp, ≤ 15 KB | 416×416, transparent | flat spot illustration inside a gradient card on the home trust row. Renders at 208 CSS px, so it must be authored at 2× |
 | Promo tile art | webp q80, ≤ 60 KB | 800×600 (4:3) | dedicated scene per promotional offer, same worker-in-home photo language as cards |
 
 ## 5. File naming and delivery
@@ -69,9 +70,21 @@ Illustrated assets follow the existing category badge style
     (per-service photos — see that folder's README for the full 136-file brief)
   - Avatars: `apps/customer/public/images/people/`
   - Step art: `apps/customer/public/images/steps/`
+  - Why-us trust tiles: `apps/customer/public/images/why-us/`
+  - Photo-infographic banners: `apps/customer/public/images/infographics/` *(create)*
+  - Empty-state / error art: `apps/customer/public/images/empty/` *(create)*
+  - Promo tile art: `apps/customer/public/images/promos/` *(create)*
   - Loops + posters: `apps/customer/public/media/loops/`
 - The app tolerates missing files (renders a fallback), so assets can be
   delivered in any order and in batches.
+- **The reverse is not true: a delivered file that nobody registers stays
+  invisible.** Requests are gated by build-time manifests, so the dev must add
+  the slug before the art appears — `SHIPPED_SERVICE_ART` /
+  `SHIPPED_SUB_ART` (`apps/customer/components/subcategory-icon.tsx`),
+  `LOOP_SLUGS` / `STEP_ART` (`apps/customer/lib/media-manifest.ts`),
+  `BANNER_SLUGS` / `CARD_SLUGS` / `ICON_SLUGS`
+  (`packages/ui/src/service-media.ts`). If art "does not show up", check the
+  manifest before re-exporting the file.
 
 ## 6. Sign-off criteria
 

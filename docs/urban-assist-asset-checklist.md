@@ -6,12 +6,25 @@ generation completed 2026-08-30 via the Antigravity batches in
 `remaining-assets-antigravity-prompts.md`). Specs and art direction live in
 `design-asset-guide.md`.
 
-**Current state (re-audited 2026-08-31): every original image class is ✅
-complete at the category and subcategory tiers. Open work: **§17
-service-level photos — the largest remaining gap, 136 files**, video (§5,
-§11, §12b), the founder-blocked chef portraits (§12), and the
-trust/visual-accuracy batches — §14 photo-infographic banners, §15
-empty-state illustrations, §16 promo art.**
+**Current state (re-audited against disk 2026-09-11): every image class is ✅
+complete at the category, subcategory AND service tiers — §17's 136 service
+photos are delivered and registered, closing what used to be the largest gap.**
+
+**All remaining work is now video plus three small new image classes:**
+
+- **§5 video loops** — the one open *failure*: `cleaning-loop.mp4` is still
+  1920×1080 / 3.53 s against a 1280×720 / 10–20 s spec, and plumbing +
+  electrical have posters with no video behind them.
+- **§12b** chef hero loop + poster.
+- **§14** photo-infographic banners (4), **§15** empty-state illustrations (6),
+  **§16** promo art (3), **§13** why-us retina re-exports (4).
+- **§11** optional follow-on loops (6) — nice-to-have, not a gap.
+- Founder-blocked, never to be generated: real chef portraits (§12).
+
+Per-file Antigravity prompts for every one of the above (except §11 and the
+chef portraits) live in **`docs/remaining-media-antigravity-prompts.md`** —
+25 files, exact paths and filenames. That pack supersedes the `N1`–`N4`
+batches in `service-photos-antigravity-prompts.md`.
 
 **Repository root:** `apps/customer/public/`
 
@@ -148,7 +161,7 @@ Wired the same day: category pages render the banner as a hero band on `sm+`
 with the title overlaid on the quiet third (phones keep the 4:3 card); slugs
 registered in `BANNER_SLUGS` (`packages/ui/src/service-media.ts`).
 
-## 5. Video loops and posters — 1 mp4 on disk (⛔ fails spec), 2 slots poster-only
+## 5. Video loops and posters — 1 mp4 on disk (⛔ still fails spec), 2 slots poster-only
 
 **Spec:** mp4 H.264, **exactly 1280 × 720**, 10–20 s, ≤ 2 MB, seamless loop,
 **no audio track** (`-an`), **web-optimised/faststart**. Poster webp 1280 × 720
@@ -161,18 +174,28 @@ registered in `BANNER_SLUGS` (`packages/ui/src/service-media.ts`).
 > spec-compliant mp4s (from the editor's source clips) re-lights them; dev
 > re-adds the slugs to the manifest.
 
-| # | Filename | Delivered | Status |
+| # | Filename | Re-probed 2026-09-11 | Status |
 | ---: | --- | --- | --- |
-| 1 | `media/loops/cleaning-loop.mp4` | 1920×1080, 3.5 s, 2.9 MB, audio, no faststart | ⛔ wrong size, too short, over budget, has audio — re-cut 10–20 s + re-encode |
-| 2 | `media/loops/plumbing-loop.mp4` | — (deleted; poster-only slot) | ⬜ deliver fresh to spec from the source clip |
-| 3 | `media/loops/electrical-loop.mp4` | — (deleted; poster-only slot) | ⬜ deliver fresh to spec from the source clip |
-| 4 | `media/loops/cleaning-loop-poster.webp` | 1280×720, 69 KB | ⛔ over the 50 KB budget |
-| 5 | `media/loops/plumbing-loop-poster.webp` | 1280×720, 50 KB | ✅ (re-export from frame 0 once the new encode exists) |
-| 6 | `media/loops/electrical-loop-poster.webp` | 1280×720, 49 KB | ✅ (re-export from frame 0 once the new encode exists) |
+| 1 | `media/loops/cleaning-loop.mp4` | 1920×1080, **3.53 s**, 376 KB, no audio, faststart ✅ | ⛔ **partially fixed** — audio stripped and faststart landed, but still the wrong dimensions and still far too short |
+| 2 | `media/loops/plumbing-loop.mp4` | — (deleted; poster-only slot) | ⬜ deliver fresh to spec |
+| 3 | `media/loops/electrical-loop.mp4` | — (deleted; poster-only slot) | ⬜ deliver fresh to spec |
+| 4 | `media/loops/cleaning-loop-poster.webp` | 1280×720, 69 KB | ⛔ over the 50 KB budget; re-cut from frame 0 of the new encode |
+| 5 | `media/loops/plumbing-loop-poster.webp` | 1280×720, 50 KB | 🟡 stale — predates any video; re-export from frame 0 once the mp4 exists |
+| 6 | `media/loops/electrical-loop-poster.webp` | 1280×720, 49 KB | 🟡 stale — same |
 
-**Re-encode, not re-shoot** — the source clips are with the editor and are
-fine. Recipe in `media/loops/README.md`. Export each poster from frame 0 of
-the final encode so the poster→video handover is invisible.
+> **Correction (2026-09-11): `cleaning-loop.mp4` is a re-cut, not a re-encode.**
+> The earlier note called this an encoding problem. It is not — 3.53 s of source
+> cannot become a 10–20 s clip no matter how it is encoded. Either the editor's
+> original clip has more usable footage to re-cut from, or the shot must be
+> re-generated. The encode-only half of the job is already done (no audio,
+> faststart), which is why the file looks deceptively close to passing.
+
+Export each poster from frame 0 of the final encode so the poster→video
+handover is invisible. Recipe in `media/loops/README.md`; the per-loop scene
+briefs and the full accept-criteria list are in
+`docs/remaining-media-antigravity-prompts.md` (Batch V), which also carries the
+fallback rule: **if a generator cannot yield ≥ 10 s of usable footage, ship the
+poster still alone and flag the loop rather than shipping a stutter.**
 
 ## 6. Before/after pairs (6 files) — ✅ complete (cleaning + gardening regenerated 2026-08-30 as true locked-camera edit pairs, all ≤ 60 KB)
 
@@ -242,6 +265,11 @@ After the P0 re-encodes land: `gardening`, `handyman`, `appliance-repair`
 on request. New slugs also need adding to `LOOP_SLUGS` in
 `apps/customer/lib/media-manifest.ts` (dev).
 
+> **Deliberately absent from `docs/remaining-media-antigravity-prompts.md`.**
+> These are nice-to-have, not gaps. Land the four §5/§12b loops first — if they
+> come out well, the Batch V prompts re-target to these slugs with only the
+> scene swapped.
+
 ## 12. Chef on Demand art — ✅ all 11 delivered + wired 2026-08-30
 
 The flagship quote-based service. Section plan and slot wiring live in
@@ -285,12 +313,16 @@ map). Same global rules: no baked-in text/logos/prices, ink/ember world.
 | 16 | `images/steps/chef-step-2.webp` | as #15 — motif: the callback (phone + menu/price agreed) | How-it-works step 2 | ✅ 18 KB |
 | 17 | `images/steps/chef-step-3.webp` | as #15 — motif: chef cooking at a home hob | How-it-works step 3 | ✅ 24 KB |
 
+> Scene brief and encode spec for #13/#14: `docs/remaining-media-antigravity-prompts.md`
+> → **Batch V4**. Same 1280×720 / 10–20 s / no-audio / faststart rules as §5, but
+> graded warmer — evening light and ember, never gold (gold is admin-only).
+
 Video re-encode recipe is in `media/loops/README.md` (same ffmpeg line, chef
 slug). The three step illustrations double as the page's "infographic": the
 numbered how-it-works rail becomes an illustrated journey once they exist —
 same style family as §8 so they can be produced in the same batch.
 
-## 13. Why-us trust tiles (4 files) — ✅ shipped, 🟡 low-res refresh optional
+## 13. Why-us trust tiles (4 files) — ✅ shipped, 🟡 retina re-export open (batch N4)
 
 The home "details that build trust" row renders four transparent spot
 illustrations inside gradient cards (`images/why-us/`). They exist and work,
@@ -328,6 +360,9 @@ Placements (dev wiring, after art lands): 1 → home trust band above why-us;
 2 → services catalog header band; 3 → become-provider section (replaces the
 globe-only panel's empty flank); 4 → referrals page hero.
 
+> **Folder `images/infographics/` does not exist yet — create it.** Per-file
+> generation prompts: `docs/remaining-media-antigravity-prompts.md` → Batch N1.
+
 ## 15. Empty-state and error illustrations (6 files) — ⬜ NEW
 
 Today every empty state and error screen is text + a lucide glyph. One flat
@@ -346,6 +381,12 @@ transparent background, one clear focal object, 640 × 640 webp ≤ 40 KB.
 Slots need dev wiring after delivery (each state's component gains the same
 probe-fallback pattern as `StepArt`).
 
+> **Folder `images/empty/` does not exist yet — create it.** Per-file prompts:
+> `docs/remaining-media-antigravity-prompts.md` → Batch N2. Transparency is
+> load-bearing here: these sit on tinted cards, so a file that ships with a
+> white background instead of alpha looks broken. Check each on a dark ground
+> before handing over.
+
 ## 16. Promo tile art (3 files) — ⬜ NEW
 
 The mobile-home promo tiles and desktop promo carousel currently reuse
@@ -359,8 +400,21 @@ language, no text.
 | 2 | `images/promos/emergency-plumbing.webp` | "Emergency plumbing" | pro kneeling at an open sink cabinet at night, torch light — urgency without alarm |
 | 3 | `images/promos/seasonal-garden.webp` | "Summer garden tidy" | sunlit lawn mid-mow, clippings bag, hedge trimmer |
 
+> **Folder `images/promos/` does not exist yet — create it.** Per-file prompts:
+> `docs/remaining-media-antigravity-prompts.md` → Batch N3. The headline is
+> rendered by the app over the top-left quadrant — keep that area quiet, and
+> as always do not draw the words.
+
 Dev wiring: the promo data's `artSlug` becomes an art path — small change,
-## 17. Service-level photos (136 files to produce across 14 categories) — ⬜ NEW, the biggest visual gap
+## 17. Service-level photos (136 files) — ✅ COMPLETE (all 136 delivered + registered; re-verified on disk 2026-09-11)
+
+> **Closed 2026-09-11.** All 136 files are on disk in
+> `apps/customer/public/images/services/items/` and every slug is registered in
+> `SHIPPED_SERVICE_ART` (`apps/customer/components/subcategory-icon.tsx`), so
+> `/browse` now renders distinct art per service. The problem statement below is
+> kept as the record of *why* this batch existed — it is history, not an open
+> task. Do not re-run the `S1`–`S14` batches in
+> `service-photos-antigravity-prompts.md`.
 
 **The catalogue is three tiers deep — 14 categories → 48 subcategories → 146
 services — but art previously only existed for the top two.** Services inherited their
@@ -644,6 +698,11 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | **V3** | Optional next loops: gardening, handyman, appliance-repair (§11) | 6 |
 | | **Total** — 0 service photos + 17 other images + 14 video | **31 remaining** |
 
+**Per-file prompts with exact destination paths for 25 of those 31 —
+N1–N4 and V1–V2 — are in `docs/remaining-media-antigravity-prompts.md`.**
+The 6 not covered are V3, the optional §11 follow-on loops; write those only
+if the first four loops land well.
+
 Plus, blocked on the founder (never generated): real chef portraits + names
 for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
 
@@ -661,14 +720,26 @@ for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
 - [ ] Videos exactly 1280×720, H.264, 10–20 s, ≤ 2 MB, seamless.
 - [ ] Videos carry **no audio track** (`-an`) and are **web-optimised**
       (faststart).
-- [ ] Loop posters are frame 0 of the final encode, ≤ 50 KB.
+- [ ] Loop posters are frame 0 of the final encode, ≤ 50 KB — including the
+      plumbing and electrical posters, which currently predate any video and
+      must be re-cut, not kept.
+- [ ] Transparent classes really carry alpha — §13 why-us and §15 empty states.
+      Open each on a dark background: a white box means the alpha was flattened.
+- [ ] New folders exist before delivery: `images/infographics/`, `images/empty/`,
+      `images/promos/`.
 - [ ] Before/after pairs: one locked-off camera, identical light and props;
       only what the service changes differs.
 - [ ] Run `pnpm sync:images` after adding or changing category/subcategory art
       (service photos in `items/` are customer-only — no sync needed).
-- [ ] Register each delivered service slug in `SHIPPED_SERVICE_ART`
-      (`apps/customer/components/subcategory-icon.tsx`) — an unlisted file is
-      never requested and silently does nothing.
+- [ ] Register every new slug in its manifest — an unlisted file is never
+      requested and silently does nothing, however correct the art is.
+      Which manifest depends on the class:
+      `LOOP_SLUGS` / `STEP_ART` → `apps/customer/lib/media-manifest.ts`;
+      `BANNER_SLUGS` / `CARD_SLUGS` / `ICON_SLUGS` → `packages/ui/src/service-media.ts`;
+      `SHIPPED_SERVICE_ART` / `SHIPPED_SUB_ART` → `apps/customer/components/subcategory-icon.tsx`
+      (both already fully populated — §3 and §17 are closed).
+      The §14/§15/§16 classes have no manifest yet; each needs its slot wired
+      once the art lands.
 - [ ] Check `/services/<slug>`, a subcategory page, `/browse`, and the home
       page on mobile and desktop; no subject, face, hand, or tool cropped, and
       no two cards in one viewport carrying the same picture.

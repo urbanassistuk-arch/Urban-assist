@@ -3,7 +3,8 @@
 **Date:** 2026-09-11
 **Supersedes** the `N1`–`N4` batches in `docs/service-photos-antigravity-prompts.md`. That
 file's `S1`–`S14` service-photo batches are **done** (136/136 shipped) — do not re-run them.
-This pack is the only remaining generation work.
+This pack is all the *required* remaining generation work; the one thing left outside it
+is the optional §11 follow-on loops, noted below.
 
 **Rules for whoever runs this**
 
@@ -27,9 +28,14 @@ Verified against disk on 2026-09-11.
 | **N2** | Empty-state illustrations | 6 webp | `images/empty/` |
 | **N3** | Promo tile art | 3 webp | `images/promos/` |
 | **N4** | Why-us icon retina re-export | 4 webp | `images/why-us/` |
-| | **Total** | **21 files** | |
+| | **Total** | **25 files** | |
 
 `images/infographics/`, `images/empty/` and `images/promos/` **do not exist yet**. Create them.
+
+**Deliberately out of scope:** the optional §11 follow-on loops (`gardening`,
+`handyman`, `appliance-repair` — 6 more files). They are nice-to-have, not gaps.
+Get the four loops in Batch V landed first; if they go well, the same prompts
+re-target trivially.
 
 ---
 
@@ -40,25 +46,41 @@ a kettle on the counter, a coat on a hook. Mid-range British interiors: uPVC win
 radiators under sills, carpet on stairs. Genuine working posture, never a model posing
 with a tool.
 
-**Palette anchors** — the art must sit next to these without clashing:
+**Two palettes — do not mix them up.**
 
-- Ink `#092634` (headings, dark UI)
-- Ember `#FF6E42` (primary accent), Ember deep `#C84518`
-- Ember tint backgrounds `#FFF3EF` / `#FFE3D9`
+*Illustrated assets* (Batch N2 empty states, Batch N4 why-us, and the overlay
+motifs in Batch N1) use the **guide §3 illustration palette**, because they have
+to match the step art already shipped in `images/steps/`:
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Marine | `#004E72` | primary illustration colour, uniforms |
+| Ember deep | `#C84518` | accents, energy |
+| Sage | `#6B8F6B` | greenery, calm secondary |
+| Amber | `#D9A441` | warmth, highlights |
+
+*Photographic assets* only need to sit next to the UI without clashing — that UI
+is Ink `#092634`, Ember `#FF6E42`, on ember tints `#FFF3EF` / `#FFE3D9`. Those
+are interface tokens, not paint: do not colour an illustration with them.
 
 **Hard bans**
 
-- No text, no logos, no wordmarks, no numbers baked into any image. Ever.
+- No text, no numbers, no captions baked into any image. Ever. The **only** permitted
+  mark anywhere is the Urban Assist logo on the uniform itself — see the uniform note
+  below. No other logo, on a tool, a van, a packet or a wall.
 - No fabricated trust signals: no badges, no star graphics, no "DBS checked" stamps,
   no fake certificates, no invented statistics.
 - No stock-photo grins at camera. No teeth-out handshake shots.
 - No US fixtures (no double-hung sashes, no US outlets, no drywall corner bead).
 
-**Uniform note (unresolved):** existing shipped art (`cleaning-card.webp`,
-`gardening-card.webp`) shows a navy "Urban Assist" polo, and `design-asset-guide.md` §4
-mandates it — while the same section says "No text in images. Ever." These conflict and
-the product owner has not ruled. **Default for this pack: plain navy workwear, no
-wordmark.** If the owner rules the other way, only the video loops need a re-shoot.
+**Uniform — settled, use the mark.** `design-asset-guide.md` §2 reads: "Uniform:
+navy polo/tee with the Urban Assist logo… **No text in the image. No logos other
+than the uniform mark.**" The uniform mark is an explicit carve-out from the
+no-text rule, not a contradiction of it, and the shipped `cleaning-card.webp` /
+`gardening-card.webp` already follow it. So: **navy Urban Assist polo, work
+trousers, gloves where the trade calls for them.** The ban still covers
+everything else — no captions, no price tags, no third-party brands on tools
+or vans.
 
 ---
 
@@ -119,7 +141,7 @@ The existing poster is also **69 KB, over the 50 KB budget** — regenerate it f
 new mp4.
 
 > A locked-off medium shot of a UK kitchen in late-morning daylight. A cleaner in
-> plain navy workwear wipes down a worktop with slow, even left-to-right strokes,
+> a navy Urban Assist polo wipes down a worktop with slow, even left-to-right strokes,
 > then rinses the cloth in the sink and returns to the worktop. Warm light through a
 > uPVC window over the sink, faint steam. Shallow depth of field — the worktop and
 > hands are sharp, the far cabinets soft. Nobody looks at camera; frame shows torso
@@ -134,8 +156,8 @@ new mp4.
 **Status: mp4 absent.** A poster exists (`plumbing-loop-poster.webp`, 1280×720, 50 KB)
 but it predates any video. Regenerate the poster from the new mp4 — do not keep the old one.
 
-> A locked-off shot under a UK bathroom basin, cabinet doors open. A plumber in plain
-> navy workwear tightens a compression fitting on a chrome trap with an adjustable
+> A locked-off shot under a UK bathroom basin, cabinet doors open. A plumber in a
+> navy Urban Assist polo tightens a compression fitting on a chrome trap with an adjustable
 > spanner, slow quarter-turns, then runs a hand along the pipe to check for damp. Small
 > LED work light on the cabinet floor throwing soft light upward; cool daylight from a
 > frosted window behind. Hands and pipework sharp, tiled wall soft behind. Head out of
@@ -150,7 +172,7 @@ but it predates any video. Regenerate the poster from the new mp4 — do not kee
 regenerate it from the new mp4.
 
 > A locked-off medium shot of a UK hallway consumer unit at chest height, cover off.
-> An electrician in plain navy workwear seats a UK-style MCB onto the DIN rail,
+> An electrician in a navy Urban Assist polo seats a UK-style MCB onto the DIN rail,
 > then runs a screwdriver tip gently along the terminal row, checking. Daylight from a
 > front door glass panel to the left; a neat loom of grey twin-and-earth cable. UK
 > fittings only — white plastic consumer unit, British cable colours. Hands and the unit
@@ -189,8 +211,9 @@ the file is never requested, no matter that it is on disk.
 **Spec, all four:** `1680×720` webp, **≤ 120 KB**, no alpha.
 
 A photo-infographic is a **real photograph** with a small, restrained illustrated
-overlay on one side — dotted connector lines and 2–3 simple line-icon nodes in Ember
-`#FF6E42` over a soft ink-tinted scrim. The overlay must be *legible as diagram*, not
+overlay on one side — dotted connector lines and 2–3 simple line-icon nodes in **Ember
+deep `#C84518`** (illustration palette, same as the step art) over a soft ink-tinted
+scrim. The overlay must be *legible as diagram*, not
 decoration, and the photo must still read as a photo. **No words, no numbers.** The
 empty third named below is where the app will place real copy — keep it visually calm
 there (plain wall, sky, worktop), not busy.
@@ -215,20 +238,22 @@ stock photo, it has failed.
 **Spec, all six:** `640×640` webp, **transparent background (alpha required — verify it,
 a white square will look broken on a tinted card)**, **≤ 40 KB**.
 
-**Style:** flat line illustration, no photography. Two colours only — Ink `#092634` for
-the line, Ember `#FF6E42` for a single small accent per illustration. Consistent stroke
+**Style:** flat line illustration, no photography — the same family as the step art
+already in `images/steps/`, which these will sit beside. Two colours only: **Marine
+`#004E72`** for the line and **Ember deep `#C84518`** for a single small accent per
+illustration. Consistent stroke
 weight across all six. Rounded caps. Generous white space inside the 640 box — the
 subject occupies roughly the middle 70%. Calm and friendly; an empty state is not an
 error, and even the error and 404 ones must not feel alarming. No faces. No text.
 
 | # | Exact path | Where it shows | Subject |
 | --- | --- | --- | --- |
-| 1 | `images/empty/no-bookings.webp` | Bookings list, first visit | An open wall calendar with blank squares; one small Ember star in a corner |
-| 2 | `images/empty/no-saved.webp` | Saved pros, none yet | An outline heart resting against a closed toolbox; Ember on the heart |
-| 3 | `images/empty/no-messages.webp` | Messages, no conversations | Two empty overlapping chat bubbles; the smaller one Ember |
-| 4 | `images/empty/no-notifications.webp` | Notification centre, all clear | A bell at rest, tilted slightly, no motion lines; Ember clapper |
-| 5 | `images/empty/error.webp` | Error boundary | An unplugged cable, the two ends near each other, lying calmly — **not** a warning triangle, **not** a broken robot; Ember on one connector |
-| 6 | `images/empty/not-found.webp` | 404 page | A magnifying glass held over a simple floor-plan outline; Ember on the lens rim |
+| 1 | `images/empty/no-bookings.webp` | Bookings list, first visit | An open wall calendar with blank squares; one small Ember-deep star in a corner |
+| 2 | `images/empty/no-saved.webp` | Saved pros, none yet | An outline heart resting against a closed toolbox; Ember-deep on the heart |
+| 3 | `images/empty/no-messages.webp` | Messages, no conversations | Two empty overlapping chat bubbles; the smaller one Ember-deep |
+| 4 | `images/empty/no-notifications.webp` | Notification centre, all clear | A bell at rest, tilted slightly, no motion lines; Ember-deep clapper |
+| 5 | `images/empty/error.webp` | Error boundary | An unplugged cable, the two ends near each other, lying calmly — **not** a warning triangle, **not** a broken robot; Ember-deep on one connector |
+| 6 | `images/empty/not-found.webp` | 404 page | A magnifying glass held over a simple floor-plan outline; Ember-deep on the lens rim |
 
 ---
 
@@ -283,14 +308,17 @@ blocker, not a capacity one. Leave it alone.
 
 ## Developer follow-ups (not generation work)
 
-1. **`BANNER_SLUGS` is empty.** `apps/customer/lib/media-manifest.ts` has
-   `const BANNER_SLUGS = new Set<string>([]);` while **15 `*-banner.webp` files sit on
-   disk**. The checklist claims banners were wired on 2026-08-30; they were not. Every
-   one of those 15 banners is currently dead weight — shipped, paid for, never requested.
-   Populate the set.
-2. **`LOOP_SLUGS`** needs the three new slugs once Batch V lands (see Batch V footnote).
-3. **Checklist §17 is stale** — it calls the 136 service photos "the largest remaining
-   gap". They are delivered and registered. Correct the header when this pack is filed.
+1. **`LOOP_SLUGS`** needs the three new slugs once Batch V lands (see Batch V footnote).
+   This one is live: `apps/customer/lib/media-manifest.ts` is imported by
+   `services/[category]/page.tsx` and the service page, and `hasLoop` genuinely gates
+   whether the video is requested.
+2. **Dead export, not a gap: `hasBanner` / `BANNER_SLUGS` in
+   `apps/customer/lib/media-manifest.ts` is an empty set that nothing in the live app
+   imports.** Banners are wired elsewhere and work — `packages/ui/src/service-media.ts`
+   holds its own `BANNER_SLUGS` with all 15 category slugs, consumed by
+   `service-image.tsx` via `hasServiceBanner`. All 15 `*-banner.webp` files on disk are
+   live. The duplicate empty set is leftover scaffolding; deleting it would stop the
+   next person concluding the banners are unwired.
 
 ## Acceptance pass
 
