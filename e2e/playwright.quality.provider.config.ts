@@ -37,6 +37,13 @@ export default defineConfig({
       name: 'desktop',
       use: { viewport: { width: 1440, height: 900 } },
     },
+    {
+      name: 'tablet',
+      // Tailwind's md: breakpoint is 768 — exactly the seam nobody tests.
+      // iPad Mini is 768×1024; run in chromium like the mobile project (CI
+      // installs chromium only).
+      use: { ...devices['iPad Mini'], browserName: 'chromium' },
+    },
   ],
 
   webServer: [

@@ -10,7 +10,7 @@ export default function Page() {
       <div className="hidden items-center justify-center lg:flex relative overflow-hidden bg-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/login-bg.png"
+          src="/login-bg.webp"
           alt="Urban Assist Professionals"
           className="absolute inset-0 w-full h-full object-contain p-12"
         />

@@ -1,35 +1,10 @@
 // Pure helpers behind the booking funnel fixes (UX audit 2026-09-05):
-//   UA-01/UA-07  showsGlobalCta — the global bar renders nowhere now that every
-//                discovery surface owns its bottom slot or has no price.
 //   UA-40        penceCompact  — catalogue money drops ".00" for whole pounds.
 //   UA-39/§3     formatDuration — one duration format for the whole product.
+// (PR5: the global mobile CTA plumbing is deleted — showsGlobalCta rendered
+// nowhere — so its tests went with it. Git has the old plumbing.)
 import { describe, expect, it } from 'vitest';
 import { formatDuration, pence, penceCompact } from '@urban-assist/utils';
-import { showsGlobalCta } from '../lib/global-mobile-cta';
-
-describe('showsGlobalCta (UA-01 / UA-07)', () => {
-  it('is false on the service detail page — StickyBookBar owns that slot', () => {
-    expect(showsGlobalCta('/services/cleaning/home-cleaning/regular-house-cleaning')).toBe(false);
-  });
-
-  it('is false on browse, the catalogue root and category pages — no price to show', () => {
-    expect(showsGlobalCta('/browse')).toBe(false);
-    expect(showsGlobalCta('/browse?category=cleaning')).toBe(false);
-    expect(showsGlobalCta('/services')).toBe(false);
-    expect(showsGlobalCta('/services/cleaning')).toBe(false);
-  });
-
-  it('is false on the SKU list — MobileBookingSummary owns that slot', () => {
-    expect(showsGlobalCta('/services/cleaning/home-cleaning')).toBe(false);
-  });
-
-  it('is false on every task surface and on null', () => {
-    for (const p of ['/', '/cart', '/book/abc', '/bookings', '/account', '/messages', '/login']) {
-      expect(showsGlobalCta(p)).toBe(false);
-    }
-    expect(showsGlobalCta(null)).toBe(false);
-  });
-});
 
 describe('penceCompact (UA-40)', () => {
   it('drops the pence for whole pounds', () => {

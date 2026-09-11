@@ -29,6 +29,52 @@ function isCustomerBaseUrl(baseUrl: string): boolean {
   return baseUrl === APP_URLS.customer;
 }
 
+// PR5: broken-link sweep. Same-origin only; external links remain a monthly
+// manual pass.
+// ponytail: same-origin only; external links are a monthly manual pass, add
+// lychee if they ever matter.
+export const PROTECTED_PREFIXES = [
+  '/account',
+  '/bookings',
+  '/messages',
+  '/notifications',
+  '/referrals',
+  '/reviews',
+];
+
+// Deduped across the sweep: every checkRoute call adds to this set, and the
+// final "no broken internal links" test requests each unique path once.
+export const collectedInternalLinks = new Set<string>();
+
+export function clearInternalLinks(): void {
+  collectedInternalLinks.clear();
+}
+
+export function getInternalLinks(): string[] {
+  return [...collectedInternalLinks].sort();
+}
+
+export async function collectInternalLinks(page: Page): Promise<void> {
+  const hrefs = await page.$$eval('a[href]', (els) =>
+    els.map((el) => (el as HTMLAnchorElement).getAttribute('href') ?? ''),
+  );
+  for (const raw of hrefs) {
+    if (!raw) continue;
+    const href = raw.trim();
+    if (!href) continue;
+    if (href.startsWith('mailto:') || href.startsWith('tel:')) continue;
+    if (href.startsWith('#')) continue;
+    if (href.startsWith('javascript:')) continue;
+    // Same-origin only: path-absolute links. External http(s),
+    // protocol-relative (//), and hash-only are excluded by construction.
+    if (!href.startsWith('/')) continue;
+    if (href.startsWith('//')) continue;
+    const path = href.split('#')[0]!;
+    if (!path) continue;
+    collectedInternalLinks.add(path);
+  }
+}
+
 export function loadAllowlist(fileName = 'quality-allowlist.json'): AllowEntry[] {
   try {
     const raw = readFileSync(path.resolve(__dirname, `../${fileName}`), 'utf8');
@@ -246,5 +292,9 @@ export async function checkRoute(
     });
     const detail = unexcused.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s)`).join('; ');
     expect.soft(unexcused, `axe violations on ${route}: ${detail}`).toEqual([]);
+  });
+
+  await test.step('collect internal links (PR5)', async () => {
+    await collectInternalLinks(page);
   });
 }

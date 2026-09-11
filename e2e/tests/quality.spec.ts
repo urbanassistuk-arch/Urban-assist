@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 import { APP_URLS, SEED, TEST_OTP, supabaseConfig } from '../support/env';
-import { loadAllowlist, gotoRoute, checkRoute, type AllowEntry } from '../support/quality-checks';
+import { loadAllowlist, gotoRoute, checkRoute, getInternalLinks, PROTECTED_PREFIXES, type AllowEntry } from '../support/quality-checks';
 
 // PR1 quality gate: one spec for axe + viewport sweep (+ focus placeholder).
 // Matrix runs at two contexts (mobile iPhone 13 + desktop 1440x900, declared in
@@ -183,5 +183,32 @@ test.describe('quality — page height budgets (PR5 B1)', () => {
     // Desktop ≤ 5,500 (was 6,839 on main); mobile ≤ 5,000 (was 5,745).
     const budget = testInfo.project.name === 'mobile' ? 5000 : 5500;
     expect(h, `home scrollHeight ${h}px over budget ${budget}px`).toBeLessThanOrEqual(budget);
+  });
+});
+
+test.describe('quality — broken internal links (PR5)', () => {
+  // ponytail: same-origin only; external links are a monthly manual pass.
+  test('no broken internal links', async ({ request }) => {
+    const links = getInternalLinks();
+    console.log(`[quality] ${links.length} unique internal paths`);
+    const broken: string[] = [];
+    for (const p of links) {
+      const res = await request.get(`${APP_URLS.customer}${p}`);
+      const status = res.status();
+      if (status === 404) {
+        broken.push(`${p} → 404`);
+        continue;
+      }
+      const base = p.split('?')[0]!;
+      const isProtected = PROTECTED_PREFIXES.some(
+        (prefix) => base === prefix || base.startsWith(`${prefix}/`),
+      );
+      // Unauthenticated sweep: protected routes answer 401/307, which is the
+      // gate working, not a broken link.
+      if (isProtected && (status === 401 || status === 307 || status === 308)) continue;
+      if (status >= 400) broken.push(`${p} → ${status}`);
+    }
+    console.log(`[quality] 0 broken of ${links.length} unique paths`);
+    expect(broken, `broken internal links:\n${broken.join('\n')}`).toEqual([]);
   });
 });

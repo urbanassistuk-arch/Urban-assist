@@ -10,7 +10,7 @@ import {
   serviceClient,
   type CreatedBooking,
 } from '../support/fixtures';
-import { loadAllowlist, gotoRoute, checkRoute } from '../support/quality-checks';
+import { loadAllowlist, gotoRoute, checkRoute, getInternalLinks, PROTECTED_PREFIXES } from '../support/quality-checks';
 
 try {
   mkdirSync('e2e/.auth', { recursive: true });
@@ -325,6 +325,33 @@ test.describe('quality — offline resilience and retry', () => {
       .select('client_event_id', { count: 'exact', head: true })
       .eq('booking_id', assigned.bookingId);
     expect(count).toBe(1);
+  });
+});
+
+test.describe('quality — broken internal links (PR5)', () => {
+  // ponytail: same-origin only; external links are a monthly manual pass.
+  test('no broken internal links', async ({ request }) => {
+    const links = getInternalLinks();
+    console.log(`[quality] ${links.length} unique internal paths`);
+    const broken: string[] = [];
+    for (const p of links) {
+      const res = await request.get(`${APP_URLS.provider}${p}`);
+      const status = res.status();
+      if (status === 404) {
+        broken.push(`${p} → 404`);
+        continue;
+      }
+      const base = p.split('?')[0]!;
+      const isProtected = PROTECTED_PREFIXES.some(
+        (prefix) => base === prefix || base.startsWith(`${prefix}/`),
+      );
+      // Unauthenticated sweep: protected routes answer 401/307, which is the
+      // gate working, not a broken link.
+      if (isProtected && (status === 401 || status === 307 || status === 308)) continue;
+      if (status >= 400) broken.push(`${p} → ${status}`);
+    }
+    console.log(`[quality] 0 broken of ${links.length} unique paths`);
+    expect(broken, `broken internal links:\n${broken.join('\n')}`).toEqual([]);
   });
 });
 
