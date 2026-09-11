@@ -31,6 +31,10 @@
  *     unless the table is later dropped.
  *     // ponytail: static grep over migrations; a pg_class assertion needs a
  *     // definer RPC — add if a table ever gets created outside migrations.
+ *  6. server-action-validation — every 'use server' module that reads FormData
+ *     must show zod evidence (a local z.object parsed at the top of the
+ *     action). Modules with no FormData (e.g. zero-arg syncDashboardStats)
+ *     are exempt — nothing to parse.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -249,6 +253,32 @@ import { existsSync as _existsSync } from 'node:fs';
       `security-lint: RLS enabled on all ${created.size} migrated public tables ok`,
     );
   }
+}
+
+// --- check 6: server actions validate FormData with zod (PR6) ---
+// Measured 2026-09-10 (PR6 ratchet — 0 unvalidated). Ratchet idiom: a new
+// 'use server' + FormData module without zod evidence fails the gate; fix by
+// adding a local z.object, never by raising the threshold.
+const SERVER_ACTION_UNVALIDATED_THRESHOLD = 0;
+const ZOD_EVIDENCE_RE = /from\s+['"]zod['"]|z\.object\(|z\.discriminatedUnion\(/;
+const unvalidatedActions = [];
+for (const root of ['apps/customer', 'apps/provider', 'apps/admin']) {
+  for (const f of walk(join(root, 'app'))) {
+    const src = readFileSync(f, 'utf8');
+    if (!src.includes("'use server'")) continue;
+    if (!src.includes('FormData')) continue;
+    if (!ZOD_EVIDENCE_RE.test(src)) unvalidatedActions.push(norm(f));
+  }
+}
+if (unvalidatedActions.length > SERVER_ACTION_UNVALIDATED_THRESHOLD) {
+  fail(
+    `server actions reading FormData without zod (${unvalidatedActions.length} > threshold ${SERVER_ACTION_UNVALIDATED_THRESHOLD}):\n` +
+      unvalidatedActions.map((f) => `  ${f}`).join('\n'),
+  );
+} else {
+  console.log(
+    `security-lint: server actions with FormData all zod-validated (${unvalidatedActions.length} unvalidated, threshold ${SERVER_ACTION_UNVALIDATED_THRESHOLD}) ok`,
+  );
 }
 
 if (failures > 0) {

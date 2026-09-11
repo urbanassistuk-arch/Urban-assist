@@ -12,6 +12,7 @@ import { aggregateDashboardStats } from '@/lib/aggregate-dashboard-stats';
 // Returns a result rather than throwing: Next replaces server-action error messages with
 // an opaque digest in production builds, so the client could never read a thrown
 // 'mfa_required' and always showed a generic failure.
+// PR6 check 6 exempt: zero-arg action, no form fields or args — nothing to parse.
 export async function syncDashboardStats(): Promise<{ ok: true } | { ok: false; reason: string }> {
   try {
     await requireAdminPermission('can_manage_bookings');

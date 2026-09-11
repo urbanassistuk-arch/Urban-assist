@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { revalidatePath } from 'next/cache';
 import { LayoutGrid, ChevronRight, Plus } from 'lucide-react';
 import { Button, Input, ServiceImage } from '@urban-assist/ui';
+import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
 import {
@@ -21,12 +22,20 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+const CreateSubcategorySchema = z.object({
+  category_id: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
+});
+
 async function createSubcategory(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const category_id = String(formData.get('category_id') ?? '');
-  const name = String(formData.get('name') ?? '').trim();
-  if (!category_id || !name) return;
+  const parsed = CreateSubcategorySchema.safeParse({
+    category_id: formData.get('category_id'),
+    name: formData.get('name'),
+  });
+  if (!parsed.success) return;
+  const { category_id, name } = parsed.data;
   const slug = slugify(name);
 
   const { data: inserted } = await (db as any)

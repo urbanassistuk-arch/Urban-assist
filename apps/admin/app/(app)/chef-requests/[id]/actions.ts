@@ -7,6 +7,7 @@
 // (session + aal2 + role) gates every intent before the service role is used.
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 import { createServiceRole } from '@urban-assist/db/server';
 import { requireAdminPermission } from '@/lib/admin-auth';
 
@@ -19,15 +20,41 @@ function parsePounds(raw: string): number | null | 'invalid' {
   return Math.round(pounds * 100);
 }
 
+const UpdateChefRequestSchema = z.object({
+  id: z.string().uuid(),
+  intent: z.enum(['save', 'send_quote', 'confirm', 'complete', 'cancel']).catch('save'),
+  quoted_pounds: z.string().max(32),
+  payout_pounds: z.string().max(32),
+  quote_summary: z.string().trim().max(5000),
+  assigned_chef: z.string().trim().max(5000),
+  admin_notes: z.string().trim().max(5000),
+});
+
 export async function updateChefRequest(formData: FormData) {
   await requireAdminPermission('can_manage_bookings');
 
-  const id = String(formData.get('id') ?? '');
-  const intent = String(formData.get('intent') ?? 'save') as Intent;
-  if (!/^[0-9a-f-]{36}$/.test(id)) redirect('/chef-requests');
+  const raw = {
+    id: String(formData.get('id') ?? ''),
+    intent: String(formData.get('intent') ?? 'save'),
+    quoted_pounds: String(formData.get('quoted_pounds') ?? ''),
+    payout_pounds: String(formData.get('payout_pounds') ?? ''),
+    quote_summary: String(formData.get('quote_summary') ?? ''),
+    assigned_chef: String(formData.get('assigned_chef') ?? ''),
+    admin_notes: String(formData.get('admin_notes') ?? ''),
+  };
+  const parsed = UpdateChefRequestSchema.safeParse(raw);
+  if (!parsed.success) {
+    if (parsed.error.flatten().fieldErrors.id) redirect('/chef-requests');
+    const moneyBad = parsed.error.issues.some(
+      (issue) => issue.path[0] === 'quoted_pounds' || issue.path[0] === 'payout_pounds',
+    );
+    redirect(`/chef-requests/${raw.id}?error=${moneyBad ? 'invalid_price' : 'invalid'}`);
+  }
+  const id = parsed.data.id;
+  const intent: Intent = parsed.data.intent;
 
-  const quoted = parsePounds(String(formData.get('quoted_pounds') ?? ''));
-  const payout = parsePounds(String(formData.get('payout_pounds') ?? ''));
+  const quoted = parsePounds(parsed.data.quoted_pounds);
+  const payout = parsePounds(parsed.data.payout_pounds);
   if (quoted === 'invalid' || payout === 'invalid') {
     redirect(`/chef-requests/${id}?error=invalid_price`);
   }
@@ -35,9 +62,9 @@ export async function updateChefRequest(formData: FormData) {
   const update: Record<string, unknown> = {
     quoted_price_pence: quoted,
     chef_payout_pence: payout,
-    quote_summary: String(formData.get('quote_summary') ?? '').trim() || null,
-    assigned_chef: String(formData.get('assigned_chef') ?? '').trim() || null,
-    admin_notes: String(formData.get('admin_notes') ?? '').trim() || null,
+    quote_summary: parsed.data.quote_summary || null,
+    assigned_chef: parsed.data.assigned_chef || null,
+    admin_notes: parsed.data.admin_notes || null,
   };
 
   if (intent === 'send_quote') {
