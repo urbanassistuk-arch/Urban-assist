@@ -26,6 +26,12 @@ export default function Error({
           description="We could not load this. No customer or provider data has been changed."
           onRetry={reset}
         />
+        {/* Support correlation only: digest is an opaque ID, never message/stack. */}
+        {error.digest && (
+          <p className="mt-3 text-center text-xs text-muted">
+            Error ID: {error.digest}
+          </p>
+        )}
       </div>
     </main>
   );

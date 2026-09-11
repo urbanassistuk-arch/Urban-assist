@@ -6,8 +6,38 @@ Codex execution brief. Hand PRs ONE AT A TIME, in order:
   green (or run the local gate recipe if Actions minutes are out), open the PR with
   the acceptance evidence in the body, and stop. Do not start PR<n+1>."
 
-Claude reviews each PR before the next starts. STATUS: not started.
+Claude reviews each PR before the next starts.
+STATUS: ALL SIX PRs ARE MERGED and verified 2026-09-11 — main @ 23392ea. This brief is closed.
+  PR1 b1bf36a | PR2 18729e4 | PR3 d35ce64 | PR4 8d90924 (#140) | PR6 573337b (#141)
+  PR5 23392ea — committed directly to main, no PR; branch codex/pr5-tablet-links-weight
+  is unmerged and carries an abandoned second PR6 (8176b59) — delete it.
+Verification: no FAIL verdicts. Green — typecheck, lint, design:lint, security:lint,
+3 sequential builds, vitest 666 pass (1 skip needs CI's fake SENTRY_DSN, passes with it),
+e2e:quality 60 pass / 6 env-skips on mobile+desktop+tablet, provider e2e 25 pass, attack 7/7.
+NOT RUN: Lighthouse — lhci dies on Windows with chrome-launcher EPERM before any
+assertion, twice, incl. with an isolated TMPDIR. Its thresholds are unverified locally;
+run it in CI.
+OPEN (owner): four merged migrations are still unapplied live — bookings INSERT/UPDATE/
+DELETE remains granted to `authenticated` and provider_documents has no size/MIME limit
+in production. og:image is absent on 19 self-overriding routes (pre-existing, not PR1).
+security-lint check 5 sees only `create table public.X`, 26 of ~51 tables.
 Owner rule: no Claude-Session / session links in commits or PRs.
+
+LAUNCH GATE (2026-09-11, owner decision — do not re-raise as a bug):
+The hosted project still accepts the fixed SMS test OTP 123456 for four numbers
+(447123456789, 919876543210, 447700900001, 447700900003). This is KEPT ON PURPOSE
+because Twilio is not paid yet, so there is no other way to sign in for testing.
+Acceptable only while production holds test data alone (today: 8 profiles,
+35 bookings, no real users). Before opening signup to the public, in this order:
+  1. enable/pay Twilio so real SMS OTP works on hosted
+  2. verify a real send end to end
+  3. delete the four test numbers in the dashboard (Authentication ->
+     Sign In / Providers -> Phone) plus refresh-token rotation, OTP
+     length/expiry/max-frequency, leaked-password protection
+  4. only then allow public signup
+Not doable from the CLI here: four logins all authenticated an account seeing zero
+organisations and only the unrelated FamilyDoc project; the hosted Supabase MCP has
+DB access but no auth-config tool. Dashboard-only, as the right account.
 -->
 
 # Plan: 58-item launch checklist — Codex execution brief
