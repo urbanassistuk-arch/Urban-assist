@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { Percent, Plus, Trash2 } from 'lucide-react';
 import { Button, Input, Select } from '@urban-assist/ui';
+import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
 import { normalizePostcodePrefix } from '@urban-assist/domain/pricing';
@@ -8,12 +9,21 @@ import { PageHeader, SectionHeader, TableTile, BentoTile, StatusChip } from '@/c
 
 export const dynamic = 'force-dynamic';
 
+const SetCommissionSchema = z.object({
+  category_id: z.union([z.string().uuid(), z.literal('default')]),
+  percent: z.coerce.number().min(0).max(100),
+});
+
 async function setCommission(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_payments');
-  const categoryId = String(formData.get('category_id') ?? '');
-  const percent = Number(formData.get('percent'));
-  if (!Number.isFinite(percent) || percent < 0 || percent > 100) return;
+  const parsed = SetCommissionSchema.safeParse({
+    category_id: String(formData.get('category_id') ?? ''),
+    percent: formData.get('percent'),
+  });
+  if (!parsed.success) return;
+  const categoryId = parsed.data.category_id;
+  const percent = parsed.data.percent;
   const rate_bps = Math.round(percent * 100);
 
   if (categoryId === 'default') {
@@ -40,36 +50,49 @@ async function setCommission(formData: FormData) {
   revalidatePath('/pricing');
 }
 
+const OptionalHourSchema = z.preprocess(
+  (v) => (v === '' || v == null ? undefined : v),
+  z.coerce.number().int().min(0).max(23).optional(),
+);
+
+const CreateModifierSchema = z.object({
+  label: z.string().trim().min(1).max(120),
+  adjustment_percent: z.coerce.number().min(-50).max(100),
+  postcode_prefix: z.string().trim().max(8).optional(),
+  start_hour: OptionalHourSchema,
+  end_hour: OptionalHourSchema,
+  category_id: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z.string().uuid().optional(),
+  ),
+});
+
 async function createModifier(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_payments');
-  const label = String(formData.get('label') ?? '').trim();
-  const adjustment = Number(formData.get('adjustment_percent'));
-  if (!label || !Number.isFinite(adjustment) || adjustment < -50 || adjustment > 100) return;
+  const parsed = CreateModifierSchema.safeParse({
+    label: String(formData.get('label') ?? ''),
+    adjustment_percent: formData.get('adjustment_percent'),
+    postcode_prefix: String(formData.get('postcode_prefix') ?? ''),
+    start_hour: formData.get('start_hour'),
+    end_hour: formData.get('end_hour'),
+    category_id: String(formData.get('category_id') ?? ''),
+  });
+  if (!parsed.success) return;
+  const label = parsed.data.label;
+  const adjustment = parsed.data.adjustment_percent;
 
-  const postcodeRaw = String(formData.get('postcode_prefix') ?? '').trim();
+  const postcodeRaw = parsed.data.postcode_prefix ?? '';
   const postcode_prefix = postcodeRaw ? normalizePostcodePrefix(postcodeRaw) : null;
 
-  const startRaw = String(formData.get('start_hour') ?? '').trim();
-  const endRaw = String(formData.get('end_hour') ?? '').trim();
-  let start_hour: number | null = startRaw === '' ? null : Number(startRaw);
-  let end_hour: number | null = endRaw === '' ? null : Number(endRaw);
+  let start_hour: number | null = parsed.data.start_hour ?? null;
+  let end_hour: number | null = parsed.data.end_hour ?? null;
   if (start_hour == null || end_hour == null) {
     start_hour = null;
     end_hour = null;
-  } else if (
-    !Number.isInteger(start_hour) ||
-    !Number.isInteger(end_hour) ||
-    start_hour < 0 ||
-    start_hour > 23 ||
-    end_hour < 0 ||
-    end_hour > 23
-  ) {
-    return;
   }
 
-  const categoryRaw = String(formData.get('category_id') ?? '').trim();
-  const category_id = categoryRaw || null;
+  const category_id = parsed.data.category_id ?? null;
 
   const { data: inserted } = await (db as any)
     .from('pricing_modifiers')
@@ -98,12 +121,26 @@ async function createModifier(formData: FormData) {
   revalidatePath('/pricing');
 }
 
+const ModifierIdSchema = z.object({
+  id: z.string().uuid(),
+});
+
+// Hidden input sends 'true'/'false' — nullable enum preserves the exact
+// === 'true' truthiness; any other value fails closed (no write).
+const ToggleModifierSchema = ModifierIdSchema.extend({
+  is_active: z.enum(['true', 'false']).nullable(),
+});
+
 async function toggleModifier(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_payments');
-  const id = String(formData.get('id') ?? '');
-  const next = formData.get('is_active') === 'true';
-  if (!id) return;
+  const parsed = ToggleModifierSchema.safeParse({
+    id: String(formData.get('id') ?? ''),
+    is_active: formData.get('is_active'),
+  });
+  if (!parsed.success) return;
+  const id = parsed.data.id;
+  const next = parsed.data.is_active === 'true';
   await (db as any)
     .from('pricing_modifiers')
     .update({ is_active: next, updated_at: new Date().toISOString() })
@@ -122,8 +159,9 @@ async function toggleModifier(formData: FormData) {
 async function deleteModifier(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_payments');
-  const id = String(formData.get('id') ?? '');
-  if (!id) return;
+  const parsed = ModifierIdSchema.safeParse({ id: String(formData.get('id') ?? '') });
+  if (!parsed.success) return;
+  const id = parsed.data.id;
   await (db as any).from('pricing_modifiers').delete().eq('id', id);
   await (db as any).rpc('append_admin_action_log', {
     p_actor_user_id: user.id,

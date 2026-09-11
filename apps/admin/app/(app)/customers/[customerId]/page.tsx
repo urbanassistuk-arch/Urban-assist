@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { AlertTriangle, ChevronRight, TicketCheck } from 'lucide-react';
 import { Button, Input } from '@urban-assist/ui';
+import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../lib/admin-wallet';
@@ -29,29 +30,43 @@ export const dynamic = 'force-dynamic';
 const gbp = (pence: number) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(pence / 100);
 
+// Deliberate: amount has no .int() — pound-float inputs (£10.50 valid) round via Math.round(*100).
+const GrantCreditSchema = z.object({
+  customer_id: z.string().uuid(),
+  amount: z.coerce.number().positive().max(WALLET_GRANT_MAX_PENCE / 100),
+  reason: z.string().trim().max(280).default('admin_goodwill'),
+});
+
 async function grantCredit(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_payments');
-  const customerId = String(formData.get('customer_id'));
-  const pounds = Number(formData.get('amount'));
-  const reason = String(formData.get('reason') ?? '').trim() || 'admin_goodwill';
+  const rawCustomerId = String(formData.get('customer_id') ?? '');
+  const reasonRaw = String(formData.get('reason') ?? '').trim();
+  const parsed = GrantCreditSchema.safeParse({
+    customer_id: rawCustomerId,
+    amount: formData.get('amount'),
+    reason: reasonRaw ? reasonRaw : undefined,
+  });
+  if (!parsed.success) {
+    if (parsed.error.flatten().fieldErrors.customer_id) return;
+    const amountIssue = parsed.error.issues.find((issue) => issue.path[0] === 'amount');
+    redirect(
+      `/customers/${rawCustomerId}?creditError=${encodeURIComponent(
+        amountIssue
+          ? amountIssue.code === 'too_big'
+            ? `A single grant is capped at £${(WALLET_GRANT_MAX_PENCE / 100).toFixed(2)}. Split larger goodwill across multiple grants.`
+            : 'Enter an amount greater than zero.'
+          : 'Reason must be 280 characters or fewer.',
+      )}`,
+    );
+  }
+  const customerId = parsed.data.customer_id;
+  const pounds = parsed.data.amount;
+  const reason = parsed.data.reason;
   const amount_pence = Math.round(pounds * 100);
 
   // Same ceiling as the ticket credit macro (lib/admin-wallet.ts) — one rule for
   // goodwill credits. Errors surface via ?creditError, mirroring suspendError.
-  if (!customerId) return;
-  if (!Number.isFinite(pounds) || pounds <= 0) {
-    redirect(
-      `/customers/${customerId}?creditError=${encodeURIComponent('Enter an amount greater than zero.')}`,
-    );
-  }
-  if (amount_pence > WALLET_GRANT_MAX_PENCE) {
-    redirect(
-      `/customers/${customerId}?creditError=${encodeURIComponent(
-        `A single grant is capped at £${(WALLET_GRANT_MAX_PENCE / 100).toFixed(2)}. Split larger goodwill across multiple grants.`,
-      )}`,
-    );
-  }
 
   await (db as any).from('wallet_ledger').insert({
     profile_id: customerId,
@@ -69,12 +84,34 @@ async function grantCredit(formData: FormData) {
   revalidatePath(`/customers/${customerId}`);
 }
 
+const ToggleSuspendSchema = z.object({
+  customer_id: z.string().uuid(),
+  blocked: z.enum(['0', '1']),
+  reason: z.string().trim().max(1000),
+});
+
 async function toggleSuspend(formData: FormData) {
   'use server';
-  const customerId = String(formData.get('customer_id'));
-  const blocked = String(formData.get('blocked')) === '1';
-  const reason = String(formData.get('reason') ?? '');
-  if (!customerId) return;
+  const rawCustomerId = String(formData.get('customer_id') ?? '');
+  const parsed = ToggleSuspendSchema.safeParse({
+    customer_id: rawCustomerId,
+    blocked: String(formData.get('blocked') ?? ''),
+    reason: String(formData.get('reason') ?? ''),
+  });
+  if (!parsed.success) {
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+    if (fieldErrors.customer_id) {
+      if (!rawCustomerId) return;
+      redirect(`/customers?suspendError=${encodeURIComponent('Customer not found.')}`);
+    }
+    if (fieldErrors.blocked) return;
+    redirect(
+      `/customers/${rawCustomerId}?suspendError=${encodeURIComponent('Reason must be 1000 characters or fewer.')}`,
+    );
+  }
+  const customerId = parsed.data.customer_id;
+  const blocked = parsed.data.blocked === '1';
+  const reason = parsed.data.reason;
   const result = await setCustomerBlocked({ customerId, blocked, reason });
   if (!result.ok) {
     redirect(

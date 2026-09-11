@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { Button, Input, Textarea } from '@urban-assist/ui';
+import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
 import { linesToList, listToLines } from '../../../../lib/admin-service-sku-copy';
@@ -12,7 +13,32 @@ export const dynamic = 'force-dynamic';
 
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const toPence = (v: FormDataEntryValue | null) => Math.round(Number(v ?? 0) * 100);
+const toPence = (v: FormDataEntryValue | number | null) => Math.round(Number(v ?? 0) * 100);
+
+// Deliberate: no .int() — pound-float inputs (£10.50 valid) round via toPence.
+const SkuMoneySchema = z.coerce.number().min(0).max(100000);
+const SkuCopySchema = z.object({
+  min: SkuMoneySchema,
+  max: SkuMoneySchema,
+  duration: z.string().nullable(),
+  description: z.string().max(10000),
+  inclusions: z.string().max(10000),
+  exclusions: z.string().max(10000),
+});
+
+const CreateSkuSchema = SkuCopySchema.extend({
+  subcategory_id: z.string().uuid(),
+  name: z.string().trim().min(1).max(200),
+});
+
+const UpdateSkuSchema = SkuCopySchema.extend({
+  id: z.string().uuid(),
+  subcategory_id: z.string().uuid(),
+  // Unchecked boxes are absent (null) — nullable enum preserves the exact
+  // === 'on' truthiness; any other value fails closed (no write).
+  is_popular: z.enum(['on']).nullable(),
+  is_active: z.enum(['on']).nullable(),
+});
 
 async function audit(db: any, userId: string, action: string, id: string | null, ctx: any) {
   await db.rpc('append_admin_action_log', {
@@ -39,21 +65,39 @@ function toDurationMins(raw: FormDataEntryValue | null): number | null {
 async function createSku(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const subcategory_id = String(formData.get('subcategory_id') ?? '');
-  const name = String(formData.get('name') ?? '').trim();
-  if (!subcategory_id || !name) return;
+  const parsed = CreateSkuSchema.safeParse({
+    subcategory_id: formData.get('subcategory_id'),
+    name: formData.get('name'),
+    min: formData.get('min'),
+    max: formData.get('max'),
+    duration: formData.get('duration'),
+    description: formData.get('description') ?? '',
+    inclusions: formData.get('inclusions') ?? '',
+    exclusions: formData.get('exclusions') ?? '',
+  });
+  if (!parsed.success) return;
+  const {
+    subcategory_id,
+    name,
+    min,
+    max,
+    duration,
+    description,
+    inclusions,
+    exclusions,
+  } = parsed.data;
   const { data: inserted } = await (db as any)
     .from('service_skus')
     .insert({
       subcategory_id,
       slug: slugify(name),
       name,
-      description: String(formData.get('description') ?? '').trim() || null,
-      min_price_pence: toPence(formData.get('min')),
-      max_price_pence: toPence(formData.get('max')),
-      duration_mins: toDurationMins(formData.get('duration')),
-      inclusions: linesToList(String(formData.get('inclusions') ?? '')),
-      exclusions: linesToList(String(formData.get('exclusions') ?? '')),
+      description: description.trim() || null,
+      min_price_pence: toPence(min),
+      max_price_pence: toPence(max),
+      duration_mins: toDurationMins(duration),
+      inclusions: linesToList(inclusions),
+      exclusions: linesToList(exclusions),
     })
     .select('id')
     .single();
@@ -64,18 +108,38 @@ async function createSku(formData: FormData) {
 async function updateSku(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const id = String(formData.get('id') ?? '');
-  const subcategory_id = String(formData.get('subcategory_id') ?? '');
-  if (!id) return;
+  const parsed = UpdateSkuSchema.safeParse({
+    id: formData.get('id'),
+    subcategory_id: formData.get('subcategory_id'),
+    min: formData.get('min'),
+    max: formData.get('max'),
+    duration: formData.get('duration'),
+    description: formData.get('description') ?? '',
+    inclusions: formData.get('inclusions') ?? '',
+    exclusions: formData.get('exclusions') ?? '',
+    is_popular: formData.get('is_popular'),
+    is_active: formData.get('is_active'),
+  });
+  if (!parsed.success) return;
+  const {
+    id,
+    subcategory_id,
+    min,
+    max,
+    duration,
+    description,
+    inclusions,
+    exclusions,
+  } = parsed.data;
   const patch = {
-    description: String(formData.get('description') ?? '').trim() || null,
-    min_price_pence: toPence(formData.get('min')),
-    max_price_pence: toPence(formData.get('max')),
-    duration_mins: toDurationMins(formData.get('duration')),
-    is_popular: formData.get('is_popular') === 'on',
-    is_active: formData.get('is_active') === 'on',
-    inclusions: linesToList(String(formData.get('inclusions') ?? '')),
-    exclusions: linesToList(String(formData.get('exclusions') ?? '')),
+    description: description.trim() || null,
+    min_price_pence: toPence(min),
+    max_price_pence: toPence(max),
+    duration_mins: toDurationMins(duration),
+    is_popular: parsed.data.is_popular === 'on',
+    is_active: parsed.data.is_active === 'on',
+    inclusions: linesToList(inclusions),
+    exclusions: linesToList(exclusions),
   };
   await (db as any).from('service_skus').update(patch).eq('id', id);
   await audit(db, user.id, 'SKU_UPDATE', id, patch);

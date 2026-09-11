@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { Percent, PoundSterling, Tag, Ticket } from 'lucide-react';
 import { Button, Input, Select } from '@urban-assist/ui';
+import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
 import {
@@ -34,15 +35,45 @@ type Promo = {
   expires_at: string | null;
 };
 
+const CreatePromoSchema = z.object({
+  code: z.string().trim().min(1).max(32).transform((s) => s.toUpperCase()),
+  discount_type: z.enum(['percent', 'fixed']),
+  discount_value: z.coerce.number(),
+  max_redemptions: z.preprocess(
+    (v) => (v == null || String(v).trim() === '' ? null : v),
+    z.nullable(z.coerce.number().int().min(1).max(1000000)),
+  ),
+  expires_at: z.preprocess(
+    (v) => (v == null || String(v).trim() === '' ? null : String(v)),
+    z.nullable(z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Invalid expires_at')),
+  ),
+});
+
+const DeactivatePromoSchema = z.object({
+  id: z.string().uuid(),
+});
+
 async function createPromo(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_promo_codes');
-  const code = String(formData.get('code') ?? '').trim().toUpperCase();
-  const discount_type = String(formData.get('discount_type'));
-  const discount_value = Number(formData.get('discount_value'));
-  const maxRaw = formData.get('max_redemptions');
-  const expiresRaw = formData.get('expires_at');
-  if (!code || !['percent', 'fixed'].includes(discount_type) || !Number.isFinite(discount_value)) {
+  const parsed = CreatePromoSchema.safeParse({
+    code: formData.get('code'),
+    discount_type: formData.get('discount_type'),
+    discount_value: formData.get('discount_value'),
+    max_redemptions: formData.get('max_redemptions'),
+    expires_at: formData.get('expires_at'),
+  });
+  if (!parsed.success) {
+    return;
+  }
+  const { code, discount_type, discount_value, max_redemptions, expires_at } = parsed.data;
+  if (discount_type === 'percent') {
+    if (discount_value < 0 || discount_value > 100) return;
+  } else if (
+    !Number.isInteger(discount_value) ||
+    discount_value < 0 ||
+    discount_value > 10000000
+  ) {
     return;
   }
 
@@ -52,8 +83,8 @@ async function createPromo(formData: FormData) {
       code,
       discount_type,
       discount_value,
-      max_redemptions: maxRaw ? Number(maxRaw) : null,
-      expires_at: expiresRaw ? new Date(String(expiresRaw)).toISOString() : null,
+      max_redemptions,
+      expires_at: expires_at ? new Date(expires_at).toISOString() : null,
     })
     .select('id')
     .single();
@@ -74,8 +105,9 @@ async function createPromo(formData: FormData) {
 async function deactivatePromo(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_promo_codes');
-  const id = String(formData.get('id'));
-  if (!id) return;
+  const parsed = DeactivatePromoSchema.safeParse({ id: formData.get('id') });
+  if (!parsed.success) return;
+  const { id } = parsed.data;
   await (db as any).from('promo_codes').update({ expires_at: new Date().toISOString() }).eq('id', id);
   await (db as any).rpc('append_admin_action_log', {
     p_actor_user_id: user.id,

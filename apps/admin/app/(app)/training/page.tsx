@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { revalidatePath } from 'next/cache';
 import { AlertTriangle, GraduationCap, ChevronRight } from 'lucide-react';
 import { Button, Input, Select } from '@urban-assist/ui';
+import { z } from 'zod';
 import { requireAdminPermission } from '../../../lib/admin-auth';
 import {
   listAdminTrainingCompliance,
@@ -19,6 +20,11 @@ import {
 } from '@/components/bento';
 
 export const dynamic = 'force-dynamic';
+
+const ToggleGatingSchema = z.object({
+  item_id: z.string().uuid(),
+  gates_category: z.preprocess((v) => String(v ?? '') === 'true', z.boolean()),
+});
 
 function pctLabel(rate: number | null) {
   if (rate == null) return '—';
@@ -39,9 +45,12 @@ function formatUpdated(iso: string | null) {
 async function toggleGating(formData: FormData) {
   'use server';
   const { db, user, roles } = await requireAdminPermission('can_manage_providers');
-  const itemId = String(formData.get('item_id') ?? '');
-  const next = String(formData.get('gates_category')) === 'true';
-  if (!itemId) return;
+  const parsed = ToggleGatingSchema.safeParse({
+    item_id: formData.get('item_id'),
+    gates_category: formData.get('gates_category'),
+  });
+  if (!parsed.success) return;
+  const { item_id: itemId, gates_category: next } = parsed.data;
 
   const adminDb = db as any;
   const { error } = await adminDb
