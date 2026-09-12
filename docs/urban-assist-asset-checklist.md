@@ -10,25 +10,24 @@ generation completed 2026-08-30 via the Antigravity batches in
 category, subcategory AND service tiers, and video has been removed from the
 product.**
 
-- **§14** photo-infographic banners (4), **§15** empty-state illustrations (6),
-  **§16** promo art (3), **§13** why-us retina re-exports (4) — all delivered
-  2026-09-11/12 and **all 24 files probed against spec: 24 pass, 0 fail**
-  (dimensions exact, every budget met, alpha present where required, no two
-  files byte-identical).
-- **§5 and §11 video: ❌ removed.** Owner decision 2026-09-12 — the app shows
-  images, not video. `VideoLoop`, `LOOP_SLUGS` / `hasLoop` and the last
-  `.mp4` are deleted. §5 records what went and what it left behind.
+**Nothing is left to produce. Every asset is delivered, probed, and wired —
+with one deliberate exception named below.**
+
+- **§13** why-us retina (4), **§14** photo-infographics (4, regenerated as v2),
+  **§15** empty states (9), **§16** promo art (3) — all delivered and probed:
+  dimensions exact, every size budget met, alpha present where required, no two
+  files byte-identical.
+- **Wiring is done too**, which is what actually makes art visible: all 9 empty
+  states + the error boundaries (§15), all 3 promos (§16), and 3 of the 4
+  infographics (§14).
+- **The one unwired file is `images/infographics/become-provider.webp`** — the
+  globe stays on the recruitment card by owner decision 2026-09-12. Recorded in
+  §14; not an oversight.
+- **§5 and §11 video: ❌ removed** from the product entirely. Owner decision
+  2026-09-12. `VideoLoop`, `LOOP_SLUGS` / `hasLoop` and the last `.mp4` are
+  deleted, and the old video slots now show the §4 category banners / §2 card
+  art that was always rendering beneath them.
 - Founder-blocked, never to be generated: real chef portraits (§12).
-
-**Still open after the 2026-09-12 audit — 3 files (§15).** Auditing every
-`<EmptyState>` in the customer app against `images/empty/` showed the app has
-**9 distinct empty states but only 6 illustrations**. Missing: `no-cart.webp`,
-`no-reviews.webp`, `no-results.webp`. Prompts are in the pack → **Batch N5**.
-`no-saved.webp` is orphaned art — the `/saved` route it was drawn for no longer
-exists.
-
-The old video slots now show the §4 category banners / §2 card art that was
-always rendering beneath them — see §5.
 
 **Delivered but not yet wired (dev work, not art):** `images/infographics/`,
 `images/empty/` and `images/promos/` are on disk but referenced by **no code at
@@ -403,14 +402,18 @@ globe-only panel's empty flank); 4 → referrals page hero.
 | `fixed-price.webp` | `/services` catalogue hero background, `lg+` (`catalog-client.tsx`) | ✅ wired, motif visible |
 | `referral-reward.webp` | Referrals hero background, `md+` (`referral-client.tsx`) | ✅ wired, motif visible |
 | `vetting-journey.webp` | Home trust band behind "The details that build trust", `lg+` (`why-us.tsx`) | ✅ wired, motif visible |
-| `become-provider.webp` | Recruitment band (`become-provider-section.tsx`) | ⛔ **BLOCKED — needs an owner decision, see below** |
+| `become-provider.webp` | — | ⬛ **Deliberately NOT wired. The globe stays. Settled 2026-09-12 — see below.** |
 
 **All three wired surfaces use the same rule:** wash solid through ~60% where
 the copy sits, fully clear by ~72–74% so the motif survives, and the copy
 column capped as a *percentage* so it cannot wander onto bare photograph at a
 narrower breakpoint.
 
-#### Why `become-provider.webp` is not wired
+#### `become-provider.webp` — closed, do not re-open
+
+**Owner decision 2026-09-12: the globe stays and this file is not wired.** Do
+not propose swapping the globe for it again, and do not add it as a background
+behind the globe — the measurements below are why.
 
 The recruitment card already has a visual anchor: a lazily-mounted WebGL globe.
 Measured on the rendered page at 1440 (card 1361 × 382):
@@ -432,15 +435,14 @@ in that component: the glow blobs, the paragraph, the eyebrow pill and the
 feature chips were all deliberately removed because they "competed with the CTA
 for the same glance". A 21:9 photograph is a bigger competitor than any of them.
 
-**Two ways forward, both owner calls:**
+**What was decided.** Replacing the globe with the photograph was offered and
+**declined — the globe is wanted.** So the file stays on disk, unreferenced and
+intentionally so, kept for a future recruitment surface (a dedicated landing
+page, or the provider app's own signup, which has its own `public/`).
 
-- **(a) Replace the globe with the photograph.** The motif becomes visible, the
-  card keeps one focal point, and the page drops a WebGL canvas (the globe is
-  also an odd signal for a UK-only marketplace). Cost: deletes a feature
-  someone built deliberately, including its lazy-mount and context-loss
-  handling.
-- **(b) Leave it unwired.** The other three carry the class; this file stays
-  available for a future recruitment page or the provider app's own signup.
+It is the one file in `images/infographics/` that nothing renders. That is a
+recorded choice, not an oversight — if a future audit flags it as orphaned art,
+this is the answer.
 
 ## 15. Empty-state and error illustrations — 6 delivered ✅, **3 still missing ⬜**, 1 orphaned
 
@@ -769,33 +771,37 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | 135 | `images/services/items/student-move.webp` | Man & Van | Student Move | Budget move for student accommodation | P2 | ✅ |
 | 136 | `images/services/items/furniture-transport.webp` | Man & Van | Furniture Transport | Delivery/collection for purchased items | P2 | ✅ |
 
-## Remaining work
+## Remaining work — none
 
-| Batch | What | Files |
-| --- | --- | ---: |
-| **S1** | Service photos P1 — 4+ services per shared photo (§17) | 0 remaining (85/85 ✅) |
-| **S2** | Service photos P2 — 3 per shared photo (§17) | 0 remaining (39/39 ✅) |
-| **S3** | Service photos P3 — 2 per shared photo (§17) | 0 remaining (12/12 ✅) |
-| | **Subtotal service photos** (136 / 136 shipped, 100% complete ✅) | **0 remaining** |
-| **N1** | Photo-infographic banners (§14) | 0 remaining (4/4 ✅ 2026-09-11) |
-| **N2** | Empty-state + error illustrations (§15) | 6 delivered ✅ — but see N5 |
-| **N3** | Promo tile art (§16) | 0 remaining (3/3 ✅) |
-| **N4** | Why-us retina re-exports (§13) | 0 remaining (4/4 ✅ at 416×416) |
-| **N5** | Empty states the audit found missing (§15) — `no-cart`, `no-reviews`, `no-results` | **3 remaining ⬜** |
+| Batch | What | Status |
+| --- | --- | --- |
+| **S1–S3** | Service photos (§17) | ✅ 136 / 136 |
+| **N1 v2** | Photo-infographic banners (§14) | ✅ 4 / 4 regenerated, motif off the copy zone |
+| **N2 + N5** | Empty state + error illustrations (§15) | ✅ 9 / 9 |
+| **N3** | Promo tile art (§16) | ✅ 3 / 3 |
+| **N4** | Why-us retina re-exports (§13) | ✅ 4 / 4 at 416×416 |
 | **V1–V3** | All video loops (§5, §11, §12b) | ❌ cancelled — not produced, not wanted |
-| | **Total** | **3 remaining** |
+| | **Left to produce** | **nothing** |
 
-The 24 files delivered on 2026-09-11/12 were probed — **24 pass, 0 fail**, no
-duplicate bytes. The only art still to produce is **Batch N5**: the three
-empty states the 2026-09-12 audit found had no illustration (§15).
+Every file was probed rather than taken on trust: exact dimensions, size under
+budget, alpha present where the spec requires it, and no two files in a batch
+byte-identical.
 
-Also open, but not art production:
+**Wiring is done as well**, which is the part that actually puts art on screen:
 
-1. **Wiring.** The 13 files in `images/infographics/`, `images/empty/` and
-   `images/promos/` are referenced by no code at all. Until a dev wires them,
-   they render nowhere.
-2. **Delete `images/empty/no-saved.webp`** — orphaned with the `/saved` route.
-3. **Blocked on the founder** (never to be generated): real chef portraits +
+| Class | Wired into |
+| --- | --- |
+| §15 empty states (8 files, 9 states) | `EmptyState` / `ErrorState` gained an opt-in `art` prop; 9 empty-state call sites + 8 customer error boundaries |
+| §16 promo art (3) | `Spotlight()` in `mobile-home.tsx` |
+| §14 infographics (3 of 4) | `/services` hero, referrals hero, home trust band |
+| §13 why-us (4) | already wired; re-exported at 2× |
+
+Two deliberate exceptions, both recorded, neither an oversight:
+
+1. **`images/infographics/become-provider.webp` is not wired.** The globe stays
+   on the recruitment card — owner decision 2026-09-12, reasoning and
+   measurements in §14.
+2. **Blocked on the founder** (never to be generated): real chef portraits +
    names for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
 
 ## Delivery checklist (verify before handing over)
