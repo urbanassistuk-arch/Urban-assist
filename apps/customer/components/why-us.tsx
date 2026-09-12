@@ -8,14 +8,44 @@ export function WhyUs() {
   return (
     <section className="bg-bg py-12 lg:py-16 border-t border-hairline">
       <div className="mx-auto max-w-page px-6">
-        <div className="max-w-2xl">
-          <h2 className="text-display-sm font-extrabold leading-tight tracking-tight text-ink lg:text-display">
-            The details that build trust
-          </h2>
-          <p className="mt-3 text-body text-muted leading-relaxed">
-            High quality services delivered by trusted professionals with full accountability and
-            peace of mind.
-          </p>
+        {/* Trust band. The heading keeps its own words; the picture behind it
+            shows the thing the words claim — a pro being let in at a front
+            door, with the ID → document → shield check drawn at 74–95% of the
+            frame where nothing covers it.
+            lg+ only: a 21:9 banner behind a stacked heading on a narrow window
+            is texture, not a picture, and below lg this renders exactly as it
+            did before — no padding, no min-height, no image. */}
+        <div className="relative isolate overflow-hidden rounded-3xl lg:flex lg:min-h-[320px] lg:items-center">
+          {/* The height and object-position are computed, not taste. At this
+              band's width a 21:9 source covers at ~590px, so the band shows
+              only a horizontal slice of it. The subject's head sits at ~12–23%
+              of source height and the diagram at ~52%; a 320px band biased to
+              36% shows 8.9–63.1%, which is the shortest band that holds both.
+              Centred at 240px it showed 29.7–70.3% — diagram fine, but the
+              figure was decapitated. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/infographics/vetting-journey.webp"
+            alt=""
+            loading="lazy"
+            className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-[center_36%] lg:block"
+          />
+          {/* Wash is --bg, not white: this band sits on the section's bg-bg, so
+              anything else would show as a paler rectangle. Solid through 60%
+              where the copy lives, gone by 72% so the diagram survives. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-bg from-60% to-bg/0 to-72% lg:block"
+          />
+          <div className="relative max-w-2xl lg:max-w-[58%] lg:p-8">
+            <h2 className="text-display-sm font-extrabold leading-tight tracking-tight text-ink lg:text-display">
+              The details that build trust
+            </h2>
+            <p className="mt-3 text-body text-muted leading-relaxed">
+              High quality services delivered by trusted professionals with full accountability and
+              peace of mind.
+            </p>
+          </div>
         </div>
 
         {/* How it works, folded in (B1): the 3-step strip replaces the standalone
