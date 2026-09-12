@@ -43,11 +43,10 @@ export function HowItWorks() {
                 as="li"
                 className="group flex items-center gap-6 py-6 first:pt-0"
               >
-                  {/* ink/[0.08] measured 1.15:1 — the numeral carries the step
-                      order, so it is not "pure decoration" and needs contrast.
-                      Measured against --ink over --bg, /60 is the first step that
-                      clears the 3:1 large-text floor (3.46:1). */}
-                  <span className="w-16 shrink-0 select-none text-[64px] font-extrabold leading-none text-ink/60 transition-colors duration-base group-hover:text-accent-deep">
+                  {/* Numeral carries the step order. tabular-nums ensures 01/02/03
+                      share identical width so all step headings align vertically
+                      without an artificial narrow width that overflows into the text. */}
+                  <span className="shrink-0 select-none text-[64px] font-extrabold leading-none tracking-tight tabular-nums text-ink/60 transition-colors duration-base group-hover:text-accent-deep">
                     0{i + 1}
                   </span>
                   <div className="min-w-0">
