@@ -20,8 +20,8 @@ product.**
   `.mp4` are deleted. §5 records what went and what it left behind.
 - Founder-blocked, never to be generated: real chef portraits (§12).
 
-**The only open item is a decision, not production:** 7 loop posters in
-`media/loops/` are now referenced by nothing. See §5.
+**Nothing is outstanding.** The old video slots now show the §4 category
+banners / §2 card art that was always rendering beneath them — see §5.
 
 `docs/remaining-media-antigravity-prompts.md` is the prompt pack these were
 generated from; its image batches are spent and its video batch is void.
@@ -181,18 +181,29 @@ What was removed in code:
 > `cleaning-loop.mp4` was deleted, so `/services/cleaning` rendered a `<video>`
 > whose `<source>` 404'd on first scroll into view. Removing the slot fixed it.
 
-**The 7 files in `media/loops/` are now orphaned** — nothing references them:
+**`media/loops/` is deleted** — the whole folder, including its 7 orphaned
+posters and the README describing the retired ffmpeg pipeline. The posters
+duplicated what the §4 banners already do (a wide environmental scene per
+category) at a different crop, so there was nothing to salvage.
+`scripts/convert-to-webp.py` no longer lists the folder in `DEFAULT_TARGETS`.
 
-`appliance-repair-loop-poster.webp` · `chef-on-demand-loop-poster.webp` ·
-`cleaning-loop-poster.webp` · `electrical-loop-poster.webp` ·
-`gardening-loop-poster.webp` · `handyman-loop-poster.webp` ·
-`plumbing-loop-poster.webp`
+### What the hero slots show instead
 
-All 7 pass the old poster spec (1280×720, 41–50 KB), but they duplicate what the
-§4 banners already do — a wide environmental scene per category — at a different
-crop (16:9 vs 21:9). They are dead weight until someone gives them a surface.
-`media/loops/README.md` still documents an ffmpeg pipeline that no longer exists.
-**Awaiting an owner call: delete them, or find them a home.**
+Nothing new had to be produced. `VideoLoop` was a transparent layer sitting
+*on top of* the real art; removing it simply uncovers what was already
+rendering underneath:
+
+| Surface | Now renders | File |
+| --- | --- | --- |
+| `/services/<slug>` hero, phones | category card art in a 16:10 crop | `images/services/<slug>-card.webp` (§2) |
+| `/services/<slug>` hero, sm+ | category banner, 21:9, title on the washed left third | `images/services/<slug>-banner.webp` (§4) |
+| Service detail hero, lg | category card art, 4:3 column | `images/services/<slug>-card.webp` (§2) |
+| Chef S2 hero | chef banner — this slot never had a shipped mp4 | `images/services/chef-on-demand-banner.webp` (§12b #12) |
+
+All 15 banners and 15 card images are shipped and registered in
+`BANNER_SLUGS` / `CARD_SLUGS` (`packages/ui/src/service-media.ts`), which
+`ServiceImage` resolves banner → card → icon. So the old "video section" is a
+banner section, drawn from art that was already produced and paid for.
 
 ## 6. Before/after pairs (6 files) — ✅ complete (cleaning + gardening regenerated 2026-08-30 as true locked-camera edit pairs, all ≤ 60 KB)
 
@@ -260,7 +271,7 @@ Shared across customer / provider / admin apps (synced copies).
 Was: `gardening`, `handyman`, `appliance-repair` loops. Cancelled with the rest
 of video — see §5. `LOOP_SLUGS` no longer exists, so there is nothing to
 register even if a clip appeared. Posters for these three were generated before
-the decision and are among the orphans listed in §5.
+the decision and were deleted with the rest of `media/loops/`.
 
 ## 12. Chef on Demand art — ✅ all 11 delivered + wired 2026-08-30
 
@@ -300,7 +311,7 @@ map). Same global rules: no baked-in text/logos/prices, ink/ember world.
 | ---: | --- | --- | --- | --- |
 | 12 | `images/services/chef-on-demand-banner.webp` | **1680×720 (21:9) webp ≤ 120 KB** — wide kitchen scene mid-service, left third visually quiet (ink overlay text sits there) | S2 desktop hero **background** (shipped as full-bleed hero bg with ink gradient; mobile keeps the 4:3 card and never fetches the banner) | ✅ 2026-08-30, 70 KB (16:9 source upscaled 1.22× to 21:9 — acceptable; reshoot at true 21:9 only if a designer beats it) |
 | 13 | `media/loops/chef-on-demand-loop.mp4` | — | — | ❌ **CANCELLED 2026-09-12** — video removed product-wide, see §5. The S2 hero is the banner still (#12). |
-| 14 | `media/loops/chef-on-demand-loop-poster.webp` | 1280×720, 49 KB | nothing — orphaned | ❌ delivered 2026-09-11, then video was cancelled. One of the 7 orphans in §5. |
+| 14 | `media/loops/chef-on-demand-loop-poster.webp` | — | — | ❌ delivered 2026-09-11, then deleted 2026-09-12 with the whole `media/loops/` folder. |
 | 15 | `images/steps/chef-step-1.webp` | 640×640 webp ≤ 40 KB, flat spot illustration, brand palette, transparent bg — motif: filling the event form (phone + form) | How-it-works step 1 | ✅ 2026-08-30, 18 KB transparent |
 | 16 | `images/steps/chef-step-2.webp` | as #15 — motif: the callback (phone + menu/price agreed) | How-it-works step 2 | ✅ 18 KB |
 | 17 | `images/steps/chef-step-3.webp` | as #15 — motif: chef cooking at a home hob | How-it-works step 3 | ✅ 24 KB |
@@ -688,9 +699,7 @@ batch were probed on 2026-09-12 — 24 pass, 0 fail, no duplicate bytes.
 
 Two things are still open, neither of them production work:
 
-1. **A decision:** the 7 orphaned loop posters in `media/loops/` (§5) — delete,
-   or give them a surface.
-2. **Blocked on the founder** (never to be generated): real chef portraits +
+1. **Blocked on the founder** (never to be generated): real chef portraits +
    names for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
 
 ## Delivery checklist (verify before handing over)

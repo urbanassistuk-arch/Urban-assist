@@ -74,7 +74,7 @@ Illustrated assets follow the existing category badge style
   - Photo-infographic banners: `apps/customer/public/images/infographics/` *(create)*
   - Empty-state / error art: `apps/customer/public/images/empty/` *(create)*
   - Promo tile art: `apps/customer/public/images/promos/` *(create)*
-  - ~~Loops + posters~~: `media/loops/` is legacy — video is gone and the 7 posters there are unreferenced (checklist §5)
+  - ~~Loops + posters~~: `media/loops/` was deleted 2026-09-12 with the rest of video (checklist §5)
 - The app tolerates missing files (renders a fallback), so assets can be
   delivered in any order and in batches.
 - **The reverse is not true: a delivered file that nobody registers stays

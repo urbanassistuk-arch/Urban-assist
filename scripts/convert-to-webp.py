@@ -10,7 +10,7 @@ Features:
 
 Usage:
   python scripts/convert-to-webp.py
-  python scripts/convert-to-webp.py apps/customer/public/images/services apps/customer/public/media/loops
+  python scripts/convert-to-webp.py apps/customer/public/images/services
   python scripts/convert-to-webp.py --quality 82
   python scripts/convert-to-webp.py --dry-run
   python scripts/convert-to-webp.py --keep
@@ -27,9 +27,9 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+# media/loops was dropped 2026-09-12 when video was removed from the product.
 DEFAULT_TARGETS = [
     Path("apps/customer/public/images/services"),
-    Path("apps/customer/public/media/loops"),
 ]
 
 IGNORED_DIRS = {"node_modules", ".next", ".git", "dist", "build", ".turbo"}
@@ -134,7 +134,7 @@ def main() -> None:
         "paths",
         nargs="*",
         type=Path,
-        help="Optional file or directory paths to process. Defaults to apps/customer/public/images/services & media/loops",
+        help="Optional file or directory paths to process. Defaults to apps/customer/public/images/services",
     )
     parser.add_argument(
         "--quality",

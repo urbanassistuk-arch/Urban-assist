@@ -35,7 +35,7 @@ generated and verified. Nothing here is outstanding.**
 | | **Images total** | **17 files** | | **✅ all delivered and verified** |
 
 The three new folders were created and populated. The 7 posters generated for
-Batch V before it was cancelled are still on disk, referenced by nothing.
+Batch V before it was cancelled were deleted along with `media/loops/` itself.
 
 ---
 
@@ -92,8 +92,9 @@ Do not generate any mp4. The whole video path is gone from the code — `VideoLo
 the `LOOP_SLUGS` gate, and the last `.mp4` were all deleted. The original Batch V
 briefs have been removed from this file so nobody runs them by accident.
 
-The 7 loop posters already sitting in `apps/customer/public/media/loops/` are
-referenced by nothing. Their fate is an open owner decision — see checklist §5.
+The 7 loop posters generated before the cancellation were deleted together with
+the `media/loops/` folder. The hero slots they were meant for now show the
+category banner / card art that was always underneath — see checklist §5.
 
 ---
 
