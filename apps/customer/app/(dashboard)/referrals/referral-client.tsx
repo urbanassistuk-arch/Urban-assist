@@ -80,32 +80,33 @@ export function ReferralClient({
       </div>
 
       {/* Hero Gift Section */}
-      <Card className="isolate overflow-hidden border border-hairline text-bg p-8 relative rounded-3xl flex flex-col md:flex-row items-center gap-6">
-        {/* Two neighbours over a garden fence, gift and two-way arrows. The
-            art is drawn 21:9 with a deliberately quiet left third, which is
-            exactly where this card already puts its copy. */}
+      <Card className="isolate overflow-hidden border border-hairline bg-gradient-to-br from-ink via-ink to-ink/90 text-bg p-8 relative rounded-3xl flex flex-col md:flex-row items-center gap-6">
+        {/* Two neighbours over a garden fence, with the gift and two-way
+            arrows at 74-95% of the frame (v2 art). md+ only: phones stack the
+            copy full width, leaving no column of picture uncovered, so they
+            keep the plain ink card rather than a photo nobody can see. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/infographics/referral-reward.webp"
           alt=""
           loading="lazy"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 -z-10 hidden h-full w-full object-cover md:block"
         />
-        {/* Ink wash, not decoration: the copy below is text-bg (light), so the
-            ground under it has to stay dark enough to hold AA. Near-solid on
-            the left where the text sits, thinner right so the photo reads.
-            Phones stack the copy full-width and centred, so they keep a
-            heavier wash across the whole card than md+ does. */}
+        {/* Ink wash, not decoration: the copy is text-bg (light), so the ground
+            under it must stay dark enough to hold AA. Solid through 58%, which
+            is where the text column ends, then gone by 74% — the v2 art puts
+            its diagram at 74-95% and a wash reaching it would erase the one
+            thing the art was redrawn to show. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/95 to-ink/85 md:via-ink/92 md:to-ink/55"
+          className="pointer-events-none absolute inset-0 -z-10 hidden bg-gradient-to-r from-ink from-58% to-ink/0 to-74% md:block"
         />
         {/* md:w-3/5 is load-bearing, not styling. Removing the gift circle left
             this as the only in-flow child, so `flex-1` stretched it across the
             whole card and the last of the copy landed on the thin end of the
-            wash at 2.3:1. Capping the column keeps every line of text over
-            alpha >= 0.85 (>= 9:1 even against a pure-white pixel) and gives the
-            photograph the right-hand two fifths, which is what it was framed for. */}
+            wash at 2.3:1. Capping it at 60% keeps every line inside the solid
+            part of the wash and hands the right two fifths to the photograph,
+            which is where its diagram lives. */}
         <div className="w-full md:w-3/5 space-y-4 text-center md:text-left z-10">
           <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
             Invite friends to Urban Assist

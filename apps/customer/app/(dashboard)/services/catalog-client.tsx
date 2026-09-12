@@ -189,13 +189,21 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
             the danger is the opposite one — a dark patch of photograph showing
             through and dropping the text below AA. Measured against the real
             pixels of this file: at alpha 0.80 --muted bottoms out at 3.88:1
-            (fails), at 0.88 it holds 4.72:1. The stops below keep every
-            column the copy can reach at alpha >= 0.94. */}
+            (fails), at 0.88 it holds 4.72:1.
+            The stops are a hard job, not a taste call. Fully opaque through
+            60% so every line of copy sits on flat white, then gone entirely by
+            72% — because the v2 art puts its diagram at 74–95% and a wash that
+            reached it would erase the very thing the art was redrawn to show.
+            The 60→72% ramp lands on the photo's own subject, so it reads as a
+            soft vignette rather than an edge. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-white from-55% via-white/92 via-75% to-white/55 lg:block"
+          className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-white from-60% to-white/0 to-72% lg:block"
         />
-        <div className="relative max-w-3xl">
+        {/* Capped as a PERCENTAGE, not just max-w-3xl: 768px is 56% of the
+            section at 1440 but 87% of it at the lg breakpoint, which would push
+            the copy out past the wash and onto bare photograph. */}
+        <div className="relative max-w-3xl lg:max-w-[58%]">
           <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             London &amp; the South East
           </p>
