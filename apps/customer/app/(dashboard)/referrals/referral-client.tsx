@@ -80,8 +80,33 @@ export function ReferralClient({
       </div>
 
       {/* Hero Gift Section */}
-      <Card className="overflow-hidden border border-hairline bg-gradient-to-br from-ink via-ink to-ink/90 text-bg p-8 relative rounded-3xl flex flex-col md:flex-row items-center gap-6">
-        <div className="flex-1 space-y-4 text-center md:text-left z-10">
+      <Card className="isolate overflow-hidden border border-hairline text-bg p-8 relative rounded-3xl flex flex-col md:flex-row items-center gap-6">
+        {/* Two neighbours over a garden fence, gift and two-way arrows. The
+            art is drawn 21:9 with a deliberately quiet left third, which is
+            exactly where this card already puts its copy. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/infographics/referral-reward.webp"
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        {/* Ink wash, not decoration: the copy below is text-bg (light), so the
+            ground under it has to stay dark enough to hold AA. Near-solid on
+            the left where the text sits, thinner right so the photo reads.
+            Phones stack the copy full-width and centred, so they keep a
+            heavier wash across the whole card than md+ does. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/95 to-ink/85 md:via-ink/92 md:to-ink/55"
+        />
+        {/* md:w-3/5 is load-bearing, not styling. Removing the gift circle left
+            this as the only in-flow child, so `flex-1` stretched it across the
+            whole card and the last of the copy landed on the thin end of the
+            wash at 2.3:1. Capping the column keeps every line of text over
+            alpha >= 0.85 (>= 9:1 even against a pure-white pixel) and gives the
+            photograph the right-hand two fifths, which is what it was framed for. */}
+        <div className="w-full md:w-3/5 space-y-4 text-center md:text-left z-10">
           <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
             Invite friends to Urban Assist
           </h2>
@@ -117,10 +142,9 @@ export function ReferralClient({
           </p>
         </div>
 
-        {/* Gift Illustration */}
-        <div className="w-32 h-32 shrink-0 bg-white/10 rounded-full flex items-center justify-center border border-white/15 shadow-inner animate-pulse">
-          <Gift className="h-16 w-16 text-bg" />
-        </div>
+        {/* The gift-in-a-circle that used to sit here is gone: the banner
+            behind already carries a gift motif, and two gifts in one card read
+            as a mistake. The right half is now the photograph itself. */}
       </Card>
 
       {/* Share Triggers (Desktop) */}
