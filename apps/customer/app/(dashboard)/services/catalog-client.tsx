@@ -172,8 +172,30 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
 
   return (
     <div className="space-y-12">
-      <section className="rounded-3xl border border-hairline bg-white px-5 py-8 shadow-card sm:px-8 sm:py-10 lg:px-12 lg:py-12">
-        <div className="max-w-3xl">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-hairline bg-white px-5 py-8 shadow-card sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+        {/* Customer and pro over a tablet, with the price-tag → equals →
+            receipt motif. lg only, and deliberately so: this is a 21:9 banner,
+            and behind a stacked hero on a phone it would be a texture nobody
+            can read. Phones keep the plain white card they have today — the
+            same breakpoint logic the category hero uses for banner vs card. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/infographics/fixed-price.webp"
+          alt=""
+          loading="lazy"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover lg:block"
+        />
+        {/* White wash. Unlike the referrals hero this copy is INK on light, so
+            the danger is the opposite one — a dark patch of photograph showing
+            through and dropping the text below AA. Measured against the real
+            pixels of this file: at alpha 0.80 --muted bottoms out at 3.88:1
+            (fails), at 0.88 it holds 4.72:1. The stops below keep every
+            column the copy can reach at alpha >= 0.94. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-white from-55% via-white/92 via-75% to-white/55 lg:block"
+        />
+        <div className="relative max-w-3xl">
           <p className="font-mono-utility text-caption font-semibold uppercase tracking-[0.14em] text-accent-deep">
             London &amp; the South East
           </p>

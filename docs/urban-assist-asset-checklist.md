@@ -370,8 +370,30 @@ Placements (dev wiring, after art lands): 1 → home trust band above why-us;
 2 → services catalog header band; 3 → become-provider section (replaces the
 globe-only panel's empty flank); 4 → referrals page hero.
 
-> **Folder `images/infographics/` does not exist yet — create it.** Per-file
-> generation prompts: `docs/remaining-media-antigravity-prompts.md` → Batch N1.
+> **Delivered 2026-09-11.** Per-file generation prompts:
+> `docs/remaining-media-antigravity-prompts.md` → Batch N1.
+
+> ⚠️ **Brief/art mismatch found while wiring, 2026-09-12 — read before reusing
+> these files.** The N1 prompt gave each file a "copy-safe side" — the third the
+> app would lay real copy over, to be kept visually calm. **The generator put the
+> illustrated motif in that same third.** In `fixed-price.webp` the price-tag →
+> equals → receipt diagram sits at roughly 8–35% from the left, which is exactly
+> where a hero lays its headline. The two want the same real estate, and no CSS
+> can separate them: the motif and the copy overlap on both axes.
+>
+> Consequence for `fixed-price.webp` as wired on `/services` (see below): the
+> photo reads, the **motif does not** — it is under an opaque part of the wash.
+> The file is working as a photograph, not as an infographic.
+>
+> Two ways out, both owner calls: **(a)** place these as standalone bands with no
+> copy over them, so the whole composition including the motif is visible; or
+> **(b)** regenerate with the motif on the opposite side from the copy-safe third,
+> and fix the Batch N1 prompt, which was ambiguous enough to invite this.
+
+**Wired so far:** `referral-reward.webp` → referrals hero background
+(`referral-client.tsx`); `fixed-price.webp` → `/services` hero background, `lg+`
+only (`catalog-client.tsx`). `vetting-journey.webp` and `become-provider.webp`
+are still unplaced.
 
 ## 15. Empty-state and error illustrations — 6 delivered ✅, **3 still missing ⬜**, 1 orphaned
 
