@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight, Clock, CheckCircle2, XCircle, ShieldCheck, BadgePoundSterling, CalendarCheck } from 'lucide-react';
 import { CANCELLATION_POLICY, formatDuration, penceCompact } from '@urban-assist/utils';
-import { ServiceImage, VideoLoop } from '@urban-assist/ui';
-import { hasLoop } from '../../../../../../lib/media-manifest';
+import { ServiceImage } from '@urban-assist/ui';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -154,10 +153,8 @@ export default async function ServiceDetailPage(
                 </div>
               </div>
 
-              {/* Hero media column: card-class art; video-ready — ServiceImage
-                  renders the designed fallback beneath a transparent <video>;
-                  drop `media/loops/<slug>-loop-poster.webp` (+ `<slug>-loop.mp4`)
-                  and this slot becomes a real loop with zero code change. */}
+              {/* Hero media column: card-class art. Stills only — the video slot
+                  was removed 2026-09-12; nothing overlays this image. */}
               <div className="hidden w-full shrink-0 overflow-hidden rounded-2xl bg-bg lg:block lg:w-80">
                 <div className="relative aspect-[4/3]">
                   <ServiceImage
@@ -167,12 +164,6 @@ export default async function ServiceDetailPage(
                     priority
                     stripeType="B"
                   />
-                  {hasLoop(category.slug) && (
-                    <VideoLoop
-                      src={`/media/loops/${category.slug}-loop`}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                  )}
                 </div>
               </div>
             </div>

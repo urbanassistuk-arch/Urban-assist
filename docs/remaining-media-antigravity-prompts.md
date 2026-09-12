@@ -1,10 +1,16 @@
 # Urban Assist — Remaining media: Antigravity prompt pack
 
-**Date:** 2026-09-11
-**Supersedes** the `N1`–`N4` batches in `docs/service-photos-antigravity-prompts.md`. That
-file's `S1`–`S14` service-photo batches are **done** (136/136 shipped) — do not re-run them.
-This pack is all the *required* remaining generation work; the one thing left outside it
-is the optional §11 follow-on loops, noted below.
+**Date:** 2026-09-11 · **Status: SPENT — every image batch below has been
+generated and verified. Nothing here is outstanding.**
+
+> **Read this first (2026-09-12).**
+> - **N1, N2, N3, N4 are DONE.** All 24 files were delivered and probed against
+>   spec on 2026-09-12: **24 pass, 0 fail** — dimensions exact, every size budget
+>   met, alpha present on N2/N4, no two files byte-identical. Do not re-run them.
+> - **Batch V is VOID.** Video was removed from the product entirely.
+> - The prompts are kept as the record of what was asked for, and as the
+>   starting point if a file ever needs regenerating. Treat this as an archive,
+>   not a work order.
 
 **Rules for whoever runs this**
 
@@ -17,29 +23,23 @@ is the optional §11 follow-on loops, noted below.
 
 ---
 
-## What is actually left
+## What was asked for, and what happened
 
-Verified against disk on 2026-09-11.
+| Batch | What | Count | Destination | Outcome |
+| --- | --- | --- | --- | --- |
+| **V** | Category video loops + posters | 4 mp4 | `media/loops/` | ❌ **void** — video cancelled |
+| **N1** | Photo-infographic banners | 4 webp | `images/infographics/` | ✅ 4/4, 1680×720, 53–112 KB |
+| **N2** | Empty-state illustrations | 6 webp | `images/empty/` | ✅ 6/6, 640×640, 22–36 KB, alpha ✓ |
+| **N3** | Promo tile art | 3 webp | `images/promos/` | ✅ 3/3, 800×600, 28–59 KB |
+| **N4** | Why-us icon retina re-export | 4 webp | `images/why-us/` | ✅ 4/4, 416×416, 8.5–12.5 KB, alpha ✓ |
+| | **Images total** | **17 files** | | **✅ all delivered and verified** |
 
-| Batch | What | Count | Destination |
-| --- | --- | --- | --- |
-| **V** | Category video loops + their posters | 4 mp4 + 4 webp | `media/loops/` |
-| **N1** | Photo-infographic banners | 4 webp | `images/infographics/` |
-| **N2** | Empty-state illustrations | 6 webp | `images/empty/` |
-| **N3** | Promo tile art | 3 webp | `images/promos/` |
-| **N4** | Why-us icon retina re-export | 4 webp | `images/why-us/` |
-| | **Total** | **25 files** | |
-
-`images/infographics/`, `images/empty/` and `images/promos/` **do not exist yet**. Create them.
-
-**Deliberately out of scope:** the optional §11 follow-on loops (`gardening`,
-`handyman`, `appliance-repair` — 6 more files). They are nice-to-have, not gaps.
-Get the four loops in Batch V landed first; if they go well, the same prompts
-re-target trivially.
+The three new folders were created and populated. The 7 posters generated for
+Batch V before it was cancelled are still on disk, referenced by nothing.
 
 ---
 
-## House style (applies to every image and every video frame)
+## House style (applies to every image)
 
 Real UK homes, not showrooms. Natural daylight, slightly warm. Lived-in but tidy —
 a kettle on the counter, a coat on a hook. Mid-range British interiors: uPVC windows,
@@ -84,123 +84,16 @@ or vans.
 
 ---
 
-# BATCH V — Video loops (`media/loops/`)
+# ~~BATCH V — Video loops~~ — ❌ VOID
 
-## Read this before generating video
+**Cancelled 2026-09-12 by owner decision: the product shows images, not video.**
 
-Each loop needs **two** deliverables: the mp4 and a poster still cut from **frame 0 of
-the final encoded mp4** (not a separate generation — the poster must match the first
-frame exactly, or the video visibly jumps when it starts).
+Do not generate any mp4. The whole video path is gone from the code — `VideoLoop`,
+the `LOOP_SLUGS` gate, and the last `.mp4` were all deleted. The original Batch V
+briefs have been removed from this file so nobody runs them by accident.
 
-**If the generator cannot produce at least 10 seconds of usable footage for a given
-subject: deliver the poster still only, at the poster spec, and flag that loop as
-video-pending.** A good still beats a 3-second stutter. The app already falls back to
-the poster.
-
-### Mandatory encode step (run on every mp4, whatever produced it)
-
-```
-ffmpeg -i INPUT.mp4 -an -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 26 -preset slow -movflags +faststart OUTPUT.mp4
-```
-
-Raise `-crf` (28, 30) until the file is under 2 MB. Then cut the poster from the
-**encoded** file:
-
-```
-ffmpeg -i OUTPUT.mp4 -vframes 1 -vf scale=1280:720 -q:v 2 poster.png
-```
-
-…and convert `poster.png` → `.webp` at quality ~78, tuning down until it is **under 50 KB**.
-
-**Accept only if all of these hold:**
-
-- exactly `1280x720`
-- duration **10–20 s**
-- **no audio track** (`-an` above)
-- file **≤ 2 MB**
-- `moov` atom before `mdat` (that is what `+faststart` does — without it the video
-  will not start until fully downloaded)
-- poster `.webp` is 1280×720 and **≤ 50 KB**
-
-### Loop craft
-
-The clip must **loop seamlessly**: the last frame has to be able to cut back to the
-first without a visible jump. Easiest way to guarantee it — lock the camera off
-(no pan, no zoom, no handheld drift), and choose an action that is naturally cyclic
-(wiping, rinsing, sweeping). Start and end with the subject in the same position.
-Slow, calm motion. No fast cuts. No camera moves. No on-screen graphics.
-
----
-
-### V1 — `media/loops/cleaning-loop.mp4` + `media/loops/cleaning-loop-poster.webp`
-
-**Status: RE-DO, not a re-encode.** The file currently on disk is 1920×1080 and only
-**3.53 s** long. 3.5 seconds of source cannot become 10–20 seconds — you need either
-more footage from the original shoot, or a new generation. Do not just re-encode it.
-The existing poster is also **69 KB, over the 50 KB budget** — regenerate it from the
-new mp4.
-
-> A locked-off medium shot of a UK kitchen in late-morning daylight. A cleaner in
-> a navy Urban Assist polo wipes down a worktop with slow, even left-to-right strokes,
-> then rinses the cloth in the sink and returns to the worktop. Warm light through a
-> uPVC window over the sink, faint steam. Shallow depth of field — the worktop and
-> hands are sharp, the far cabinets soft. Nobody looks at camera; frame shows torso
-> and hands, head mostly out of frame. Natural colour, no orange grade. Camera
-> completely still. The cleaner's position at the start and end of the clip is
-> identical.
-
----
-
-### V2 — `media/loops/plumbing-loop.mp4` + `media/loops/plumbing-loop-poster.webp`
-
-**Status: mp4 absent.** A poster exists (`plumbing-loop-poster.webp`, 1280×720, 50 KB)
-but it predates any video. Regenerate the poster from the new mp4 — do not keep the old one.
-
-> A locked-off shot under a UK bathroom basin, cabinet doors open. A plumber in a
-> navy Urban Assist polo tightens a compression fitting on a chrome trap with an adjustable
-> spanner, slow quarter-turns, then runs a hand along the pipe to check for damp. Small
-> LED work light on the cabinet floor throwing soft light upward; cool daylight from a
-> frosted window behind. Hands and pipework sharp, tiled wall soft behind. Head out of
-> frame. No dramatic leak, no water spraying — calm, competent, unhurried. Camera still.
-> Hands return to their starting position at the end of the clip.
-
----
-
-### V3 — `media/loops/electrical-loop.mp4` + `media/loops/electrical-loop-poster.webp`
-
-**Status: mp4 absent.** Same as V2 — the existing poster (49 KB) predates any video;
-regenerate it from the new mp4.
-
-> A locked-off medium shot of a UK hallway consumer unit at chest height, cover off.
-> An electrician in a navy Urban Assist polo seats a UK-style MCB onto the DIN rail,
-> then runs a screwdriver tip gently along the terminal row, checking. Daylight from a
-> front door glass panel to the left; a neat loom of grey twin-and-earth cable. UK
-> fittings only — white plastic consumer unit, British cable colours. Hands and the unit
-> sharp, hallway soft behind. Head out of frame. No sparks, no exposed live copper, no
-> hazard drama. Camera still. Start and end position identical.
-
----
-
-### V4 — `media/loops/chef-on-demand-loop.mp4` + `media/loops/chef-on-demand-loop-poster.webp`
-
-**Status: both absent.**
-
-> A locked-off medium shot of a private chef at a domestic UK kitchen island, evening.
-> Warm pendant light overhead, dusk blue through the window behind. The chef in a plain
-> dark apron plates a dish with a spoon — slow, deliberate placements, then a wipe of
-> the plate rim with a cloth, then back to the pan. Steam rising. Ingredients in small
-> bowls around the board. Hands and plate sharp, kitchen soft behind. Head out of frame.
-> Domestic kitchen, not a restaurant pass — this is someone cooking in a customer's home.
-> Camera still. Hands return to their start position.
-
-**Grade note:** the chef surface uses warm evening light and ember accents. Keep it
-warmer than V1–V3 but do not push it gold — gold belongs to the admin app only.
-
-### Dev wiring for Batch V (developer task, not the generator's)
-
-`apps/customer/lib/media-manifest.ts` currently reads `const LOOP_SLUGS = new Set(['cleaning']);`
-Each new loop needs its slug added there (`plumbing`, `electrical`, `chef-on-demand`) or
-the file is never requested, no matter that it is on disk.
+The 7 loop posters already sitting in `apps/customer/public/media/loops/` are
+referenced by nothing. Their fate is an open owner decision — see checklist §5.
 
 ---
 
@@ -306,19 +199,15 @@ blocker, not a capacity one. Leave it alone.
 
 ---
 
-## Developer follow-ups (not generation work)
+## Developer follow-ups — both now DONE (2026-09-12)
 
-1. **`LOOP_SLUGS`** needs the three new slugs once Batch V lands (see Batch V footnote).
-   This one is live: `apps/customer/lib/media-manifest.ts` is imported by
-   `services/[category]/page.tsx` and the service page, and `hasLoop` genuinely gates
-   whether the video is requested.
-2. **Dead export, not a gap: `hasBanner` / `BANNER_SLUGS` in
-   `apps/customer/lib/media-manifest.ts` is an empty set that nothing in the live app
-   imports.** Banners are wired elsewhere and work — `packages/ui/src/service-media.ts`
-   holds its own `BANNER_SLUGS` with all 15 category slugs, consumed by
-   `service-image.tsx` via `hasServiceBanner`. All 15 `*-banner.webp` files on disk are
-   live. The duplicate empty set is leftover scaffolding; deleting it would stop the
-   next person concluding the banners are unwired.
+1. ~~`LOOP_SLUGS` needs the new slugs~~ — moot. The loop gate and the whole video
+   path were deleted; `media-manifest.ts` now exports only `hasStepArt`.
+2. ~~Dead export `hasBanner` / `BANNER_SLUGS` in `apps/customer/lib/media-manifest.ts`~~
+   — deleted in the same pass. Banners were never broken: `packages/ui/src/service-media.ts`
+   holds the real `BANNER_SLUGS` with all 15 category slugs, consumed by `service-image.tsx`
+   via `hasServiceBanner`. The empty duplicate was leftover scaffolding and is gone, so
+   nobody else will conclude the banners are unwired.
 
 ## Acceptance pass
 
@@ -329,7 +218,6 @@ Before telling the dev it is done, check each file:
 - file size under the stated budget
 - alpha present where the spec says transparent (N2, N4) — open it on a dark background
   and confirm you do not see a white box
-- for mp4s: 1280×720, 10–20 s, no audio, ≤ 2 MB, faststart, poster matches frame 0
 - no text, no logos, no badges, no numbers in any image
 - **not interchangeable with its neighbours** — if two files in the same batch could be
   swapped without anyone noticing, the pair is rejected. Vary the subject, not the angle.

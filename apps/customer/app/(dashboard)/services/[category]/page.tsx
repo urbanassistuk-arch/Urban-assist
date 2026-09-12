@@ -2,9 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { ServiceImage, VideoLoop } from '@urban-assist/ui';
+import { ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
-import { hasLoop } from '../../../../lib/media-manifest';
 import { getCategoryBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -77,10 +76,8 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
           {/* Category hero: art band above the title on mobile, side column on lg —
               same rhythm as the subcategory hero, so the two pages read as one
-              system. Video-ready: ServiceImage renders the designed fallback
-              beneath a transparent <video>; drop
-              `media/loops/<slug>-loop-poster.webp` (+ later the
-              `<slug>-loop.mp4`) and it becomes a real loop. */}
+              system. Stills only — the video slot was removed 2026-09-12; this
+              hero is the banner/card art and nothing overlays it. */}
           {/* `relative` so the single title block below can lift itself onto
               the banner at sm+ without being a second copy of the heading. */}
           <div className="relative mt-3 mb-6">
@@ -96,14 +93,6 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                 <div className="absolute inset-0 hidden sm:block">
                   <ServiceImage slug={category.slug} caption="" variant="banner" priority stripeType="B" />
                 </div>
-                {/* media-manifest gate: categories without a shipped loop
-                    404'd on the poster on every view. */}
-                {hasLoop(category.slug) && (
-                  <VideoLoop
-                    src={`/media/loops/${category.slug}-loop`}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                )}
                 {/* sm+: soft white wash over the banner's quiet left third, so
                     the ink title laid over it stays AA on any wall tone. Wash
                     only — the title itself lives outside this crop. */}

@@ -14,7 +14,6 @@ export * from './service-media';
 export * from './arcticons';
 export * from './reveal';
 export * from './success-check';
-export * from './video-loop';
 export * from './before-after';
 export * from './promo-banner';
 export * from './animated-icon';
