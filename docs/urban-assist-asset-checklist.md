@@ -401,12 +401,16 @@ anywhere in the codebase; every `<EmptyState>` still renders text plus a lucide
 glyph. Wiring is a dev task: `EmptyState` needs an optional art slot with the
 same probe-fallback pattern as `StepArt`.
 
-## 16. Promo tile art (3 files) — ⬜ NEW
+## 16. Promo tile art (3 files) — ✅ DELIVERED + WIRED 2026-09-12
 
-The mobile-home promo tiles and desktop promo carousel currently reuse
-generic category card art. Dedicated scenes make the offers legible at a
-glance. Card spec: 800 × 600 (4:3) webp ≤ 60 KB, worker-in-home photo
-language, no text.
+The three Spotlight cards on the mobile home reused generic category card art
+(cleaning / plumbing / gardening). They now render their own scenes.
+Card spec: 800 × 600 (4:3) webp ≤ 60 KB, worker-in-home photo language, no text.
+
+> **Correction 2026-09-12: there is no desktop promo carousel.** An earlier
+> draft of this section claimed one. Searching for the Spotlight copy finds
+> exactly one surface — `Spotlight()` in `components/mobile-home.tsx`. Nothing
+> else consumes these files.
 
 | # | Filename | Promo it dresses | Scene |
 | ---: | --- | --- | --- |
@@ -414,12 +418,13 @@ language, no text.
 | 2 | `images/promos/emergency-plumbing.webp` | "Emergency plumbing" | pro kneeling at an open sink cabinet at night, torch light — urgency without alarm |
 | 3 | `images/promos/seasonal-garden.webp` | "Summer garden tidy" | sunlit lawn mid-mow, clippings bag, hedge trimmer |
 
-> **Folder `images/promos/` does not exist yet — create it.** Per-file prompts:
-> `docs/remaining-media-antigravity-prompts.md` → Batch N3. The headline is
-> rendered by the app over the top-left quadrant — keep that area quiet, and
-> as always do not draw the words.
+**Wired 2026-09-12.** Each Spotlight item carries an `art` key
+(`end-of-tenancy` / `emergency-plumbing` / `seasonal-garden`) rendered as a
+plain `<img>` from `/images/promos/`. No manifest gate — these three files are
+committed, so there is no missing-file case to fall back from. The category
+grid further down the same file still uses `ServiceImage`, which does need its
+fallback tier.
 
-Dev wiring: the promo data's `artSlug` becomes an art path — small change,
 ## 17. Service-level photos (136 files) — ✅ COMPLETE (all 136 delivered + registered; re-verified on disk 2026-09-11)
 
 > **Closed 2026-09-11.** All 136 files are on disk in

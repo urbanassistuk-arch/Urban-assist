@@ -174,7 +174,7 @@ function Spotlight() {
       copy: 'Deposit-ready cleaning, guaranteed thorough.',
       badge: 'Deposit-ready',
       href: '/services/cleaning/home-cleaning/end-of-tenancy-cleaning',
-      artSlug: 'cleaning',
+      art: 'end-of-tenancy',
       // Marine-600 fill, white text (9.0:1)
       card: 'bg-brand text-white',
       badgeCls: 'bg-ink/70 text-bg',
@@ -186,7 +186,7 @@ function Spotlight() {
       copy: 'Burst pipe or blocked drain? Book an urgent visit.',
       badge: 'Urgent visits',
       href: '/services/plumbing/emergency-plumbing',
-      artSlug: 'plumbing',
+      art: 'emergency-plumbing',
       // Ink-900 fill, white text (15.3:1)
       card: 'bg-ink text-bg',
       badgeCls: 'bg-ink/70 text-bg',
@@ -198,7 +198,7 @@ function Spotlight() {
       copy: 'Lawn, hedges and clearance while the sun lasts.',
       badge: 'Seasonal',
       href: '/services/gardening/garden-maintenance',
-      artSlug: 'gardening',
+      art: 'seasonal-garden',
       // Ember-100 fill, Ink text
       card: 'bg-accent/15 text-ink',
       badgeCls: 'bg-ink text-bg',
@@ -222,7 +222,19 @@ function Spotlight() {
             <Reveal index={i} className="h-full">
               <div className={`flex h-full flex-col overflow-hidden rounded-2xl ${item.card}`}>
                 <div className="relative aspect-[16/9] overflow-hidden [&_img]:transition-transform [&_img]:duration-base [&_img]:ease-out-soft group-active:[&_img]:scale-105">
-                  <ServiceImage slug={item.artSlug} caption="" variant="card" />
+                  {/* Dedicated promo scene, not the generic category card.
+                      Guaranteed present (committed in images/promos/), so a
+                      plain img is enough — no manifest gate, no fallback tier.
+                      Decorative: the title and copy below carry the meaning. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/images/promos/${item.art}.webp`}
+                    alt=""
+                    width={800}
+                    height={600}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
                   <span
                     className={`absolute left-3 top-3 rounded-md px-2 py-1 text-caption font-bold uppercase tracking-[0.08em] backdrop-blur-sm ${item.badgeCls}`}
                   >
