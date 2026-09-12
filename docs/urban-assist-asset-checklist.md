@@ -396,13 +396,51 @@ globe-only panel's empty flank); 4 → referrals page hero.
 > **Batch N1 v2**. Zone A (0–45%) empty, subject 45–72%, motif 72–96%. Overwrite
 > the same filenames; no code change needed when they land.
 
-**Wired, and already correct for v2 art:** `referral-reward.webp` → referrals
-hero background (`referral-client.tsx`); `fixed-price.webp` → `/services` hero
-background, `lg+` only (`catalog-client.tsx`). Both place copy on the left and
-wash the left, so a v2 file with its motif at 72–96% will show the motif
-without any further change. `vetting-journey.webp` and `become-provider.webp`
-are unplaced — hold their wiring until v2 art lands, so they are placed against
-art whose composition is actually known.
+### Wiring status (v2 art verified in place 2026-09-12)
+
+| File | Surface | Status |
+| --- | --- | --- |
+| `fixed-price.webp` | `/services` catalogue hero background, `lg+` (`catalog-client.tsx`) | ✅ wired, motif visible |
+| `referral-reward.webp` | Referrals hero background, `md+` (`referral-client.tsx`) | ✅ wired, motif visible |
+| `vetting-journey.webp` | Home trust band behind "The details that build trust", `lg+` (`why-us.tsx`) | ✅ wired, motif visible |
+| `become-provider.webp` | Recruitment band (`become-provider-section.tsx`) | ⛔ **BLOCKED — needs an owner decision, see below** |
+
+**All three wired surfaces use the same rule:** wash solid through ~60% where
+the copy sits, fully clear by ~72–74% so the motif survives, and the copy
+column capped as a *percentage* so it cannot wander onto bare photograph at a
+narrower breakpoint.
+
+#### Why `become-provider.webp` is not wired
+
+The recruitment card already has a visual anchor: a lazily-mounted WebGL globe.
+Measured on the rendered page at 1440 (card 1361 × 382):
+
+| Element | Horizontal span |
+| --- | --- |
+| Text column | 3.6% – 36.5% |
+| Empty flank | 36.5% – 67.1% |
+| **Globe column** | **67.1% – 97.8%** |
+| **Where the v2 motif sits** | **74% – 95%** |
+
+The motif lands entirely behind the globe. The "empty flank" §14 originally
+promised is real, but it is in the middle of the card, not where the diagram
+is — so a background photo here would hide the diagram behind a spinning
+canvas, which is the same defect the v2 regeneration existed to fix.
+
+Putting a photo behind this card also cuts against a design decision recorded
+in that component: the glow blobs, the paragraph, the eyebrow pill and the
+feature chips were all deliberately removed because they "competed with the CTA
+for the same glance". A 21:9 photograph is a bigger competitor than any of them.
+
+**Two ways forward, both owner calls:**
+
+- **(a) Replace the globe with the photograph.** The motif becomes visible, the
+  card keeps one focal point, and the page drops a WebGL canvas (the globe is
+  also an odd signal for a UK-only marketplace). Cost: deletes a feature
+  someone built deliberately, including its lazy-mount and context-loss
+  handling.
+- **(b) Leave it unwired.** The other three carry the class; this file stays
+  available for a future recruitment page or the provider app's own signup.
 
 ## 15. Empty-state and error illustrations — 6 delivered ✅, **3 still missing ⬜**, 1 orphaned
 
