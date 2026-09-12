@@ -373,27 +373,36 @@ globe-only panel's empty flank); 4 → referrals page hero.
 > **Delivered 2026-09-11.** Per-file generation prompts:
 > `docs/remaining-media-antigravity-prompts.md` → Batch N1.
 
-> ⚠️ **Brief/art mismatch found while wiring, 2026-09-12 — read before reusing
-> these files.** The N1 prompt gave each file a "copy-safe side" — the third the
-> app would lay real copy over, to be kept visually calm. **The generator put the
-> illustrated motif in that same third.** In `fixed-price.webp` the price-tag →
-> equals → receipt diagram sits at roughly 8–35% from the left, which is exactly
-> where a hero lays its headline. The two want the same real estate, and no CSS
-> can separate them: the motif and the copy overlap on both axes.
+> ⚠️ **All 4 v1 files are being REGENERATED — owner decision 2026-09-12.**
 >
-> Consequence for `fixed-price.webp` as wired on `/services` (see below): the
-> photo reads, the **motif does not** — it is under an opaque part of the wash.
-> The file is working as a photograph, not as an infographic.
+> The v1 prompt gave each file a "copy-safe side": the third the app lays its
+> headline over, to be kept visually calm. **The generator drew the motif in
+> that exact third, in all four files.** Verified by opening each one:
 >
-> Two ways out, both owner calls: **(a)** place these as standalone bands with no
-> copy over them, so the whole composition including the motif is visible; or
-> **(b)** regenerate with the motif on the opposite side from the copy-safe third,
-> and fix the Batch N1 prompt, which was ambiguous enough to invite this.
+> | File | Motif sits at | Third named "copy-safe" |
+> | --- | --- | --- |
+> | `vetting-journey.webp` | ~8–35% (left) | left |
+> | `fixed-price.webp` | ~8–35% (left) | left |
+> | `referral-reward.webp` | ~10–33% (left) | left |
+> | `become-provider.webp` | ~68–92% (right) | right |
+>
+> In the app the headline needs an opaque wash to hold AA, the wash lands on the
+> motif, and the file degrades to an ordinary photograph — losing the one thing
+> that defines this asset class. It cannot be fixed in CSS: motif and copy
+> overlap on both axes.
+>
+> **Fix: regenerate with the motif opposite the copy zone.** Rewritten brief with
+> explicit percentage zones is `docs/remaining-media-antigravity-prompts.md` →
+> **Batch N1 v2**. Zone A (0–45%) empty, subject 45–72%, motif 72–96%. Overwrite
+> the same filenames; no code change needed when they land.
 
-**Wired so far:** `referral-reward.webp` → referrals hero background
-(`referral-client.tsx`); `fixed-price.webp` → `/services` hero background, `lg+`
-only (`catalog-client.tsx`). `vetting-journey.webp` and `become-provider.webp`
-are still unplaced.
+**Wired, and already correct for v2 art:** `referral-reward.webp` → referrals
+hero background (`referral-client.tsx`); `fixed-price.webp` → `/services` hero
+background, `lg+` only (`catalog-client.tsx`). Both place copy on the left and
+wash the left, so a v2 file with its motif at 72–96% will show the motif
+without any further change. `vetting-journey.webp` and `become-provider.webp`
+are unplaced — hold their wiring until v2 art lands, so they are placed against
+art whose composition is actually known.
 
 ## 15. Empty-state and error illustrations — 6 delivered ✅, **3 still missing ⬜**, 1 orphaned
 

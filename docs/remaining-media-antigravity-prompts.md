@@ -1,16 +1,21 @@
 # Urban Assist — Remaining media: Antigravity prompt pack
 
-**Date:** 2026-09-11, amended 2026-09-12 · **Status: N1–N5 ALL COMPLETE, Batch V void** — all required media assets delivered and verified.
+**Date:** 2026-09-11, amended 2026-09-12
+**Status: N2–N5 complete · Batch V void · BATCH N1 REOPENED** — all 4
+infographics need regenerating, with the motif moved off the copy zone.
 
 > **Read this first (2026-09-12).**
 >
-> - **N1, N2, N3, N4, N5 are DONE.** All 27 media files delivered and probed against
->   spec on 2026-09-12: **pass, 0 fail** — dimensions exact, every size budget
->   met, alpha present on N2/N4/N5, no two files byte-identical.
+> - **BATCH N1 IS OPEN AGAIN — regenerate all 4 infographics.** They passed every
+>   measurable check (size, dimensions, weight) and still failed at the job: the
+>   illustrated motif was drawn in the same third the app prints its headline
+>   over, so in the live app the motif sits under an opaque wash and never
+>   shows. The v1 brief caused it. N1 v2 below rewrites the rule and says
+>   exactly where the motif must go. **This is the only outstanding batch.**
+> - **N2, N3, N4, N5 are DONE** and wired — 23 files, probed on 2026-09-12,
+>   0 fail, alpha present where required, no two files byte-identical.
 > - **Batch V is VOID.** Video was removed from the product entirely.
 > - **Orphaned file `no-saved.webp` deleted.**
-> - The prompts are kept as the record of what was asked for, and as the
->   starting point if a file ever needs regenerating.
 
 **Rules for whoever runs this**
 
@@ -98,30 +103,91 @@ category banner / card art that was always underneath — see checklist §5.
 
 ---
 
-# BATCH N1 — Photo-infographic banners (`images/infographics/`)
+# BATCH N1 v2 — Photo-infographic banners (`images/infographics/`) — ⬜ REGENERATE ALL 4
 
-**Create the folder.** 4 files.
+**Status: the four v1 files shipped and are wired, but the motif is invisible in
+every one of them. Regenerate all four, overwriting the same filenames.**
 
-**Spec, all four:** `1680×720` webp, **≤ 120 KB**, no alpha.
+## What went wrong in v1 — read this first
 
-A photo-infographic is a **real photograph** with a small, restrained illustrated
-overlay on one side — dotted connector lines and 2–3 simple line-icon nodes in **Ember
-deep `#C84518`** (illustration palette, same as the step art) over a soft ink-tinted
-scrim. The overlay must be *legible as diagram*, not
-decoration, and the photo must still read as a photo. **No words, no numbers.** The
-empty third named below is where the app will place real copy — keep it visually calm
-there (plain wall, sky, worktop), not busy.
+The v1 table had a column headed **"Copy-safe side"**. It meant *"the app lays
+its headline over this third, so keep it empty."* Every one of the four files
+came back with **the illustrated motif drawn in that exact third** — the column
+was read as "put the diagram here".
 
-| # | Exact path | Photo | Overlay | Copy-safe side |
+Verified by opening all four:
+
+| File | Motif actually sits at | Third named "copy-safe" | Result |
+| --- | --- | --- | --- |
+| `vetting-journey.webp` | ~8–35% (left) | left | motif under the copy |
+| `fixed-price.webp` | ~8–35% (left) | left | motif under the copy |
+| `referral-reward.webp` | ~10–33% (left) | left | motif under the copy |
+| `become-provider.webp` | ~68–92% (right) | right | motif under the copy |
+
+The consequence in the live app: the headline needs an opaque wash to stay
+legible (AA), the wash sits exactly over the motif, and the file ends up working
+as an ordinary photograph. The diagram — the whole reason this asset class
+exists — never reaches a viewer. It cannot be fixed with CSS: the motif and the
+copy occupy the same region on **both** axes.
+
+## The rule for v2 — one rule, no exceptions, same for all four files
+
+Divide the 1680 × 720 frame into three vertical zones:
+
+| Zone | Range | What belongs there |
+| --- | --- | --- |
+| **A — copy zone** | **0 – 45%** (x: 0–756px) | **NOTHING.** A plain, quiet, out-of-focus surface: a wall, sky, a blurred interior. No person, no face, no tool, no motif, no busy texture, no hard edges. The app prints its headline here and needs a calm ground. |
+| **B — subject** | **45 – 72%** (x: 756–1210px) | The photographic subject: the person or people doing the work. This is the warmth of the picture. |
+| **C — motif** | **72 – 96%** (x: 1210–1613px) | The illustrated diagram, and only here. Place it against the calmest part of the scene in that band — sky, a plain wall, a road — so the strokes stay readable. Keep a ~4% margin from the right edge. |
+
+**The motif goes in zone C. Never in zone A. This is the single thing v1 got
+wrong, and it is the only reason these are being redrawn.**
+
+Everything else about the four pictures was good — the photography, the light,
+the UK detail, the restraint of the line work. Keep all of it. This is a
+re-composition, not a new art direction.
+
+## Spec (unchanged from v1)
+
+`1680×720` webp, **≤ 120 KB**, no alpha. Overwrite the existing filenames in
+`apps/customer/public/images/infographics/`.
+
+A photo-infographic is a **real photograph** with a small, restrained
+illustrated overlay: dotted connector lines and 2–3 simple line-icon nodes in
+**Ember deep `#C84518`** (the illustration palette, matching the step art),
+over a soft ink-tinted scrim where the scene behind is busy. The overlay must
+read as a *diagram*, not as decoration, and the photo must still read as a
+photo. **No words, no numbers, ever** — the app supplies all text.
+
+House style, hard bans and the uniform rule from the top of this file all still
+apply: navy Urban Assist polo, real UK homes, natural light, no fabricated trust
+signals, no text of any kind baked in.
+
+## The four files
+
+| # | Exact path | Zone A (0–45%) keep empty | Zone B (45–72%) subject | Zone C (72–96%) motif |
 | --- | --- | --- | --- | --- |
-| 1 | `images/infographics/vetting-journey.webp` | A pro at a UK front door, daylight, being let in | 3 dotted-line nodes: ID card → document with a tick → shield with a checkmark | **left third** |
-| 2 | `images/infographics/fixed-price.webp` | A customer and a pro side by side reviewing a tablet at a kitchen table | price-tag icon → equals sign → receipt icon, connected by a dotted line | **left third** |
-| 3 | `images/infographics/become-provider.webp` | A pro loading tools into a plain navy van, early morning light | a gentle upward dotted arc with a calendar node and a coin node on it | **right third** |
-| 4 | `images/infographics/referral-reward.webp` | Two neighbours talking over a low garden fence, sunny | a gift icon in the middle with two-way dotted arrows out to each side | **left third** |
+| 1 | `images/infographics/vetting-journey.webp` | A softly blurred hallway wall, or daylight from the open door | A pro in a navy Urban Assist polo being let in at a UK front door, customer greeting them | 3 nodes on a dotted line: ID card → document with a tick → shield with a checkmark |
+| 2 | `images/infographics/fixed-price.webp` | A plain, out-of-focus kitchen wall or window light | A customer and a pro side by side at a kitchen table, reviewing a tablet | price-tag → equals sign → receipt, joined by a dotted line |
+| 3 | `images/infographics/become-provider.webp` | Empty early-morning sky, or plain road surface | A pro loading tools into a plain navy van at the kerb | A gentle upward dotted arc with a calendar node and a coin node on it |
+| 4 | `images/infographics/referral-reward.webp` | Out-of-focus hedge or lawn | Two neighbours talking over a low garden fence, sunny | A gift icon with two-way dotted arrows running out to each side |
 
-Overlay discipline: line weight consistent across all four, icons the same size, nodes
-on a straight or gently curved path. If the overlay ever reads as clip-art pasted on a
-stock photo, it has failed.
+## Accept only if
+
+- exactly `1680×720`, webp, **≤ 120 KB**, no alpha
+- **zone A (the left 45%) contains no motif and no subject** — hold a ruler to
+  it: plain surface only, nothing a headline would fight with
+- **the motif is wholly inside zone C (72–96%)** and none of it crosses 72%
+- the motif reads as a diagram at a glance, and its strokes are legible against
+  whatever is behind them
+- no text, no numbers, no logos except the Urban Assist mark on the uniform
+- the four still look like one set: same line weight, same node size, same
+  restraint
+
+> **Check it the way the app will use it:** cover the left 45% of the image with
+> a white rectangle and then with a dark one. The picture should still make
+> sense, and the motif should still be fully visible under both. If covering the
+> left 45% hides any part of the diagram, the file is rejected.
 
 ---
 
