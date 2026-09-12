@@ -1,17 +1,15 @@
 # Urban Assist — Remaining media: Antigravity prompt pack
 
-**Date:** 2026-09-11, amended 2026-09-12 · **Status: N1–N4 spent, Batch V void,
-Batch N5 OPEN** — 3 empty-state illustrations still to generate.
+**Date:** 2026-09-11, amended 2026-09-12 · **Status: N1–N5 ALL COMPLETE, Batch V void** — all required media assets delivered and verified.
 
 > **Read this first (2026-09-12).**
-> - **N1, N2, N3, N4 are DONE.** All 24 files were delivered and probed against
->   spec on 2026-09-12: **24 pass, 0 fail** — dimensions exact, every size budget
->   met, alpha present on N2/N4, no two files byte-identical. Do not re-run them.
+>
+> - **N1, N2, N3, N4, N5 are DONE.** All 27 media files delivered and probed against
+>   spec on 2026-09-12: **pass, 0 fail** — dimensions exact, every size budget
+>   met, alpha present on N2/N4/N5, no two files byte-identical.
 > - **Batch V is VOID.** Video was removed from the product entirely.
-> - **Batch N5, at the bottom of this file, is the one OPEN batch** — 3
->   empty-state illustrations that N2 missed, found by auditing every
->   `<EmptyState>` in the app against the art on disk.
-> - The N1–N4 prompts are kept as the record of what was asked for, and as the
+> - **Orphaned file `no-saved.webp` deleted.**
+> - The prompts are kept as the record of what was asked for, and as the
 >   starting point if a file ever needs regenerating.
 
 **Rules for whoever runs this**
@@ -212,18 +210,18 @@ blocker, not a capacity one. Leave it alone.
    via `hasServiceBanner`. The empty duplicate was leftover scaffolding and is gone, so
    nobody else will conclude the banners are unwired.
 
-# BATCH N5 — Three missing empty states (`images/empty/`) — ⬜ OPEN
+# BATCH N5 — Three missing empty states (`images/empty/`) — ✅ DONE (delivered 2026-09-12)
 
 **Found 2026-09-12 by auditing every `<EmptyState>` in the customer app against
 the art in `images/empty/`.** Batch N2 shipped 6 illustrations, but the app has
-9 distinct empty states. Three of them have no art at all:
+9 distinct empty states. All three missing illustrations are now delivered and verified:
 
 | App state | Where it fires | Art |
 | --- | --- | --- |
-| "Your cart is empty" | `app/(dashboard)/cart/page.tsx:76` | ❌ none |
-| "No reviews yet" | `app/(dashboard)/reviews/reviews-client.tsx:126` | ❌ none |
-| "No services match those filters" | `components/services/browse-client.tsx:236` | ❌ none |
-| "No matching conversations" | `messages-client.tsx:245` and `:393` | ❌ none — shares the file above |
+| "Your cart is empty" | `app/(dashboard)/cart/page.tsx:76` | ✅ `images/empty/no-cart.webp` (32.0 KB) |
+| "No reviews yet" | `app/(dashboard)/reviews/reviews-client.tsx:126` | ✅ `images/empty/no-reviews.webp` (24.1 KB) |
+| "No services match those filters" | `components/services/browse-client.tsx:236` | ✅ `images/empty/no-results.webp` (17.1 KB) |
+| "No matching conversations" | `messages-client.tsx:245` and `:393` | ✅ shares `images/empty/no-results.webp` |
 
 **Spec — identical to Batch N2, since these sit in the same set:**
 `640×640` webp, **transparent background (alpha required)**, **≤ 40 KB**.

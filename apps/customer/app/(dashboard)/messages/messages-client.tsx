@@ -184,6 +184,7 @@ export function MessagesClient({
       <div className="space-y-4 py-2">
         <h1 className="font-display text-2xl font-bold text-ink">Messages</h1>
         <EmptyState
+          art="no-messages"
           title="No conversations yet"
           description="Once a provider is matched to your booking, you'll be able to chat with them here."
           // A chat only exists off the back of a booking, so bookings is the
@@ -242,7 +243,7 @@ export function MessagesClient({
                 );
               })}
               {!filtered.length && (
-                <li><EmptyState title="No matching conversations" description={`No chats match “${search}”.`} /></li>
+                <li><EmptyState art="no-results" title="No matching conversations" description={`No chats match “${search}”.`} /></li>
               )}
             </ul>
           </div>
@@ -390,7 +391,7 @@ export function MessagesClient({
               );
             })}
             {!filtered.length && (
-              <li><EmptyState title="No matching conversations" description={`No chats match “${search}”.`} /></li>
+              <li><EmptyState art="no-results" title="No matching conversations" description={`No chats match “${search}”.`} /></li>
             )}
           </ul>
         </div>

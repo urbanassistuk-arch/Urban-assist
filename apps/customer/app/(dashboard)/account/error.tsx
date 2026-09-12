@@ -21,6 +21,7 @@ export default function Error({
     <section className="grid min-h-[60vh] place-items-center px-4 py-8">
       <div className="w-full max-w-md">
         <ErrorState
+          art
           title="Could not load account"
           description="Your details were not changed by this. Retry to continue where you left off."
           onRetry={reset}

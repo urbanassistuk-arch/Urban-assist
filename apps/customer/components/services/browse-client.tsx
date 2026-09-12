@@ -233,6 +233,7 @@ export function BrowseClient({ services, categoryName, categories, query }: Brow
           </h2>
           {filtered.length === 0 ? (
             <EmptyState
+              art="no-results"
               title="No services match those filters"
               description="Try widening the price range or clearing a category."
               action={

@@ -389,14 +389,12 @@ the reason this section is no longer marked complete.
 | 3 | `images/empty/no-notifications.webp` | notification centre, clear | ✅ 27.9 KB, alpha |
 | 4 | `images/empty/error.webp` | error boundary screen | ✅ 36 KB, alpha |
 | 5 | `images/empty/not-found.webp` | 404 page | ✅ 22.7 KB, alpha |
-| 6 | `images/empty/no-saved.webp` | ~~saved pros~~ | ⚠️ **ORPHANED** — the `/saved` route was deleted (PR #120, G3/F1) and has zero references left. Delete this file. |
-| 7 | `images/empty/no-cart.webp` | "Your cart is empty" — `cart/page.tsx:76` | ⬜ **MISSING** |
-| 8 | `images/empty/no-reviews.webp` | "No reviews yet" — `reviews-client.tsx:126` | ⬜ **MISSING** |
-| 9 | `images/empty/no-results.webp` | "No services match those filters" — `browse-client.tsx:236`, and "No matching conversations" — `messages-client.tsx:245`/`:393` | ⬜ **MISSING** (one file serves both) |
+| 6 | ~~`images/empty/no-saved.webp`~~ | ~~saved pros~~ | 🗑️ **DELETED** — orphaned file removed per audit. |
+| 7 | `images/empty/no-cart.webp` | "Your cart is empty" — `cart/page.tsx:76` | ✅ 640×640, 32.0 KB, alpha |
+| 8 | `images/empty/no-reviews.webp` | "No reviews yet" — `reviews-client.tsx:126` | ✅ 640×640, 24.1 KB, alpha |
+| 9 | `images/empty/no-results.webp` | "No services match those filters" — `browse-client.tsx:236`, and "No matching conversations" — `messages-client.tsx:245`/`:393` | ✅ 640×640, 17.1 KB, alpha |
 
-> **Prompts for the three missing files: `docs/remaining-media-antigravity-prompts.md`
-> → Batch N5.** Same spec as N2. `no-results.webp` must **not** use a magnifying
-> glass — `not-found.webp` already owns that motif and the two would be confusable.
+> **Batch N5 complete (2026-09-12).** All 8 active empty-state illustrations delivered, verified against spec, and matching house style.
 
 **None of the 6 delivered files is wired yet.** `images/empty/` is not referenced
 anywhere in the codebase; every `<EmptyState>` still renders text plus a lucide

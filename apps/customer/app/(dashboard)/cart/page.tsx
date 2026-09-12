@@ -73,6 +73,7 @@ export default function CartPage() {
           <h1 className="mt-2 text-title font-extrabold tracking-tight text-ink">Cart</h1>
         </div>
         <EmptyState
+          art="no-cart"
           title="Your cart is empty"
           description="Find a service to get started."
           icon={<ShoppingBag className="h-8 w-8 text-amber-deep" />}

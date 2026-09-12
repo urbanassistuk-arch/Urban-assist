@@ -21,6 +21,7 @@ export default function Error({
     <section className="grid min-h-[60vh] place-items-center px-4 py-8">
       <div className="w-full max-w-md">
         <ErrorState
+          art
           title="Could not load messages"
           description="The thread could not be opened. Your conversation history has not been lost."
           onRetry={reset}

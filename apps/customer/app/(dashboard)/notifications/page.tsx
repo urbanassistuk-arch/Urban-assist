@@ -133,6 +133,7 @@ export default function NotificationsPage() {
 
       {notifications.length === 0 ? (
         <EmptyState
+          art="no-notifications"
           title="No notifications yet"
           description="Booking, payment, and account updates will appear here."
           icon={<Bell className="h-8 w-8 text-amber-deep" />}

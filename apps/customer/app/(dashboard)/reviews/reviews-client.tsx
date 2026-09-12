@@ -123,6 +123,7 @@ export function ReviewsClient({ reviews }: { reviews: CustomerReview[] }) {
           {processedReviews.length === 0 ? (
             <Card>
               <EmptyState
+                art="no-reviews"
                 title="No reviews yet"
                 description="After a completed booking, rate your professional from the booking details page."
                 // The copy already names where to go; this saves finding it.

@@ -84,6 +84,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
 
       {!bookings?.length ? (
         <EmptyState
+          art="no-bookings"
           title={EMPTY_COPY[tab].title}
           description={EMPTY_COPY[tab].description}
           action={tab === 'active' ? <LinkButton href="/">Find a service</LinkButton> : undefined}

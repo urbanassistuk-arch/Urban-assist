@@ -22,6 +22,7 @@ export default function Error({
     <section className="grid min-h-[60vh] place-items-center px-4 py-8">
       <div className="w-full max-w-md">
         <ErrorState
+          art
           title="Could not load results"
           description="We hit a problem loading services. Adjust nothing — just retry."
           onRetry={reset}

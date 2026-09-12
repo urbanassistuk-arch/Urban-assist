@@ -306,17 +306,37 @@ export function Badge({ className, tone, ...p }: BadgeProps) {
 }
 
 // --- EmptyState --------------------------------------------------------
+/**
+ * The spot illustrations shipped in the CUSTOMER app's `/images/empty/`.
+ *
+ * This union is the manifest: tsc rejects a name that was never drawn, so
+ * there is no runtime `Set` to keep in sync. Deliberately opt-in with **no
+ * default** — provider and admin render EmptyState too and have no
+ * `images/empty/` folder, so a default would 404 on every empty list they show.
+ */
+export type EmptyArt =
+  | 'no-bookings'
+  | 'no-cart'
+  | 'no-messages'
+  | 'no-notifications'
+  | 'no-results'
+  | 'no-reviews'
+  | 'not-found';
+
 export function EmptyState({
   title,
   description,
   action,
   icon,
+  art,
   as: TitleTag = 'h3',
 }: {
   title: string;
   description?: string;
   action?: React.ReactNode;
   icon?: React.ReactNode;
+  /** Customer-app spot illustration. Replaces the icon tile entirely. */
+  art?: EmptyArt;
   /**
    * Heading level for the title. Defaults to h3, which is right when the page
    * already has an h1. On a page whose only content IS the empty state, pass
@@ -326,20 +346,38 @@ export function EmptyState({
 }) {
   return (
     <div className="card flex flex-col items-center justify-center gap-5 py-12 text-center border border-hairline bg-white rounded-xl shadow-card">
-      {/* Floating Box Illustration */}
-      <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-amber/10 border border-amber/25 transition-transform duration-base hover:-translate-y-1">
-        {icon ? (
-          icon
-        ) : (
-          <HugeiconsIcon
-            icon={Folder01Icon}
-            size={48}
-            strokeWidth={1.5}
-            className="text-amber-deep transition-transform duration-base group-hover:scale-110"
-          />
-        )}
-        <span className="absolute bottom-1.5 h-1.5 w-12 rounded-full bg-ink/5 blur-[2px] animate-pulse" />
-      </div>
+      {art ? (
+        /* The illustration is the frame — no tile, no border, no pulse behind
+           it. A 640×640 drawing squeezed into the 96px icon tile reads as a
+           thumbnail of itself. Decorative: the title carries the meaning, so
+           alt is empty rather than a second announcement of it.
+           Plain <img>, not next/image, for the same reason service-image.tsx
+           gives — it keeps the drop-a-file convention working. */
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/images/empty/${art}.webp`}
+          alt=""
+          width={160}
+          height={160}
+          loading="lazy"
+          className="h-40 w-40 select-none"
+        />
+      ) : (
+        /* Floating Box Illustration */
+        <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-amber/10 border border-amber/25 transition-transform duration-base hover:-translate-y-1">
+          {icon ? (
+            icon
+          ) : (
+            <HugeiconsIcon
+              icon={Folder01Icon}
+              size={48}
+              strokeWidth={1.5}
+              className="text-amber-deep transition-transform duration-base group-hover:scale-110"
+            />
+          )}
+          <span className="absolute bottom-1.5 h-1.5 w-12 rounded-full bg-ink/5 blur-[2px] animate-pulse" />
+        </div>
+      )}
       <div className="space-y-1">
         <TitleTag className="font-display text-lg font-bold text-ink">{title}</TitleTag>
         {description && <p className="max-w-sm text-sm text-muted">{description}</p>}
@@ -376,25 +414,44 @@ export function ErrorState({
   description = 'Something went wrong on our side. Your data is safe.',
   onRetry,
   retryHref,
+  art = false,
 }: {
   title?: string;
   description?: string;
   onRetry?: () => void;
   retryHref?: string;
+  /**
+   * Render the customer app's `/images/empty/error.webp` instead of the danger
+   * glyph. Opt-in and off by default for the same reason as EmptyState's `art`:
+   * admin renders ErrorState and has no `images/empty/` folder.
+   */
+  art?: boolean;
 }) {
   return (
     <div
       role="alert"
       className="card flex flex-col items-center gap-4 border border-danger/30 bg-white py-10 text-center shadow-card"
     >
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger transition-transform duration-fast hover:rotate-12">
-        <HugeiconsIcon
-          icon={Alert02Icon}
-          size={26}
-          strokeWidth={2}
-          className="text-danger"
+      {art ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/images/empty/error.webp"
+          alt=""
+          width={160}
+          height={160}
+          loading="lazy"
+          className="h-40 w-40 select-none"
         />
-      </span>
+      ) : (
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger transition-transform duration-fast hover:rotate-12">
+          <HugeiconsIcon
+            icon={Alert02Icon}
+            size={26}
+            strokeWidth={2}
+            className="text-danger"
+          />
+        </span>
+      )}
       <div className="space-y-1">
         <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
         <p className="mx-auto max-w-sm text-sm text-muted">{description}</p>

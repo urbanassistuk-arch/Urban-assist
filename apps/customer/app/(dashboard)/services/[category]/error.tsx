@@ -20,6 +20,7 @@ export default function Error({
     <main className="grid min-h-[60vh] place-items-center px-4 py-8">
       <div className="w-full max-w-md">
         <ErrorState
+          art
           title="Could not load this category"
           description="The category page failed to open. Nothing has been added to your booking."
           onRetry={reset}
