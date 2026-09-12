@@ -20,8 +20,20 @@ product.**
   `.mp4` are deleted. §5 records what went and what it left behind.
 - Founder-blocked, never to be generated: real chef portraits (§12).
 
-**Nothing is outstanding.** The old video slots now show the §4 category
-banners / §2 card art that was always rendering beneath them — see §5.
+**Still open after the 2026-09-12 audit — 3 files (§15).** Auditing every
+`<EmptyState>` in the customer app against `images/empty/` showed the app has
+**9 distinct empty states but only 6 illustrations**. Missing: `no-cart.webp`,
+`no-reviews.webp`, `no-results.webp`. Prompts are in the pack → **Batch N5**.
+`no-saved.webp` is orphaned art — the `/saved` route it was drawn for no longer
+exists.
+
+The old video slots now show the §4 category banners / §2 card art that was
+always rendering beneath them — see §5.
+
+**Delivered but not yet wired (dev work, not art):** `images/infographics/`,
+`images/empty/` and `images/promos/` are on disk but referenced by **no code at
+all** — 13 files that currently render nowhere. §14/§15/§16 list the target
+slots.
 
 `docs/remaining-media-antigravity-prompts.md` is the prompt pack these were
 generated from; its image batches are spent and its video batch is void.
@@ -361,29 +373,35 @@ globe-only panel's empty flank); 4 → referrals page hero.
 > **Folder `images/infographics/` does not exist yet — create it.** Per-file
 > generation prompts: `docs/remaining-media-antigravity-prompts.md` → Batch N1.
 
-## 15. Empty-state and error illustrations (6 files) — ⬜ NEW
+## 15. Empty-state and error illustrations — 6 delivered ✅, **3 still missing ⬜**, 1 orphaned
 
-Today every empty state and error screen is text + a lucide glyph. One flat
-spot-illustration per state, same family as §8 step art: brand palette,
+Flat spot illustration per state, same family as §8 step art: brand palette,
 transparent background, one clear focal object, 640 × 640 webp ≤ 40 KB.
 
-| # | Filename | State it dresses | Motif |
+**Audited 2026-09-12 against every `<EmptyState>` in the customer app.** Batch N2
+delivered 6 files, but the app renders **9 distinct empty states**. The audit is
+the reason this section is no longer marked complete.
+
+| # | Filename | State it dresses | Status |
 | ---: | --- | --- | --- |
-| 1 | `images/empty/no-bookings.webp` | bookings list, first visit | empty calendar with a small ember star |
-| 2 | `images/empty/no-saved.webp` | saved pros, none yet | outline heart + toolbox |
-| 3 | `images/empty/no-messages.webp` | messages, no conversations | two empty chat bubbles |
-| 4 | `images/empty/no-notifications.webp` | notification centre, clear | resting bell |
-| 5 | `images/empty/error.webp` | error boundary screen | unplugged cable, calm not alarming |
-| 6 | `images/empty/not-found.webp` | 404 page | magnifying glass over a floor plan |
+| 1 | `images/empty/no-bookings.webp` | bookings list (all 3 tabs) | ✅ 640×640, 33.5 KB, alpha |
+| 2 | `images/empty/no-messages.webp` | messages, no conversations | ✅ 26.2 KB, alpha |
+| 3 | `images/empty/no-notifications.webp` | notification centre, clear | ✅ 27.9 KB, alpha |
+| 4 | `images/empty/error.webp` | error boundary screen | ✅ 36 KB, alpha |
+| 5 | `images/empty/not-found.webp` | 404 page | ✅ 22.7 KB, alpha |
+| 6 | `images/empty/no-saved.webp` | ~~saved pros~~ | ⚠️ **ORPHANED** — the `/saved` route was deleted (PR #120, G3/F1) and has zero references left. Delete this file. |
+| 7 | `images/empty/no-cart.webp` | "Your cart is empty" — `cart/page.tsx:76` | ⬜ **MISSING** |
+| 8 | `images/empty/no-reviews.webp` | "No reviews yet" — `reviews-client.tsx:126` | ⬜ **MISSING** |
+| 9 | `images/empty/no-results.webp` | "No services match those filters" — `browse-client.tsx:236`, and "No matching conversations" — `messages-client.tsx:245`/`:393` | ⬜ **MISSING** (one file serves both) |
 
-Slots need dev wiring after delivery (each state's component gains the same
-probe-fallback pattern as `StepArt`).
+> **Prompts for the three missing files: `docs/remaining-media-antigravity-prompts.md`
+> → Batch N5.** Same spec as N2. `no-results.webp` must **not** use a magnifying
+> glass — `not-found.webp` already owns that motif and the two would be confusable.
 
-> **Folder `images/empty/` does not exist yet — create it.** Per-file prompts:
-> `docs/remaining-media-antigravity-prompts.md` → Batch N2. Transparency is
-> load-bearing here: these sit on tinted cards, so a file that ships with a
-> white background instead of alpha looks broken. Check each on a dark ground
-> before handing over.
+**None of the 6 delivered files is wired yet.** `images/empty/` is not referenced
+anywhere in the codebase; every `<EmptyState>` still renders text plus a lucide
+glyph. Wiring is a dev task: `EmptyState` needs an optional art slot with the
+same probe-fallback pattern as `StepArt`.
 
 ## 16. Promo tile art (3 files) — ⬜ NEW
 
@@ -688,18 +706,24 @@ files light up one at a time as they land. A dev adds each delivered slug to
 | **S3** | Service photos P3 — 2 per shared photo (§17) | 0 remaining (12/12 ✅) |
 | | **Subtotal service photos** (136 / 136 shipped, 100% complete ✅) | **0 remaining** |
 | **N1** | Photo-infographic banners (§14) | 0 remaining (4/4 ✅ 2026-09-11) |
-| **N2** | Empty-state + error illustrations (§15) | 0 remaining (6/6 ✅, alpha verified) |
+| **N2** | Empty-state + error illustrations (§15) | 6 delivered ✅ — but see N5 |
 | **N3** | Promo tile art (§16) | 0 remaining (3/3 ✅) |
 | **N4** | Why-us retina re-exports (§13) | 0 remaining (4/4 ✅ at 416×416) |
+| **N5** | Empty states the audit found missing (§15) — `no-cart`, `no-reviews`, `no-results` | **3 remaining ⬜** |
 | **V1–V3** | All video loops (§5, §11, §12b) | ❌ cancelled — not produced, not wanted |
-| | **Total** | **0 remaining** |
+| | **Total** | **3 remaining** |
 
-**Every asset this checklist tracks is delivered.** The 24 files from the last
-batch were probed on 2026-09-12 — 24 pass, 0 fail, no duplicate bytes.
+The 24 files delivered on 2026-09-11/12 were probed — **24 pass, 0 fail**, no
+duplicate bytes. The only art still to produce is **Batch N5**: the three
+empty states the 2026-09-12 audit found had no illustration (§15).
 
-Two things are still open, neither of them production work:
+Also open, but not art production:
 
-1. **Blocked on the founder** (never to be generated): real chef portraits +
+1. **Wiring.** The 13 files in `images/infographics/`, `images/empty/` and
+   `images/promos/` are referenced by no code at all. Until a dev wires them,
+   they render nowhere.
+2. **Delete `images/empty/no-saved.webp`** — orphaned with the `/saved` route.
+3. **Blocked on the founder** (never to be generated): real chef portraits +
    names for `chef-content.ts` (§12), ops phone / WhatsApp numbers.
 
 ## Delivery checklist (verify before handing over)
