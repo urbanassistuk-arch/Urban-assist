@@ -244,7 +244,12 @@ export function ChefLanding() {
   return (
     // pb-36 reserves room for the fixed CTA bar AND, on phones, the tab bar it
     // sits above — without it the submit button hides behind them.
-    <div className="bg-black pb-36">
+    //
+    // lg:-mb-12 cancels the shared <main>'s own lg:pb-12. That padding is
+    // transparent, so on a black page it rendered as a 48px strip of the light
+    // app background between this page and the dark footer. The 48px it eats
+    // are inside pb-36 and hold no content.
+    <div className="bg-black pb-36 lg:-mb-12">
       {/* ── 1 · Hero ─────────────────────────────────────────────────────── */}
       <section aria-label="Chef on Demand" className="relative isolate overflow-hidden">
         {/* Ambient warmth, not a "gradient blob": one wide, very low-opacity
@@ -448,8 +453,11 @@ export function ChefLanding() {
             </Link>
           </li>
 
-          {restMenus.map((menu) => (
-            <li key={menu.cuisine}>
+          {/* The featured card takes two columns and two rows, so the seven
+              that follow leave one cell short of a full final row. The last one
+              widens to close it rather than ending the section on a hole. */}
+          {restMenus.map((menu, i) => (
+            <li key={menu.cuisine} className={i === restMenus.length - 1 ? 'sm:col-span-2' : undefined}>
               <Link
                 href={`${BOOK_PATH}?cuisine=${encodeURIComponent(menu.cuisine)}`}
                 className={`group relative flex h-full min-h-[15rem] flex-col justify-end overflow-hidden rounded-[1.5rem] border border-white/10 ${focusRing}`}
