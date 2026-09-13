@@ -92,27 +92,34 @@ export function BookChefForm({
   defaultAddress = '',
   defaultOccasion,
   defaultCuisine,
+  defaultDate,
+  defaultGuests,
+  defaultNotes,
 }: {
   defaultAddress?: string;
   /** Validated upstream against OCCASIONS / CUISINES (deep-link prefills). */
   defaultOccasion?: string;
   defaultCuisine?: string;
+  /** Handed over by the landing page's enquiry form, re-validated upstream. */
+  defaultDate?: string;
+  defaultGuests?: number;
+  defaultNotes?: string;
 }) {
   const router = useRouter();
   const [occasion, setOccasion] = React.useState(defaultOccasion ?? '');
-  const [eventDate, setEventDate] = React.useState('');
+  const [eventDate, setEventDate] = React.useState(defaultDate ?? '');
   const [timeSlot, setTimeSlot] = React.useState('dinner');
   // Slot heuristic (spec §3C): weekend events default to dinner, weekday ones
   // to evening — but never override a slot the user picked themselves.
   const slotTouched = React.useRef(false);
-  const [guests, setGuests] = React.useState(12);
+  const [guests, setGuests] = React.useState(defaultGuests ?? 12);
   const [cuisine, setCuisine] = React.useState<string[]>(defaultCuisine ? [defaultCuisine] : []);
   const [dishes, setDishes] = React.useState(6);
   const [venue, setVenue] = React.useState('home_kitchen');
   const [helper, setHelper] = React.useState(false);
   const [dietary, setDietary] = React.useState('');
   const [address, setAddress] = React.useState(defaultAddress);
-  const [notes, setNotes] = React.useState('');
+  const [notes, setNotes] = React.useState(defaultNotes ?? '');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 

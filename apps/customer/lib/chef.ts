@@ -10,7 +10,21 @@ export const TIME_SLOTS = [
 // UK-market list. These are cuisines, not places: Bengali, Mughlai and North
 // Indian are all mainstream UK restaurant cuisines, so the catalogue stands on
 // its own. Edit if the offer changes.
-export const CUISINES = ['Bengali', 'North Indian', 'Chinese', 'Continental', 'Mughlai'];
+// chef_bookings.cuisine is `text[]` with no check constraint, so this list can
+// grow without a migration. It IS the allow-list /book validates the ?cuisine=
+// deep link against, so a menu card on the landing page whose cuisine is missing
+// here fails silently — the visitor lands on an empty form. Added 2026-09-14
+// with the three new sample menus.
+export const CUISINES = [
+  'Bengali',
+  'North Indian',
+  'Chinese',
+  'Continental',
+  'Mughlai',
+  'Pan-Asian',
+  'Italian',
+  'Live Grill',
+];
 
 // Values must match the chef_bookings event_type check constraint; labels
 // mirror apps/admin chef-requests/labels.ts EVENT_TYPE_LABELS.

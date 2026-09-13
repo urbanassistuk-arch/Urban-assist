@@ -51,16 +51,35 @@ async function getDefaultAddress(): Promise<string> {
 }
 
 export default async function BookChefPage(props: {
-  searchParams: Promise<{ occasion?: string; cuisine?: string }>;
+  searchParams: Promise<{
+    occasion?: string;
+    cuisine?: string;
+    date?: string;
+    guests?: string;
+    notes?: string;
+  }>;
 }) {
-  const [defaultAddress, { occasion, cuisine }] = await Promise.all([
+  const [defaultAddress, { occasion, cuisine, date, guests, notes }] = await Promise.all([
     getDefaultAddress(),
     props.searchParams,
   ]);
-  // Deep-link prefills from the landing page (occasion cards, menu CTAs) —
+  // Deep-link prefills from the landing page (menu cards, the enquiry form) —
   // unknown values are silently ignored.
   const defaultOccasion = OCCASIONS.some((o) => o.value === occasion) ? occasion : undefined;
   const defaultCuisine = cuisine && CUISINES.includes(cuisine) ? cuisine : undefined;
+  // The landing page's "Register your event" form hands its answers over rather
+  // than writing a row of its own, so nobody types the same thing twice. Every
+  // value is re-validated here: these arrive from a URL anyone can edit, so a
+  // date must be a real ISO day that is not in the past, and guests must be a
+  // sane positive integer.
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const isIsoDay = typeof date === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date);
+  const defaultDate =
+    isIsoDay && !Number.isNaN(Date.parse(date)) && date >= todayIso ? date : undefined;
+  const guestCount = guests ? Number(guests) : Number.NaN;
+  const defaultGuests =
+    Number.isInteger(guestCount) && guestCount > 0 && guestCount <= 200 ? guestCount : undefined;
+  const defaultNotes = notes ? notes.slice(0, 1000) : undefined;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
@@ -91,6 +110,9 @@ export default async function BookChefPage(props: {
         defaultAddress={defaultAddress}
         defaultOccasion={defaultOccasion}
         defaultCuisine={defaultCuisine}
+        defaultDate={defaultDate}
+        defaultGuests={defaultGuests}
+        defaultNotes={defaultNotes}
       />
     </div>
   );
