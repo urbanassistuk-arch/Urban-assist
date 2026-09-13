@@ -11,19 +11,24 @@ export const TIME_SLOTS = [
 // Indian are all mainstream UK restaurant cuisines, so the catalogue stands on
 // its own. Edit if the offer changes.
 // chef_bookings.cuisine is `text[]` with no check constraint, so this list can
-// grow without a migration. It IS the allow-list /book validates the ?cuisine=
-// deep link against, so a menu card on the landing page whose cuisine is missing
-// here fails silently — the visitor lands on an empty form. Added 2026-09-14
-// with the three new sample menus.
+// change without a migration and old rows keep whatever they stored. It IS the
+// allow-list /book validates the ?cuisine= deep link against, so a menu card on
+// the landing page whose cuisine is missing here fails silently — the visitor
+// lands on an empty form.
+//
+// Rebalanced 2026-09-14 for the London & South East market: the earlier list
+// was five South Asian / East Asian cuisines plus three others, which made the
+// service read as cuisine-narrow. These eight are hosting styles, not regional
+// cuisines, with one broad South Asian celebration entry rather than four.
 export const CUISINES = [
-  'Bengali',
-  'North Indian',
-  'Chinese',
-  'Continental',
-  'Mughlai',
-  'Pan-Asian',
+  'Modern British',
   'Italian',
+  'Mediterranean',
+  'French Inspired',
+  'Pan-Asian',
   'Live Grill',
+  'Vegetarian Seasonal',
+  'South Asian Celebration',
 ];
 
 // Values must match the chef_bookings event_type check constraint; labels

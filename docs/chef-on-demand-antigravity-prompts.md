@@ -1,11 +1,37 @@
 # Chef on Demand — Antigravity image prompt pack
 
-**Date:** 2026-09-14 · **Surface:** `/services/chef-on-demand`
-**11 images.** Three already have a home in the repo under a different name —
-see "Already shipped" at the end before generating anything.
+**Date:** 2026-09-14 (rev 2) · **Surface:** `/services/chef-on-demand`
 
 Save every file at the **exact path and filename** given. Do not run any git
 command: drop the files in, tell the dev, the dev commits.
+
+## What is left to generate — four menu photographs
+
+The hero, safety and showcase images and four of the eight menu cards are done
+and live (see "Already shipped" at the end). **Only these four are missing**, all
+into `apps/customer/public/images/chef/`:
+
+| File | Menu card |
+| --- | --- |
+| `modern-british.webp` | Modern British Dining — currently borrowing the Continental photo as a stand-in |
+| `mediterranean.webp` | Mediterranean Sharing Feast — placeholder |
+| `french.webp` | French-Inspired Dinner Party — placeholder |
+| `vegetarian.webp` | Vegetarian Seasonal Table — placeholder |
+
+**Ratio 4:3, 1200 × 900**, except `modern-british.webp`, which runs as the
+featured card on desktop: **1600 × 1200**. WebP, under ~200 KB.
+
+---
+
+## Why the menu set changed
+
+The previous eight cards leaned on four South Asian menus and read as
+cuisine-narrow for a London & South East audience. The set is now eight
+**hosting styles**: Modern British, Italian, Mediterranean, French-inspired,
+Pan-Asian, live grill, vegetarian seasonal, and one broad South Asian
+celebration card. The photographs must carry that breadth — each should look
+like a different evening in a different British home, not eight plates on the
+same table.
 
 ---
 
@@ -26,9 +52,9 @@ If a picture could be a US suburb, a hotel banquet suite, or a stock-library
 - **Rooms:** sash or uPVC windows, radiators under the sill, picture rails,
   original floorboards or engineered oak, a bay window in a Victorian
   terrace, moderate ceiling height.
-- **Table:** British dinner-party styling — mismatched good glassware,
-  linen napkins, a candle or two, serving dishes down the middle. Not a
-  banquet set-up, not an American holiday table.
+- **Table:** British dinner-party styling — mismatched good glassware, linen
+  napkins, a candle or two, serving dishes down the middle. Not a banquet
+  set-up, not an American holiday table.
 - **Scale:** premium but lived-in. A family home worth £800k in the South
   East, not a mansion and not a show home.
 - **Light:** grey-blue British daylight, or warm lamp and candlelight in the
@@ -37,158 +63,102 @@ If a picture could be a US suburb, a hotel banquet suite, or a stock-library
 ### Craft direction for every image
 
 Editorial hospitality photography. Full-frame camera, 35mm or 50mm prime,
-shallow but not extreme depth of field, natural lens character. Realistic human
-skin tones with visible texture. Realistic food textures — steam, char, sauce
-that pools and catches light. Cinematic but believable: this is a real evening,
-photographed well, not an advert.
+shallow but not extreme depth of field, natural lens character. Realistic
+food textures — steam, char, sauce that pools and catches light. Cinematic but
+believable: a real evening, photographed well, not an advert.
+
+### The menu-card constraint
+
+All eight cards render the **title, a one-line pitch and a gold link over the
+lower third**, on a dark gradient. **Keep the bottom third of every frame
+visually quiet** — a plain tablecloth, a dark surface, shadow — so the type
+stays legible. Food is the subject; people are optional and never the focus.
 
 ### Avoid in every image
 
-No text, letters, numbers, logos, watermarks or signage of any kind. No
-distorted hands, extra fingers, or fused cutlery. No plastic-looking food, no
-cartoon saturation, no HDR crunch. No surreal or impossible architecture. No
-gold palace clichés, no marble-and-gold "luxury" set dressing. No crowds — two
-to four people maximum, and often none. No direct-to-camera stock-photo smiling.
-No chef's whites with a tall toque; a real private chef wears a dark apron over
-a plain shirt. No visible brand names on appliances or packaging.
+No text, letters, numbers, logos, watermarks or signage. No distorted hands,
+extra fingers, or fused cutlery. No plastic-looking food, no cartoon
+saturation, no HDR crunch. No gold-palace clichés, no marble-and-gold "luxury"
+set dressing. No crowds. No direct-to-camera smiling. No chef's whites with a
+toque — a real private chef wears a dark apron over a plain shirt. No visible
+brand names on appliances or packaging.
 
 ---
 
-## 1 · Hero — `images/chef/hero.webp`
+## The four briefs
 
-**Ratio 4:5 portrait, ~1400 × 1750.** Renders tall beside the headline on
-desktop and full-width on mobile, with a dark scrim across the lower third — so
-keep the bottom quarter free of anything essential.
+### `modern-british.webp` — Modern British Dining · 1600 × 1200 (featured)
 
-> A private chef plating the first course on a kitchen island in a London
-> terraced house, early evening. He wears a dark navy apron over a rolled-sleeve
-> shirt, hands in the frame, finishing a plate with a spoon. Behind him, out of
-> focus, the dining table is laid and two guests are talking by the window.
-> Warm pendant light over the island, blue-grey dusk through a sash window
-> beyond. Shot at 50mm, slightly above the plate, subject just off-centre.
-> Mood: composed, quietly expert, the moment before service. Premium but
-> lived-in — a real family kitchen, tidy for the evening, kettle still on the
-> worktop.
+> A modern British main course being set down on a dining table in a
+> Victorian terrace: roast rump of lamb sliced pink over spring greens and a
+> glossy jus, a small dish of cured trout with cucumber and dill to one side.
+> Plain white plates, a linen runner on a dark wood table, one candle, a glass
+> of red. Evening; warm lamplight from a sideboard, the sash window behind gone
+> blue. Shot at 50mm, slightly above the plate, subject just off-centre. Mood:
+> seasonal, assured, unshowy — cooking that trusts its ingredients. The lower
+> third is the bare table in shadow.
 
----
+### `mediterranean.webp` — Mediterranean Sharing Feast · 1200 × 900
 
-## 2 · Safety / vetting — `images/chef/safety.webp`
+> A sharing feast laid down the middle of a long kitchen table in a South East
+> family home: a whole roast sea bass on a board with salsa verde, charred
+> halloumi drizzled with honey and thyme, a bowl of roasted peppers, torn bread.
+> Hands reaching in from the edges of frame, no faces. Late-summer daylight
+> through bifold doors onto a small garden, a slightly overcast British sky.
+> Shot at 35mm from a standing angle across the table. Mood: generous, loud,
+> everybody talking at once. Near edge of the table clear and in shadow.
 
-**Ratio 5:4 landscape, ~1400 × 1120.**
+### `french.webp` — French-Inspired Dinner Party · 1200 × 900
 
-Restraint matters here: this image carries a trust claim, so it must look
-unstaged. The room should feel like it belongs to someone.
+> A plated course at a candlelit dinner party in a London flat: duck breast
+> fanned over potato fondant with a cherry jus, on a plain white plate, one
+> more plate soft in the background. Heavy linen, silver cutlery mid-meal, a
+> half-full glass of Burgundy, two candles low. Warm, low, intimate light —
+> almost all candle. Shot at 50mm, three-quarter view, shallow depth of field.
+> Mood: courses, patience, a chef who has done this before. Foreground table
+> falls into darkness.
 
-> A chef alone in a tidy British home kitchen before guests arrive, laying out
-> prepped ingredients in small bowls along the worktop. Dark apron, sleeves
-> rolled, wiping down the surface with a cloth. A Belfast sink, integrated
-> oven, a wooden board with knives set square. Overcast daylight through a
-> window above the sink, no artificial fill. Shot at 35mm from the side, plenty
-> of negative space. Mood: calm, methodical, professional. No guests, no food
-> styling flourishes — the point is order and care, not abundance.
+### `vegetarian.webp` — Vegetarian Seasonal Table · 1200 × 900
 
----
-
-## 3 · Chefs showcase — `images/chef/showcase.webp`
-
-**Ratio 4:5 portrait, ~1400 × 1750.**
-
-> A private chef finishing a dish at the pass of a home kitchen during a dinner
-> party, glancing down at the plate. Dark apron, a tea towel over the shoulder.
-> Warm lamplight, the dining room glowing softly behind, one guest blurred in
-> the far background. Shot at 50mm, three-quarter view, chest up. Mood:
-> assured, personable, mid-service. He must look like a working chef in
-> someone's home, not a model in a studio.
-
-**Important:** this is the "Some of our chefs" section, and Urban Assist has no
-signed real chef portraits yet. This frame must read as *a* chef at work — do
-not produce anything that functions as a named, identifiable headshot.
-
----
-
-## 4–11 · Menu cards
-
-All eight render with the title and dish list laid over the lower half in white,
-on a dark gradient. **Keep the bottom third of every frame visually quiet** — a
-plain tablecloth, a dark surface, shadow — so the type stays legible.
-
-**Ratio 4:3, ~1200 × 900**, except the Bengali card, which runs large on
-desktop: **~1600 × 1200**.
-
-Food photographed on a British home table, not a restaurant pass. Real serving
-dishes, a linen runner, good glassware, candlelight. The food is the subject;
-people are optional and never the focus.
-
-### 4 · Bengali Feast — `images/services/chef/cuisine-bengali.webp` *(already shipped)*
-### 5 · Mughlai Banquet — `images/services/chef/cuisine-mughlai.webp` *(already shipped)*
-### 6 · North Indian Classics — `images/services/chef/cuisine-north-indian.webp` *(already shipped)*
-### 7 · Continental Evening — `images/services/chef/cuisine-continental.webp` *(already shipped)*
-### 8 · Hakka Chinese Night — `images/services/chef/cuisine-chinese.webp` *(already shipped)*
-
-These five exist and are wired. **Do not regenerate them** unless a review says
-a specific one is weak. Only the three below are missing.
-
-### 9 · Pan-Asian Small Plates — `images/chef/pan-asian.webp`
-
-> A spread of pan-Asian small plates on a dark wooden table in a London flat:
-> chicken gyoza with crimped edges and a browned base, a Thai green curry in a
-> shallow bowl with visible basil, crisp chilli paneer, and mango with sticky
-> rice to one side. Chopsticks resting on a linen napkin, a small dish of
-> dipping sauce, two wine glasses just in frame. Low warm lamplight from the
-> left, deep shadow to the right. Shot at 50mm, slightly overhead, close enough
-> that steam and texture read. Mood: intimate, unfussy, the middle of a good
-> evening. Bottom third: bare dark table.
-
-### 10 · An Italian Table — `images/chef/italian.webp`
-
-> An Italian dinner laid across a linen-covered table in a British dining room:
-> bruschetta on a wooden board, a wide bowl of handmade pasta being served,
-> chicken saltimbocca resting under a sage leaf, tiramisu waiting at the edge.
-> A half-poured glass of red, a candle burning low, cutlery mid-meal rather than
-> set perfectly. Candlelight plus a warm lamp, evening. Shot at 35mm from a
-> standing angle across the table. Mood: generous, relaxed, mid-conversation.
-> Keep the near edge of the table clear and in shadow.
-
-### 11 · Live Grill & Kebabs — `images/chef/live-grill.webp`
-
-> Skewers cooking on a compact charcoal grill on a British patio at dusk —
-> seekh kebabs with char marks, a tandoori platter resting, roomali roti stacked
-> under a cloth, pineapple caramelising at the edge of the grate. The chef's
-> hands turning a skewer, dark apron, tongs. Glowing coals as the key light,
-> deep blue evening sky behind, the lit kitchen window of the house softly out
-> of focus. Shot at 50mm, close to the grill. Mood: warm, smoky, convivial.
-> A normal London garden — fence panels, a few pots — not a resort terrace.
+> A vegetarian spread on a pale oak table by a kitchen window: a wild mushroom
+> and truffle risotto in a wide bowl, a plate of roasted beetroot with goat's
+> curd and hazelnuts, a poached pear with brown-butter crumb waiting at the
+> edge. A small jug of herbs, a linen napkin, grey British daylight from the
+> left. Shot at 50mm, slightly overhead, close enough that the risotto's
+> texture reads. Mood: seasonal abundance, not absence — nothing about this
+> looks like a substitute. Lower third: bare pale wood, softly lit.
 
 ---
 
 ## Already shipped — do not regenerate
 
-| Menu | Path in repo |
+| Use | Path in repo |
 | --- | --- |
-| Bengali Feast | `images/services/chef/cuisine-bengali.webp` |
-| Mughlai Banquet | `images/services/chef/cuisine-mughlai.webp` |
-| North Indian Classics | `images/services/chef/cuisine-north-indian.webp` |
-| Continental Evening | `images/services/chef/cuisine-continental.webp` |
-| Hakka Chinese Night | `images/services/chef/cuisine-chinese.webp` |
+| Hero | `images/chef/hero.webp` |
+| Safety / vetting | `images/chef/safety.webp` |
+| Chefs showcase | `images/chef/showcase.webp` |
+| Italian Table | `images/chef/italian.webp` |
+| Pan-Asian Small Plates | `images/chef/pan-asian.webp` |
+| Live Grill & Summer Hosting | `images/chef/live-grill.webp` |
+| South Asian Celebration Menu | `images/services/chef/cuisine-north-indian.webp` |
+| Modern British (temporary stand-in) | `images/services/chef/cuisine-continental.webp` |
 
-**So the actual generation list is six files:** `hero.webp`, `safety.webp`,
-`showcase.webp`, `pan-asian.webp`, `italian.webp`, `live-grill.webp` — all into
-`apps/customer/public/images/chef/`.
+Retired from this page and no longer referenced by it — leave the files in
+place, other surfaces may still use them: `cuisine-bengali.webp`,
+`cuisine-mughlai.webp`, `cuisine-chinese.webp`.
 
 ---
 
 ## Accept only if
 
 - exact path and filename, lowercase, `.webp`
-- ratio as specified; hero and showcase portrait 4:5, safety 5:4, menus 4:3
-- under ~200 KB each after encoding (these are large display images, so quality
-  matters more than the tighter budgets elsewhere in the app)
-- **the bottom third of every menu card is quiet enough for white text**
+- 4:3, 1200 × 900 — or 1600 × 1200 for `modern-british.webp`
+- under ~200 KB after encoding
+- **the bottom third is quiet enough for white text**
 - no text, logos, watermarks or signage anywhere in frame
-- hands, cutlery and faces are anatomically correct
-- it could plausibly be a British home — apply the UK cue list above and be
-  honest about the answer
-- the eight menu cards look like one commission: same lens language, same
+- hands, cutlery and food are anatomically and physically correct
+- it could plausibly be a British home — apply the UK cue list and be honest
+- all eight menu cards read as one commission: same lens language, same
   warmth, same restraint
 
 > **Final check:** put all eight menu images side by side. If one looks like it
