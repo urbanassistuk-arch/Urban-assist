@@ -177,7 +177,7 @@ function FaqItem({
           aria-expanded={open}
           aria-controls={`${id}-panel`}
           id={`${id}-button`}
-          className={`group flex w-full items-start justify-between gap-8 py-7 text-left ${focusRing}`}
+          className={`group flex w-full items-start justify-between gap-8 py-6 text-left ${focusRing}`}
         >
           <span
             className={`text-[17px] font-medium leading-snug tracking-[-0.01em] transition-colors ${open ? 'text-[#C9A227]' : 'text-white group-hover:text-white/80'}`}
@@ -199,7 +199,7 @@ function FaqItem({
         className={`grid transition-all duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
       >
         <div className="overflow-hidden">
-          <p className="max-w-[60ch] pb-7 text-[15px] leading-[1.7] text-white/55">{faq.a}</p>
+          <p className="max-w-[58ch] pb-6 text-[15px] leading-[1.7] text-white/55">{faq.a}</p>
         </div>
       </div>
     </li>
@@ -277,9 +277,9 @@ export function ChefLanding() {
               </span>
             </h1>
             <Lede className="mt-8 max-w-[44ch]">
-              Restaurant-calibre chefs who cook and serve in your own kitchen — dinner
-              parties, birthdays, family occasions. Every evening is priced personally
-              on a free call, because no two menus are the same.
+              Restaurant-calibre chefs who cook and serve in your own kitchen, for
+              dinner parties, birthdays and family occasions. Every evening is priced
+              on a free call, because no two menus are alike.
             </Lede>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <CtaLink href={BOOK_PATH}>Request a free callback</CtaLink>
@@ -299,7 +299,7 @@ export function ChefLanding() {
                 'Vetted & DBS-checked chefs',
                 'London & the South East',
                 'Dinners, birthdays & celebrations',
-                '2 to 20+ guests · nothing to pay to enquire',
+                '2 to 20+ guests · free to enquire',
               ].map((item) => (
                 <li key={item} className="flex items-baseline gap-3">
                   <span aria-hidden="true" className="mt-[0.4em] h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" />
@@ -326,7 +326,12 @@ export function ChefLanding() {
             {/* 4:5 on phones, a fixed height on desktop: at a 620px column the
                 portrait ratio made the image 775px tall and pushed the whole
                 hero past the fold. */}
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/10 shadow-[0_40px_120px_-30px_rgba(201,162,39,0.28)] ring-1 ring-inset ring-white/[0.06] lg:aspect-auto lg:h-[34rem]">
+            {/* 38rem on desktop, up from 34: the hero's text column grew a
+                four-item trust strip, and at 34rem the photograph sat visibly
+                shorter than the copy beside it. The inner keyline is gold at
+                very low alpha so the frame reads as one object with the offset
+                frame behind it. */}
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/10 shadow-[0_48px_140px_-36px_rgba(201,162,39,0.32)] ring-1 ring-inset ring-[#C9A227]/10 lg:aspect-auto lg:h-[38rem]">
               <Shot
                 src="/images/chef/hero.webp"
                 alt="A private chef plating a course in a London home kitchen during a dinner party"
@@ -350,7 +355,7 @@ export function ChefLanding() {
         <div className="max-w-2xl">
           <H2>Built around your evening, not a package</H2>
           <Lede className="mt-5">
-            The menu, the chef, the hands in the kitchen and the price — all agreed with
+            The menu, the chef, the hands in the kitchen and the price, all agreed with
             you before anyone is booked.
           </Lede>
         </div>
@@ -428,7 +433,7 @@ export function ChefLanding() {
             <H2>Menus we specialise in</H2>
             <Lede className="mt-5">
               Eight ways to host, from a Modern British supper to a full celebration
-              feast. Your exact menu — and its price — are written with you on the free
+              feast. Your exact menu and its price are written with you on the free
               call.
             </Lede>
           </div>
@@ -443,7 +448,7 @@ export function ChefLanding() {
             >
               <Shot
                 src={featured.image}
-                alt={`${featured.title} — ${featured.dishes.join(', ')}`}
+                alt={`${featured.title}: ${featured.dishes.join(', ')}`}
                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
               <div
@@ -457,9 +462,14 @@ export function ChefLanding() {
                 <p className="mt-2 max-w-[38ch] text-[16px] leading-snug text-white/75">
                   {featured.line}
                 </p>
-                <p className="mt-4 max-w-[46ch] text-[13px] leading-relaxed text-white/50">
-                  {featured.dishes.join(' · ')}
-                </p>
+                {/* Stacked, not dot-separated: three dishes on three lines
+                    scan in one glance, and a card is not the place for a
+                    separator-heavy menu line. */}
+                <ul className="mt-4 space-y-0.5 text-[13px] leading-relaxed text-white/50">
+                  {featured.dishes.map((dish) => (
+                    <li key={dish}>{dish}</li>
+                  ))}
+                </ul>
                 <span className="mt-6 inline-block text-sm font-semibold text-[#C9A227]">
                   Request this menu style →
                 </span>
@@ -478,7 +488,7 @@ export function ChefLanding() {
               >
                 <Shot
                   src={menu.image}
-                  alt={`${menu.title} — ${menu.dishes.join(', ')}`}
+                  alt={`${menu.title}: ${menu.dishes.join(', ')}`}
                   className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
                 <div
@@ -492,9 +502,13 @@ export function ChefLanding() {
                   <p className="mt-1.5 text-[13px] leading-snug text-white/60">{menu.line}</p>
                   {/* The dishes are the detail, not the pitch — they surface on
                       hover or focus, so the card scans as a hosting idea first. */}
-                  <p className="mt-2 max-h-0 overflow-hidden text-[12px] leading-relaxed text-white/45 transition-[max-height] duration-300 group-hover:max-h-16 group-focus-visible:max-h-16 motion-reduce:transition-none">
-                    {menu.dishes.join(' · ')}
-                  </p>
+                  <div className="max-h-0 overflow-hidden transition-[max-height] duration-300 group-hover:max-h-24 group-focus-visible:max-h-24 motion-reduce:transition-none">
+                    <ul className="mt-2 space-y-0.5 text-[12px] leading-relaxed text-white/45">
+                      {menu.dishes.map((dish) => (
+                        <li key={dish}>{dish}</li>
+                      ))}
+                    </ul>
+                  </div>
                   <span className="mt-3 inline-block text-[13px] font-semibold text-[#C9A227]">
                     Request this menu style →
                   </span>
@@ -516,8 +530,8 @@ export function ChefLanding() {
             </p>
             <p className="mt-5 max-w-[52ch] text-[16px] leading-[1.7] text-white/55">
               Tell us the date, the guests and the kind of evening you want. We match the
-              chef whose cooking fits both the menu and the occasion — a Sunday lunch for
-              six is a different brief from a fortieth for twenty — and introduce you
+              chef whose cooking fits both the menu and the occasion: a Sunday lunch for
+              six is a different brief from a fortieth for twenty. Then we introduce you
               before the night, so the person at your hob is never a stranger.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -596,8 +610,8 @@ export function ChefLanding() {
           <div className="lg:sticky lg:top-24 lg:self-start">
             <H2>Good to know</H2>
             <Lede className="mt-5">
-              The questions people ask before they book. Anything else, ask on the call —
-              it costs nothing.
+              The questions people ask before they book. Anything else, ask on the call.
+              It costs nothing.
             </Lede>
           </div>
           <ul className="border-t border-white/[0.08]">
@@ -638,7 +652,13 @@ export function ChefLanding() {
           className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-8 shadow-[0_40px_120px_-40px_rgba(201,162,39,0.25)] sm:p-12"
         >
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A227]/70 to-transparent" />
-          <div className="grid gap-6 sm:grid-cols-2">
+          {/* Two groups, not one grid of eight. "About you" and "Your event"
+              are the two questions the call opens with, and the split lets each
+              group fill its rows exactly: four halves, then one full + two
+              halves + one full. No empty cell anywhere. Field names and ids are
+              unchanged, so handleSubmit and the /book prefill are untouched. */}
+          <fieldset className="grid min-w-0 gap-6 sm:grid-cols-2">
+            <legend className="mb-6 text-[15px] font-medium text-white/60">About you</legend>
             <div>
               <label htmlFor="cf-name" className={labelCls}>Full name</label>
               <input id="cf-name" name="name" required autoComplete="name" className={field} placeholder="Your name" />
@@ -652,6 +672,19 @@ export function ChefLanding() {
               <input id="cf-phone" name="phone" type="tel" required autoComplete="tel" className={field} placeholder="07…" />
             </div>
             <div>
+              <label htmlFor="cf-location" className={labelCls}>Location</label>
+              <select id="cf-location" name="location" required className={`${field} [color-scheme:dark]`} defaultValue="">
+                <option value="" disabled className="bg-black">Select a location</option>
+                {LOCATIONS.map((l) => (
+                  <option key={l} value={l} className="bg-black">{l}</option>
+                ))}
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset className="mt-10 grid min-w-0 gap-6 border-t border-white/10 pt-9 sm:grid-cols-2">
+            <legend className="float-left mb-6 w-full text-[15px] font-medium text-white/60">Your event</legend>
+            <div className="sm:col-span-2">
               <label htmlFor="cf-occasion" className={labelCls}>Nature of enquiry</label>
               <select id="cf-occasion" name="occasion" required className={`${field} [color-scheme:dark]`} defaultValue="">
                 <option value="" disabled className="bg-black">Select an occasion</option>
@@ -661,19 +694,10 @@ export function ChefLanding() {
               </select>
             </div>
             <div>
-              <label htmlFor="cf-location" className={labelCls}>Location</label>
-              <select id="cf-location" name="location" required className={`${field} [color-scheme:dark]`} defaultValue="">
-                <option value="" disabled className="bg-black">Select a location</option>
-                {LOCATIONS.map((l) => (
-                  <option key={l} value={l} className="bg-black">{l}</option>
-                ))}
-              </select>
-            </div>
-            <div>
               <label htmlFor="cf-date" className={labelCls}>Date of event</label>
               <input id="cf-date" name="date" type="date" className={`${field} [color-scheme:dark]`} />
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="cf-guests" className={labelCls}>Guests</label>
               <input id="cf-guests" name="guests" type="number" min={1} max={200} inputMode="numeric" className={field} placeholder="12" />
             </div>
@@ -681,7 +705,7 @@ export function ChefLanding() {
               <label htmlFor="cf-message" className={labelCls}>Anything we should know</label>
               <textarea id="cf-message" name="message" rows={4} className={field} placeholder="Dietary needs, the occasion, your kitchen." />
             </div>
-          </div>
+          </fieldset>
 
           {/* Button zone: reassurance on the left, the action on the right, so
               the eye reads the promise before it reaches the commitment. */}
