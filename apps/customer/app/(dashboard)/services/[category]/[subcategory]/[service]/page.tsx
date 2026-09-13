@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight, Clock, CheckCircle2, XCircle, ShieldCheck, BadgePoundSterling, CalendarCheck } from 'lucide-react';
 import { CANCELLATION_POLICY, formatDuration, penceCompact } from '@urban-assist/utils';
-import { ServiceImage } from '@urban-assist/ui';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -124,19 +123,12 @@ export default async function ServiceDetailPage(
         <div className="mt-4 flex flex-col gap-8 lg:flex-row">
           {/* Main column */}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-              <div className="flex min-w-0 flex-1 items-start gap-4">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl" style={{ background: `${catColor}14` }}>
-                  <SubcategoryIcon
-                    serviceSlug={service.slug}
-                    subSlug={subcategory.slug}
-                    fallbackIcon={service.icon ?? subcategory.icon}
-                    imgClassName="h-full w-full rounded-[inherit] object-cover"
-                    iconClassName="h-6 w-6"
-                    iconStyle={{ color: catColor }}
-                  />
-                </span>
-                <div>
+            {/* flex-col-reverse, not flex-col: on a phone the picture belongs
+                above the name, the way every marketplace detail page works —
+                but the <h1> stays FIRST in the DOM, so screen readers and
+                crawlers still meet the service name before its art. */}
+            <div className="flex flex-col-reverse gap-6 lg:flex-row lg:items-start">
+              <div className="min-w-0 flex-1">
                   <h1 className="text-title font-extrabold leading-tight text-ink">{service.name}</h1>
                   <p className="mt-1 text-sm text-muted">{service.description}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-body-sm">
@@ -150,21 +142,44 @@ export default async function ServiceDetailPage(
                       <span className="rounded bg-accent/10 px-1.5 py-0.5 text-caption font-extrabold uppercase tracking-wide text-accent-deep-hover">Popular</span>
                     )}
                   </div>
-                </div>
               </div>
 
-              {/* Hero media column: card-class art. Stills only — the video slot
-                  was removed 2026-09-12; nothing overlays this image. */}
-              <div className="hidden w-full shrink-0 overflow-hidden rounded-2xl bg-bg lg:block lg:w-80">
-                <div className="relative aspect-[4/3]">
-                  <ServiceImage
-                    slug={category.slug}
-                    caption=""
-                    variant="card"
-                    priority
-                    stripeType="B"
-                  />
-                </div>
+              {/* Hero: THIS service's own scene, resolved by the same component
+                  and the same chain the related cards use (own art → the
+                  subcategory photo → a line glyph), so the page the visitor
+                  opened can never be represented less specifically than the
+                  three suggestions below it.
+
+                  It used to pass `slug={category.slug}` to ServiceImage, which
+                  painted the generic category card — every cleaning service
+                  wore the same picture — at 320×240, while each suggestion
+                  rendered its own scene at 332×249. Below `lg` it was
+                  `hidden` outright, so on a phone the opened service had no
+                  image at all beyond a 56px badge against three 341×256
+                  suggestions. Whatever replaces this must stay at least as
+                  large as a ServiceCard image at every width.
+
+                  Sized 320px at lg and 400px at xl — at exactly 1024 the main
+                  column is only ~624px once the sticky booking panel takes its
+                  320, so a 400px image squeezed "Move-in/Move-out Cleaning"
+                  into three cramped lines. Both sizes still beat the card,
+                  which shrinks with the same column (193px at lg). Below lg it is
+                  full-width, but the ratio shifts: 4:3 on a phone (where the
+                  card grid is also one column, so this matches them and wins
+                  on position), 16:9 from sm, because a full-width 4:3 at 768px
+                  is 541px tall and pushed the service's own name to the fold.
+                  Stills only — the video slot was removed 2026-09-12; nothing
+                  overlays this image. */}
+              <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-2xl bg-surface-sunk sm:aspect-[16/9] lg:aspect-[4/3] lg:w-[320px] xl:w-[400px]">
+                <SubcategoryIcon
+                  serviceSlug={service.slug}
+                  subSlug={subcategory.slug}
+                  fallbackIcon={service.icon ?? subcategory.icon}
+                  eager
+                  imgClassName="absolute inset-0 h-full w-full object-cover"
+                  iconClassName="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2"
+                  iconStyle={{ color: catColor }}
+                />
               </div>
             </div>
 

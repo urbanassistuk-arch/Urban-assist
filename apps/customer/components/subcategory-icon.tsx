@@ -318,6 +318,13 @@ interface SubcategoryIconProps {
   imgClassName?: string;
   iconClassName?: string;
   iconStyle?: CSSProperties;
+  /**
+   * Load the art eagerly. Every other use of this component is a thumbnail in a
+   * grid, so the default is lazy — but on the service detail page this art IS
+   * the LCP element, and lazy-loading the LCP image defers the paint the page
+   * is measured on.
+   */
+  eager?: boolean;
 }
 
 export function SubcategoryIcon({
@@ -328,6 +335,7 @@ export function SubcategoryIcon({
   imgClassName,
   iconClassName,
   iconStyle,
+  eager = false,
 }: SubcategoryIconProps) {
   // The shipped-art manifest is known at build time, so choose the visual on
   // the first render. A client-side Image probe would SSR the line icon and
@@ -347,7 +355,8 @@ export function SubcategoryIcon({
         src={artUrl}
         alt=""
         draggable={false}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : undefined}
         decoding="async"
         className={imgClassName}
       />
