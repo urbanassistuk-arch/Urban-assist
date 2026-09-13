@@ -128,11 +128,40 @@ export const STEPS = [
   { title: 'Chef cooks, serves, cleans up', body: 'Your chef arrives, cooks in your kitchen and leaves it spotless.' },
 ];
 
-export const INCLUDED = [
-  'Ingredients guidance',
-  'Multi-cuisine menus',
-  'Helper / waiter on request',
-  'Kitchen cleanup',
+/**
+ * What the service actually promises. This replaced a dead "reviews will appear
+ * here" line — an empty state is a poor thing to put on a flagship page when
+ * there are real commitments to state instead.
+ *
+ * It also absorbs the four "What's included" chips the previous layout carried
+ * (ingredients guidance, multi-cuisine menus, a helper on request, kitchen
+ * cleanup) so none of those facts were lost when that row went.
+ */
+export const PROMISES = [
+  {
+    title: 'Built for homes, not halls',
+    body: 'Your kitchen, your table, your evening — not a catering unit and a van of chafing dishes.',
+  },
+  {
+    title: 'Menus tailored personally',
+    body: 'Written for your guests on the call, across one cuisine or several. Nothing off a fixed list.',
+  },
+  {
+    title: 'Kitchens left spotless',
+    body: 'Your chef clears down and washes up. You should not be able to tell dinner was cooked there.',
+  },
+  {
+    title: 'Speak to your chef first',
+    body: 'Once the menu is agreed and a chef is assigned, you can talk to them before the night.',
+  },
+  {
+    title: 'Ingredients handled your way',
+    body: 'The chef shops for the menu, or cooks what you have in. Agreed on the call, priced accordingly.',
+  },
+  {
+    title: 'Extra hands when needed',
+    body: 'A helper or waiter for larger tables, so nobody at the party is carrying plates.',
+  },
 ];
 
 export interface Faq {
