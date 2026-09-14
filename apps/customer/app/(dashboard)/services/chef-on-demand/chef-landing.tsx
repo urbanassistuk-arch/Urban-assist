@@ -12,7 +12,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, ChevronDown, Clock, MapPin, PhoneCall, ShieldCheck, Users } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, Clock, MapPin, PhoneCall, ShieldCheck, Users } from 'lucide-react';
 import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 import { ChefMobileHeader } from './chef-mobile-header';
 import { DateField } from './date-field';
@@ -258,8 +258,78 @@ export function ChefLanding() {
   const [showAllFaqs, setShowAllFaqs] = React.useState(false);
   const visibleFaqs = showAllFaqs ? FAQ_ORDER : FAQ_ORDER.slice(0, 5);
 
+  // Register form: two inline stages under 640px (contact + occasion, then the
+  // evening), one page at sm and up. Validation is ours, not the browser
+  // bubble: messages appear after blur or on submit, sit under the field, and
+  // are wired through aria-describedby so the failure is text, not a red edge.
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const stage2Ref = React.useRef<HTMLSpanElement>(null);
+  const [stage, setStage] = React.useState<1 | 2>(1);
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const STAGE_ONE = ['name', 'phone', 'email', 'location', 'occasion'];
+  const STAGE_TWO = ['date', 'guests', 'message'];
+  const REQUIRED: Record<string, string> = {
+    name: 'Add your name so we know who to ask for.',
+    phone: 'Add the number we should call.',
+    email: 'Add an email for the written quote.',
+    location: 'Choose the area the event is in.',
+    occasion: 'Choose the occasion.',
+  };
+  type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  function validateControl(el: FormControl): string {
+    if (el.required && !el.value.trim()) return REQUIRED[el.name] ?? 'This one is needed.';
+    if (!el.validity.valid) {
+      if (el.name === 'email') return 'That email does not look complete.';
+      if (el.name === 'guests') return 'Guests should be between 1 and 200.';
+      return 'Please check this field.';
+    }
+    return '';
+  }
+  /** Validates the named controls, records messages, returns the first invalid one. */
+  function validateNames(names: string[]): FormControl | null {
+    const form = formRef.current;
+    if (!form) return null;
+    let first: FormControl | null = null;
+    const next: Record<string, string> = {};
+    for (const name of names) {
+      const el = form.elements.namedItem(name) as FormControl | null;
+      if (!el) continue;
+      const msg = validateControl(el);
+      next[name] = msg;
+      if (msg && !first) first = el;
+    }
+    setErrors((cur) => ({ ...cur, ...next }));
+    return first;
+  }
+  const touch = (e: React.FocusEvent<FormControl>) => {
+    const el = e.currentTarget;
+    setErrors((cur) => ({ ...cur, [el.name]: validateControl(el) }));
+  };
+  /** aria wiring for a field: invalid flag + description (hint and/or error). */
+  const describe = (name: string, hintId?: string) => ({
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': [hintId, errors[name] ? `cf-${name}-error` : ''].filter(Boolean).join(' ') || undefined,
+    onBlur: touch,
+  });
+  function handleContinue() {
+    const first = validateNames(STAGE_ONE);
+    if (first) {
+      first.focus();
+      return;
+    }
+    setStage(2);
+  }
+  React.useEffect(() => {
+    if (stage === 2) stage2Ref.current?.focus();
+  }, [stage]);
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const first = validateNames([...STAGE_ONE, ...STAGE_TWO]);
+    if (first) {
+      first.focus();
+      return;
+    }
     setSubmitting(true);
     const fd = new FormData(event.currentTarget);
     const read = (k: string) => String(fd.get(k) ?? '').trim();
@@ -287,8 +357,15 @@ export function ChefLanding() {
   // (user-invalid — never before touch), dark-scheme natives, 52px+ targets,
   // 16px text so iOS never zoom-jolts on focus. Single column on mobile.
   const field =
-    `w-full min-h-[52px] appearance-none rounded-xl border border-white/[0.14] bg-white/[0.03] px-4 py-3.5 text-[16px] leading-relaxed text-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] caret-[#C9A227] placeholder:text-white/35 transition duration-200 hover:border-white/25 hover:bg-white/[0.05] focus:border-[#C9A227] focus:bg-black/80 focus:outline-none focus:ring-1 focus:ring-[#C9A227]/70 user-invalid:border-red-400/70 user-invalid:bg-red-500/[0.05] user-invalid:focus:border-red-400/80 user-invalid:focus:ring-red-400/40 ${focusRing} selection:bg-[#C9A227] selection:text-black`;
+    `w-full min-h-[52px] appearance-none rounded-xl border border-white/[0.14] bg-white/[0.03] px-4 py-3.5 text-[16px] leading-relaxed text-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] caret-[#C9A227] placeholder:text-white/35 transition duration-200 hover:border-white/25 hover:bg-white/[0.05] focus:border-[#C9A227] focus:bg-black/80 focus:outline-none focus:ring-1 focus:ring-[#C9A227]/70 user-invalid:border-red-400/70 user-invalid:bg-red-500/[0.05] user-invalid:focus:border-red-400/80 user-invalid:focus:ring-red-400/40 aria-invalid:border-red-400/70 aria-invalid:bg-red-500/[0.05] scroll-mt-24 ${focusRing} selection:bg-[#C9A227] selection:text-black`;
   const labelCls = 'mb-1.5 block text-[13px] font-medium tracking-[-0.005em] text-white/70 sm:mb-2 sm:text-sm';
+  const FieldError = ({ name }: { name: string }) =>
+    errors[name] ? (
+      <p id={`cf-${name}-error`} className="mt-1.5 flex items-start gap-1.5 text-[13px] leading-snug text-red-200">
+        <AlertCircle aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
+        {errors[name]}
+      </p>
+    ) : null;
 
   const [leadFeature, ...otherFeatures] = FEATURES;
 
@@ -929,6 +1006,8 @@ export function ChefLanding() {
           />
 
           <form
+            ref={formRef}
+            noValidate
             onSubmit={handleSubmit}
             aria-label="Register your event for a free callback"
             className="relative overflow-hidden rounded-[1.5rem] border border-white/[0.14] bg-gradient-to-b from-[#171309]/95 to-black/95 p-4 shadow-[0_44px_110px_-36px_rgba(201,162,39,0.35),0_30px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:rounded-[1.75rem] sm:p-10"
@@ -938,10 +1017,14 @@ export function ChefLanding() {
               className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A227]/70 to-transparent"
             />
 
-            {/* Contact */}
+            {/* Stage 1: who to call and what for */}
             <fieldset className="min-w-0">
               <legend className="px-0">
-                <span className="text-[1.05rem] font-semibold tracking-[-0.01em] text-white">How we reach you</span>
+                <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[#C9A227]/85 sm:hidden">Step 1 of 2</span>
+                <span className="mt-1 block text-[1.05rem] font-semibold tracking-[-0.01em] text-white sm:mt-0">
+                  <span className="sm:hidden">Request the call</span>
+                  <span className="hidden sm:inline">How we reach you</span>
+                </span>
               </legend>
               <div className="mt-4 grid min-w-0 gap-x-5 gap-y-4 sm:mt-6 sm:gap-y-6 sm:grid-cols-2">
                 <div>
@@ -957,7 +1040,9 @@ export function ChefLanding() {
                     enterKeyHint="next"
                     className={field}
                     placeholder="Your name"
+                    {...describe('name')}
                   />
+                  <FieldError name="name" />
                 </div>
 
                 <div>
@@ -974,7 +1059,9 @@ export function ChefLanding() {
                     enterKeyHint="next"
                     className={field}
                     placeholder="07700 900 123"
+                    {...describe('phone')}
                   />
+                  <FieldError name="phone" />
                 </div>
 
                 <div>
@@ -991,7 +1078,9 @@ export function ChefLanding() {
                     enterKeyHint="next"
                     className={field}
                     placeholder="you@example.co.uk"
+                    {...describe('email')}
                   />
+                  <FieldError name="email" />
                 </div>
 
                 <div>
@@ -1006,6 +1095,7 @@ export function ChefLanding() {
                       aria-required="true"
                       className={`${field} cursor-pointer pr-11 [color-scheme:dark]`}
                       defaultValue=""
+                      {...describe('location')}
                     >
                       <option value="" disabled className="bg-[#141414] text-white/50">
                         Choose your area
@@ -1018,17 +1108,9 @@ export function ChefLanding() {
                     </select>
                     <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-[#C9A227]" />
                   </div>
+                  <FieldError name="location" />
                 </div>
-              </div>
-            </fieldset>
 
-            {/* Event */}
-            <fieldset className="mt-7 min-w-0 border-t border-white/10 pt-6 sm:mt-10 sm:pt-8">
-              <legend className="px-0">
-                <span className="text-[1.05rem] font-semibold tracking-[-0.01em] text-white">About the evening</span>
-              </legend>
-
-              <div className="mt-4 grid min-w-0 gap-x-5 gap-y-4 sm:mt-6 sm:gap-y-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="cf-occasion" className={labelCls}>
                     What are you celebrating <span aria-hidden="true" className="font-normal text-[#C9A227]">*</span>
@@ -1041,6 +1123,7 @@ export function ChefLanding() {
                       aria-required="true"
                       className={`${field} cursor-pointer pr-11 [color-scheme:dark]`}
                       defaultValue=""
+                      {...describe('occasion')}
                     >
                       <option value="" disabled className="bg-[#141414] text-white/50">
                         Choose an occasion
@@ -1053,8 +1136,45 @@ export function ChefLanding() {
                     </select>
                     <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-[#C9A227]" />
                   </div>
+                  <FieldError name="occasion" />
                 </div>
+              </div>
 
+              {/* Phones only: the first commitment is five fields, then a small step */}
+              {stage === 1 && (
+                <div className="mt-6 sm:hidden">
+                  <button
+                    type="button"
+                    onClick={handleContinue}
+                    style={{ backgroundImage: CTA_FILL }}
+                    className={`inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-black shadow-[0_14px_30px_-10px_rgba(201,162,39,0.45)] transition active:scale-[0.99] ${focusRing}`}
+                  >
+                    Continue to event details
+                    <span aria-hidden="true">→</span>
+                  </button>
+                  <p className="mt-3 text-center text-[13px] leading-snug text-white/45">
+                    Three short questions next. You can share the rest on the call.
+                  </p>
+                </div>
+              )}
+            </fieldset>
+
+            {/* Stage 2: the evening. Always open at sm and up. */}
+            <fieldset className={`mt-7 min-w-0 border-t border-white/10 pt-6 sm:mt-10 sm:block sm:pt-8 ${stage === 1 ? 'hidden' : ''}`}>
+              <legend className="px-0">
+                <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[#C9A227]/85 sm:hidden">Step 2 of 2</span>
+                <span
+                  ref={stage2Ref}
+                  tabIndex={-1}
+                  className="mt-1 block scroll-mt-24 text-[1.05rem] font-semibold tracking-[-0.01em] text-white outline-none sm:mt-0"
+                >
+                  <span className="sm:hidden">Shape the evening</span>
+                  <span className="hidden sm:inline">About the evening</span>
+                </span>
+                <span className="mt-1 block text-[13px] text-white/45">All optional. You can share the rest on the call.</span>
+              </legend>
+
+              <div className="mt-4 grid min-w-0 gap-x-5 gap-y-4 sm:mt-6 sm:gap-y-6 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-date" className={labelCls}>
                     Preferred date <span className="font-normal text-white/40">(if known)</span>
@@ -1082,7 +1202,9 @@ export function ChefLanding() {
                     inputMode="numeric"
                     className={`${field} [color-scheme:dark]`}
                     placeholder="e.g. 10"
+                    {...describe('guests')}
                   />
+                  <FieldError name="guests" />
                 </div>
 
                 <div className="sm:col-span-2">
@@ -1103,8 +1225,8 @@ export function ChefLanding() {
               </div>
             </fieldset>
 
-            {/* Handoff */}
-            <div className="mt-7 border-t border-white/10 pt-5 sm:mt-10 sm:pt-7">
+            {/* Handoff (phones: with stage 2) */}
+            <div className={`mt-7 border-t border-white/10 pt-5 sm:mt-10 sm:block sm:pt-7 ${stage === 1 ? 'hidden' : ''}`}>
               <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 sm:px-5 sm:py-4">
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" aria-hidden="true" />

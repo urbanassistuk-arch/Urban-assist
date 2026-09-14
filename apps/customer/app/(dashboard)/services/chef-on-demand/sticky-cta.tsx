@@ -30,7 +30,7 @@ export function StickyCta({ weekCount, phone }: { weekCount: number; phone?: str
         visibility: hidden ? 'hidden' : 'visible',
         transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms',
       }}
-      className={`fixed inset-x-0 bottom-0 z-sticky border-t border-white/10 bg-black/90 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-sticky border-t border-white/10 bg-black/90 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md lg:hidden ${
         hidden ? 'pointer-events-none' : ''
       }`}
     >

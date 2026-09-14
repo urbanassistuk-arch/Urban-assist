@@ -8,26 +8,28 @@ import { BOOK_PATH } from './data';
 
 export function ChefMobileHeader() {
   const [open, setOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
 
-  // Close drawer on escape key
+  // Escape closes; body scroll locks while open; focus returns to the trigger
+  // on close (the cleanup runs when `open` flips back to false).
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
     document.addEventListener('keydown', onKey);
-    // Prevent background scrolling while drawer is open
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      triggerRef.current?.focus();
     };
   }, [open]);
 
   return (
     <>
       <header aria-label="Chef on Demand mobile header" className="sticky top-0 z-header border-b border-white/10 bg-black/90 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:hidden">
-        <div className="flex h-14 items-center justify-between px-4">
+        <div className="flex h-[52px] items-center justify-between px-4">
           {/* Brand Left */}
           <Link
             href="/"
@@ -51,17 +53,19 @@ export function ChefMobileHeader() {
           <div className="flex items-center gap-2">
             <Link
               href="#register"
-              className="tap inline-flex items-center rounded-full bg-gradient-to-r from-[#C9A227] to-[#a87f1c] px-3.5 py-1.5 text-[12px] font-semibold text-black shadow-sm transition active:scale-95"
+              className="tap inline-flex min-h-[44px] items-center rounded-full bg-gradient-to-r from-[#C9A227] to-[#a87f1c] px-4 text-[13px] font-semibold text-black shadow-sm transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               Enquire
             </Link>
 
             <button
+              ref={triggerRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
+              aria-controls="chef-mobile-drawer"
               aria-label={open ? 'Close menu' : 'Open navigation menu'}
-              className="tap flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/80 transition hover:border-white/30 hover:text-white"
+              className="tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/80 transition hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -72,7 +76,13 @@ export function ChefMobileHeader() {
 
       {/* Drawer Overlay & Panel (sibling to header to prevent backdrop-filter containing block trapping) */}
       {open && (
-        <div className="fixed inset-x-0 bottom-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-[70] flex flex-col bg-[#0b0b0b] px-5 py-6 sm:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div
+          id="chef-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-x-0 bottom-0 top-[calc(52px+env(safe-area-inset-top))] z-[70] flex flex-col bg-[#0b0b0b] px-5 py-6 sm:hidden animate-in fade-in slide-in-from-top-2 duration-200"
+        >
           <nav className="flex flex-col space-y-1" aria-label="Mobile Chef Navigation">
             {[
               { href: '/', label: 'Home' },
