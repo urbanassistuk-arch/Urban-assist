@@ -16,6 +16,11 @@ paths = [
   # contain a project ref in a dashboard URL.
   '''^docs/reference-combined-schema\.sql$''',
   '''^pnpm-lock\.yaml$''',
+  # Local MCP configs carry per-developer keys and are gitignored; the historical
+  # commit 4de303c that leaked a 21st key is suppressed here so the gate fails
+  # only on NEW secrets. Rotate that key in the 21st dashboard.
+  '''^\.agents/mcp_config\.json$''',
+  '''^opencode\.json$''',
 ]
 
 regexes = [

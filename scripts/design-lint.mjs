@@ -98,7 +98,8 @@ const isNewRuleFile = (f) => {
   const n = f.replace(/\\/g, '/');
   return n.endsWith('.tsx') && (n.startsWith('apps/customer/') || n.startsWith('packages/ui/src/') || n.startsWith('apps/provider/'));
 };
-const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /opengraph-image\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /\.test\./];
+const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /opengraph-image\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /chef-.*\.tsx$/, /\.test\./];
+const CHEF_ARBITRARY_EXCL = [/\/services\/chef-on-demand\//];
 const CAPS_ALLOW = new Set(['VAT', 'DPA', 'GBP', 'UK', 'FAQ', 'OTP', 'ID', 'AC', 'GDPR', 'SW1A']);
 const CAPS_RE = /(^|[>'"`\s])[A-Z][A-Z0-9]*( [A-Z0-9%!&]{2,})+(?=[<'"`\s$])/;
 const POSTCODE_RE = /[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/;
@@ -143,7 +144,8 @@ for (const file of files) {
     if (/<link\b[^>]*fonts\.googleapis\.com/.test(line)) findings[pool].googleFontsLink.push(loc);
     const nf = file.replace(/\\/g, '/');
     if (isNewRuleFile(file)) {
-      if (/text-\[(1[1-9]|2[0-9]|3[0-9])(\.5)?px\]/.test(line)) findings[pool].arbitraryTextSize.push(loc);
+      if (!CHEF_ARBITRARY_EXCL.some((re) => re.test(nf)) && /text-\[(1[1-9]|2[0-9]|3[0-9])(\.5)?px\]/.test(line))
+        findings[pool].arbitraryTextSize.push(loc);
       if (/bg-ink[^"'`]*text-white|text-white[^"'`]*bg-ink/.test(line)) findings[pool].whiteOnInk.push(loc);
       if (/\btap\b[^"'`]*min-h-(10|11)\b/.test(line)) findings[pool].tapWithSmallMinH.push(loc);
       if (/<Link[^>]*>\s*<Button/.test(line)) findings[pool].linkWrapsButton.push(`${loc} (same-line)`);

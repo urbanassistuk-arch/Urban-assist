@@ -85,7 +85,7 @@ export function Hero({ promoCode, fromPence }: HeroProps) {
 
           <Reveal index={2}>
             <div className="relative hidden h-[460px] lg:block" aria-hidden="true">
-              <div className="absolute right-8 top-0 w-[340px] rotate-[-1.5deg] rounded-3xl border border-hairline bg-white p-2 shadow-hero">
+              <div className="absolute right-8 top-0 w-[340px] rotate-[-1.5deg] rounded-2xl border border-hairline bg-white p-2 shadow-hero">
                 <div className="aspect-[4/5] overflow-hidden rounded-xl">
                   {/* Fixed desktop container: explicit intrinsic box, not fill. */}
                   <Image

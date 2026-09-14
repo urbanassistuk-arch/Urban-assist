@@ -57,7 +57,7 @@ supabase/.temp/
 # ──────────────────────────────────────────────────
 graphify-out/
 # .opencode/
-# .agents/
+.agents/mcp_config.json
 # .claude/
 # .serena/
 # AGENTS.md
@@ -126,3 +126,7 @@ playwright/.cache/
 e2e/.auth/
 .lighthouseci/
 0.26.0
+
+# Local agent runtime state
+.claude-flow/
+.swarm/
