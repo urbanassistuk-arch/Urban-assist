@@ -26,13 +26,13 @@
     "@urban-assist/db": "workspace:*",
     "@urban-assist/types": "workspace:*",
     "@urban-assist/utils": "workspace:*",
-    "firebase": "^12.18.0",
-    "firebase-admin": "^14.3.0",
+    "firebase": "^12.19.0",
+    "firebase-admin": "^14.4.0",
     "server-only": "^0.0.1",
-    "stripe": "^22.6.1"
+    "stripe": "^22.6.2"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.115.0",
+    "@supabase/supabase-js": "^2.116.0",
     "typescript": "^5.4.5"
   }
 }
