@@ -33,7 +33,7 @@ export function ChefMobileHeader() {
           {/* Brand Left */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] rounded-lg"
+            className="flex min-h-[44px] items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] rounded-lg"
             aria-label="Urban Assist Home"
           >
             <div className="h-8 w-8 shrink-0">
@@ -63,7 +63,7 @@ export function ChefMobileHeader() {
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              aria-controls="chef-mobile-drawer"
+              aria-controls={open ? 'chef-mobile-drawer' : undefined}
               aria-label={open ? 'Close menu' : 'Open navigation menu'}
               className="tap flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/80 transition hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
@@ -113,7 +113,7 @@ export function ChefMobileHeader() {
               Request a free callback
             </Link>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-center text-[12px] text-white/45">
+            <div className="mt-4 flex items-center justify-center gap-2 text-center text-[12px] text-white/55">
               <ShieldCheck className="h-3.5 w-3.5 text-[#C9A227]" aria-hidden="true" />
               <span>Checked chefs · London & South East · Free to enquire</span>
             </div>

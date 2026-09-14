@@ -226,7 +226,7 @@ export function BookChefForm({
               }}
               className={fieldBase}
             />
-            <p className="mt-2 text-[13px] leading-snug text-white/40">Weekends fill first. Pick the closest date — we can shift on the call.</p>
+            <p className="mt-2 text-[13px] leading-snug text-white/55">Weekends fill first. Pick the closest date — we can shift on the call.</p>
           </div>
 
           <fieldset className="sm:col-span-1">
@@ -252,12 +252,12 @@ export function BookChefForm({
           <div>
             <p className={labelCls}>Guests</p>
             <Stepper label="guests" value={guests} min={1} max={500} onChange={setGuests} />
-            <p className="mt-2 text-[13px] leading-snug text-white/40">2 to 20+ typical. Larger, we plan by phone.</p>
+            <p className="mt-2 text-[13px] leading-snug text-white/55">2 to 20+ typical. Larger, we plan by phone.</p>
           </div>
           <div>
             <p className={labelCls}>Dishes / courses</p>
             <Stepper label="dishes" value={dishes} min={1} max={30} onChange={setDishes} />
-            <p className="mt-2 text-[13px] leading-snug text-white/40">6 is a classic dinner. Adjust on the call.</p>
+            <p className="mt-2 text-[13px] leading-snug text-white/55">6 is a classic dinner. Adjust on the call.</p>
           </div>
         </div>
 
@@ -277,7 +277,7 @@ export function BookChefForm({
 
         <div>
           <label htmlFor="chef-dietary" className={labelCls}>
-            Dietary / allergies <span className="font-normal text-white/40">(optional)</span>
+            Dietary / allergies <span className="font-normal text-white/55">(optional)</span>
           </label>
           <input
             id="chef-dietary"
@@ -327,14 +327,14 @@ export function BookChefForm({
             className={fieldBase}
             aria-describedby="chef-address-hint"
           />
-          <p id="chef-address-hint" className="mt-2 text-[13px] leading-snug text-white/40">
+          <p id="chef-address-hint" className="mt-2 text-[13px] leading-snug text-white/55">
             Same field you picked on the previous page. Expand to full street when you can.
           </p>
         </div>
 
         <div>
           <label htmlFor="chef-notes" className={labelCls}>
-            Anything else for the chef <span className="font-normal text-white/40">(optional)</span>
+            Anything else for the chef <span className="font-normal text-white/55">(optional)</span>
           </label>
           <textarea
             id="chef-notes"
@@ -351,14 +351,14 @@ export function BookChefForm({
               {error}
             </p>
           )}
-          <p id="chef-notes-hint" className="mt-2 text-[13px] leading-snug text-white/40">
+          <p id="chef-notes-hint" className="mt-2 text-[13px] leading-snug text-white/55">
             Carries anything you wrote on the previous page. Edit freely.
           </p>
         </div>
 
         <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-5 py-4">
           <p className="text-[14px] font-medium leading-relaxed text-white/80">Free to enquire. Fixed price agreed on the call.</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-white/45">No payment until you confirm. Cancel free any time before that. We call within one working day.</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-white/55">No payment until you confirm. Cancel free any time before that. We call within one working day.</p>
         </div>
 
         <button

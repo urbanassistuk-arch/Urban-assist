@@ -73,7 +73,7 @@ export function DateField({
         tabIndex={-1}
         aria-label="Open calendar"
         onClick={openPicker}
-        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-white/45 transition-colors hover:text-[#C9A227]"
+        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-white/55 transition-colors hover:text-[#C9A227]"
       >
         <CalendarDays aria-hidden="true" className="h-4 w-4" />
       </button>

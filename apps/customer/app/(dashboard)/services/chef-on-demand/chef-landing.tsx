@@ -402,7 +402,7 @@ export function ChefLanding() {
               <div className="flex justify-center sm:block">
                 <Link
                   href="#how-it-works"
-                  className={`inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold text-[#C9A227] underline decoration-[#C9A227]/30 underline-offset-4 transition hover:decoration-[#C9A227] sm:hidden ${focusRing} rounded`}
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-semibold text-[#C9A227] underline decoration-[#C9A227]/30 underline-offset-4 transition hover:decoration-[#C9A227] sm:hidden ${focusRing} rounded`}
                 >
                   How the call works <span aria-hidden="true">→</span>
                 </Link>
@@ -425,15 +425,16 @@ export function ChefLanding() {
               ].map(({ icon: Icon, term, detail }, i) => (
                 <div
                   key={term}
-                  className={`flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-2.5 sm:rounded-2xl sm:p-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pl-6 lg:first:pl-0 ${
+                  className={`rounded-xl border border-white/10 bg-white/[0.02] p-2.5 sm:rounded-2xl sm:p-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pl-6 lg:first:pl-0 ${
                     i > 0 ? 'lg:border-l lg:border-white/10' : ''
                   }`}
                 >
-                  <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C9A227] sm:h-[15px] sm:w-[15px]" aria-hidden="true" />
-                  <div>
-                    <dt className="text-[11.5px] font-semibold leading-tight text-white/90 sm:text-[13px] sm:leading-snug">{term}</dt>
-                    <dd className="mt-0.5 hidden text-meta leading-snug text-white/45 sm:block lg:block">{detail}</dd>
-                  </div>
+                  {/* dt/dd sit directly in the dl's group div (axe dlitem); the icon lives in the dt */}
+                  <dt className="flex items-start gap-2 text-[11.5px] font-semibold leading-tight text-white/90 sm:text-[13px] sm:leading-snug">
+                    <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C9A227] sm:h-[15px] sm:w-[15px]" aria-hidden="true" />
+                    {term}
+                  </dt>
+                  <dd className="mt-0.5 hidden pl-[22px] text-meta leading-snug text-white/55 sm:block sm:pl-[23px]">{detail}</dd>
                 </div>
               ))}
             </dl>
@@ -615,7 +616,7 @@ export function ChefLanding() {
               kitchen on the call. These simply show range.
             </Lede>
           </div>
-          <p className="hidden shrink-0 text-body-sm text-white/45 lg:block lg:pb-1 lg:text-right">
+          <p className="hidden shrink-0 text-body-sm text-white/55 lg:block lg:pb-1 lg:text-right">
             Final menu agreed on your free call
           </p>
         </div>
@@ -694,7 +695,7 @@ export function ChefLanding() {
           </p>
           <Link
             href={BOOK_PATH}
-            className={`shrink-0 text-body-sm font-semibold text-[#C9A227] underline decoration-[#C9A227]/40 underline-offset-4 hover:decoration-[#C9A227] ${focusRing} rounded`}
+            className={`inline-flex min-h-[44px] shrink-0 items-center text-body-sm font-semibold text-[#C9A227] underline decoration-[#C9A227]/40 underline-offset-4 hover:decoration-[#C9A227] ${focusRing} rounded`}
           >
             Not sure which fits? Talk it through on the call →
           </Link>
@@ -786,7 +787,7 @@ export function ChefLanding() {
               </CtaLink>
               <GhostLink href="#register" className="hidden sm:inline-flex">Register your event</GhostLink>
             </div>
-            <p className="mt-4 text-meta leading-relaxed text-white/45">
+            <p className="mt-4 text-meta leading-relaxed text-white/55">
               Introduced before you commit · Fixed price on the call
             </p>
           </div>
@@ -843,7 +844,7 @@ export function ChefLanding() {
         </p>
         <div className="mt-5 flex flex-col items-center gap-3 sm:mt-7 [&>a]:w-full [&>a]:justify-center sm:[&>a]:w-auto">
           <CtaLink href={BOOK_PATH}>Request a free callback</CtaLink>
-          <p className="text-meta text-white/45">Typically a reply within one working day</p>
+          <p className="text-meta text-white/55">Typically a reply within one working day</p>
         </div>
       </Band>
 
@@ -886,7 +887,7 @@ export function ChefLanding() {
             {/* Desktop only: mobile takes its CTA under the checklist instead */}
             <div className="mt-8 hidden flex-col gap-3 lg:flex [&>a]:w-auto">
               <CtaLink href={BOOK_PATH}>Register your event</CtaLink>
-              <p className="text-meta leading-relaxed text-white/45">A reply within one working day</p>
+              <p className="text-meta leading-relaxed text-white/55">A reply within one working day</p>
             </div>
           </div>
 
@@ -956,7 +957,7 @@ export function ChefLanding() {
                 className={`mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.02] px-6 text-sm font-semibold text-white/85 transition hover:border-[#C9A227]/50 hover:text-white active:scale-[0.99] sm:w-auto ${focusRing}`}
               >
                 More questions
-                <span aria-hidden="true" className="text-[13px] font-normal text-white/45">
+                <span aria-hidden="true" className="text-[13px] font-normal text-white/55">
                   ({FAQ_ORDER.length - visibleFaqs.length} more)
                 </span>
                 <ChevronDown aria-hidden="true" className="h-4 w-4 text-[#C9A227]" />
@@ -1106,7 +1107,7 @@ export function ChefLanding() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-[#C9A227]" />
+                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55 transition-colors group-focus-within:text-[#C9A227]" />
                   </div>
                   <FieldError name="location" />
                 </div>
@@ -1134,7 +1135,7 @@ export function ChefLanding() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-[#C9A227]" />
+                    <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55 transition-colors group-focus-within:text-[#C9A227]" />
                   </div>
                   <FieldError name="occasion" />
                 </div>
@@ -1152,7 +1153,7 @@ export function ChefLanding() {
                     Continue to event details
                     <span aria-hidden="true">→</span>
                   </button>
-                  <p className="mt-3 text-center text-[13px] leading-snug text-white/45">
+                  <p className="mt-3 text-center text-[13px] leading-snug text-white/55">
                     Three short questions next. You can share the rest on the call.
                   </p>
                 </div>
@@ -1171,13 +1172,13 @@ export function ChefLanding() {
                   <span className="sm:hidden">Shape the evening</span>
                   <span className="hidden sm:inline">About the evening</span>
                 </span>
-                <span className="mt-1 block text-[13px] text-white/45">All optional. You can share the rest on the call.</span>
+                <span className="mt-1 block text-[13px] text-white/55">All optional. You can share the rest on the call.</span>
               </legend>
 
               <div className="mt-4 grid min-w-0 gap-x-5 gap-y-4 sm:mt-6 sm:gap-y-6 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-date" className={labelCls}>
-                    Preferred date <span className="font-normal text-white/40">(if known)</span>
+                    Preferred date <span className="font-normal text-white/55">(if known)</span>
                   </label>
                   <DateField
                     id="cf-date"
@@ -1186,12 +1187,12 @@ export function ChefLanding() {
                     aria-describedby="cf-date-hint"
                     className={field}
                   />
-                  <p id="cf-date-hint" className="mt-2 text-[13px] leading-snug text-white/40">Weekends fill first. Approximate is fine.</p>
+                  <p id="cf-date-hint" className="mt-2 text-[13px] leading-snug text-white/55">Weekends fill first. Approximate is fine.</p>
                 </div>
 
                 <div>
                   <label htmlFor="cf-guests" className={labelCls}>
-                    Guests <span className="font-normal text-white/40">(rough count)</span>
+                    Guests <span className="font-normal text-white/55">(rough count)</span>
                   </label>
                   <input
                     id="cf-guests"
@@ -1209,7 +1210,7 @@ export function ChefLanding() {
 
                 <div className="sm:col-span-2">
                   <label htmlFor="cf-message" className={labelCls}>
-                    Anything that shapes the menu <span className="font-normal text-white/40">(optional)</span>
+                    Anything that shapes the menu <span className="font-normal text-white/55">(optional)</span>
                   </label>
                   <textarea
                     id="cf-message"
@@ -1220,7 +1221,7 @@ export function ChefLanding() {
                     className={`${field} min-h-[6rem] resize-y leading-[1.65] sm:min-h-[7.5rem]`}
                     placeholder="Allergies, diets, your kitchen, timings. Write freely, or leave this for the call."
                   />
-                  <p id="cf-message-hint" className="mt-2 text-[13px] leading-snug text-white/40">Empty is fine. Most detail is easier on the call.</p>
+                  <p id="cf-message-hint" className="mt-2 text-[13px] leading-snug text-white/55">Empty is fine. Most detail is easier on the call.</p>
                 </div>
               </div>
             </fieldset>
@@ -1234,7 +1235,7 @@ export function ChefLanding() {
                     <p className="text-[14px] font-medium leading-relaxed text-white/80">
                       Free to enquire. Fixed price agreed on the call.
                     </p>
-                    <p className="mt-1 text-[13px] leading-relaxed text-white/45">
+                    <p className="mt-1 text-[13px] leading-relaxed text-white/55">
                       No payment until you confirm, and you can cancel free before then.
                       We only use your details to arrange this event.
                     </p>
@@ -1253,7 +1254,7 @@ export function ChefLanding() {
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />
                   {submitting ? 'Taking you to booking…' : 'Request a free callback'}
                 </button>
-                <p className="flex items-center justify-center gap-1.5 text-center text-[13px] text-white/45">
+                <p className="flex items-center justify-center gap-1.5 text-center text-[13px] text-white/55">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   An event manager calls within one working day
                 </p>
@@ -1262,7 +1263,7 @@ export function ChefLanding() {
           </form>
 
           {HAS_BOOKING_MANAGER_PHONE && (
-            <p className="mt-6 text-center text-[13px] leading-relaxed text-white/45">
+            <p className="mt-6 text-center text-[13px] leading-relaxed text-white/55">
               Prefer to talk now?{' '}
               <a href={`tel:${BOOKING_MANAGER_PHONE}`} className={`font-semibold text-[#C9A227] underline decoration-[#C9A227]/40 underline-offset-4 ${focusRing} rounded`}>
                 Call the booking line
