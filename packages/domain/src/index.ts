@@ -79,3 +79,6 @@ export {
   listPendingKyc, getProviderKyc,
   listTickets, getTicket, updateTicketStatus, assignTicket,
 } from './admin';
+
+export { emailBookingAssigned, emailSupportTicket } from './notifications';
+export type { SupportTicketEmail } from './notifications';

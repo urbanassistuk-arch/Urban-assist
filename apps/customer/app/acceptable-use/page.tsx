@@ -84,7 +84,7 @@ export default function AcceptableUse() {
         <p>
           Where we take action we will tell you why and, where appropriate, how to put it right. You
           can appeal by emailing{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> within 14 days.
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> within 14 days.
           This is without prejudice to any legal rights either party may have.
         </p>
       </Section>
@@ -93,7 +93,7 @@ export default function AcceptableUse() {
         <p>
           If you see misuse — abuse, fake reviews, scraping, or off-platform solicitation — report it
           from the booking or profile screen, or email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with the booking
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with the booking
           reference and a brief description. We treat reports in confidence.
         </p>
         <p>

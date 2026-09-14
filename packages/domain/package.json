@@ -18,6 +18,7 @@
     "./support": "./src/support/index.ts",
     "./pricing": "./src/pricing/index.ts",
     "./analytics": "./src/analytics/index.ts",
+    "./notifications": "./src/notifications/index.ts",
     "./job-status": "./src/bookings/job-status.ts"
   },
   "scripts": {

@@ -144,7 +144,7 @@ export function AddressForm({
         const r = await fetch(`/api/postcode/${encodeURIComponent(pc)}`);
         const j = await r.json().catch(() => null);
         if (r.ok && j && j.covered === false) {
-          setErr(`We don't cover ${pc.toUpperCase()} yet — email support@urbanassist.co.uk and we'll tell you when we do.`);
+          setErr(`We don't cover ${pc.toUpperCase()} yet — email info@urbanassist.co.uk and we'll tell you when we do.`);
           return;
         }
       } catch {

@@ -56,7 +56,7 @@ export const RESCHEDULE_POLICY =
  * Support hours and response promise, stated once. Five public pages used to
  * carry five different SLAs ("within 2 hours", "2 business days", …).
  */
-export const SUPPORT_EMAIL = 'support@urbanassist.co.uk';
+export const SUPPORT_EMAIL = 'info@urbanassist.co.uk';
 export const SUPPORT_HOURS = '8am–8pm, seven days a week';
 export const SUPPORT_SLA = 'We reply within one working day.';
 

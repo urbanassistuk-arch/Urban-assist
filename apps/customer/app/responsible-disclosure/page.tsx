@@ -33,7 +33,7 @@ export default function ResponsibleDisclosure() {
       </Section>
 
       <Section title="How to report">
-        <p>Email <a href="mailto:security@urbanassist.co.uk">security@urbanassist.co.uk</a> with:</p>
+        <p>Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with:</p>
         <ul>
           <li>A short description of the vulnerability and its potential impact.</li>
           <li>Steps to reproduce, including URLs, account type, and any proof-of-concept code.</li>
@@ -41,10 +41,8 @@ export default function ResponsibleDisclosure() {
           <li>Your contact details and, if you want credit, how you would like to be named.</li>
         </ul>
         <p>
-          Do not report vulnerabilities via in-app chat or{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>. Those channels are
-          not monitored for security triage. If you cannot email, contact us through support and ask to
-          be forwarded to security.
+          Do not report vulnerabilities via in-app chat. Send all reports directly to{' '}
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
       </Section>
 
@@ -120,10 +118,8 @@ export default function ResponsibleDisclosure() {
 
       <Section title="Contact and alternative">
         <p>
-          Primary: <a href="mailto:security@urbanassist.co.uk">security@urbanassist.co.uk</a>. If you need
-          an encrypted channel, ask us for a PGP key and we will provide one. For general support, use{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> — but security
-          reports sent there will be forwarded and may be slower to triage.
+          Primary: <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>. If you need
+          an encrypted channel, ask us for a PGP key and we will provide one.
         </p>
         <p>
           Questions about how we handle security overall? See our{' '}

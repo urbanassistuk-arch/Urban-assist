@@ -58,7 +58,7 @@ export default function SecurityPolicy() {
         </p>
         <p>
           We do not ask for payment details by message, email, or phone. If someone does, stop and
-          contact <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          contact <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
       </Section>
 
@@ -110,7 +110,7 @@ export default function SecurityPolicy() {
           you before it takes effect.
         </p>
         <p>
-          Questions? Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          Questions? Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
           For personal data matters, see our <Link href="/privacy">Privacy notice</Link>.
         </p>
       </Section>

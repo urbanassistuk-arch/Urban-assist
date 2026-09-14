@@ -149,7 +149,7 @@ export default function Privacy() {
         </p>
         <p>
           To exercise any other right, email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>. If you are not
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>. If you are not
           satisfied with our response you can complain to the Information Commissioner&rsquo;s
           Office at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk</a> or on 0303 123
           1113.

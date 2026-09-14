@@ -128,7 +128,7 @@ export default function CookiesPolicy() {
           for example, adding analytics — we will tell you before the new cookies are set.
         </p>
         <p>
-          Questions? Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          Questions? Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
       </Section>
     </LegalPage>

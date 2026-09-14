@@ -5,8 +5,9 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
+import { emailSupportTicket } from '@urban-assist/domain/notifications';
 
 const Schema = z.object({
   booking_id: z.string().uuid().optional().nullable(),
@@ -52,6 +53,13 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  // Webhook is now handled by Edge Function via pg_net database trigger
+  // Ops notification. Best-effort and after the insert — see the customer twin
+  // for why this is intended to replace the pg_net webhook rather than add to it.
+  try {
+    await emailSupportTicket(createServiceRole(), data, user.id);
+  } catch (emailErr) {
+    console.error('[support] ops email failed', emailErr instanceof Error ? emailErr.message : emailErr);
+  }
+
   return NextResponse.json(data);
 }

@@ -140,7 +140,7 @@ export default function CookieReference() {
         </p>
         <p>
           Questions about a specific cookie? Email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
       </Section>
     </LegalPage>

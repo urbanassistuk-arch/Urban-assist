@@ -56,7 +56,7 @@ export default function CancellationPolicy() {
       <Section title="After the professional sets off">
         <p>
           Once the professional has set off, the Cancel button is removed. Contact{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> and we will deal
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> and we will deal
           with it case by case — for example, if the professional is significantly delayed or you have
           an emergency.
         </p>
@@ -106,7 +106,7 @@ export default function CancellationPolicy() {
 
       <Section title="Questions">
         <p>
-          Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with your
+          Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with your
           booking reference. For refunds, see our <Link href="/refund">Refund policy</Link>.
         </p>
       </Section>

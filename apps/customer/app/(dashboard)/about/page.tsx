@@ -135,8 +135,8 @@ export default function AboutPage() {
           </div>
           {/* No careers page exists, so the old button dead-ended on /coming-soon.
               Email is the one route that reaches a person. */}
-          <a href="mailto:careers@urbanassist.co.uk" className="w-full md:w-auto">
-            <Button className="w-full">Email careers@urbanassist.co.uk</Button>
+          <a href="mailto:info@urbanassist.co.uk" className="w-full md:w-auto">
+            <Button className="w-full">Email info@urbanassist.co.uk</Button>
           </a>
         </Card>
         <p className="pl-0.5 text-caption text-muted">

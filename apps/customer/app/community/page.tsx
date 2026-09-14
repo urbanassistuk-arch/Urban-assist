@@ -97,7 +97,7 @@ export default function CommunityGuidelines() {
         </ul>
         <p>
           Where we take action we will tell you why. You can appeal within 14 days by emailing{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with the booking or
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with the booking or
           review reference and why you think the decision was wrong. Appeals are reviewed by someone
           not involved in the original decision.
         </p>
@@ -106,7 +106,7 @@ export default function CommunityGuidelines() {
       <Section title="Report a concern">
         <p>
           See something that breaches this guide? Report it from the booking, message, or review screen,
-          or email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with the
+          or email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with the
           reference and a brief description. We treat reports in confidence and will tell you the
           outcome where appropriate.
         </p>

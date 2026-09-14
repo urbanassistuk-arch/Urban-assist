@@ -11,6 +11,14 @@
       "type": "http",
       "url": "https://mcp.supabase.com/mcp?project_ref=xouanfmyieodnqmmkuxi&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching"
     },
+    "resend": {
+      "type": "http",
+      "url": "https://mcp.resend.com/mcp",
+      "headers": {
+        "Authorization": "Bearer re_24txzi1w_6BVAzv3YGBzbHK3oJ83EAJdC",
+        "Accept": "application/json, text/event-stream"
+      }
+    },
     "sequential-thinking": {
       "type": "stdio",
       "command": "npx",

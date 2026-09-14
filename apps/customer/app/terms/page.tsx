@@ -102,7 +102,7 @@ export default function Terms() {
         </p>
         <p>
           Raise it from <Link href="/help">Help &amp; support</Link> → Booking issue, or email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
       </Section>
 

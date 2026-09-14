@@ -77,7 +77,7 @@ export default function AccessibilityStatement() {
         <p>If you experience an accessibility issue:</p>
         <ul>
           <li>
-            Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with the page
+            Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with the page
             URL, the assistive technology and browser you use, and what went wrong.
           </li>
           <li>
@@ -91,7 +91,7 @@ export default function AccessibilityStatement() {
           Under the Equality Act 2010 we must make reasonable adjustments. If you are not satisfied
           with our response, you can contact the Equality Advisory and Support Service (EASS) or the
           Equality and Human Rights Commission (EHRC) for advice, or raise the matter under our
-          complaints process via <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          complaints process via <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
       </Section>
 
@@ -103,7 +103,7 @@ export default function AccessibilityStatement() {
         </p>
         <p>
           Need this statement in another format? Email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> and we will send it.
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> and we will send it.
           See also our <Link href="/help">Help centre</Link>.
         </p>
       </Section>

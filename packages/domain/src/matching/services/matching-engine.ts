@@ -12,6 +12,7 @@ import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { loadCategoryTrainingEligibility } from '../../training/eligibility-loader';
 import { isCategoryTrainingEligible } from '../../training/quiz';
 import { track } from '../../analytics/services/analytics-service';
+import { emailBookingAssigned } from '../../notifications/email';
 
 interface Candidate {
   provider_id: string;
@@ -415,6 +416,8 @@ export async function respondToOffer(
   const offerLockKey = `lock:offer:${offerId}`;
   const locked = await acquireLock(offerLockKey);
   if (!locked) throw new Error('offer_locked');
+  // Set only on a successful accept; the email goes out after the lock drops.
+  let emailBookingId: string | null = null;
   try {
     const { data: offer, error } = await db
       .from('booking_offers')
@@ -536,6 +539,10 @@ export async function respondToOffer(
           payload: { booking_id: offer.booking_id, provider_id: providerId },
         });
       }
+      // Sent from the finally block, after the offer lock is released — an
+      // assignment email is two DB round-trips plus an HTTPS call to Resend,
+      // and none of that should extend the lock hold on a hot accept path.
+      emailBookingId = offer.booking_id;
       return { result: 'accepted' as const, bookingId };
     }
 
@@ -551,6 +558,19 @@ export async function respondToOffer(
     return { result: 'declined' as const, next, bookingId };
   } finally {
     await releaseLock(offerLockKey);
+    if (emailBookingId) {
+      // The claim is already committed. An email problem must never surface as
+      // a failed accept, so it is logged and swallowed — emailBookingAssigned
+      // catches internally, this guard covers the call boundary.
+      try {
+        await emailBookingAssigned(db, emailBookingId);
+      } catch (emailErr) {
+        console.error(
+          '[matching] assignment email failed',
+          emailErr instanceof Error ? emailErr.message : emailErr,
+        );
+      }
+    }
   }
 }
 

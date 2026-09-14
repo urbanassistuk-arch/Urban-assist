@@ -40,7 +40,7 @@ export default function RefundPolicy() {
           <li>
             You cancel before the professional sets off for your address. Use the Cancel button on the
             booking screen or email{' '}
-            <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+            <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
           </li>
           <li>
             We cancel because no professional could be assigned or the professional withdraws before
@@ -85,7 +85,7 @@ export default function RefundPolicy() {
           </li>
           <li>
             If the Cancel button is no longer available (the professional has set off), email{' '}
-            <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with your booking
+            <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with your booking
             reference.
           </li>
           <li>We confirm eligibility and the refund amount by email or in the app.</li>
@@ -141,7 +141,7 @@ export default function RefundPolicy() {
 
       <Section title="Questions">
         <p>
-          Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> with your
+          Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> with your
           booking reference. If you are not satisfied with our response, you can seek advice from
           Citizens Advice or Trading Standards.
         </p>

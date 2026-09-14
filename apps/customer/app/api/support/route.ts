@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { detectCrisis } from '@urban-assist/utils';
+import { emailSupportTicket } from '@urban-assist/domain/notifications';
 
 const Schema = z.object({
   booking_id: z.string().uuid().optional().nullable(),
@@ -69,6 +70,19 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Webhook is now handled by Edge Function via pg_net database trigger
+  // Ops notification. Best-effort and after the insert: the ticket is already
+  // saved, so a mail failure must not report the ticket as lost.
+  //
+  // This is intended to replace the pg_net webhook in 0014_support_tickets.sql,
+  // which appears to be dead for two independent reasons (both read from source,
+  // neither observed in production): SUPPORT_NOTIFICATION_WEBHOOK is unset, so
+  // the edge function no-ops; and net.http_post sends no Authorization header,
+  // which that function rejects with 401. The trigger is still in place.
+  try {
+    await emailSupportTicket(createServiceRole(), data, user.id);
+  } catch (emailErr) {
+    console.error('[support] ops email failed', emailErr instanceof Error ? emailErr.message : emailErr);
+  }
+
   return NextResponse.json({ ...data, crisis });
 }

@@ -13,6 +13,7 @@
     "./firebase/*": "./src/firebase/*.ts",
     "./redis": "./src/redis/index.ts",
     "./redis/*": "./src/redis/*.ts",
+    "./resend": "./src/resend/index.ts",
     "./postcode": "./src/postcode/index.ts",
     "./postcode/*": "./src/postcode/*.ts"
   },

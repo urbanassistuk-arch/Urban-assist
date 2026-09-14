@@ -184,7 +184,7 @@ export default function DPA() {
         <p>
           Consumers can download their data and delete their account from{' '}
           <Link href="/account">account settings</Link>. For any other request, email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>.
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>.
         </p>
         <p>
           Where you are the controller under this DPA and need our help to respond to a data subject
@@ -212,7 +212,7 @@ export default function DPA() {
       <Section title="Contact and acceptance">
         <p>
           Urban Assist Services Ltd, 128 City Road, London EC1V 2NX —{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>. For providers,
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>. For providers,
           acceptance of this DPA is included in platform onboarding. A signed PDF is available on
           request.
         </p>

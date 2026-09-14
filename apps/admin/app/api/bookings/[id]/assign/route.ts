@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isUuid } from '@urban-assist/utils';
 import { appendBookingStatus, sendPush } from '@urban-assist/integrations/firebase';
+import { createServiceRole } from '@urban-assist/db/server';
+import { emailBookingAssigned } from '@urban-assist/domain/notifications';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
 
 import { AssignmentEngine, resolveAssignmentStrategy } from '../../../../../lib/assignment-engine';
@@ -50,6 +52,18 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       ipAddress: requestContext.ipAddress,
       userAgent: requestContext.userAgent,
     });
+
+    // Best-effort, after the assignment is committed: a mail problem must not
+    // fail an assignment the admin already made. Service-role client because
+    // profiles.email is not readable by the authenticated role (20260901091221).
+    try {
+      await emailBookingAssigned(createServiceRole(), params.id);
+    } catch (emailErr) {
+      console.error(
+        '[admin] assignment email failed',
+        emailErr instanceof Error ? emailErr.message : emailErr,
+      );
+    }
 
     return NextResponse.json(assigned);
   } catch (error: any) {

@@ -97,7 +97,7 @@ export default function Disclaimer() {
         <p>
           Use the site and the services booked through it at your own judgement. If you notice an error
           or something that does not look right, email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> so we can fix it.
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> so we can fix it.
           Your statutory rights are not affected by anything on this page.
         </p>
       </Section>

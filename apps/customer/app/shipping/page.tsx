@@ -74,7 +74,7 @@ export default function ShippingPolicy() {
         <p>
           Make the property available at the agreed time. If the professional cannot gain access, the
           visit may be treated as completed. If that happens unfairly, email{' '}
-          <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a> and we will review
+          <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a> and we will review
           it case by case.
         </p>
       </Section>
@@ -90,7 +90,7 @@ export default function ShippingPolicy() {
 
       <Section title="Questions">
         <p>
-          Still unsure? Email <a href="mailto:support@urbanassist.co.uk">support@urbanassist.co.uk</a>{' '}
+          Still unsure? Email <a href="mailto:info@urbanassist.co.uk">info@urbanassist.co.uk</a>{' '}
           with your booking reference. For the underlying contract, see our{' '}
           <Link href="/terms">Terms of use</Link>.
         </p>
