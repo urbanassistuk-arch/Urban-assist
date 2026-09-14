@@ -43,10 +43,18 @@ export default function NotificationsPage() {
 
   React.useEffect(() => {
     const sb = supabase();
-    let ch: any = null;
+    let ch: ReturnType<typeof sb.channel> | null = null;
+    // The channel is created after two awaits. Under StrictMode (and on a fast
+    // back/forward) the effect's cleanup runs before load() reaches that point,
+    // so the first run must bail out instead of subscribing a channel nobody
+    // will remove, and the second run must not reuse a topic the client still
+    // holds: sb.channel(topic) returns the existing channel, and .on() after
+    // .subscribe() throws.
+    let disposed = false;
 
     async function load() {
       const { data: { user } } = await sb.auth.getUser();
+      if (disposed) return;
       if (!user) {
         setLoading(false);
         return;
@@ -58,12 +66,13 @@ export default function NotificationsPage() {
         .eq('profile_id', user.id)
         .order('created_at', { ascending: false })
         .limit(50);
+      if (disposed) return;
 
       setNotifications(data || []);
       setLoading(false);
 
       ch = sb
-        .channel('notifications-page')
+        .channel(`notifications-page-${crypto.randomUUID()}`)
         .on(
           'postgres_changes',
           { event: 'INSERT', schema: 'public', table: 'notifications', filter: `profile_id=eq.${user.id}` },
@@ -80,6 +89,7 @@ export default function NotificationsPage() {
     load();
 
     return () => {
+      disposed = true;
       if (ch) sb.removeChannel(ch);
     };
   }, []);
