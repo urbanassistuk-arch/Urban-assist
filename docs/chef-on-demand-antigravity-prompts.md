@@ -19,6 +19,11 @@
 > 343px-wide mobile card, since it is now the first full-height person frame after
 > the hero on phones.
 >
+> Mobile crops (rev 7, under 640px): safety (2) renders at 16:10, showcase (3) at
+> 1:1, hosting (12) at 4:3, hero (1) at 4:3.5; the menu cards (4–11) run as a
+> horizontal snap rail at 80% viewport width. Keep the subject inside the centre
+> 60% of each frame so these tighter crops never clip a face or a plate.
+>
 Save every file at the **exact path and filename** given. Do not run any git command: drop the files in, tell the dev, the dev commits.
 
 ---

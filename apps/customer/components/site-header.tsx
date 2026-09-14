@@ -70,6 +70,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
   }, [locOpen]);
 
   const locationLabel = postcode ?? 'London';
+  const isChefRoute = pathname?.startsWith('/services/chef-on-demand');
 
   return (
     // The only header on every customer screen. UC's measured mobile behaviour:
@@ -79,7 +80,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
     // The mobile band is a SIBLING of <header> — sticky inside it would only
     // stick within the header's own height.
     <>
-    <header className="z-header bg-white pt-[env(safe-area-inset-top)] sm:sticky sm:top-0 sm:border-b sm:border-hairline">
+    <header className={cn('z-header bg-white pt-[env(safe-area-inset-top)] sm:sticky sm:top-0 sm:border-b sm:border-hairline', isChefRoute && 'hidden sm:block')}>
       <div className="mx-auto flex max-w-page items-center gap-x-4 px-4 py-2.5 sm:py-3 lg:px-6">
         {/* Logo */}
         <Link href="/" aria-label="Urban Assist home" className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5">
@@ -173,7 +174,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
         all — every page inherited the resulting `region` violation. */}
     {/* Not inside the booking wizard: a pinned catalogue search over a 3-step
         checkout is a distraction, not a landmark the step needs. */}
-    {!pathname?.startsWith('/book') && (
+    {!pathname?.startsWith('/book') && !isChefRoute && (
       <div
         role="search"
         className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden"

@@ -15,7 +15,7 @@ export function StickyCta({ weekCount, phone }: { weekCount: number; phone?: str
     const form = document.getElementById('register');
     if (!form || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting), {
-      rootMargin: '0px 0px -40% 0px',
+      rootMargin: '0px 0px -10% 0px',
     });
     io.observe(form);
     return () => io.disconnect();
@@ -23,9 +23,15 @@ export function StickyCta({ weekCount, phone }: { weekCount: number; phone?: str
 
   return (
     <div
+      aria-label="Sticky booking action"
       aria-hidden={hidden}
-      className={`z-sticky above-tabbar fixed inset-x-0 border-t border-white/10 bg-black/90 px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden ${
-        hidden ? 'pointer-events-none translate-y-full' : 'translate-y-0'
+      style={{
+        transform: hidden ? 'translateY(115%)' : 'translateY(0%)',
+        visibility: hidden ? 'hidden' : 'visible',
+        transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), visibility 300ms',
+      }}
+      className={`fixed inset-x-0 bottom-0 z-sticky border-t border-white/10 bg-black/90 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md lg:hidden ${
+        hidden ? 'pointer-events-none' : ''
       }`}
     >
       <div className="mx-auto flex max-w-page items-center justify-between gap-3">

@@ -50,6 +50,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const headersList = await headers();
   const pathname = headersList.get('x-next-pathname') || headersList.get('x-invoke-path') || '/';
+  const isChefRoute = pathname.startsWith('/services/chef-on-demand');
 
   if (!user) {
     if (isGuestPath(pathname)) {
@@ -59,6 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           brand="Urban Assist"
           wideRoutes={WIDE_ROUTES}
           containedRoutes={CONTAINED_ROUTES}
+          hideBottomNav={isChefRoute}
           topNav={
             <SiteHeader
               right={
@@ -104,6 +106,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       brand="Urban Assist"
       wideRoutes={WIDE_ROUTES}
       containedRoutes={CONTAINED_ROUTES}
+      hideBottomNav={isChefRoute}
       topNav={
         <SiteHeader
           right={

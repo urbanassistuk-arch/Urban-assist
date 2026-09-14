@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, ChevronDown, Clock, MapPin, PhoneCall, ShieldCheck, Users } from 'lucide-react';
 import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
+import { ChefMobileHeader } from './chef-mobile-header';
 import { DateField } from './date-field';
 import {
   BOOK_PATH,
@@ -147,8 +148,8 @@ function Band({
       aria-label={label}
       className={`scroll-mt-24 ${tinted ? 'border-y border-white/[0.07] bg-white/[0.012]' : ''} ${className}`}
     >
-      {/* Mobile spacing 56px, desktop generous. Premium on phones is clarity, not size. */}
-      <div className="mx-auto max-w-page px-5 py-14 sm:px-8 sm:py-20 lg:py-28">{children}</div>
+      {/* Mobile spacing 40px, desktop generous. Premium on phones is clarity, not size. */}
+      <div className="mx-auto max-w-page px-5 py-10 sm:px-8 sm:py-16 lg:py-24">{children}</div>
     </section>
   );
 }
@@ -156,7 +157,7 @@ function Band({
 function H2({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <h2
-      className={`text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.028em] text-white sm:text-[2.1rem] sm:leading-[1.06] lg:text-[2.8rem] ${className}`}
+      className={`text-balance text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.025em] text-white sm:text-[2.1rem] sm:leading-[1.06] lg:text-[2.8rem] ${className}`}
     >
       {children}
     </h2>
@@ -165,7 +166,7 @@ function H2({ children, className = '' }: { children: React.ReactNode; className
 
 function Lede({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={`max-w-[60ch] text-pretty text-lead leading-[1.65] text-white/60 ${className}`}>
+    <p className={`max-w-[60ch] text-pretty text-[0.9375rem] leading-[1.6] text-white/60 sm:text-lead sm:leading-[1.65] ${className}`}>
       {children}
     </p>
   );
@@ -201,10 +202,10 @@ function FaqItem({
           aria-expanded={open}
           aria-controls={`${id}-panel`}
           id={`${id}-button`}
-          className={`group flex w-full items-center justify-between gap-5 py-5 text-left transition-colors sm:py-[1.35rem] ${focusRing} rounded-lg`}
+          className={`group flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors sm:gap-5 sm:py-[1.35rem] ${focusRing} rounded-lg`}
         >
           <span
-            className={`text-[1rem] font-medium leading-snug tracking-[-0.01em] transition-colors duration-200 ${
+            className={`text-[0.9375rem] font-medium leading-snug tracking-[-0.01em] transition-colors duration-200 sm:text-[1rem] ${
               open ? 'text-[#C9A227]' : 'text-white/90 group-hover:text-white'
             }`}
           >
@@ -235,7 +236,7 @@ function FaqItem({
         }`}
       >
         <div className="overflow-hidden">
-          <p className="max-w-[62ch] pb-6 text-[0.95rem] leading-[1.75] text-white/60">
+          <p className="max-w-[62ch] pb-4 text-[0.875rem] leading-[1.65] text-white/60 sm:pb-6 sm:text-[0.95rem] sm:leading-[1.75]">
             {faq.a}
           </p>
         </div>
@@ -287,12 +288,13 @@ export function ChefLanding() {
   // 16px text so iOS never zoom-jolts on focus. Single column on mobile.
   const field =
     `w-full min-h-[52px] appearance-none rounded-xl border border-white/[0.14] bg-white/[0.03] px-4 py-3.5 text-[16px] leading-relaxed text-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] caret-[#C9A227] placeholder:text-white/35 transition duration-200 hover:border-white/25 hover:bg-white/[0.05] focus:border-[#C9A227] focus:bg-black/80 focus:outline-none focus:ring-1 focus:ring-[#C9A227]/70 user-invalid:border-red-400/70 user-invalid:bg-red-500/[0.05] user-invalid:focus:border-red-400/80 user-invalid:focus:ring-red-400/40 ${focusRing} selection:bg-[#C9A227] selection:text-black`;
-  const labelCls = 'mb-2 block text-[13px] font-medium tracking-[-0.005em] text-white/70 sm:text-sm';
+  const labelCls = 'mb-1.5 block text-[13px] font-medium tracking-[-0.005em] text-white/70 sm:mb-2 sm:text-sm';
 
   const [leadFeature, ...otherFeatures] = FEATURES;
 
   return (
     <div className="flex flex-col bg-black pb-24 selection:bg-[#C9A227] selection:text-black lg:-mb-12 lg:pb-0">
+      <ChefMobileHeader />
       {/* ── 1 · HERO (mobile: ~1.2–1.6 screens, one job per screen) ────────── */}
       <section aria-label="Chef on Demand" className="relative isolate order-1 overflow-hidden">
         {/* Single warm wash behind the copy; image carries its own backlight below */}
@@ -301,48 +303,58 @@ export function ChefLanding() {
           className="pointer-events-none absolute -left-[10%] -top-[24%] h-[46rem] w-[46rem] rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.11),transparent_65%)] blur-3xl"
         />
 
-        <div className="relative mx-auto grid max-w-page items-center gap-8 px-5 pt-8 pb-14 sm:gap-12 sm:px-8 sm:pt-14 sm:pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-20 lg:pb-28">
+        <div className="relative mx-auto grid max-w-page items-center gap-6 px-5 pt-4 pb-8 sm:gap-12 sm:px-8 sm:pt-14 sm:pb-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-20 lg:pb-28">
           <div>
-            <p className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#C9A227]/25 bg-[#C9A227]/[0.06] py-1.5 pl-3.5 pr-4 text-left text-[11px] font-medium uppercase leading-relaxed tracking-[0.14em] text-[#C9A227]">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#C9A227]/25 bg-[#C9A227]/[0.06] py-1 pl-3 pr-3.5 text-left text-[11px] font-medium uppercase leading-relaxed tracking-[0.12em] text-[#C9A227] sm:gap-2.5 sm:py-1.5 sm:pl-3.5 sm:pr-4 sm:text-[11px] sm:tracking-[0.14em]">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" aria-hidden="true" />
               Private chef at home<span className="hidden sm:inline"> · London &amp; South East</span>
             </p>
 
-            <h1 className="mt-5 max-w-[14ch] text-balance text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.032em] text-white sm:mt-6 sm:max-w-[16ch] sm:text-6xl sm:leading-[1.02] lg:text-[4rem]">
+            <h1 className="mt-3.5 max-w-none text-balance text-[1.65rem] font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:mt-6 sm:max-w-[16ch] sm:text-6xl sm:leading-[1.02] lg:text-[4rem]">
               A private chef for your table,{' '}
               <span className="font-normal text-white/55">not a caterer for your hall.</span>
             </h1>
 
-            <p className="mt-4 max-w-[44ch] text-pretty text-[1rem] leading-[1.6] text-white/65 sm:mt-6 sm:text-lead">
+            <p className="mt-3 max-w-[44ch] text-pretty text-[0.925rem] leading-[1.55] text-white/65 sm:mt-6 sm:text-lead">
               Checked, referenced chefs who cook and serve in your kitchen, for two or for twenty.
               Menu and fixed price agreed with you on one free call.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 [&>a]:w-full [&>a]:justify-center sm:[&>a]:w-auto">
+            <div className="mt-5 flex flex-col gap-2.5 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 [&>a]:w-full [&>a]:justify-center sm:[&>a]:w-auto">
               <CtaLink href={BOOK_PATH}>Request a free callback</CtaLink>
-              <GhostLink href="#how-it-works">How the call works</GhostLink>
+              <div className="flex justify-center sm:block">
+                <Link
+                  href="#how-it-works"
+                  className={`inline-flex items-center gap-1.5 py-1.5 text-xs font-semibold text-[#C9A227] underline decoration-[#C9A227]/30 underline-offset-4 transition hover:decoration-[#C9A227] sm:hidden ${focusRing} rounded`}
+                >
+                  How the call works <span aria-hidden="true">→</span>
+                </Link>
+                <GhostLink href="#how-it-works" className="hidden sm:inline-flex">
+                  How the call works
+                </GhostLink>
+              </div>
             </div>
-            <p className="mt-3 max-w-[46ch] text-meta leading-relaxed text-white/50 sm:mt-4">
+            <p className="mt-2.5 max-w-[46ch] text-[11.5px] leading-relaxed text-white/50 sm:mt-4 sm:text-meta">
               Free to enquire. An event manager calls within one working day.
             </p>
 
             {/* Trust strip: compact 2-col proof cards on mobile, hairline dividers on desktop */}
-            <dl className="mt-7 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:mt-9 sm:gap-x-6 sm:gap-y-6 lg:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-4 sm:mt-9 sm:gap-x-6 sm:gap-y-6 sm:pt-6 lg:grid-cols-4">
               {[
-                { icon: ShieldCheck, term: 'ID, references, DBS & hygiene', detail: 'Checked for your home' },
+                { icon: ShieldCheck, term: 'ID, DBS & hygiene checked', detail: 'Checked for your home' },
                 { icon: MapPin, term: 'London & Home Counties', detail: 'Seven days a week' },
                 { icon: Users, term: '2 to 20+ guests', detail: 'Suppers to feasts' },
-                { icon: Check, term: 'No payment until you confirm', detail: 'Fixed price on the call' },
+                { icon: Check, term: 'No payment until confirmed', detail: 'Fixed price on the call' },
               ].map(({ icon: Icon, term, detail }, i) => (
                 <div
                   key={term}
-                  className={`flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pl-6 lg:first:pl-0 ${
+                  className={`flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-2.5 sm:rounded-2xl sm:p-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:pl-6 lg:first:pl-0 ${
                     i > 0 ? 'lg:border-l lg:border-white/10' : ''
                   }`}
                 >
-                  <Icon className="mt-0.5 h-[15px] w-[15px] shrink-0 text-[#C9A227]" aria-hidden="true" />
+                  <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C9A227] sm:h-[15px] sm:w-[15px]" aria-hidden="true" />
                   <div>
-                    <dt className="text-[13px] font-semibold leading-snug text-white/90">{term}</dt>
+                    <dt className="text-[11.5px] font-semibold leading-tight text-white/90 sm:text-[13px] sm:leading-snug">{term}</dt>
                     <dd className="mt-0.5 hidden text-meta leading-snug text-white/45 sm:block lg:block">{detail}</dd>
                   </div>
                 </div>
@@ -357,13 +369,13 @@ export function ChefLanding() {
               className="pointer-events-none absolute -inset-x-6 -bottom-10 top-1/4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,162,39,0.16),transparent_65%)] blur-3xl"
             />
 
-            <figure className="relative rounded-[1.75rem] border border-white/[0.14] bg-white/[0.02] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9),0_24px_60px_-30px_rgba(201,162,39,0.22)]">
+            <figure className="relative rounded-[1.5rem] border border-white/[0.14] bg-white/[0.02] p-1.5 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9),0_20px_50px_-25px_rgba(201,162,39,0.2)] sm:rounded-[1.75rem] sm:p-2 sm:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9),0_24px_60px_-30px_rgba(201,162,39,0.22)]">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-10 top-2 z-10 h-px bg-gradient-to-r from-transparent via-[#C9A227]/50 to-transparent"
               />
-              <div className="relative overflow-hidden rounded-[1.35rem]">
-                <div className="aspect-[4/5] w-full sm:aspect-[5/5] lg:aspect-auto lg:h-[38rem]">
+              <div className="relative overflow-hidden rounded-[1.2rem] sm:rounded-[1.35rem]">
+                <div className="aspect-[4/3.5] w-full sm:aspect-[5/5] lg:aspect-auto lg:h-[38rem]">
                   <Shot
                     src="/images/chef/hero.webp"
                     alt="A private chef plating the first course on a kitchen island in a Victorian London terraced home"
@@ -375,7 +387,7 @@ export function ChefLanding() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"
                 />
-                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 sm:p-6">
+                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-6">
                   <p className="text-body-sm font-medium tracking-[-0.005em] text-white/90">
                     Clapham, London
                     <span className="mt-0.5 block text-meta font-normal text-white/60">
@@ -390,7 +402,7 @@ export function ChefLanding() {
       </section>
 
       {/* ── 2 · BUILT AROUND YOUR EVENING (confidence, not features) ───────── */}
-      <Band tinted label="Why the experience works" className="order-2">
+      <Band tinted label="Why the experience works" className="order-5 lg:order-2">
         <div className="max-w-2xl">
           <Marker>Why it works</Marker>
           <H2 className="mt-4">Built around your evening, not a package</H2>
@@ -400,9 +412,9 @@ export function ChefLanding() {
           </Lede>
         </div>
 
-        <div className="mt-8 grid gap-8 sm:mt-14 sm:gap-10 lg:grid-cols-[5fr_7fr] lg:gap-14">
+        <div className="mt-6 grid gap-6 sm:mt-14 sm:gap-10 lg:grid-cols-[5fr_7fr] lg:gap-14">
           {/* Lead statement: the one idea to remember */}
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border border-white/[0.12] bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent p-8 sm:p-9 lg:sticky lg:top-24 lg:self-start">
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-[1.5rem] border border-white/[0.12] bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent p-5 sm:rounded-[1.75rem] sm:p-9 lg:sticky lg:top-24 lg:self-start">
             <span
               aria-hidden="true"
               className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A227]/80 to-transparent"
@@ -411,18 +423,18 @@ export function ChefLanding() {
               <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C9A227]/90">
                 The difference
               </p>
-              <h3 className="mt-3.5 text-balance text-2xl font-semibold tracking-[-0.02em] text-white sm:text-[1.7rem]">
+              <h3 className="mt-2.5 text-balance text-[1.25rem] font-semibold tracking-[-0.02em] text-white sm:mt-3.5 sm:text-[1.7rem]">
                 {leadFeature.title}
               </h3>
-              <p className="mt-3.5 text-body leading-[1.7] text-white/60">
+              <p className="mt-2.5 text-[0.9375rem] leading-[1.6] text-white/60 sm:mt-3.5 sm:text-body sm:leading-[1.7]">
                 {leadFeature.body}
               </p>
-              <p className="mt-6 border-t border-white/10 pt-5 text-[1.05rem] font-medium leading-[1.5] tracking-[-0.01em] text-white/80">
+              <p className="mt-6 hidden border-t border-white/10 pt-5 text-[1.05rem] font-medium leading-[1.5] tracking-[-0.01em] text-white/80 sm:block">
                 Dinner-party ease, without leaving your own dining room.
               </p>
             </div>
 
-            <div className="mt-8 border-t border-white/10 pt-5">
+            <div className="mt-5 border-t border-white/10 pt-4 sm:mt-8 sm:pt-5">
               <p className="text-body-sm text-white/55">
                 Menu and fixed price agreed on your free call ·{' '}
                 <Link href="#register" className={`font-semibold text-[#C9A227] underline decoration-[#C9A227]/40 underline-offset-4 hover:decoration-[#C9A227] ${focusRing} rounded`}>
@@ -433,17 +445,17 @@ export function ChefLanding() {
           </div>
 
           {/* Supporting facets: hairline editorial list, no index numerals */}
-          <ul className="grid content-start gap-x-10 gap-y-9 sm:grid-cols-2">
+          <ul className="grid content-start gap-x-10 gap-y-4 sm:gap-y-9 sm:grid-cols-2">
             {otherFeatures.map(({ title, body }, idx) => (
               <li
                 key={title}
-                className={`border-t border-white/10 pt-5 ${idx === otherFeatures.length - 1 ? 'sm:col-span-2 sm:max-w-[32rem]' : ''}`}
+                className={`border-t border-white/10 pt-3.5 sm:pt-5 ${idx === otherFeatures.length - 1 ? 'sm:col-span-2 sm:max-w-[32rem]' : ''}`}
               >
-                <span aria-hidden="true" className="block h-px w-7 bg-[#C9A227]/70" />
-                <h3 className="mt-3.5 text-title-xs font-semibold tracking-[-0.01em] text-white">
+                <span aria-hidden="true" className="hidden h-px w-7 bg-[#C9A227]/70 sm:block" />
+                <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em] text-white sm:mt-3.5 sm:text-title-xs">
                   {title}
                 </h3>
-                <p className="mt-2 text-sm leading-[1.65] text-white/55">{body}</p>
+                <p className="mt-1.5 text-[0.875rem] leading-[1.6] text-white/55 sm:mt-2 sm:text-sm sm:leading-[1.65]">{body}</p>
               </li>
             ))}
           </ul>
@@ -451,21 +463,22 @@ export function ChefLanding() {
       </Band>
 
       {/* ── 3 · SAFETY TAKEN SERIOUSLY (mobile: heading → image → proof) ─── */}
-      <Band label="Safety and vetting" className="order-3">
-        <div className="flex flex-col gap-10 lg:grid lg:items-center lg:gap-x-16 lg:gap-y-8 lg:grid-cols-[1fr_1.08fr]">
+      <Band label="Safety and vetting" className="order-3 lg:order-3">
+        <div className="flex flex-col gap-6 sm:gap-10 lg:grid lg:items-center lg:gap-x-16 lg:gap-y-8 lg:grid-cols-[1fr_1.08fr]">
           <div className="contents lg:col-start-2 lg:row-start-1 lg:block">
               <Marker>Vetting and safety</Marker>
-              <H2 className="mt-4">Trusted in your home, by standard.</H2>
-              <p className="mt-4 max-w-[42ch] text-balance text-[1.1rem] font-medium leading-[1.35] tracking-[-0.01em] text-white/90 sm:mt-5 sm:text-[1.35rem]">
+              <H2 className="mt-3 sm:mt-4">Trusted in your home, by standard.</H2>
+              <p className="mt-3 max-w-[42ch] text-balance text-[1.05rem] font-medium leading-[1.35] tracking-[-0.01em] text-white/90 sm:mt-5 sm:text-[1.35rem]">
                 Nobody cooks in your kitchen until we know exactly who they are.
               </p>
-              <p className="mt-3 max-w-[54ch] text-[0.95rem] leading-[1.65] text-white/60 sm:mt-4 sm:text-body sm:leading-[1.7]">
+              {/* The statement carries mobile; the expansion returns at sm */}
+              <p className="mt-3 hidden max-w-[54ch] text-[0.95rem] leading-[1.65] text-white/60 sm:mt-4 sm:block sm:text-body sm:leading-[1.7]">
                 A closed network. Every chef is checked, referenced and certified before
                 a first booking, and every booking carries the same discipline.
               </p>
           </div>
-          <figure className="relative order-2 rounded-[1.75rem] border border-white/[0.14] bg-white/[0.02] p-2 shadow-[0_30px_70px_-28px_rgba(0,0,0,0.9)] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none">
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[1.3rem]">
+          <figure className="relative order-2 rounded-[1.5rem] border border-white/[0.14] bg-white/[0.02] p-1.5 shadow-[0_30px_70px_-28px_rgba(0,0,0,0.9)] sm:rounded-[1.75rem] sm:p-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[1.15rem] sm:aspect-[5/4] sm:rounded-[1.3rem]">
               <Shot
                 src="/images/chef/safety.webp"
                 alt="A chef wiping down a wooden worktop in a tidy sage-green British townhouse kitchen before guests arrive"
@@ -488,7 +501,7 @@ export function ChefLanding() {
           </figure>
 
           <div className="order-3 lg:col-start-2 lg:row-start-2 lg:order-none">
-            <ul className="grid gap-x-8 gap-y-5 sm:gap-y-6 sm:grid-cols-2">
+            <ul className="grid gap-x-8 gap-y-3 sm:gap-y-6 sm:grid-cols-2">
               {[
                 ['Identity and right to work', 'Seen in person from original documents. No admission without both.'],
                 ['References that mention discretion', 'Conduct confirmed with head chefs and private households we trust.'],
@@ -497,17 +510,17 @@ export function ChefLanding() {
                 ['DBS-checked for family homes', 'Background checks completed for chefs working around children and vulnerable guests.'],
                 ['Discreet by default', 'Quiet arrival, tidy working, private-household manners. Happy to sign an NDA.'],
               ].map(([title, detail]) => (
-                <li key={title} className="border-t border-white/10 pt-4">
-                  <p className="flex items-start gap-2.5 text-body font-semibold text-white">
+                <li key={title} className="border-t border-white/10 pt-3 sm:pt-4">
+                  <p className="flex items-start gap-2.5 text-[0.9375rem] font-semibold text-white sm:text-body">
                     <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" />
                     {title}
                   </p>
-                  <p className="mt-1.5 pl-4 text-sm leading-relaxed text-white/55">{detail}</p>
+                  <p className="mt-1 pl-4 text-[0.8125rem] leading-[1.55] text-white/55 sm:mt-1.5 sm:text-sm sm:leading-relaxed">{detail}</p>
                 </li>
               ))}
             </ul>
 
-            <p className="mt-8 rounded-2xl border border-[#C9A227]/25 bg-[#C9A227]/[0.06] px-5 py-4 text-body-sm leading-relaxed text-white/70">
+            <p className="mt-5 rounded-2xl border border-[#C9A227]/25 bg-[#C9A227]/[0.06] px-4 py-3 text-[0.8125rem] leading-relaxed text-white/70 sm:mt-8 sm:px-5 sm:py-4 sm:text-body-sm">
               Closed network, carefully kept. If a chef leaves the standard, they leave the network.
             </p>
           </div>
@@ -515,7 +528,7 @@ export function ChefLanding() {
       </Band>
 
       {/* ── 4 · MENUS (support layer; mobile: after matching via order) ─────── */}
-      <Band tinted id="sample-menus" label="Sample menus" className="order-5 lg:order-4">
+      <Band tinted id="sample-menus" label="Sample menus" className="order-7 lg:order-4">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <Marker>Sample menus</Marker>
@@ -530,15 +543,18 @@ export function ChefLanding() {
           </p>
         </div>
 
-        <ul className="mt-8 grid gap-3 sm:mt-10 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Under 640px the eight styles are a horizontal snap rail: one card and the
+            edge of the next per screen, so range reads at a glance without a
+            long stack. sm–lg keeps the 4 + "show all" grid; lg shows all eight. */}
+        <ul className="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 scroll-pl-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
           {MENUS.map((menu, mi) => (
             <li
               key={menu.cuisine}
-              className={mi >= 4 && !showAllMenus ? 'hidden lg:list-item' : undefined}
+              className={`w-[80%] shrink-0 snap-start sm:w-auto ${mi >= 4 && !showAllMenus ? 'sm:hidden lg:list-item' : ''}`}
             >
               <Link
                 href={`${BOOK_PATH}?cuisine=${encodeURIComponent(menu.cuisine)}`}
-                className={`group relative flex h-full min-h-[16rem] flex-col justify-end overflow-hidden rounded-[1.25rem] border border-white/[0.1] shadow-[0_18px_44px_-20px_rgba(0,0,0,0.85)] transition duration-300 hover:-translate-y-1 hover:border-[#C9A227]/50 hover:shadow-[0_26px_54px_-20px_rgba(201,162,39,0.25)] active:scale-[0.99] motion-reduce:hover:transform-none sm:min-h-[18rem] ${focusRing}`}
+                className={`group relative flex h-full min-h-[12.5rem] flex-col justify-end overflow-hidden rounded-[1.25rem] border border-white/[0.1] shadow-[0_18px_44px_-20px_rgba(0,0,0,0.85)] transition duration-300 hover:-translate-y-1 hover:border-[#C9A227]/50 hover:shadow-[0_26px_54px_-20px_rgba(201,162,39,0.25)] active:scale-[0.99] motion-reduce:hover:transform-none sm:min-h-[18rem] ${focusRing}`}
               >
                 <Shot
                   src={menu.image}
@@ -549,17 +565,17 @@ export function ChefLanding() {
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-t from-black via-black/78 to-black/10"
                 />
-                <div className="relative p-5">
-                  <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#C9A227]/90">
+                <div className="relative p-4 sm:p-5">
+                  <p className="hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#C9A227]/90 sm:flex">
                     <span aria-hidden="true" className="h-px w-4 bg-[#C9A227]/60" />
                     {menu.cuisine}
                   </p>
-                  <h3 className="mt-2 text-balance text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-white">
+                  <h3 className="text-balance text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-white sm:mt-2">
                     {menu.title}
                   </h3>
-                  <p className="mt-1 text-[0.9rem] leading-snug text-white/60">{menu.line}</p>
+                  <p className="mt-1 text-[0.875rem] leading-snug text-white/60 sm:text-[0.9rem]">{menu.line}</p>
 
-                  <ul className="mt-3 space-y-1 border-t border-white/10 pt-3 text-[13px] leading-relaxed text-white/55">
+                  <ul className="mt-2.5 space-y-1 border-t border-white/10 pt-2.5 text-[13px] leading-relaxed text-white/55 sm:mt-3 sm:pt-3">
                     {menu.dishes.map((dish, di) => (
                       <li key={dish} className={`flex items-baseline gap-2 ${di >= 2 ? 'hidden sm:flex' : ''}`}>
                         <span className="h-1 w-1 shrink-0 translate-y-[-2px] rounded-full bg-[#C9A227]/70" aria-hidden="true" />
@@ -568,7 +584,7 @@ export function ChefLanding() {
                     ))}
                   </ul>
 
-                  <p className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#C9A227]">
+                  <p className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-semibold text-[#C9A227] sm:mt-3 sm:min-h-[44px]">
                     <span className="underline decoration-[#C9A227]/35 underline-offset-4 transition group-hover:decoration-[#C9A227]">
                       Request this style
                     </span>
@@ -580,9 +596,9 @@ export function ChefLanding() {
           ))}
         </ul>
 
-        {/* Mobile: range teaser first, full set on demand. Desktop shows all eight. */}
+        {/* sm–lg: four cards first, full set on demand. Phones swipe the rail; desktop shows all eight. */}
         {!showAllMenus && (
-          <div className="mt-6 flex justify-center lg:hidden">
+          <div className="mt-6 hidden justify-center sm:flex lg:hidden">
             <button
               type="button"
               onClick={() => setShowAllMenus(true)}
@@ -595,8 +611,8 @@ export function ChefLanding() {
           </div>
         )}
 
-        <div className="mt-8 flex flex-col items-center gap-4 border-t border-white/[0.07] pt-8 sm:flex-row sm:justify-between">
-          <p className="max-w-[52ch] text-body-sm leading-relaxed text-white/50">
+        <div className="mt-5 flex flex-col items-center gap-4 border-t border-white/[0.07] pt-5 sm:mt-8 sm:flex-row sm:justify-between sm:pt-8">
+          <p className="hidden max-w-[52ch] text-body-sm leading-relaxed text-white/50 sm:block">
             Every dish is a starting point. Courses are written for your table, not picked from a list.
           </p>
           <Link
@@ -611,22 +627,22 @@ export function ChefLanding() {
       {/* ── 5 · MATCHED, NOT LISTED (mobile: before menus via order) ───────── */}
       <Band label="Our chef matching service" className="order-4 lg:order-5">
         {/* Mobile: intro, photograph, then the promise. Desktop: copy left, photograph right. */}
-        <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-8">
+        <div className="flex flex-col gap-6 sm:gap-10 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-8">
           <div className="lg:col-start-1 lg:row-start-1">
             <Marker>Chef matching</Marker>
-            <H2 className="mt-4">Matched to your home, not picked from a list.</H2>
-            <p className="mt-5 max-w-[44ch] text-balance text-[1.2rem] font-medium leading-[1.35] tracking-[-0.015em] text-white/90 sm:text-[1.35rem] sm:leading-[1.3]">
+            <H2 className="mt-3 sm:mt-4">Matched to your home, not picked from a list.</H2>
+            <p className="mt-3 max-w-[44ch] text-balance text-[1.05rem] font-medium leading-[1.35] tracking-[-0.015em] text-white/90 sm:mt-5 sm:text-[1.35rem] sm:leading-[1.3]">
               You never gamble on a stranger. We choose the right chef for your date, kitchen and style.
             </p>
-            <p className="mt-4 max-w-[54ch] text-[0.95rem] leading-[1.65] text-white/60 sm:text-body sm:leading-[1.7]">
+            <p className="mt-4 hidden max-w-[54ch] text-[0.95rem] leading-[1.65] text-white/60 sm:block sm:text-body sm:leading-[1.7]">
               An anniversary for two needs fine-dining precision. A garden feast for twenty
               needs command of live fire. Tell us about the evening and we match
               repertoire, pace and temperament, then introduce you by name.
             </p>
           </div>
 
-          <figure className="relative rounded-[1.75rem] border border-white/[0.14] bg-white/[0.02] p-2 shadow-[0_36px_80px_-30px_rgba(0,0,0,0.9)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.3rem]">
+          <figure className="relative rounded-[1.5rem] border border-white/[0.14] bg-white/[0.02] p-1.5 shadow-[0_36px_80px_-30px_rgba(0,0,0,0.9)] sm:rounded-[1.75rem] sm:p-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+            <div className="relative aspect-square overflow-hidden rounded-[1.15rem] sm:aspect-[4/5] sm:rounded-[1.3rem]">
               <Shot
                 src="/images/chef/showcase.webp"
                 alt="A private chef in a charcoal apron finishing a plate mid-service at a Richmond dinner party"
@@ -653,38 +669,41 @@ export function ChefLanding() {
           </figure>
 
           <div className="lg:col-start-1 lg:row-start-2">
-            <ol className="grid gap-0 rounded-2xl border border-white/10 bg-white/[0.015] sm:grid-cols-3">
+            {/* Three tiny steps in one row at every width; stacked they cost a screen on phones */}
+            <ol className="grid grid-cols-3 gap-0 rounded-2xl border border-white/10 bg-white/[0.015]">
               {[
                 ['You tell us', 'Date, guests, tastes, kitchen.'],
                 ['We hand-pick', 'One chef, chosen for the brief.'],
                 ['You meet first', 'Intro call before the night.'],
               ].map(([title, desc], i) => (
-                <li key={title} className={`px-5 py-4 ${i > 0 ? 'border-t border-white/10 sm:border-l sm:border-t-0' : ''}`}>
-                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C9A227]/85">
-                    {i + 1} · {title}
+                <li key={title} className={`px-3 py-3 sm:px-5 sm:py-4 ${i > 0 ? 'border-l border-white/10' : ''}`}>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#C9A227]/85 sm:tracking-[0.16em]">
+                    <span className="sm:hidden">{i + 1}</span>
+                    <span className="hidden sm:inline">{i + 1} · {title}</span>
                   </p>
-                  <p className="mt-1.5 text-body-sm leading-relaxed text-white/60">{desc}</p>
+                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-white sm:hidden">{title}</p>
+                  <p className="mt-1 text-[12px] leading-snug text-white/60 sm:mt-1.5 sm:text-body-sm sm:leading-relaxed">{desc}</p>
                 </li>
               ))}
             </ol>
 
-            <ul className="mt-6 border-t border-white/10">
+            <ul className="mt-4 border-t border-white/10 sm:mt-6">
               {[
                 ['Paired to your kitchen and diets', 'Cuisine, allergies and domestic equipment checked before anyone is offered.'],
                 ['Chefs we know personally', 'Restaurant and private-household cooks, tried with us and invited in. Never an open list.'],
                 ['No surprises on the night', 'Timings, table and arrival agreed with your chef directly, ahead of the evening.'],
               ].map(([title, desc]) => (
-                <li key={title} className="flex items-start gap-3.5 border-b border-white/[0.07] py-4">
+                <li key={title} className="flex items-start gap-3 border-b border-white/[0.07] py-3 sm:gap-3.5 sm:py-4">
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A227]" aria-hidden="true" />
                   <div>
-                    <h3 className="text-body font-semibold tracking-[-0.005em] text-white">{title}</h3>
-                    <p className="mt-1 text-body-sm leading-relaxed text-white/55">{desc}</p>
+                    <h3 className="text-[0.9375rem] font-semibold tracking-[-0.005em] text-white sm:text-body">{title}</h3>
+                    <p className="mt-1 text-[0.8125rem] leading-[1.55] text-white/55 sm:text-body-sm sm:leading-relaxed">{desc}</p>
                   </div>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 [&>a]:w-full [&>a]:justify-center sm:[&>a]:w-auto">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 [&>a]:w-full [&>a]:justify-center sm:[&>a]:w-auto">
               <CtaLink href={`${BOOK_PATH}?chef=requested`} icon={false}>
                 Request your chef
               </CtaLink>
@@ -698,37 +717,39 @@ export function ChefLanding() {
       </Band>
 
       {/* ── 6 · THREE STEPS, ONE CALL (quiet, low-friction) ────────────────── */}
-      <Band tinted id="how-it-works" label="How booking works" className="order-6">
+      <Band tinted id="how-it-works" label="How booking works" className="order-8 lg:order-6">
         <div className="mx-auto max-w-2xl text-center">
           <p className="flex items-center justify-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[#C9A227]/90">
             <span aria-hidden="true" className="h-px w-7 bg-[#C9A227]/50" />
             How it works
             <span aria-hidden="true" className="h-px w-7 bg-[#C9A227]/50" />
           </p>
-          <H2 className="mt-4">Three steps, one call</H2>
-          <p className="mx-auto mt-4 max-w-[46ch] text-body leading-relaxed text-white/60">
+          <H2 className="mt-3 sm:mt-4">Three steps, one call</H2>
+          <p className="mx-auto mt-4 hidden max-w-[46ch] text-body leading-relaxed text-white/60 sm:block">
             Easy and personal. Most enquiries take two minutes; the call does the rest.
           </p>
         </div>
 
-        <ol className="mx-auto mt-8 grid max-w-5xl gap-0 sm:mt-12 sm:grid-cols-3">
+        {/* Phones: a left-aligned ledger, number beside title. Desktop: three columns. */}
+        <ol className="mx-auto mt-5 grid max-w-5xl gap-0 sm:mt-12 sm:grid-cols-3">
           {STEPS.map((step, i) => (
             <li
               key={step.title}
-              className={`relative px-2 pb-8 pt-2 text-center sm:px-8 sm:pb-2 sm:text-left ${
-                i > 0 ? 'border-t border-white/10 sm:border-l sm:border-t-0' : 'border-t border-white/10 sm:border-t-0'
+              className={`relative border-t border-white/10 py-3.5 pl-9 pr-2 sm:px-8 sm:pb-2 sm:pl-8 sm:pt-2 sm:text-left ${
+                i > 0 ? 'sm:border-l sm:border-t-0' : 'sm:border-t-0'
               } ${i === 0 ? 'sm:border-l-0' : ''}`}
             >
               <span
                 aria-hidden="true"
-                className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#C9A227]/80"
+                className="absolute left-0 top-[1.05rem] text-[11px] font-medium uppercase tracking-[0.18em] text-[#C9A227]/80 sm:static sm:block"
               >
-                Step {i + 1}
+                <span className="sm:hidden">{i + 1}</span>
+                <span className="hidden sm:inline">Step {i + 1}</span>
               </span>
-              <h3 className="mt-3 text-balance text-title-xs font-semibold leading-snug tracking-[-0.01em] text-white">
+              <h3 className="text-balance text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-white sm:mt-3 sm:text-title-xs">
                 {step.title}
               </h3>
-              <p className="mx-auto mt-2 max-w-[30ch] text-body-sm leading-[1.7] text-white/55 sm:mx-0">
+              <p className="mt-1 max-w-[30ch] text-[0.875rem] leading-[1.55] text-white/55 sm:mt-2 sm:text-body-sm sm:leading-[1.7]">
                 {step.body}
               </p>
             </li>
@@ -736,35 +757,35 @@ export function ChefLanding() {
         </ol>
         <div aria-hidden="true" className="mx-auto mt-2 h-px max-w-5xl bg-white/10" />
 
-        <p className="mx-auto mt-7 flex max-w-[62ch] items-start justify-center gap-2.5 text-center text-body-sm leading-relaxed text-white/60">
+        <p className="mx-auto mt-7 hidden max-w-[62ch] items-start justify-center gap-2.5 text-center text-body-sm leading-relaxed text-white/60 sm:flex">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" aria-hidden="true" />
           <span>
             Free to enquire. Your fixed price is agreed on the call, and you can
             cancel free any time before you confirm.
           </span>
         </p>
-        <div className="mt-7 flex flex-col items-center gap-3">
+        <div className="mt-5 flex flex-col items-center gap-3 sm:mt-7 [&>a]:w-full [&>a]:justify-center sm:[&>a]:w-auto">
           <CtaLink href={BOOK_PATH}>Request a free callback</CtaLink>
           <p className="text-meta text-white/45">Typically a reply within one working day</p>
         </div>
       </Band>
 
       {/* ── 7 · HOSTING AT HOME (mobile: single checklist card) ─────────────── */}
-      <Band label="Hosting at home, handled" className="order-7">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.4fr] lg:gap-16">
+      <Band label="Hosting at home, handled" className="order-6 lg:order-7">
+        <div className="grid gap-6 sm:gap-12 lg:grid-cols-[0.9fr_1.4fr] lg:gap-16">
           <div className="lg:self-start">
             <Marker>Hosting at home</Marker>
-            <H2 className="mt-4">Hosting, without the hovering.</H2>
-            <p className="mt-5 max-w-[38ch] text-balance text-[1.2rem] font-medium leading-[1.4] tracking-[-0.01em] text-white/85">
+            <H2 className="mt-3 sm:mt-4">Hosting, without the hovering.</H2>
+            <p className="mt-3 max-w-[38ch] text-balance text-[1.05rem] font-medium leading-[1.4] tracking-[-0.01em] text-white/85 sm:mt-5 sm:text-[1.2rem]">
               The questions every host asks, answered in how we work.
             </p>
-            <Lede className="mt-4">
+            <Lede className="mt-4 hidden sm:block">
               Real kitchens, real dining rooms, guests you care about. Built for that, not for banquet halls.
             </Lede>
 
             {/* The proof the checklist describes: host seated, chef through the doorway */}
-            <figure className="relative mt-8 rounded-[1.75rem] border border-white/[0.14] bg-white/[0.02] p-2 shadow-[0_30px_70px_-28px_rgba(0,0,0,0.9)] lg:mt-10">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.3rem]">
+            <figure className="relative mt-5 rounded-[1.5rem] border border-white/[0.14] bg-white/[0.02] p-1.5 shadow-[0_30px_70px_-28px_rgba(0,0,0,0.9)] sm:mt-8 sm:rounded-[1.75rem] sm:p-2 lg:mt-10">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[1.15rem] sm:aspect-[4/5] sm:rounded-[1.3rem]">
                 <Shot
                   src="/images/chef/hosting.webp"
                   alt="A host laughing with guests at a candlelit table in a London dining room while the chef plates the next course through the kitchen doorway"
@@ -799,21 +820,21 @@ export function ChefLanding() {
               {PROMISES.map(({ title, body }, i) => (
                 <li
                   key={title}
-                  className={`px-5 py-4 sm:border-t sm:border-white/10 sm:px-0 sm:py-6 ${i < 2 ? 'sm:border-t-0 sm:pt-0' : ''} ${i === 0 ? 'sm:pt-0' : ''}`}
+                  className={`px-4 py-3 sm:border-t sm:border-white/10 sm:px-0 sm:py-6 ${i < 2 ? 'sm:border-t-0 sm:pt-0' : ''} ${i === 0 ? 'sm:pt-0' : ''}`}
                 >
-                  <h3 className="flex items-start gap-2.5 text-[0.95rem] font-semibold tracking-[-0.005em] text-white sm:text-body">
+                  <h3 className="flex items-start gap-2.5 text-[0.9375rem] font-semibold tracking-[-0.005em] text-white sm:text-body">
                     <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" />
                     {title}
                   </h3>
-                  <p className="mt-1.5 pl-6 text-sm leading-[1.65] text-white/55">{body}</p>
+                  <p className="mt-1 pl-6 text-[0.8125rem] leading-[1.55] text-white/55 sm:mt-1.5 sm:text-sm sm:leading-[1.65]">{body}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-body-sm leading-relaxed text-white/60">
+            <p className="mt-6 hidden rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-body-sm leading-relaxed text-white/60 sm:block">
               If it matters to your evening, bring it to the call. Timings, table, kitchen,
               children, neighbours, parking. Planned before, not improvised on the night.
             </p>
-            <div className="mt-6 flex flex-col gap-3 lg:hidden [&>a]:w-full [&>a]:justify-center">
+            <div className="mt-5 flex flex-col gap-3 lg:hidden [&>a]:w-full [&>a]:justify-center">
               <CtaLink href={BOOK_PATH}>Register your event</CtaLink>
             </div>
           </div>
@@ -821,8 +842,8 @@ export function ChefLanding() {
       </Band>
 
       {/* ── 8 · GOOD TO KNOW (mobile: top 5 + expansion) ────────────────────── */}
-      <Band tinted label="Frequently asked questions" className="order-8">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.65fr] lg:gap-16">
+      <Band tinted label="Frequently asked questions" className="order-9 lg:order-8">
+        <div className="grid gap-5 sm:gap-10 lg:grid-cols-[0.85fr_1.65fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <Marker>Questions</Marker>
             <H2 className="mt-4">Good to know</H2>
@@ -830,7 +851,7 @@ export function ChefLanding() {
               What hosts usually ask before the call. Anything particular to your
               evening, bring it. That is what the call is for.
             </Lede>
-            <p className="mt-6 text-body-sm leading-relaxed text-white/55">
+            <p className="mt-6 hidden text-body-sm leading-relaxed text-white/55 sm:block">
               Still unsure?{' '}
               <Link href={BOOK_PATH} className={`font-semibold text-[#C9A227] underline decoration-[#C9A227]/40 underline-offset-4 hover:decoration-[#C9A227] ${focusRing} rounded`}>
                 Ask on your free call
@@ -869,33 +890,39 @@ export function ChefLanding() {
       </Band>
 
       {/* ── 9 · REGISTER YOUR EVENT (mobile: 1-col, 52px controls) ──────────── */}
-      <Band id="register" label="Register your event" className="order-9">
+      <Band id="register" label="Register your event" className="order-10 lg:order-9">
         <div className="mx-auto max-w-xl text-center">
           <p className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[#C9A227]/90">
             <span aria-hidden="true" className="h-px w-7 bg-[#C9A227]/50" />
             Start with a call
             <span aria-hidden="true" className="h-px w-7 bg-[#C9A227]/50" />
           </p>
-          <H2 className="mt-4">Register your event</H2>
-          <p className="mx-auto mt-4 max-w-[52ch] text-pretty text-body leading-[1.7] text-white/65">
+          <H2 className="mt-3 sm:mt-4">Register your event</H2>
+          <p className="mx-auto mt-3 max-w-[52ch] text-pretty text-[0.9375rem] leading-[1.6] text-white/65 sm:mt-4 sm:text-body sm:leading-[1.7]">
             Share a few details. An event manager calls within one working day to
             compose your menu and confirm one fixed price.
           </p>
           {/* What happens next, in one glance */}
-          <ol className="mx-auto mt-6 flex max-w-md items-start justify-center gap-2 text-left sm:gap-3">
-            {['Register today', 'We call within a day', 'Confirm a fixed price'].map((s, i) => (
-              <li key={s} className="flex flex-1 items-start gap-2">
-                {i > 0 && <span aria-hidden="true" className="mt-[9px] h-px flex-1 bg-white/10" />}
-                <div className="shrink-0">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#C9A227]/85">{i + 1}</p>
-                  <p className="mt-0.5 text-[13px] font-medium text-white/70">{s}</p>
-                </div>
-              </li>
+          <ol className="mx-auto mt-5 flex max-w-sm items-center justify-between gap-1.5 text-center sm:mt-6 sm:max-w-md sm:gap-3 sm:text-left">
+            {[
+              { num: '1', title: 'Register' },
+              { num: '2', title: 'Free call' },
+              { num: '3', title: 'Fixed price' },
+            ].map((step, i) => (
+              <React.Fragment key={step.num}>
+                {i > 0 && <span aria-hidden="true" className="h-px flex-1 bg-white/15" />}
+                <li className="flex items-center gap-1.5 shrink-0">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C9A227]/20 text-[11px] font-bold text-[#C9A227] sm:h-6 sm:w-6 sm:text-xs">
+                    {step.num}
+                  </span>
+                  <span className="text-[11.5px] font-medium text-white/80 sm:text-[13px]">{step.title}</span>
+                </li>
+              </React.Fragment>
             ))}
           </ol>
         </div>
 
-        <div className="relative mx-auto mt-10 max-w-3xl">
+        <div className="relative mx-auto mt-8 max-w-3xl sm:mt-10">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-x-12 -bottom-12 top-1/4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(201,162,39,0.14),transparent_65%)] blur-3xl"
@@ -904,7 +931,7 @@ export function ChefLanding() {
           <form
             onSubmit={handleSubmit}
             aria-label="Register your event for a free callback"
-            className="relative overflow-hidden rounded-[1.75rem] border border-white/[0.14] bg-gradient-to-b from-[#171309]/95 to-black/95 p-6 shadow-[0_44px_110px_-36px_rgba(201,162,39,0.35),0_30px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:p-10"
+            className="relative overflow-hidden rounded-[1.5rem] border border-white/[0.14] bg-gradient-to-b from-[#171309]/95 to-black/95 p-4 shadow-[0_44px_110px_-36px_rgba(201,162,39,0.35),0_30px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-sm sm:rounded-[1.75rem] sm:p-10"
           >
             <span
               aria-hidden="true"
@@ -916,7 +943,7 @@ export function ChefLanding() {
               <legend className="px-0">
                 <span className="text-[1.05rem] font-semibold tracking-[-0.01em] text-white">How we reach you</span>
               </legend>
-              <div className="mt-6 grid min-w-0 gap-x-5 gap-y-6 sm:grid-cols-2">
+              <div className="mt-4 grid min-w-0 gap-x-5 gap-y-4 sm:mt-6 sm:gap-y-6 sm:grid-cols-2">
                 <div>
                   <label htmlFor="cf-name" className={labelCls}>
                     Full name <span aria-hidden="true" className="font-normal text-[#C9A227]">*</span>
@@ -947,9 +974,7 @@ export function ChefLanding() {
                     enterKeyHint="next"
                     className={field}
                     placeholder="07700 900 123"
-                    aria-describedby="cf-phone-hint"
                   />
-                  <p id="cf-phone-hint" className="mt-2 text-[13px] leading-snug text-white/40">We only call about this event. No lists, no spam.</p>
                 </div>
 
                 <div>
@@ -998,12 +1023,12 @@ export function ChefLanding() {
             </fieldset>
 
             {/* Event */}
-            <fieldset className="mt-10 min-w-0 border-t border-white/10 pt-8">
+            <fieldset className="mt-7 min-w-0 border-t border-white/10 pt-6 sm:mt-10 sm:pt-8">
               <legend className="px-0">
                 <span className="text-[1.05rem] font-semibold tracking-[-0.01em] text-white">About the evening</span>
               </legend>
 
-              <div className="mt-6 grid min-w-0 gap-x-5 gap-y-6 sm:grid-cols-2">
+              <div className="mt-4 grid min-w-0 gap-x-5 gap-y-4 sm:mt-6 sm:gap-y-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="cf-occasion" className={labelCls}>
                     What are you celebrating <span aria-hidden="true" className="font-normal text-[#C9A227]">*</span>
@@ -1057,9 +1082,7 @@ export function ChefLanding() {
                     inputMode="numeric"
                     className={`${field} [color-scheme:dark]`}
                     placeholder="e.g. 10"
-                    aria-describedby="cf-guests-hint"
                   />
-                  <p id="cf-guests-hint" className="mt-2 text-[13px] leading-snug text-white/40">2 to 20+ is typical. Larger, we plan by phone.</p>
                 </div>
 
                 <div className="sm:col-span-2">
@@ -1069,10 +1092,10 @@ export function ChefLanding() {
                   <textarea
                     id="cf-message"
                     name="message"
-                    rows={4}
+                    rows={3}
                     maxLength={1000}
                     aria-describedby="cf-message-hint"
-                    className={`${field} min-h-[7.5rem] resize-y leading-[1.65]`}
+                    className={`${field} min-h-[6rem] resize-y leading-[1.65] sm:min-h-[7.5rem]`}
                     placeholder="Allergies, diets, your kitchen, timings. Write freely, or leave this for the call."
                   />
                   <p id="cf-message-hint" className="mt-2 text-[13px] leading-snug text-white/40">Empty is fine. Most detail is easier on the call.</p>
@@ -1081,8 +1104,8 @@ export function ChefLanding() {
             </fieldset>
 
             {/* Handoff */}
-            <div className="mt-10 border-t border-white/10 pt-7">
-              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-5 py-4">
+            <div className="mt-7 border-t border-white/10 pt-5 sm:mt-10 sm:pt-7">
+              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 sm:px-5 sm:py-4">
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" aria-hidden="true" />
                   <div>
