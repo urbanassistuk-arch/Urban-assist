@@ -6,11 +6,10 @@
 // 2 of how-it-works makes the phone call explicit so the no-price model reads as
 // deliberate rather than evasive.
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { PhoneCall } from 'lucide-react';
 import { getChefSocialProof } from '@/lib/chef-social-proof';
 import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 import { ChefLanding } from './chef-landing';
+import { StickyCta } from './sticky-cta';
 import { FAQS } from './data';
 
 export const metadata: Metadata = {
@@ -76,36 +75,11 @@ export default async function ChefOnDemandPage() {
 
       <ChefLanding />
 
-      {/* Sticky CTA: free to request, price fixed on call. Black/gold here so it
-          belongs to the page rather than the light app shell it floats over.
-          above-tabbar clears the mobile tab bar — it used to paint over it; lg
-          has no tab bar, so the bar drops to the viewport edge there. */}
-      <div className="z-sticky fixed inset-x-0 above-tabbar border-t border-white/10 bg-black/90 px-4 py-3 backdrop-blur lg:bottom-0">
-        <div className="mx-auto max-w-page">
-          <Link
-            href="/services/chef-on-demand/book"
-            style={{ backgroundImage: 'linear-gradient(135deg, #C9A227, #a87f1c)' }}
-            className="tap flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-black transition active:scale-[0.99] sm:mx-auto sm:max-w-md"
-          >
-            <PhoneCall className="h-4 w-4" aria-hidden="true" />
-            Request a free callback
-          </Link>
-          <p className="mt-1.5 text-center text-caption font-medium text-white/50">
-            No advance needed · Final price fixed on call
-            {weekCount >= 3 && ` · ${weekCount} bookings requested this week`}
-            {/* Phone-first escape hatch — hidden until a real ops number exists,
-                so the placeholder is never dialled. */}
-            {HAS_BOOKING_MANAGER_PHONE && (
-              <>
-                {' · '}
-                <a href={`tel:${BOOKING_MANAGER_PHONE}`} className="font-semibold text-[#C9A227] underline">
-                  Prefer to talk? Call us
-                </a>
-              </>
-            )}
-          </p>
-        </div>
-      </div>
+      {/* Mobile-only sticky callback bar (desktop carries a CTA per section).
+          Hides itself while the Register form is on screen. The phone link
+          stays hidden until a real ops number exists, so the placeholder is
+          never dialled. */}
+      <StickyCta weekCount={weekCount} phone={HAS_BOOKING_MANAGER_PHONE ? BOOKING_MANAGER_PHONE : undefined} />
     </>
   );
 }

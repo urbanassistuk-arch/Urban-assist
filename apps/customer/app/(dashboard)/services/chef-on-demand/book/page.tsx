@@ -57,21 +57,19 @@ export default async function BookChefPage(props: {
     date?: string;
     guests?: string;
     notes?: string;
+    address?: string;
   }>;
 }) {
-  const [defaultAddress, { occasion, cuisine, date, guests, notes }] = await Promise.all([
+  const [defaultAddress, { occasion, cuisine, date, guests, notes, address: addressParam }] = await Promise.all([
     getDefaultAddress(),
     props.searchParams,
   ]);
-  // Deep-link prefills from the landing page (menu cards, the enquiry form) —
-  // unknown values are silently ignored.
+  // Prefills from landing (menu cards + Register form) — validated, never trusted.
   const defaultOccasion = OCCASIONS.some((o) => o.value === occasion) ? occasion : undefined;
   const defaultCuisine = cuisine && CUISINES.includes(cuisine) ? cuisine : undefined;
-  // The landing page's "Register your event" form hands its answers over rather
-  // than writing a row of its own, so nobody types the same thing twice. Every
-  // value is re-validated here: these arrive from a URL anyone can edit, so a
-  // date must be a real ISO day that is not in the past, and guests must be a
-  // sane positive integer.
+  // Address: prefer explicit ?address= from landing, else the user's saved address.
+  const rawAddress = typeof addressParam === 'string' ? addressParam.slice(0, 300).trim() : '';
+  const resolvedAddress = rawAddress || defaultAddress;
   const todayIso = new Date().toISOString().slice(0, 10);
   const isIsoDay = typeof date === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date);
   const defaultDate =
@@ -82,38 +80,45 @@ export default async function BookChefPage(props: {
   const defaultNotes = notes ? notes.slice(0, 1000) : undefined;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      {/* Two real steps: this form, then accepting the quote on the status page. */}
-      <div className="mb-5 flex items-center gap-2 text-caption font-bold" aria-label="Step 1 of 2">
-        <span className="flex items-center gap-1.5 text-ink">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-accent text-caption text-on-accent" aria-hidden="true">
-            1
+    <div className="min-h-screen bg-black selection:bg-[#C9A227] selection:text-black">
+      <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+        {/* Keep the honest two-step framing, now on the same black/gold world */}
+        <div className="mb-6 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-white/45" aria-label="Step 1 of 2">
+          <span className="flex items-center gap-1.5 text-white">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#C9A227] text-[11px] font-semibold text-black" aria-hidden="true">
+              1
+            </span>
+            Event details
           </span>
-          Event details
-        </span>
-        <span className="h-px w-6 bg-hairline" aria-hidden="true" />
-        <span className="flex items-center gap-1.5 text-muted">
-          <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline text-caption" aria-hidden="true">
-            2
+          <span className="h-px w-6 bg-white/15" aria-hidden="true" />
+          <span className="flex items-center gap-1.5 text-white/40">
+            <span className="grid h-5 w-5 place-items-center rounded-full border border-white/15 text-[11px]" aria-hidden="true">
+              2
+            </span>
+            Accept your quote
           </span>
-          Accept your quote
-        </span>
+        </div>
+        <h1 className="text-balance text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.028em] text-white sm:text-[2.2rem]">
+          Book Your Chef
+        </h1>
+        <p className="mt-3 max-w-[52ch] text-pretty text-[0.95rem] leading-[1.65] text-white/60">
+          Tell us about the evening — every detail helps us fix your menu and
+          price on the call. Same form you saw on the previous page.
+        </p>
+        <p className="mt-2 text-[13px] leading-relaxed text-white/40">
+          London &amp; Home Counties · 7 days · Free to enquire
+        </p>
+        <div className="mt-8">
+          <BookChefForm
+            defaultAddress={resolvedAddress}
+            defaultOccasion={defaultOccasion}
+            defaultCuisine={defaultCuisine}
+            defaultDate={defaultDate}
+            defaultGuests={defaultGuests}
+            defaultNotes={defaultNotes}
+          />
+        </div>
       </div>
-      <h1 className="text-title font-extrabold leading-tight tracking-tight text-ink">
-        Book Your Chef
-      </h1>
-      <p className="mt-1.5 mb-6 text-body-sm text-muted">
-        Tell us about your event — every detail below helps us fix your menu and
-        price on the call.
-      </p>
-      <BookChefForm
-        defaultAddress={defaultAddress}
-        defaultOccasion={defaultOccasion}
-        defaultCuisine={defaultCuisine}
-        defaultDate={defaultDate}
-        defaultGuests={defaultGuests}
-        defaultNotes={defaultNotes}
-      />
     </div>
   );
 }

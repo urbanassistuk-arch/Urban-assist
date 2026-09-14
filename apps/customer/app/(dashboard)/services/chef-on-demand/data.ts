@@ -27,41 +27,41 @@ export interface Feature {
 }
 
 /**
- * Six ideas, one purpose each, under twenty words apiece. The first is the
- * pillar the layout leads with; the other five run as a list beside it. Three
- * commitments the old hero showed as chips (no advance, price fixed before you
- * confirm, cancel free until then) live in the bodies here.
+ * Six confidence points, one purpose each, under twenty words apiece. The
+ * first is the pillar the layout leads with; the other five run as a list
+ * beside it. Language is hosting confidence, not feature inventory: closed
+ * network, home-fit formats, concierge call, hygiene discipline, local cover.
  */
 export const FEATURES: Feature[] = [
   {
     icon: ChefHat,
-    title: 'Restaurant-calibre chefs',
-    body: 'From restaurant kitchens, hotels and private households. People who cook at this standard every week, at your table for one evening.',
+    title: 'Cooking at London standard',
+    body: 'Chefs from respected London dining rooms and private houses, cooking at this level every week.',
   },
   {
     icon: BadgeCheck,
-    title: 'A verified chef pool',
-    body: 'Identity, right to work and references checked before any chef takes an event. Small, curated, and closed.',
+    title: 'A closed, checked network',
+    body: 'Identity, right to work, references and background checks before anyone joins. Never an open list.',
   },
   {
     icon: CalendarRange,
-    title: 'Flexible event formats',
-    body: 'A dinner for two, a weekly residency, or full catering for a celebration. Cancel free until you confirm.',
+    title: 'Shaped around your home',
+    body: 'Supper for two or a landmark birthday, planned around your kitchen and your table.',
   },
   {
     icon: HeartHandshake,
-    title: 'Personal planning support',
-    body: 'One call agrees the menu, the chef and the price. From there the booking is tracked to the night.',
+    title: 'One calm planning call',
+    body: 'Courses, timings and price settled with an event manager, then a direct introduction to your chef.',
   },
   {
     icon: ShieldCheck,
-    title: 'Food safety and allergen confidence',
-    body: 'Current Food Hygiene Certificate and allergen training for every chef. Enhanced DBS where children are present.',
+    title: 'Quiet hygiene discipline',
+    body: 'Current food hygiene certification and careful allergen practice on every booking.',
   },
   {
     icon: MapPinned,
-    title: 'London & the South East',
-    body: 'Across the capital and the Home Counties. Nothing is owed before you confirm, and the price you confirm is the price you pay.',
+    title: 'London & the Home Counties',
+    body: 'Greater London and the South East, seven days a week.',
   },
 ];
 
@@ -71,83 +71,88 @@ export interface Menu {
   title: string;
   /** One line that sells the evening, not the ingredients. */
   line: string;
-  /** Three at most. The card is an invitation, not a menu card. */
+  /** Three sample dishes. */
   dishes: [string, string, string];
-  /**
-   * Public path. Four reuse photographs already shipped; the rest carry the
-   * gold placeholder until their file lands. See the prompt pack.
-   */
+  /** Public path in /images/chef/*.webp. */
   image: string;
 }
 
 /**
- * Eight hosting styles for a London & South East audience. One broad
- * celebration card covers South Asian cooking; the rest show range. Order
- * matters: the first is the featured card.
+ * Eight hosting styles for a London & South East audience.
+ * Every menu links to dedicated bespoke British home photography.
  */
 export const MENUS: Menu[] = [
   {
     cuisine: 'Modern British',
     title: 'Modern British Dining',
     line: 'Seasonal, confident cooking for the table you already own.',
-    dishes: ['Cured trout, cucumber and dill', 'Roast rump of lamb, spring greens', 'Rhubarb and custard tart'],
-    image: '/images/services/chef/cuisine-continental.webp',
+    dishes: ['Cured sea trout, cucumber & dill', 'Roast rump of lamb, spring greens & jus', 'Rhubarb & vanilla custard tart'],
+    image: '/images/chef/modern-british.webp',
   },
   {
     cuisine: 'Italian',
     title: 'Italian Table',
     line: 'Long, generous and unhurried, the way Sunday lunch should feel.',
-    dishes: ['Burrata with heritage tomatoes', 'Handmade pappardelle, slow ragù', 'Tiramisu'],
+    dishes: ['Burrata with heritage tomatoes', 'Handmade tagliatelle, slow ragù', 'Cocoa-dusted tiramisu'],
     image: '/images/chef/italian.webp',
   },
   {
     cuisine: 'Mediterranean',
     title: 'Mediterranean Sharing Feast',
-    line: 'Plates down the middle, everyone reaching in.',
-    dishes: ['Grilled halloumi, honey and thyme', 'Whole roast sea bass, salsa verde', 'Orange and almond cake'],
+    line: 'Plates down the middle of the table, everyone reaching in.',
+    dishes: ['Grilled halloumi, honey & thyme', 'Whole roast sea bass, salsa verde', 'Orange & almond cake'],
     image: '/images/chef/mediterranean.webp',
   },
   {
     cuisine: 'French Inspired',
     title: 'French-Inspired Dinner Party',
     line: 'Courses, candlelight, and a chef who has done this before.',
-    dishes: ['Twice-baked cheese soufflé', 'Duck breast, cherries, potato fondant', 'Chocolate and salted caramel tart'],
+    dishes: ['Twice-baked cheese soufflé', 'Duck breast, cherry jus & potato fondant', 'Dark chocolate & salted caramel tart'],
     image: '/images/chef/french.webp',
   },
   {
     cuisine: 'Pan-Asian',
     title: 'Pan-Asian Small Plates',
-    line: 'Lots of little things, arriving as they are ready.',
-    dishes: ['Chicken gyoza', 'Thai green curry', 'Mango and sticky rice'],
+    line: 'Lots of vibrant plates, arriving fresh as they are ready.',
+    dishes: ['Crispy chicken gyoza', 'Fragrant Thai green curry', 'Sweet mango & coconut sticky rice'],
     image: '/images/chef/pan-asian.webp',
   },
   {
     cuisine: 'Live Grill',
     title: 'Live Grill & Summer Hosting',
     line: 'Coals lit in your garden, the chef at the grill all evening.',
-    dishes: ['Seekh kebabs and flatbreads', 'Whole butterflied chicken', 'Grilled pineapple, lime and mint'],
+    dishes: ['Charred seekh kebabs & flatbreads', 'Tandoori spiced chicken platter', 'Caramelised grilled pineapple'],
     image: '/images/chef/live-grill.webp',
   },
   {
     cuisine: 'Vegetarian Seasonal',
     title: 'Vegetarian Seasonal Table',
-    line: 'Built around what is good this month, not around what is missing.',
-    dishes: ['Beetroot, goat’s curd and hazelnut', 'Wild mushroom and truffle risotto', 'Poached pear, brown butter crumb'],
+    line: 'Built around what is peak this month, never an afterthought.',
+    dishes: ['Roasted heritage beetroot & goat’s curd', 'Wild mushroom & black truffle risotto', 'Poached pear, brown butter crumb'],
     image: '/images/chef/vegetarian.webp',
   },
   {
     cuisine: 'South Asian Celebration',
     title: 'South Asian Celebration Menu',
-    line: 'A proper feast for the big occasions. Bengali, Punjabi or Mughlai, as you like.',
-    dishes: ['Tandoori platter to share', 'Slow-cooked lamb biryani', 'Gulab jamun and pistachio kulfi'],
-    image: '/images/services/chef/cuisine-north-indian.webp',
+    line: 'A proper feast for landmark occasions, cooked fresh in your home.',
+    dishes: ['Charcoal-grilled tandoori platter', 'Slow-cooked lamb biryani', 'Warm gulab jamun & cardamom syrup'],
+    image: '/images/chef/south-asian.webp',
   },
 ];
 
 export const STEPS = [
-  { title: 'Tell us your event', body: 'Date, guests, cuisine and venue. Two minutes, no payment.' },
-  { title: 'We call, and fix the menu and price', body: 'One call with our team agrees the menu and fixes the exact price.' },
-  { title: 'Your chef cooks, serves and clears', body: 'They arrive, cook in your kitchen, and leave it as they found it.' },
+  {
+    title: 'Tell us about the evening',
+    body: 'Date, guests, tastes and postcode. Two minutes, free to enquire.',
+  },
+  {
+    title: 'One call fixes menu and price',
+    body: 'An event manager writes the menu with you and confirms one fixed price.',
+  },
+  {
+    title: 'Host while we handle the rest',
+    body: 'Your chef cooks fresh in your kitchen, serves, then leaves it spotless.',
+  },
 ];
 
 export interface Faq {
@@ -186,7 +191,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'How does pricing work?',
-    a: 'Every event is priced personally on a free call, because no two menus are the same. The price is fixed before you confirm, and nothing is owed until then.',
+    a: 'Every event is priced personally on a free call, because no two menus are the same. The price is fixed before you confirm, and there is no payment until then.',
   },
   {
     q: "What if the chef isn't the right fit?",
@@ -207,48 +212,48 @@ export const FAQS: Faq[] = [
 ];
 
 /**
- * What the service actually promises, in a dozen words each. This is the
- * proof section: no ratings we do not have, no reviews we have not earned yet.
- * It also carries the four facts the old "What's included" row held.
+ * Host-concern proof layer. Each promise answers a real worry: the kitchen,
+ * the guests, the plan, the house. Concrete and believable, never brochure.
  */
 export const PROMISES = [
   {
-    title: 'Built for homes, not halls',
-    body: 'Your kitchen, your table, your evening. Not a catering unit and a van.',
+    title: 'Your kitchen left spotless',
+    body: 'Worktops wiped, washing done, rubbish taken. You wake to a clean kitchen, not a catering aftermath.',
   },
   {
-    title: 'Menus written personally',
-    body: 'Composed for your guests on the call. Nothing off a fixed list.',
+    title: 'We work with your kitchen',
+    body: 'Range cooker or compact flat, gas or induction. Your chef asks about it on the call and adapts on the night.',
   },
   {
-    title: 'Kitchens left spotless',
-    body: 'Your chef clears down and washes up before they leave.',
+    title: 'Guests looked after, you seated',
+    body: 'Courses timed, diets remembered, glasses noticed. A server can join larger tables so you stay hosting.',
   },
   {
-    title: 'Speak to your chef before the night',
-    body: 'Once the menu is agreed, we introduce you directly.',
+    title: 'Talk everything through first',
+    body: 'Timings, table layout, allergies, arrival. Agreed with your manager and chef before the day, not on it.',
   },
   {
-    title: 'Ingredients handled your way',
-    body: 'The chef shops for the menu, or cooks with what you have in.',
+    title: 'Allergies designed in early',
+    body: 'Vegetarian, vegan, halal and allergies shaped into the menu from the start, with clear service on the night.',
   },
   {
-    title: 'Extra hands when needed',
-    body: 'A helper or waiter for larger tables, so nobody is carrying plates.',
+    title: 'Calm and discreet in your home',
+    body: 'Chefs used to private houses. Quiet arrival, tidy working, your household rhythm respected throughout.',
   },
 ];
 
 /**
- * Labels are ours; values must match lib/chef.ts OCCASIONS, which /book
- * validates the `occasion` param against. A label posted as-is would fail that
- * check silently and the visitor would land on an empty form.
+ * Landing labels for the DB enum in lib/chef.ts OCCASIONS (and the API Zod
+ * enum). Values must be exact — a label posted as-is is rejected and the
+ * visitor lands on an empty form. One label per value, no duplicates.
  */
 export const ENQUIRY_TYPES = [
   { label: 'Private dinner party', value: 'dinner_party' },
   { label: 'Birthday or milestone', value: 'birthday' },
-  { label: 'Family gathering or feast', value: 'other' },
-  { label: 'Anniversary', value: 'other' },
-  { label: 'Corporate or other', value: 'corporate' },
+  { label: 'Wedding celebration', value: 'wedding' },
+  { label: 'Corporate event', value: 'corporate' },
+  { label: 'Weekly meal prep', value: 'meal_prep' },
+  { label: 'Other — tell us on the call', value: 'other' },
 ];
 
 export const LOCATIONS = [
