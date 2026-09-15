@@ -193,8 +193,13 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                   href={`/services/${tile.slug}`}
                   className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
+                  {/* banner, not card: this slot is 2:1 and card art is 4:3
+                      with only an 8% safe margin (public/images/services/
+                      README.md), so cover-cropping it here ate a third of the
+                      frame. Banner art is 2.33:1 — a 7%-per-edge crop. Slugs
+                      with no banner file fall through to the card asset. */}
                   <div className="relative aspect-[2/1] overflow-hidden">
-                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="banner" />
                     {tile.badge && (
                       <Badge tone={tile.badge.tone} className={`absolute top-4 left-4 ${TILE_BADGE_CLASS}`}>
                         {tile.badge.label}
@@ -276,8 +281,17 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                       </span>
                     </div>
                   </div>
-                  <div className="relative aspect-[3/1] sm:aspect-auto sm:h-auto sm:w-2/5 overflow-hidden border-t sm:border-t-0 sm:border-l border-hairline shrink-0">
-                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                  {/* Card art is 4:3 with an 8% safe margin, so the slot has to
+                      stay near that ratio. Mobile was 3:1 (55% of the frame
+                      cropped away); 3:2 costs 5.5% per edge. Desktop stretched
+                      to the bento row height, which made the slot PORTRAIT and
+                      cut ~35% off the sides — so the column still stretches
+                      (it carries the divider) but the picture is a fixed 4:3
+                      box centred in it. */}
+                  <div className="relative aspect-[3/2] shrink-0 overflow-hidden border-t border-hairline sm:flex sm:aspect-auto sm:h-auto sm:w-1/2 sm:items-center sm:border-l sm:border-t-0">
+                    <div className="relative h-full w-full sm:h-auto sm:aspect-[4/3]">
+                      <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
+                    </div>
                     <span className="hidden sm:block absolute bottom-4 right-4 h-9 w-9 rounded-full bg-white shadow-sm border border-input-border group-hover:border-accent transition p-0.5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />

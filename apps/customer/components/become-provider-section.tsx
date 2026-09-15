@@ -19,7 +19,7 @@ export interface GlobeFeatureSectionProps {
 
 const LazyGlobe = dynamic(() => import('./provider-globe').then((m) => m.ProviderGlobe), {
   ssr: false,
-  loading: () => <div aria-hidden="true" className="aspect-square w-full" />,
+  loading: () => <div aria-hidden="true" className="aspect-square h-full" />,
 });
 
 /**
@@ -115,13 +115,16 @@ export function BecomeProviderSection({
 
           {/* empty:hidden collapses the column when Globe bails on a lost
               WebGL context, instead of leaving a hole in the panel. */}
-          {/* The canvas is a square sized off this column's WIDTH, so the width
-              cap - not the height - is what stops it swallowing the phone
-              panel and bleeding over the eyebrow chip. Hidden below sm: on a
+          {/* The canvas is a square sized off this column's HEIGHT, so the
+              h-* steps below are what size the sphere; this column's max-w-*
+              only caps how much room it reserves. Hidden below sm: on a
               phone the globe alone is ~230px of a 5,000px budget — the strip
               (headline + CTA) carries the recruitment without it. */}
           <div className="relative hidden h-[200px] w-full max-w-[240px] items-center justify-center empty:hidden sm:flex sm:h-[260px] sm:max-w-[320px] lg:h-[300px] lg:max-w-[380px]">
-            <ViewportGlobe className="scale-105 sm:scale-110" />
+            {/* No scale-up: the canvas is now sized off this column's height,
+                so a 5-10% bleed is exactly what the card's overflow-hidden
+                would clip off the bottom of the sphere. */}
+            <ViewportGlobe />
           </div>
         </div>
       </div>

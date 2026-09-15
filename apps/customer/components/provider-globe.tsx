@@ -187,7 +187,11 @@ export function ProviderGlobe({
   if (dead) return null;
 
   return (
-    <div className={cn('absolute inset-0 mx-auto aspect-square w-full max-w-[540px]', className)}>
+    // Square sized off HEIGHT, not width. `absolute inset-0` + `aspect-square
+    // w-full` over-constrained the box: it took the column's width, grew a
+    // matching height past the column's own, and the panel's overflow-hidden
+    // sheared the bottom off the sphere. Height-driven means it always fits.
+    <div className={cn('aspect-square h-full max-w-full', className)}>
       <div
         ref={hostRef}
         className="size-full"

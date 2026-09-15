@@ -14,8 +14,13 @@ export function ChefBanner() {
           href="/services/chef-on-demand"
           className="group relative flex flex-col overflow-hidden rounded-2xl bg-ink shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:flex-row-reverse sm:items-stretch"
         >
+          {/* banner art (2.33:1), not card art (4:3 with an 8% safe margin):
+              both slots here are wide, so the card asset lost 40%+ of its
+              frame and the chef's face with it. The 2/5 column width is load-
+              bearing: the slot stretches to the text column's height, so a
+              wider image column means a WIDER slot ratio and a worse crop. */}
           <div className="relative h-36 shrink-0 overflow-hidden border-b border-white/10 sm:h-auto sm:w-2/5 sm:border-b-0 sm:border-l">
-            <ServiceImage slug="chef-on-demand" caption="Chef cooking at a home party" stripeType="B" variant="card" />
+            <ServiceImage slug="chef-on-demand" caption="Chef cooking at a home party" stripeType="B" variant="banner" />
           </div>
           <div className="relative flex-1 p-5 sm:p-7">
             <div
