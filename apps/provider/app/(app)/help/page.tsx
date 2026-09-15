@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Card, AnimatedIcon } from '@urban-assist/ui';
 import { CustomerSupportIcon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { OFFER_TTL_LABEL } from '@urban-assist/lib';
+import { SUPPORT_EMAIL } from '@urban-assist/utils';
 
 export const metadata = { title: 'Help & support — Urban Assist Pro' };
 
@@ -159,6 +160,17 @@ export default function HelpPage() {
         </Card>
       </Link>
 
+      <Card className="!p-4 bg-white flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink">Email us</p>
+          <p className="text-xs text-muted truncate">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+              {SUPPORT_EMAIL}
+            </a>
+          </p>
+        </div>
+      </Card>
+
       {FAQ_SECTIONS.map((section) => (
         <section key={section.title} className="space-y-2">
           <h2 className="font-mono-utility text-caption uppercase tracking-wider text-muted">
@@ -185,7 +197,11 @@ export default function HelpPage() {
 
       <p className="text-xs text-muted">
         Questions about partner terms, insurance or liability are not answered here — raise a ticket
-        and we will send you the current documents.
+        and we will send you the current documents. You can also email{' '}
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+          {SUPPORT_EMAIL}
+        </a>
+        .
       </p>
     </div>
   );

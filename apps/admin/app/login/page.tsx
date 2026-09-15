@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Field, Input, Logo } from '@urban-assist/ui';
+import { SUPPORT_EMAIL } from '@urban-assist/utils';
 
 type MfaState = {
   factorId: string;
@@ -147,6 +148,13 @@ export default function AdminLoginPage() {
         )}
 
         {error && <p className="mt-4 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
+        <p className="mt-6 text-center text-xs text-muted">
+          Locked out? Email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+            {SUPPORT_EMAIL}
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import {
   ArrowRight01Icon,
 } from '@hugeicons/core-free-icons';
 import { OFFER_TTL_LABEL } from '@urban-assist/lib';
+import { SUPPORT_EMAIL } from '@urban-assist/utils';
 import { postCurrentLocation } from '../../../lib/post-location';
 
 type Permission = 'granted' | 'denied' | 'default' | 'unsupported';
@@ -183,7 +184,11 @@ export function SettingsView({
         <Row icon={<AnimatedIcon icon={File01Icon} size={16} variant="slide-up" />} title="Legal" />
         <p className="text-xs text-muted">
           The partner terms, privacy policy and code of conduct are not published in the app yet.
-          Ask support for the current documents and we will send them to you.
+          Ask support for the current documents and we will send them to you. Email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+            {SUPPORT_EMAIL}
+          </a>
+          .
         </p>
       </Card>
 

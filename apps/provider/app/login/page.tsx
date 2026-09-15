@@ -1,6 +1,7 @@
 import { LoginForm } from './login-form';
 import { Suspense } from 'react';
 import { Logo, FormSkeleton } from '@urban-assist/ui';
+import { SUPPORT_EMAIL } from '@urban-assist/utils';
 
 export const metadata = { title: 'Provider sign in — Urban Assist Pro' };
 
@@ -30,6 +31,13 @@ export default function Page() {
         <Suspense fallback={<FormSkeleton fields={2} />}>
           <LoginForm />
         </Suspense>
+        <p className="mt-6 text-center text-xs text-muted">
+          Trouble signing in? Email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+            {SUPPORT_EMAIL}
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

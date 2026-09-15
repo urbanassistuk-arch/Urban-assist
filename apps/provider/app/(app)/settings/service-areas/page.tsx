@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { Card, Badge, EmptyState, AnimatedIcon } from '@urban-assist/ui';
 import { ArrowLeft01Icon, Location01Icon } from '@hugeicons/core-free-icons';
+import { SUPPORT_EMAIL } from '@urban-assist/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,7 +67,7 @@ export default async function ServiceAreasPage() {
         {grouped.size === 0 ? (
           <EmptyState
             title="No postcode areas set"
-            description="Without coverage you can still receive automatic offers nearby, but our team cannot assign you jobs directly. Contact support to add your areas."
+            description={`Without coverage you can still receive automatic offers nearby, but our team cannot assign you jobs directly. Contact support at ${SUPPORT_EMAIL} to add your areas.`}
           />
         ) : (
           <div className="space-y-3">
@@ -90,7 +91,11 @@ export default async function ServiceAreasPage() {
           areas, raise a request from{' '}
           <Link href="/account" className="underline hover:text-ink">
             your account page
-          </Link>
+          </Link>{' '}
+          or email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+            {SUPPORT_EMAIL}
+          </a>
           .
         </p>
       </section>

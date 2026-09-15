@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Card, Button, Badge, Field, Input, useConfirm, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate } from '@urban-assist/lib';
-import { downscaleImage, extensionForMime, normaliseMobile } from '@urban-assist/utils';
+import { downscaleImage, extensionForMime, normaliseMobile, SUPPORT_EMAIL } from '@urban-assist/utils';
 import Link from 'next/link';
 import {
   StarIcon,
@@ -406,7 +406,11 @@ export function AccountClient({
       <Card className="space-y-2">
         <div className="text-xs font-mono-utility text-muted">Data & privacy (GDPR)</div>
         <p className="text-xs text-muted">
-          Under UK GDPR, you have the right to request a data export or account deletion. We process all requests within 30 days.
+          Under UK GDPR, you have the right to request a data export or account deletion. We process all requests within 30 days. Questions? Email{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+            {SUPPORT_EMAIL}
+          </a>
+          .
         </p>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="text-xs" onClick={exportData}>
