@@ -3,6 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Logo } from '@urban-assist/ui';
 import { Minus, Plus } from 'lucide-react';
+import { providerAppUrl } from '@urban-assist/utils';
 
 // shadcn's stock neutral `.dark` palette, verbatim from the shadcn theming
 // docs. It is scoped to <footer> rather than added to the shared Tailwind
@@ -27,7 +28,7 @@ const SHADCN_DARK = {
 // The provider app is live on its own origin and is already the destination
 // of the login page's "sign up as a pro" link; sending the footer's headline
 // provider CTA to /coming-soon instead was the only dead end on the path.
-const PROVIDER_APP_URL = process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
+const PROVIDER_APP_URL = providerAppUrl();
 
 // Policies is split out from Company for compliance: 14 policies must be
 // discoverable from the footer for Stripe/ICO checks. UC merges legal into

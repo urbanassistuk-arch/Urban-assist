@@ -15,7 +15,7 @@
       "type": "http",
       "url": "https://mcp.resend.com/mcp",
       "headers": {
-        "Authorization": "Bearer re_24txzi1w_6BVAzv3YGBzbHK3oJ83EAJdC",
+        "Authorization": "Bearer re_Yfvdtsjz_4vnRtzJyQWpS6j8otuFesWkv",
         "Accept": "application/json, text/event-stream"
       }
     },

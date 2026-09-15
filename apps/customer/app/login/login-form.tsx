@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Skeleton } from 'boneyard-js/react';
 import { Button, Field, Input, Card } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { normaliseMobile } from '@urban-assist/utils';
+import { normaliseMobile, providerAppUrl } from '@urban-assist/utils';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   PROFESSIONAL_ACCOUNT_MESSAGE,
@@ -38,9 +38,7 @@ const COUNTRIES: Country[] = [
   },
 ];
 
-const PROVIDER_APP_URL = (
-  process.env.NEXT_PUBLIC_PROVIDER_APP_URL ?? 'http://localhost:3001'
-).replace(/\/$/, '');
+const PROVIDER_APP_URL = providerAppUrl();
 
 export function LoginForm() {
   const [phase, setPhase] = React.useState<'enter' | 'otp'>('enter');

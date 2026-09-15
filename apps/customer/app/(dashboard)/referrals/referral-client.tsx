@@ -3,6 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button } from '@urban-assist/ui';
 import { Gift, Copy, Check, Share2, Mail, MessageCircle } from 'lucide-react';
+import { customerAppUrl } from '@urban-assist/utils';
 
 // lucide-react 1.x removed every brand icon, `Twitter` included, so there is nothing to import
 // here any more. Inline glyph rather than a second icon dependency for one mark. Sized in `em`
@@ -37,7 +38,7 @@ export function ReferralClient({
   const rewardCopy =
     "Share your code. When a friend's first booking completes, you get £5 credit towards your next one.";
   const shareText = `Use my code ${referralCode} for £5 off your first Urban Assist booking.`;
-  const shareUrl = 'https://urbanassist.co.uk';
+  const shareUrl = customerAppUrl();
   const [copyError, setCopyError] = React.useState(false);
 
   const handleCopy = async () => {

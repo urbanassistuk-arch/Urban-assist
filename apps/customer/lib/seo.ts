@@ -1,3 +1,5 @@
+import { customerAppUrl } from '@urban-assist/utils';
+
 /**
  * BreadcrumbList JSON-LD for the /services tiers.
  *
@@ -11,7 +13,7 @@
  * JSON-LD blob -- a relative `item` is silently dropped from the graph.
  */
 export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const base = customerAppUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',

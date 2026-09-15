@@ -5,6 +5,7 @@ import { Footer } from '@/components/footer';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import { Outfit, JetBrains_Mono } from 'next/font/google';
+import { customerAppUrl } from '@urban-assist/utils';
 
 // next/font self-hosts and preloads: no render-blocking request to fonts.googleapis.com,
 // no layout shift from a late swap. The CSS variables feed the shared Tailwind preset.
@@ -24,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(customerAppUrl()),
   title: {
     default: 'Urban Assist — Home Services in the UK',
     template: '%s — Urban Assist',

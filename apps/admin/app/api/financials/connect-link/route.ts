@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createPayoutOnboardingLink } from '@urban-assist/integrations/stripe';
 import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { providerAppUrl } from '@urban-assist/utils';
 import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +19,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const providerAppUrl = (
-      process.env.NEXT_PUBLIC_PROVIDER_APP_URL ?? 'http://localhost:3001'
-    ).replace(/\/$/, '');
-    const returnUrl = `${providerAppUrl}/earnings`;
+    const providerOrigin = providerAppUrl();
+    const returnUrl = `${providerOrigin}/earnings`;
 
     const result = await createPayoutOnboardingLink(db, parsed.data.providerId, returnUrl);
     const { ipAddress, userAgent } = getRequestContext(req);

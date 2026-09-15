@@ -3,6 +3,7 @@ import HelpClient from './help-client';
 // Shared with help-client.tsx so the JSON-LD below is built from the exact
 // array the page renders — see the note in faqs.ts.
 import { FAQS } from './faqs';
+import { customerAppUrl } from '@urban-assist/utils';
 
 export const metadata: Metadata = {
   title: 'Help & Support',
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function HelpPage() {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const base = customerAppUrl();
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

@@ -5,8 +5,9 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { providerAppUrl } from '@urban-assist/utils';
 
-const DEFAULT_PROVIDER_URL = process.env.NEXT_PUBLIC_PROVIDER_APP_URL || 'http://localhost:3001';
+const DEFAULT_PROVIDER_URL = providerAppUrl();
 
 export interface GlobeFeatureSectionProps {
   providerUrl?: string;

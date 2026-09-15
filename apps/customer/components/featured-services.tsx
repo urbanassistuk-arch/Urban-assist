@@ -3,6 +3,7 @@ import type { HomepageService } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
 import { ArrowRight } from 'lucide-react';
 import { Reveal, ServiceImage } from '@urban-assist/ui';
+import { customerAppUrl } from '@urban-assist/utils';
 
 interface FeaturedServicesProps {
   trending: HomepageService[];
@@ -27,7 +28,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
   // Absolute, not relative: Next resolves the relative paths we hand to
   // `alternates.canonical` against metadataBase, but it never touches a raw
   // JSON-LD blob, and a relative `url` is silently dropped from the graph.
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const base = customerAppUrl();
 
   // Deep-link to the SKU when the row carries its slugs; the category page is
   // the fallback for rows that only know their category (older fallbacks).

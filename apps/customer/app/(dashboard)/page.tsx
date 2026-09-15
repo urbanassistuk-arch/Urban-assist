@@ -13,6 +13,7 @@ import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { sortProsByDistance } from '@/lib/top-pros';
+import { customerAppUrl } from '@urban-assist/utils';
 
 async function getCustomerLocation() {
   const db = await getSupabaseServer();
@@ -78,7 +79,7 @@ export default async function LandingPage() {
   // violation.
   const hasRealReviews = data.reviewsAreReal && data.reviews.length > 0;
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const base = customerAppUrl();
   const businessJson = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',

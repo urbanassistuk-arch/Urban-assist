@@ -11,6 +11,7 @@ import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 import { ChefLanding } from './chef-landing';
 import { StickyCta } from './sticky-cta';
 import { FAQS } from './data';
+import { customerAppUrl } from '@urban-assist/utils';
 
 export const metadata: Metadata = {
   // The root layout template already appends ' — Urban Assist'; the old title
@@ -31,7 +32,7 @@ export default async function ChefOnDemandPage() {
   // Real request volume only: shown once there are enough this-week requests to
   // be worth saying, never a made-up stat.
   const { weekCount } = await getChefSocialProof();
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const base = customerAppUrl();
 
   const breadcrumbs = {
     '@context': 'https://schema.org',

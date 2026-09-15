@@ -3,7 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase, OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
-import { downscaleImage, extensionForMime, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
+import { customerAppUrl, downscaleImage, extensionForMime, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
   Gift,
@@ -567,7 +567,7 @@ export function AccountClient({
           className="w-full py-2.5 text-xs"
           onClick={() => {
             // Written from the friend's side: they are the one reading it.
-            const msg = `Use my code ${referralCode ?? ''} for £5 off your first Urban Assist booking. https://urbanassist.co.uk`;
+            const msg = `Use my code ${referralCode ?? ''} for £5 off your first Urban Assist booking. ${customerAppUrl()}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
           }}
         >
@@ -577,7 +577,7 @@ export function AccountClient({
           variant="outline"
           className="w-full py-2.5 text-xs"
           onClick={() => {
-            const msg = `Use my code ${referralCode ?? ''} for £5 off your first Urban Assist booking. https://urbanassist.co.uk`;
+            const msg = `Use my code ${referralCode ?? ''} for £5 off your first Urban Assist booking. ${customerAppUrl()}`;
             window.location.href = `mailto:?subject=${encodeURIComponent('£5 off your first Urban Assist booking')}&body=${encodeURIComponent(msg)}`;
           }}
         >
