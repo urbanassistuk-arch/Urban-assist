@@ -23,9 +23,8 @@ function windowToSeconds(window: Duration): number {
 // ponytail: per-instance memory limiter; set UPSTASH_* for a shared one.
 // The Upstash Ratelimit sliding window needs Lua scripts the in-memory shim
 // cannot run, so when Redis is absent we fall back to a local sliding window
-// with the same { limit(key) -> { success, reset } } shape. It bounds a single
-// instance (good enough for tests and single-replica previews); multi-replica
-// prod still needs UPSTASH_REDIS_REST_URL/TOKEN for a shared budget.
+// with the same { limit(key) -> { success, reset } } shape. Memory fallback is
+// local/CI only; on Vercel limiter() throws (fail closed) — see below.
 const memoryBuckets = new Map<string, number[]>();
 
 function memoryLimiter(prefix: string, max: number, window: Duration): RateLimiter {
@@ -56,6 +55,13 @@ function limiter(prefix: string, max: number, window: Duration): RateLimiter {
   const r = redis();
   if (r instanceof Redis) {
     return new Ratelimit({ redis: r, limiter: Ratelimit.slidingWindow(max, window), prefix }) as unknown as RateLimiter;
+  }
+  // ponytail: VERCEL_ENV is the hosted signal (CI e2e runs `next start` without Upstash
+  // against local Supabase and must keep the memory fallback). Throwing here fails every
+  // limited route closed with a 500 Sentry can see, instead of silently multiplying
+  // budgets per instance.
+  if (process.env.VERCEL_ENV) {
+    throw new Error('shared_rate_limiter_unavailable: set UPSTASH_REDIS_REST_URL/TOKEN');
   }
   return memoryLimiter(prefix, max, window);
 }

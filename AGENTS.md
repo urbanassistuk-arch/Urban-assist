@@ -17,7 +17,7 @@ Project skills live in `.claude/skills/` (mirrored in `.cursor/skills/`). Each s
 
 ## MCP servers
 
-Project MCP servers are defined per tool from the same source list (21st, supabase, resend, sequential-thinking, serena, chrome-devtools, tavily, MCP_DOCKER):
+Project MCP servers are defined per tool from the same source list (skillme, 21st, supabase, resend, sequential-thinking, serena, chrome-devtools, tavily, MCP_DOCKER):
 
 - Claude Code: `.mcp.json`
 - Cursor: `.cursor/mcp.json`

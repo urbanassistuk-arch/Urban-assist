@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "skillme": {
+      "type": "http",
+      "url": "https://skillme.dev/api/mcp"
+    },
     "21st": {
       "type": "http",
       "url": "https://21st.dev/api/mcp",
@@ -15,7 +19,7 @@
       "type": "http",
       "url": "https://mcp.resend.com/mcp",
       "headers": {
-        "Authorization": "Bearer re_Yfvdtsjz_4vnRtzJyQWpS6j8otuFesWkv",
+        "Authorization": "Bearer ${RESEND_API_KEY}",
         "Accept": "application/json, text/event-stream"
       }
     },

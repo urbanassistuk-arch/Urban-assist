@@ -141,10 +141,10 @@ previously both shared `.next`, and building after `next dev` could fail with
 3. Configure a webhook endpoint pointing to `/api/stripe/webhook` on the customer app
 4. Set `STRIPE_WEBHOOK_SECRET` from the webhook endpoint settings
 
-### 3. Upstash Redis (Optional — rate limiting & caching)
+### 3. Upstash Redis (Optional locally — rate limiting & caching; required on Vercel)
 
 1. Create a Redis database at [console.upstash.com](https://console.upstash.com)
-2. Add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
+2. Add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` — required on Vercel; without it every limited route 500s
 
 ### 4. Firebase (Optional — push notifications)
 
