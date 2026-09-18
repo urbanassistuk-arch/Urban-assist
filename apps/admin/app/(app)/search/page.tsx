@@ -1,4 +1,5 @@
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { requireAdminRole } from '@/lib/admin-auth';
+import { permissionsFromRoles } from '@/lib/admin-policy';
 import { orSearchTerm } from '@urban-assist/utils';
 import Link from 'next/link';
 
@@ -44,7 +45,11 @@ export default async function SearchPage(
 ) {
   const searchParams = await props.searchParams;
   const q = (searchParams.q ?? '').trim();
-  const db = await getSupabaseServer();
+  const { db, roles } = await requireAdminRole();
+  // The service-role client ignores the profiles column grants, so people search is no
+  // longer limited by what the session could read. Keep the PII section on the same
+  // permission /customers uses instead of letting every role gain it by side effect.
+  const canSeePeople = permissionsFromRoles(roles).can_manage_users;
 
   let profiles: any[] = [];
   let bookings: any[] = [];
@@ -58,47 +63,50 @@ export default async function SearchPage(
     const isUuid = UUID_RE.test(q);
     const idClause = isUuid ? `id.eq.${q},` : '';
     const [p, b, bAddr, t, pay, pr, sk] = await Promise.all([
-      db
-        .from('profiles')
-        .select('id, full_name, email, phone, role, kyc_status')
-        .or(`${idClause}full_name.ilike.%${safe}%,email.ilike.%${safe}%,phone.ilike.%${safe}%`)
-        .limit(20),
-      db
+      canSeePeople
+        ? (db as any)
+            .from('profiles')
+            .select('id, full_name, email, phone, role, kyc_status')
+            .or(`${idClause}full_name.ilike.%${safe}%,email.ilike.%${safe}%,phone.ilike.%${safe}%`)
+            .limit(20)
+        : Promise.resolve({ data: [], error: null }),
+      (db as any)
         .from('bookings')
         .select('id, short_code, status, total_pence, created_at')
         .or(`${idClause}short_code.ilike.%${safe}%`)
         .limit(20),
       // Bookings by service address (postcode / city / street).
-      db
+      (db as any)
         .from('bookings')
         .select('id, short_code, status, total_pence, created_at, addresses!inner(city, postcode)')
         .or(`postcode.ilike.%${safe}%,city.ilike.%${safe}%,line1.ilike.%${safe}%`, {
           foreignTable: 'addresses',
         })
         .limit(20),
-      db
+      (db as any)
         .from('support_tickets')
         .select('id, category, description, status, created_at')
         .or(`${idClause}category.ilike.%${safe}%,description.ilike.%${safe}%`)
         .limit(20),
-      db
+      (db as any)
         .from('payments')
         .select('id, booking_id, status, method, amount_pence, stripe_payment_intent_id, created_at')
         .or(
           `${isUuid ? `booking_id.eq.${q},` : ''}stripe_payment_intent_id.ilike.%${safe}%`,
         )
         .limit(10),
-      db
+      (db as any)
         .from('promo_codes')
         .select('id, code, discount_type, discount_value, expires_at, redemption_count')
         .ilike('code', `%${safe}%`)
         .limit(10),
-      db
+      (db as any)
         .from('service_skus')
         .select('id, name, slug, subcategory_id, min_price_pence, is_active')
         .or(`name.ilike.%${safe}%,slug.ilike.%${safe}%`)
         .limit(10),
     ]);
+    for (const r of [p, b, bAddr, t, pay, pr, sk]) if (r.error) throw r.error;
     profiles = p.data ?? [];
     tickets = t.data ?? [];
     payments = pay.data ?? [];
@@ -123,6 +131,7 @@ export default async function SearchPage(
 
       {q && (
         <>
+          {canSeePeople && (
           <Section title="Users & Providers" count={profiles.length}>
             {profiles.map((p) => (
               <Link
@@ -138,6 +147,7 @@ export default async function SearchPage(
               </Link>
             ))}
           </Section>
+          )}
 
           <Section title="Bookings" count={bookings.length}>
             {bookings.map((b) => (

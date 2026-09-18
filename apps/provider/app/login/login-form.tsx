@@ -206,7 +206,7 @@ export function LoginForm() {
                 disabled={busy || !valid}
                 className="w-full font-bold"
               >
-                {busy ? 'Sending…' : 'SEND CODE'}
+                {busy ? 'Sending…' : 'Send code'}
               </Button>
             </form>
           ) : (

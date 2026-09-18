@@ -329,6 +329,7 @@ export function EmptyState({
   action,
   icon,
   art,
+  illustration,
   as: TitleTag = 'h3',
 }: {
   title: string;
@@ -338,6 +339,12 @@ export function EmptyState({
   /** Customer-app spot illustration. Replaces the icon tile entirely. */
   art?: EmptyArt;
   /**
+   * Custom large illustration (e.g. a local Koboyo SVG). Rendered in place
+   * of `art` at the same scale — decorative, so the title carries the meaning.
+   * Takes precedence over `art` when both are passed.
+   */
+  illustration?: React.ReactNode;
+  /**
    * Heading level for the title. Defaults to h3, which is right when the page
    * already has an h1. On a page whose only content IS the empty state, pass
    * `as="h1"` — otherwise the page ships with no h1 at all.
@@ -346,7 +353,13 @@ export function EmptyState({
 }) {
   return (
     <div className="card flex flex-col items-center justify-center gap-5 py-12 text-center border border-hairline bg-white rounded-xl shadow-card">
-      {art ? (
+      {illustration ? (
+        /* Local illustration asset (e.g. Koboyo SVG in the provider app).
+           Same frame role as `art`: decorative, title carries the meaning. */
+        <span aria-hidden="true" className="flex justify-center text-brand">
+          {illustration}
+        </span>
+      ) : art ? (
         /* The illustration is the frame — no tile, no border, no pulse behind
            it. A 640×640 drawing squeezed into the 96px icon tile reads as a
            thumbnail of itself. Decorative: the title carries the meaning, so

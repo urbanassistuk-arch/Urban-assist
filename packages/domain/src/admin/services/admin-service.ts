@@ -57,16 +57,6 @@ async function requirePermission(db: SupabaseClient, perm: string): Promise<void
   }
 }
 
-export async function listBookings(db: SupabaseClient, limit = 50, offset = 0) {
-  await requirePermission(db, 'can_manage_bookings');
-  const { data, error, count } = await db
-    .from('bookings')
-    .select('id, short_code, status, total_pence, vat_pence, payment_method, scheduled_at, created_at, customer_id, provider_id, notes', { count: 'exact' })
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (error) throw error;
-  return { data, count };
-}
 
 export async function getBooking(db: SupabaseClient, bookingId: string) {
   await requirePermission(db, 'can_manage_bookings');
@@ -96,24 +86,6 @@ export async function updateBookingStatus(
   if (error) throw error;
 }
 
-export async function listProviders(
-  db: SupabaseClient,
-  limit = 50,
-  offset = 0,
-  kycFilter?: 'pending' | 'approved' | 'rejected',
-) {
-  await requirePermission(db, 'can_manage_providers');
-  let query = db
-    .from('profiles')
-    .select('id, full_name, email, phone, is_online, kyc_status, rating_avg, rating_count, acceptance_rate, created_at, stripe_account_id', { count: 'exact' })
-    .eq('role', 'provider')
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (kycFilter) query = query.eq('kyc_status', kycFilter);
-  const { data, error, count } = await query;
-  if (error) throw error;
-  return { data, count };
-}
 
 export async function getProvider(db: SupabaseClient, providerId: string) {
   await requirePermission(db, 'can_manage_providers');
@@ -126,8 +98,10 @@ export async function getProvider(db: SupabaseClient, providerId: string) {
   return data;
 }
 
-export async function listPendingKyc(db: SupabaseClient) {
+export async function listPendingKyc(db: SupabaseClient, reader: SupabaseClient = db) {
   await requirePermission(db, 'can_manage_kyc');
+  // profiles.email is granted to service_role only; callers pass a service-role `reader`.
+  db = reader;
   // Mirrors apps/admin/app/(app)/kyc/page.tsx — see the note there. 'pending' is
   // the schema default, so it alone would list every abandoned signup alongside
   // real submissions.
@@ -142,8 +116,9 @@ export async function listPendingKyc(db: SupabaseClient) {
   return data ?? [];
 }
 
-export async function getProviderKyc(db: SupabaseClient, providerId: string) {
+export async function getProviderKyc(db: SupabaseClient, providerId: string, reader: SupabaseClient = db) {
   await requirePermission(db, 'can_manage_kyc');
+  db = reader;
   const [profile, docs] = await Promise.all([
     db.from('profiles').select('id, full_name, email, kyc_status').eq('id', providerId).single(),
     db.from('provider_documents').select('*').eq('provider_id', providerId),
@@ -157,44 +132,17 @@ export async function getProviderKyc(db: SupabaseClient, providerId: string) {
   return { profile: profile.data, documents: docs.data ?? [] };
 }
 
-export async function listTickets(
-  db: SupabaseClient,
-  limit = 50,
-  offset = 0,
-  statusFilter?: string,
-) {
-  await requirePermission(db, 'can_manage_tickets');
-  let query = db
-    .from('support_tickets')
-    .select('id, booking_id, raised_by, category, description, status, resolved_at, created_at, profiles!raised_by(full_name, email)', { count: 'exact' })
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
-  if (statusFilter) query = query.eq('status', statusFilter);
-  const { data, error, count } = await query;
-  if (error) throw error;
-  return { data, count };
-}
-
-export async function getTicket(db: SupabaseClient, ticketId: string) {
-  await requirePermission(db, 'can_manage_tickets');
-  const { data, error } = await db
-    .from('support_tickets')
-    .select('id, booking_id, raised_by, assigned_to, category, description, evidence_url, status, resolved_at, created_at, profiles!raised_by(full_name, email), bookings(short_code, status)')
-    .eq('id', ticketId)
-    .single();
-  if (error) throw error;
-  return data;
-}
 
 export async function updateTicketStatus(
   db: SupabaseClient,
   admin: SupabaseClient,
   ticketId: string,
-  status: 'in_review' | 'resolved' | 'closed',
+  status: 'open' | 'in_review' | 'resolved' | 'closed',
 ) {
   await requirePermission(db, 'can_manage_tickets');
   const patch: Record<string, any> = { status };
   if (status === 'resolved' || status === 'closed') patch.resolved_at = new Date().toISOString();
+  if (status === 'open') patch.resolved_at = null;
   const { error } = await admin.from('support_tickets').update(patch).eq('id', ticketId);
   if (error) throw error;
 }

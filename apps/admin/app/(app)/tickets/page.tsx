@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { requireAdminPermission } from '@/lib/admin-auth';
 import { TicketCheck, ChevronRight } from 'lucide-react';
 import {
   PageHeader,
@@ -12,15 +12,16 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function SupportTicketsPage() {
-  const db = await getSupabaseServer();
-  const { data: tickets } = await db
+  const { db } = await requireAdminPermission('can_manage_tickets');
+  const { data: tickets, error } = await (db as any)
     .from('support_tickets')
     .select('id, category, description, status, created_at, assignee:profiles!support_tickets_assigned_to_fkey(full_name)')
     .order('created_at', { ascending: false })
     .limit(50);
+  if (error) throw error;
 
   const count = tickets?.length ?? 0;
-  const openCount = tickets?.filter((t) => t.status === 'open').length ?? 0;
+  const openCount = tickets?.filter((t: any) => t.status === 'open').length ?? 0;
 
   return (
     <div>
@@ -36,7 +37,7 @@ export default async function SupportTicketsPage() {
         </TableTile>
       ) : (
         <TableTile>
-          {tickets.map((t) => (
+          {tickets.map((t: any) => (
             <Link
               key={t.id}
               href={`/tickets/${t.id}`}

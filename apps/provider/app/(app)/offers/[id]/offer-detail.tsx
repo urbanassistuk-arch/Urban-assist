@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, Button, LinkButton, Badge, RatingStars, AnimatedIcon } from '@urban-assist/ui';
-import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
+import { pence, ukDateTime, plausibleMiles, haversineKm } from '@urban-assist/lib';
 import { Clock01Icon, Location01Icon, ArrowLeft01Icon, AlertCircleIcon } from '@hugeicons/core-free-icons';
 import { offerEarnings } from '../../../../lib/provider-data';
 import { DirectionsLink } from '../../../../components/directions-link';
@@ -101,10 +101,13 @@ export function OfferDetail({
 
   const lat = b.address?.lat;
   const lng = b.address?.lng;
-  const distance =
-    providerLoc && lat && lng
-      ? miles(haversineKm(providerLoc.lat, providerLoc.lng, lat, lng))
-      : null;
+  const hasCoords = providerLoc != null && lat != null && lng != null;
+  // Beyond the plausibility threshold the number is test garbage: name the
+  // gap instead of printing "~4949.7 mi" beside a real payout.
+  const distance = hasCoords
+    ? plausibleMiles(haversineKm(providerLoc.lat, providerLoc.lng, lat, lng))
+    : null;
+  const distanceUnavailable = hasCoords && distance == null;
 
   const mapUrl =
     lat && lng
@@ -198,7 +201,11 @@ export function OfferDetail({
           </p>
           <div className="flex items-center justify-between gap-2 pt-1">
             <p className="text-sm text-ink">
-              {distance ? `~${distance} straight line` : '—'}
+              {distance
+                ? `~${distance} straight line`
+                : distanceUnavailable
+                  ? 'Distance unavailable'
+                  : '—'}
             </p>
             {lat != null && lng != null && (
               <DirectionsLink lat={lat} lng={lng} size="sm" variant="outline">

@@ -1,7 +1,7 @@
 export {
-  listBookings, getBooking, updateBookingStatus,
-  listProviders, getProvider,
+  getBooking, updateBookingStatus,
+  getProvider,
   listPendingKyc, getProviderKyc,
-  listTickets, getTicket, updateTicketStatus, assignTicket,
+  updateTicketStatus, assignTicket,
   ADMIN_ROLES_BY_PERMISSION,
 } from './services/admin-service';

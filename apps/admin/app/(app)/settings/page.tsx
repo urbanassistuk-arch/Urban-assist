@@ -1,5 +1,11 @@
 import Link from 'next/link';
-import { KeyRound, Plug, ScrollText, Settings, ShieldCheck, Tag } from 'lucide-react';
+import { Settings, Tag } from 'lucide-react';
+import {
+  AdminHoldingKeyIcon,
+  AdminBadgeIcon,
+  AuditorIcon,
+  WandMagicAssistIcon,
+} from '@/components/icons/koboyo';
 
 import { PageHeader, BentoTile, BentoGrid } from '@/components/bento';
 
@@ -8,19 +14,19 @@ export const dynamic = 'force-dynamic';
 const SECTIONS = [
   {
     href: '/settings/account',
-    icon: KeyRound,
+    icon: AdminHoldingKeyIcon,
     title: 'Account',
     description: 'Change your password. MFA stays enrolled on this account.',
   },
   {
     href: '/staff',
-    icon: ShieldCheck,
+    icon: AdminBadgeIcon,
     title: 'Admin roles',
     description: 'Invite admins, assign roles, view workload and the access policy.',
   },
   {
     href: '/audit',
-    icon: ScrollText,
+    icon: AuditorIcon,
     title: 'Audit log',
     description: 'Immutable admin actions, filters and CSV export.',
   },
@@ -32,7 +38,7 @@ const SECTIONS = [
   },
   {
     href: '/settings/integrations',
-    icon: Plug,
+    icon: WandMagicAssistIcon,
     title: 'Integrations',
     description: 'Configuration status of Stripe, Twilio, Firebase, Upstash and Supabase.',
   },

@@ -1,4 +1,4 @@
-import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole } from '@urban-assist/db/server';
 import {
   Briefcase,
   Users,
@@ -23,6 +23,7 @@ import {
   SectionHeader,
   BentoEmpty,
 } from '@/components/bento';
+import { SolidIdentityCardIcon, EmptyDeskIcon } from '@/components/icons/koboyo';
 import { buildBookingStatusBreakdown, buildLiquidityData, buildNamedCountBreakdown } from '@/lib/dashboard-metrics';
 import { countTrainingIncompleteProviders, listTrainingQualityAlertsForDashboard } from '@/lib/admin-training';
 
@@ -48,7 +49,6 @@ function SparkBars({
 }
 
 export default async function AdminDashboardPage() {
-  const db = await getSupabaseServer();
   const adminDb = createServiceRole() as any;
 
   const todayStart = new Date();
@@ -82,38 +82,39 @@ export default async function AdminDashboardPage() {
     trainingIncompleteCount,
     trainingAlerts,
   ] = await Promise.all([
-    db.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending_match'),
-    db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'provider').eq('is_online', true),
-    db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'provider').eq('kyc_status', 'pending'),
-    db.from('support_tickets').select('id', { count: 'exact', head: true }).eq('status', 'open'),
-    db
+    adminDb.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending_match'),
+    adminDb.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'provider').eq('is_online', true),
+    adminDb.from('profiles').select('id, provider_documents!inner(id)', { count: 'exact', head: true }).eq('role', 'provider').eq('kyc_status', 'pending').eq('registration_completed', true),
+    adminDb.from('support_tickets').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    adminDb
       .from('profiles')
-      .select('id, full_name, kyc_status, created_at')
+      .select('id, full_name, kyc_status, created_at, provider_documents!inner(id)')
       .eq('role', 'provider')
       .eq('kyc_status', 'pending')
+      .eq('registration_completed', true)
       .limit(5),
-    db
+    adminDb
       .from('support_tickets')
-      .select('id, category, description, created_at, raiser:profiles(full_name), booking:bookings(short_code)')
+      .select('id, category, description, created_at, raiser:profiles!support_tickets_raised_by_fkey(full_name), booking:bookings(short_code)')
       .eq('status', 'open')
       .order('created_at', { ascending: true })
       .limit(3),
-    db
+    adminDb
       .from('bookings')
       .select('id', { count: 'exact', head: true })
       .in('status', ['assigned', 'on_the_way', 'arrived', 'in_progress']),
-    db.from('payments').select('amount_pence').eq('status', 'succeeded').gte('created_at', todayStart.toISOString()),
-    db.from('bookings').select('created_at').gte('created_at', todayStart.toISOString()),
-    db
+    adminDb.from('payments').select('amount_pence').eq('status', 'succeeded').gte('created_at', todayStart.toISOString()),
+    adminDb.from('bookings').select('created_at').gte('created_at', todayStart.toISOString()),
+    adminDb
       .from('bookings')
       .select('id, short_code, status, scheduled_at, customer:profiles!bookings_customer_id_fkey(full_name)')
       .in('status', ['pending_match', 'cancelled', 'disputed'])
       .order('created_at', { ascending: false })
       .limit(8),
-    db
+    adminDb
       .from('bookings')
-      .select('id, short_code, status, updated_at')
-      .order('updated_at', { ascending: false })
+      .select('id, short_code, status, created_at')
+      .order('created_at', { ascending: false })
       .limit(8),
     adminDb
       .from('bookings')
@@ -131,6 +132,10 @@ export default async function AdminDashboardPage() {
     countTrainingIncompleteProviders(adminDb),
     listTrainingQualityAlertsForDashboard(adminDb),
   ]);
+
+  for (const r of [bookingsRes, providersRes, kycRes, ticketsRes, urgentRes, activeJobsRes, exceptionsRes, recentStatusRes]) {
+    if (r.error) throw r.error;
+  }
 
   const urgentTickets: any[] = urgentRes.data ?? [];
   const processedTodayPence = (paymentsTodayRes.data ?? []).reduce(
@@ -252,7 +257,7 @@ export default async function AdminDashboardPage() {
         <StatTile
           label="KYC pending"
           value={kycPending}
-          icon={ShieldCheck}
+          icon={SolidIdentityCardIcon}
           sub="Awaiting review"
           className="col-span-1 md:col-span-3 lg:col-span-3"
         />
@@ -485,8 +490,8 @@ export default async function AdminDashboardPage() {
                       <span className="capitalize">{(b.status ?? '').replaceAll('_', ' ')}</span>
                     </p>
                     <p className="text-[11px] text-muted">
-                      {b.updated_at
-                        ? new Date(b.updated_at).toLocaleString('en-GB', {
+                      {b.created_at
+                        ? new Date(b.created_at).toLocaleString('en-GB', {
                             hour: '2-digit',
                             minute: '2-digit',
                             day: '2-digit',
@@ -514,7 +519,7 @@ export default async function AdminDashboardPage() {
         />
         <TableTile>
           {pendingKycUsers.data?.length ? (
-            pendingKycUsers.data.map((u) => (
+            pendingKycUsers.data.map((u: any) => (
               <Link
                 key={u.id}
                 href="/kyc"
@@ -533,7 +538,7 @@ export default async function AdminDashboardPage() {
               </Link>
             ))
           ) : (
-            <BentoEmpty message="No pending KYC requests." className="py-8" />
+            <BentoEmpty icon={EmptyDeskIcon} message="All clear — no pending KYC reviews." className="py-8" />
           )}
         </TableTile>
       </div>

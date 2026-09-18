@@ -66,15 +66,16 @@ async function createPromo(formData: FormData) {
   if (!parsed.success) {
     return;
   }
-  const { code, discount_type, discount_value, max_redemptions, expires_at } = parsed.data;
+  const { code, discount_type, max_redemptions, expires_at } = parsed.data;
+  let discount_value: number;
   if (discount_type === 'percent') {
-    if (discount_value < 0 || discount_value > 100) return;
-  } else if (
-    !Number.isInteger(discount_value) ||
-    discount_value < 0 ||
-    discount_value > 10000000
-  ) {
-    return;
+    if (parsed.data.discount_value <= 0 || parsed.data.discount_value > 100) return;
+    discount_value = parsed.data.discount_value;
+  } else {
+    const pounds = parsed.data.discount_value;
+    if (pounds <= 0 || pounds > 100000) return;
+    if (Math.abs(Math.round(pounds * 100) - pounds * 100) > 0.001) return;
+    discount_value = Math.round(pounds * 100);
   }
 
   const { data: inserted } = await (db as any)
@@ -198,13 +199,14 @@ export default async function PromotionsPage() {
             </Select>
           </label>
           <label className="text-xs text-muted">
-            Value
+            Value (£ or %)
             <Input
               name="discount_value"
               type="number"
-              min="1"
+              min="0.01"
+              step="any"
               required
-              placeholder="10"
+              placeholder="e.g. £10 or 15%"
               className="mt-1"
             />
           </label>

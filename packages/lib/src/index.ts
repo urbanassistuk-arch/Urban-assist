@@ -5,6 +5,8 @@ export {
   ukDate,
   ukDateTime,
   miles,
+  plausibleMiles,
+  MAX_PLAUSIBLE_DISTANCE_MI,
   haversineKm,
   formatUkPhone,
   UK_POSTCODE_RE,

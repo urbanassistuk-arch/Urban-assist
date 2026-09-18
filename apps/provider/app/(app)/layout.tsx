@@ -6,21 +6,22 @@ import { PushRegistrar } from './push-registrar';
 import { OfflineBanner } from '../../components/offline-banner';
 import { OutboxReplayer } from '../../components/outbox-replayer';
 import {
-  Briefcase01Icon,
+  Home01Icon,
   Calendar03Icon,
   Wallet01Icon,
   UserIcon,
   Settings02Icon,
 } from '@hugeicons/core-free-icons';
 
-// `match` claims the routes that are not themselves tab destinations. Without it
-// 14 of the 20 in-app routes highlighted nothing at all.
+// `match` claims the routes that are not themselves tab destinations (e.g. the
+// seven Menu routes below). The Home tab is deliberately 1:1 with `/`: claiming
+// /offers and /jobs too made one tab read active on three different screens,
+// and on a phone with no breadcrumbs a lying highlight is worse than none.
 const nav: NavItem[] = [
   {
     href: '/',
-    label: 'Requests',
-    icon: <AnimatedIcon icon={Briefcase01Icon} size={18} variant="bounce" />,
-    match: ['/offers', '/jobs'],
+    label: 'Home',
+    icon: <AnimatedIcon icon={Home01Icon} size={18} variant="bounce" />,
   },
   {
     href: '/schedule',

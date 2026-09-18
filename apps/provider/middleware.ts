@@ -6,7 +6,9 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 // a session — otherwise the precache stores the /login redirect under that key.
 // /robots.txt must be reachable without a session too: crawlers never have one,
 // and a 307 to /login would leave the disallow rules unreadable (PR1).
-const PUBLIC_PATHS = new Set(['/login', '/offline', '/robots.txt']);
+// /manifest.webmanifest is fetched unauthenticated on every navigation; gating
+// it 307s into login HTML which the browser then fails to parse as JSON.
+const PUBLIC_PATHS = new Set(['/login', '/offline', '/robots.txt', '/manifest.webmanifest']);
 
 export function middleware(request: NextRequest) {
   return updateSupabaseSession(request, {

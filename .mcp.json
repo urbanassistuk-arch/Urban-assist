@@ -23,6 +23,13 @@
         "Accept": "application/json, text/event-stream"
       }
     },
+    "koboyo": {
+      "type": "http",
+      "url": "https://api.koboyo.com/v1-mcp",
+      "headers": {
+        "Authorization": "Bearer kbi_dfb20ed4a55e74104a2c5017948b4d9cd2917f23658b60a2d4d31b7593c96e72"
+      }
+    },
     "sequential-thinking": {
       "type": "stdio",
       "command": "npx",

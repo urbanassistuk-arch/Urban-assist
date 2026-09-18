@@ -8,7 +8,7 @@
 
 import * as React from 'react';
 import { Button, BottomSheet, Spinner, AnimatedIcon } from '@urban-assist/ui';
-import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
+import { pence, ukDateTime, plausibleMiles, haversineKm } from '@urban-assist/lib';
 import { Clock01Icon, SecurityWarningIcon } from '@hugeicons/core-free-icons';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { commissionNote, offerEarnings, offerWindowSeconds } from '../../lib/provider-data';
@@ -105,9 +105,15 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
 
   // Both coordinate pairs were already fetched for the map; the card just showed a
   // literal "~ 2.5 Miles" regardless. Straight-line, so it reads as an approximation.
+  // Past the plausibility threshold the figure is test data — name the gap.
   const distanceLabel = hasRouteCoords
-    ? `~${miles(haversineKm(providerLoc.lat, providerLoc.lng, jobLat, jobLng))}`
+    ? plausibleMiles(haversineKm(providerLoc.lat, providerLoc.lng, jobLat, jobLng))
     : null;
+  const distanceText = distanceLabel
+    ? `~${distanceLabel} straight line`
+    : hasRouteCoords
+      ? 'Distance unavailable'
+      : '—';
 
   return (
     <BottomSheet
@@ -181,7 +187,7 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
           <div className="py-2.5">
             <dt className="font-mono-utility text-caption uppercase text-muted">Distance</dt>
             <dd className="flex items-center justify-between gap-2 text-ink">
-              <span>{distanceLabel ? `${distanceLabel} straight line` : '—'}</span>
+              <span>{distanceText}</span>
               {jobLat != null && jobLng != null && (
                 <DirectionsLink lat={jobLat} lng={jobLng} size="sm" variant="outline">
                   Open in Maps

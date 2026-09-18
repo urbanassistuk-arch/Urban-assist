@@ -174,6 +174,15 @@ export async function POST(req: Request) {
     if (authError) throw authError;
     if (!authUser.user) throw new Error('Failed to create user');
 
+    const { error: roleError } = await (supabaseAdmin as any)
+      .from('profiles')
+      .update({ role: 'admin', full_name })
+      .eq('id', authUser.user.id);
+    if (roleError) {
+      await supabaseAdmin.auth.admin.deleteUser(authUser.user.id);
+      throw roleError;
+    }
+
     const roleCodes = rolesFromInput(roles, permissions);
     const { data: assignedRoles, error: permUpdateError } = await (supabaseAdmin as any).rpc(
       'set_admin_user_roles',

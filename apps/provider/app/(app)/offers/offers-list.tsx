@@ -3,9 +3,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { LinkButton, Card, Badge, EmptyState, RatingStars, AnimatedIcon } from '@urban-assist/ui';
-import { pence, ukDateTime, miles, haversineKm } from '@urban-assist/lib';
+import { pence, ukDateTime, plausibleMiles, haversineKm } from '@urban-assist/lib';
 import { Clock01Icon, Location01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { commissionNote, offerEarnings } from '../../../lib/provider-data';
+import { OffersEmptyIllustration } from '../../../components/empty-illustrations';
 
 type Filter = 'live' | 'all';
 
@@ -55,10 +56,17 @@ export function OffersList({
           <h1 className="font-display text-2xl font-bold text-ink">
             Job offers
           </h1>
+          {/* Tab-aware summary: the Live tab reports the actionable queue;
+              All reports the archive. The old copy described Live under both
+              tabs, so "No offers waiting" sat above 24 expired cards. */}
           <p className="text-xs text-muted mt-0.5">
-            {live.length > 0
-              ? `${live.length} waiting for your response`
-              : 'No offers waiting right now'}
+            {filter === 'live'
+              ? live.length > 0
+                ? `${live.length} waiting for your response`
+                : 'No offers waiting right now'
+              : offers.length > 0
+                ? `${offers.length} past ${offers.length === 1 ? 'offer' : 'offers'}`
+                : 'No offers yet'}
           </p>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Filter offers">
@@ -82,6 +90,7 @@ export function OffersList({
 
       {shown.length === 0 ? (
         <EmptyState
+          illustration={<OffersEmptyIllustration />}
           title={filter === 'live' ? 'No live offers' : 'No offers yet'}
           description={
             filter === 'live'
@@ -127,9 +136,11 @@ function OfferRow({
 
   const lat = b.address?.lat;
   const lng = b.address?.lng;
+  // Implausible test-coordinate distances read as unavailable, not as a
+  // four-thousand-mile job next to a real price. Null suppresses the suffix.
   const distance =
-    providerLoc && lat && lng
-      ? miles(haversineKm(providerLoc.lat, providerLoc.lng, lat, lng))
+    providerLoc && lat != null && lng != null
+      ? plausibleMiles(haversineKm(providerLoc.lat, providerLoc.lng, lat, lng))
       : null;
 
   return (

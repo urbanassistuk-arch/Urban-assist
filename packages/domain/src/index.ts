@@ -74,10 +74,10 @@ export type {
 } from './training';
 
 export {
-  listBookings, getBooking, updateBookingStatus,
-  listProviders, getProvider,
+  getBooking, updateBookingStatus,
+  getProvider,
   listPendingKyc, getProviderKyc,
-  listTickets, getTicket, updateTicketStatus, assignTicket,
+  updateTicketStatus, assignTicket,
 } from './admin';
 
 export { emailBookingAssigned, emailSupportTicket } from './notifications';

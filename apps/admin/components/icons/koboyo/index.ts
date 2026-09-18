@@ -1,0 +1,11 @@
+export { AdminBadgeIcon } from './admin-badge';
+export { AdminHoldingKeyIcon } from './admin-holding-key';
+export { TwoFactorAuthIcon } from './solid-two-factor-authentication';
+export { PersonChangingPasswordIcon } from './person-changing-password';
+export { AuditorIcon } from './auditor';
+export { EmptyDeskIcon } from './person-empty-desk';
+export { AssistantAvatarIcon } from './assistant-avatar';
+export { LogOutIcon } from './log-out';
+export { WandMagicAssistIcon } from './wand-for-magic-assist';
+export { SolidIdentityCardIcon } from './solid-identity-card';
+export type { KoboyoIconProps } from './types';

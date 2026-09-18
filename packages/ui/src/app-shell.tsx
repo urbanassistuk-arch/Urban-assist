@@ -19,7 +19,8 @@ export interface NavItem {
   /**
    * Extra route prefixes this tab owns. Without it every route that isn't itself
    * a tab destination highlights nothing, and the user loses their place —
-   * `/offers` and `/jobs/:id` belong to Requests, `/settings` to Menu.
+   * `/settings` belongs to Menu. Claim only genuine children: a tab that reads
+   * active on unrelated screens is worse than no highlight at all.
    */
   match?: string[];
 }
@@ -240,7 +241,11 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
         >
           {item.icon}
         </span>
-        {item.label}
+        {/* One line always: at 390px "My Services" wrapped while its siblings
+            stayed single, and a two-line cell reads as a different weight. The
+            longest label across apps is 11 chars, so nowrap cannot overflow a
+            flex-1 cell at supported widths. */}
+        <span className="whitespace-nowrap">{item.label}</span>
       </Link>
     </li>
   );

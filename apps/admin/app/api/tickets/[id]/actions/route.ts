@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { refundPaymentIntent, stripe } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
+import { permissionsFromRoles } from '../../../../../lib/admin-policy';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
 import { isFullRefund, refundablePence } from '../../../../../lib/admin-ticket-macros';
 import { isUuid } from '@urban-assist/utils';
@@ -61,6 +62,13 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     const booking = ticket.bookings;
 
     if (body.action === 'refund') {
+      // Moving the ticket page to the service-role client made `payments` visible to
+      // every ticket role, which is what used to hide this button from support agents.
+      // Refunds move real money, so gate them on the payments permission explicitly
+      // rather than leaning on a read that no longer fails.
+      if (!permissionsFromRoles(roles).can_manage_payments) {
+        return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+      }
       if (!booking) {
         return NextResponse.json({ error: 'no_booking_attached' }, { status: 400 });
       }

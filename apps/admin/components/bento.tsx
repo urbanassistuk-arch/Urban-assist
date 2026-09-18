@@ -67,7 +67,7 @@ type StatTileProps = {
   sub?: React.ReactNode;
   /** signed delta text tone */
   deltaTone?: 'success' | 'danger' | 'muted';
-  icon?: LucideIcon;
+  icon?: LucideIcon | React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
   className?: string;
   accent?: boolean;
   hero?: boolean;
@@ -261,7 +261,7 @@ export function BentoEmpty({
   action,
   className,
 }: {
-  icon?: LucideIcon;
+  icon?: LucideIcon | React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
   message: string;
   action?: React.ReactNode;
   className?: string;

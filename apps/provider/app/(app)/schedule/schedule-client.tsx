@@ -226,7 +226,7 @@ export function ScheduleClient({
           role="tab"
           aria-selected={tab === 'jobs'}
           onClick={() => switchTab('jobs')}
-          className={`flex-1 rounded-lg py-2.5 text-xs font-mono-utility font-medium transition flex items-center justify-center gap-1.5 ${
+          className={`tap flex-1 rounded-lg py-2.5 text-xs font-mono-utility font-medium transition flex items-center justify-center gap-1.5 ${
             tab === 'jobs' ? 'bg-ink text-bg shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
@@ -237,7 +237,7 @@ export function ScheduleClient({
           role="tab"
           aria-selected={tab === 'history'}
           onClick={() => switchTab('history')}
-          className={`flex-1 rounded-lg py-2.5 text-xs font-mono-utility font-medium transition flex items-center justify-center gap-1.5 ${
+          className={`tap flex-1 rounded-lg py-2.5 text-xs font-mono-utility font-medium transition flex items-center justify-center gap-1.5 ${
             tab === 'history' ? 'bg-ink text-bg shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
@@ -248,7 +248,7 @@ export function ScheduleClient({
           role="tab"
           aria-selected={tab === 'availability'}
           onClick={() => switchTab('availability')}
-          className={`flex-1 rounded-lg py-2.5 text-xs font-mono-utility font-medium transition flex items-center justify-center gap-1.5 ${
+          className={`tap flex-1 rounded-lg py-2.5 text-xs font-mono-utility font-medium transition flex items-center justify-center gap-1.5 ${
             tab === 'availability' ? 'bg-ink text-bg shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >

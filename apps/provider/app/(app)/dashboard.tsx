@@ -11,7 +11,7 @@ import {
   LinkButton,
   toast,
 } from '@urban-assist/ui';
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { pence, ukDateTime } from '@urban-assist/lib';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { OfferCard } from './offer-card';
@@ -21,6 +21,7 @@ import { commissionResolver, type CommissionTable } from '../../lib/provider-dat
 import { postCurrentLocation } from '../../lib/post-location';
 import { nextJob } from '../../lib/next-job';
 import { DirectionsLink } from '../../components/directions-link';
+import { ScheduleEmptyIllustration } from '../../components/empty-illustrations';
 
 export function Dashboard({
   profile,
@@ -104,8 +105,25 @@ export function Dashboard({
 
   const next = nextJob(jobsToday, new Date());
 
+  // First-run composition: no jobs today, nothing earned this week, no
+  // completion history. The zeros carry no information, so the hero, metric
+  // ribbon and chart stand down and one activation card owns the screen.
+  const isFresh =
+    jobsToday.length === 0 &&
+    weeklyEarnings.every((w) => !w.amountPence) &&
+    completionRate == null;
+  // Semi-active quiet mode: history exists but the last 7 days total zero.
+  // Seven flat bars plus £0.00 noise is a dead week shouting; collapse the
+  // analytics to one honest line and let the rest of the screen breathe.
+  const weekTotalPence = weeklyEarnings.reduce((s, w) => s + (w.amountPence ?? 0), 0);
+  const deadWeek = !isFresh && weekTotalPence === 0;
+  const verified = profile?.kyc_status === 'approved';
+
   return (
-    <div className="space-y-4 py-2 pb-24 lg:pb-0">
+    <div className="space-y-4 py-2 pb-[calc(57px+var(--tabbar-clearance)+env(safe-area-inset-bottom)+1.5rem)] lg:pb-0">
+      {/* Bottom clearance = docked toggle (min-h-14 + border) + tab bar +
+          home indicator + breathing room, mobile only. Without the docked
+          share, the last card slides underneath the fixed footers. */}
       {/* Header: greeting left, desktop switch right */}
       <header className="flex items-center justify-between">
         <div>
@@ -122,8 +140,12 @@ export function Dashboard({
         </div>
       </header>
 
-      {/* Hero (tonal, borderless) */}
-      <section className="rounded-2xl bg-surface-sunk p-5">
+      {isFresh ? (
+        <ActivationCard verified={verified} online={shown} />
+      ) : (
+        <>
+          {/* Hero (tonal, borderless) */}
+          <section className="rounded-2xl bg-surface-sunk p-5">
         <div className="font-mono-utility text-caption uppercase tracking-wider text-muted">
           Today
         </div>
@@ -156,9 +178,12 @@ export function Dashboard({
                 </DirectionsLink>
               )}
             </div>
-          ) : (
+          ) : jobsToday.length ? (
+            /* Day done, jobs behind us — but when the day never started the
+               section's own empty state owns this message, so say nothing
+               here rather than repeating it twice on one screen. */
             <div className="text-body-sm text-ink">No more jobs today</div>
-          )}
+          ) : null}
         </div>
       </section>
 
@@ -184,15 +209,27 @@ export function Dashboard({
           <dt className="font-mono-utility text-caption uppercase tracking-wider text-muted">
             Rating
           </dt>
-          <dd className="mt-1 flex items-center justify-center gap-1 font-mono-utility text-title-xs font-bold tabular-nums text-ink">
-            <span>{Number(profile?.rating_avg ?? 0).toFixed(1)}</span>
-            <RatingStars value={Number(profile?.rating_avg ?? 0)} showValue={false} />
-          </dd>
-          <dd className="font-mono-utility text-caption text-muted">
-            ({profile?.rating_count ?? 0})
-          </dd>
+          {/* No ratings yet: one em-dash like Completion, not three ways of
+              saying zero (0.0 + empty stars + (0)). */}
+          {Number(profile?.rating_count ?? 0) > 0 ? (
+            <>
+              <dd className="mt-1 flex items-center justify-center gap-1 font-mono-utility text-title-xs font-bold tabular-nums text-ink">
+                <span>{Number(profile?.rating_avg ?? 0).toFixed(1)}</span>
+                <RatingStars value={Number(profile?.rating_avg ?? 0)} showValue={false} />
+              </dd>
+              <dd className="font-mono-utility text-caption text-muted">
+                ({profile?.rating_count ?? 0})
+              </dd>
+            </>
+          ) : (
+            <dd className="mt-1 font-mono-utility text-title-xs font-bold tabular-nums text-ink">
+              —
+            </dd>
+          )}
         </div>
       </dl>
+        </>
+      )}
 
       {/* Pending offers row */}
       <Link
@@ -209,11 +246,20 @@ export function Dashboard({
         />
       </Link>
 
-      {/* Weekly earnings chart */}
-      <WeeklyEarningsChart data={weeklyEarnings} />
+      {/* Weekly earnings — hidden while fresh; collapsed to one line on a
+          dead week with history. Seven zeros are noise either way. */}
+      {!isFresh &&
+        (deadWeek ? (
+          <p className="rounded-2xl bg-surface-sunk px-4 py-3 text-center text-sm text-muted">
+            No earnings in the last 7 days
+          </p>
+        ) : (
+          <WeeklyEarningsChart data={weeklyEarnings} />
+        ))}
 
-      {/* KYC block */}
-      {profile?.kyc_status !== 'approved' && (
+      {/* KYC block. On fresh accounts the activation card above owns the
+          verification step, so this renders only once there is history. */}
+      {!verified && !isFresh && (
         <div className="rounded-2xl bg-amber/10 p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -254,6 +300,7 @@ export function Dashboard({
                 ? "We'll send offers when there's a match nearby."
                 : 'Go online to start receiving offers.'
             }
+            illustration={<ScheduleEmptyIllustration />}
           />
         ) : (
           <ul className="divide-y divide-hairline">
@@ -283,24 +330,119 @@ export function Dashboard({
         )}
       </section>
 
-      {/* Docked availability bar (mobile). A region, not a nav: it holds one
-          control and no links, so a nav landmark would mislead screen readers. */}
-      <div
-        role="region"
-        aria-label="Availability"
-        className="fixed inset-x-0 above-tabbar z-sticky flex items-center justify-between border-t border-hairline bg-white px-4 py-3 lg:hidden"
+      {/* Docked availability toggle (mobile). The whole bar is one switch, so
+          the thumb target is full-width × 56px instead of a 44px knob at the
+          far edge. Same role, label and optimistic state as the header Switch;
+          a region/nav landmark would mislead screen readers, so the button's
+          own role carries the meaning. */}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={shown}
+        aria-label="Accept job offers"
+        disabled={toggling}
+        onClick={toggleOnline}
+        className="tap fixed inset-x-0 above-tabbar z-sticky flex min-h-14 items-center justify-between gap-3 border-t border-hairline bg-white px-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:pointer-events-none lg:hidden"
       >
         <span className="font-semibold text-ink">
           {shown ? 'Online — receiving offers' : 'Offline'}
         </span>
-        <Switch
-          checked={online}
-          pending={toggling}
-          onCheckedChange={toggleOnline}
-          label="Accept job offers"
-        />
-      </div>
+        <span
+          aria-hidden="true"
+          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors duration-base ease-out-soft ${shown ? 'bg-accent' : 'bg-hairline'}`}
+        >
+          {/* Flat knob on purpose: the provider lint pool ratchets decorative
+              menu shadows, and white-on-tint reads cleanly without one. */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none inline-block h-6 w-6 rounded-full bg-white ring-0 transition-transform duration-base ease-out-soft ${shown ? 'translate-x-5' : 'translate-x-0'}`}
+          />
+        </span>
+      </button>
     </div>
+  );
+}
+
+/**
+ * First-run hero: the single next step, not a report of zeros. Steps reflect
+ * live state independently — verification gates on KYC, availability on the
+ * switches — and the only button is Continue while verification is pending.
+ */
+function ActivationCard({ verified, online }: { verified: boolean; online: boolean }) {
+  return (
+    <section aria-labelledby="activation-heading" className="rounded-2xl bg-ink p-5 text-bg">
+      <h2 id="activation-heading" className="font-display text-lg font-bold">
+        {!verified
+          ? 'Complete verification to start earning'
+          : online
+            ? "You're online"
+            : 'Go online to receive offers'}
+      </h2>
+      {!verified && (
+        <p className="mt-1 text-sm text-bg/70">Finish these to receive your first offers.</p>
+      )}
+      {verified && online && (
+        <p className="mt-1 text-sm text-bg/70">
+          We&apos;ll send offers when there&apos;s a match nearby.
+        </p>
+      )}
+      <ul className="mt-4 space-y-2.5">
+        <ActivationStep
+          done={verified}
+          step={1}
+          title="Identity check"
+          detail={verified ? 'Verified' : 'Unverified'}
+        />
+        <ActivationStep
+          done={online}
+          step={2}
+          title="Availability"
+          detail={online ? 'Receiving offers' : 'Offline'}
+        />
+      </ul>
+      {!verified && (
+        <LinkButton href="/onboarding" size="lg" className="mt-4 w-full">
+          Continue
+        </LinkButton>
+      )}
+    </section>
+  );
+}
+
+function ActivationStep({
+  done,
+  step,
+  title,
+  detail,
+}: {
+  done: boolean;
+  step: number;
+  title: string;
+  detail: string;
+}) {
+  return (
+    <li className="flex items-center gap-3">
+      {done ? (
+        <AnimatedIcon
+          icon={Tick02Icon}
+          size={20}
+          variant="pop"
+          className="shrink-0 text-success"
+          aria-hidden="true"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-bg/40 font-mono-utility text-caption text-bg/70"
+        >
+          {step}
+        </span>
+      )}
+      <div className="min-w-0">
+        <div className="text-sm font-semibold text-bg">{title}</div>
+        <div className="text-xs text-bg/70">{detail}</div>
+      </div>
+    </li>
   );
 }
 

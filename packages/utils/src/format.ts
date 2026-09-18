@@ -129,6 +129,22 @@ export const londonDateKey = (instant: Date = new Date()) => londonParts(instant
 
 export const miles = (km: number) => `${(km * 0.621371).toFixed(1)} mi`;
 
+/**
+ * Straight-line distances beyond this are test-coordinate garbage, not jobs.
+ * The longest plausible UK mainland trip (Land's End to John o' Groats) is
+ * ~600 mi straight-line; home-service work never approaches it. Anything past
+ * 200 mi is shown as unavailable rather than rendered next to a real price.
+ */
+export const MAX_PLAUSIBLE_DISTANCE_MI = 200;
+
+/** `miles()` that returns null instead of an impossible number. */
+export function plausibleMiles(km: number, maxMi = MAX_PLAUSIBLE_DISTANCE_MI): string | null {
+  if (!Number.isFinite(km)) return null;
+  const mi = km * 0.621371;
+  if (mi > maxMi) return null;
+  return `${mi.toFixed(1)} mi`;
+}
+
 /** One rating format everywhere: `4.8`, never `4.80` on one surface and `4.8` on another. */
 export const formatRating = (n: number) => n.toFixed(1);
 

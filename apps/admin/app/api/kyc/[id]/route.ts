@@ -1,7 +1,7 @@
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { getProviderKyc } from '@urban-assist/domain';
 
@@ -15,7 +15,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
   if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
     const db = await getSupabaseServer();
-    const data = await getProviderKyc(db, params.id);
+    const data = await getProviderKyc(db, params.id, createServiceRole());
     
     // Generate signed URLs for private files in provider_documents bucket
     const documentsWithUrls = await Promise.all((data.documents || []).map(async (doc: any) => {

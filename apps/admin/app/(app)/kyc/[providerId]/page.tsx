@@ -1,7 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { getProviderKyc } from '@urban-assist/domain';
 import { ChevronLeft } from 'lucide-react';
 import { ReviewActions } from './review-actions';
@@ -10,12 +10,14 @@ export const dynamic = 'force-dynamic';
 
 export default async function KYCReviewDetail(props: { params: Promise<{ providerId: string }> }) {
   const params = await props.params;
-  const db = await getSupabaseServer();
+  const sessionDb = await getSupabaseServer();
+  // profiles.email is service_role-only (20260901091221); the session client 42501s here.
+  const db = createServiceRole();
 
   // 1. Fetch provider details & documents using domain service
   let kycData;
   try {
-    kycData = await getProviderKyc(db, params.providerId);
+    kycData = await getProviderKyc(sessionDb, params.providerId, db);
   } catch (e) {
     notFound();
   }

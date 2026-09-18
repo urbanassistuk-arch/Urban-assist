@@ -1,29 +1,15 @@
-import type { NextRequest} from 'next/server';
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getSupabaseServer } from '@urban-assist/db/server';
-import { createServiceRole } from '@urban-assist/db/server';
+import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
-import { assignTicket, getTicket, updateTicketStatus } from '@urban-assist/domain';
+import { assignTicket, updateTicketStatus } from '@urban-assist/domain';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
-  const params = await props.params;
-  if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
-  try {
-    const db = await getSupabaseServer();
-    const data = await getTicket(db, params.id);
-    return NextResponse.json(data);
-  } catch (e: any) {
-    const status = e.message === 'forbidden' ? 403 : e.message === 'unauthorized' || e.message === 'mfa_required' ? 401 : 404;
-    return NextResponse.json({ error: e.message }, { status });
-  }
-}
-
 const Schema = z
   .object({
-    status: z.enum(['in_review', 'resolved', 'closed']).optional(),
+    status: z.enum(['open', 'in_review', 'resolved', 'closed']).optional(),
     assigned_to: z.string().uuid().nullable().optional(),
   })
   .refine((body) => body.status !== undefined || body.assigned_to !== undefined, {

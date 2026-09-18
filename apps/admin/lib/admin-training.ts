@@ -87,47 +87,77 @@ export async function listAdminTrainingCompliance(
   const adminDb = db as any;
   const since30d = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
 
-  const [{ data: offers }, { data: gatingItems }, { data: completions }, { data: eligibility }, { data: categories }, { data: online }, { data: quizAttempts }, { data: blockedEvents }] =
-    await Promise.all([
-      adminDb
-        .from('provider_services')
-        .select(
-          'provider_id, category_id, is_active, provider:profiles!provider_services_provider_id_fkey(id, full_name, email, role), category:service_categories(id, name, slug)',
-        )
-        .eq('is_active', true),
-      adminDb
-        .from('training_items')
-        .select('id, title, category_id, pass_score')
-        .eq('is_active', true)
-        .eq('gates_category', true)
-        .not('category_id', 'is', null),
-      adminDb.from('provider_training_completions').select('provider_id, item_id, score'),
-      adminDb
-        .from('provider_category_eligibility')
-        .select('provider_id, category_id, updated_at'),
-      adminDb
-        .from('service_categories')
-        .select('id, name, slug')
-        .order('sort_order')
-        .order('name'),
-      adminDb
-        .from('profiles')
-        .select('id')
-        .eq('role', 'provider')
-        .eq('is_online', true)
-        .limit(500),
-      adminDb
-        .from('quiz_attempts')
-        .select('item_id, passed')
-        .gte('created_at', since30d)
-        .limit(5000),
-      adminDb
-        .from('analytics_events')
-        .select('profile_id')
-        .eq('type', 'offer.blocked_training')
-        .gte('created_at', since30d)
-        .limit(5000),
-    ]);
+  const [
+    offersRes,
+    gatingItemsRes,
+    completionsRes,
+    eligibilityRes,
+    categoriesRes,
+    onlineRes,
+    quizAttemptsRes,
+    blockedEventsRes,
+  ] = await Promise.all([
+    adminDb
+      .from('provider_services')
+      .select(
+        'provider_id, category_id, is_active, provider:profiles!provider_services_provider_id_fkey(id, full_name, email, role), category:service_categories(id, name, slug)',
+      )
+      .eq('is_active', true),
+    adminDb
+      .from('training_items')
+      .select('id, title, category_id, pass_score')
+      .eq('is_active', true)
+      .eq('gates_category', true)
+      .not('category_id', 'is', null),
+    adminDb.from('provider_training_completions').select('provider_id, item_id, score'),
+    adminDb
+      .from('provider_category_eligibility')
+      .select('provider_id, category_id, updated_at'),
+    adminDb
+      .from('service_categories')
+      .select('id, name, slug')
+      .order('sort_order')
+      .order('name'),
+    adminDb
+      .from('profiles')
+      .select('id')
+      .eq('role', 'provider')
+      .eq('is_online', true)
+      .limit(500),
+    adminDb
+      .from('provider_training_quiz_attempts')
+      .select('item_id, passed')
+      .gte('created_at', since30d)
+      .limit(5000),
+    adminDb
+      .from('analytics_events')
+      .select('profile_id')
+      .eq('type', 'offer.blocked_training')
+      .gte('created_at', since30d)
+      .limit(5000),
+  ]);
+
+  for (const r of [
+    offersRes,
+    gatingItemsRes,
+    completionsRes,
+    eligibilityRes,
+    categoriesRes,
+    onlineRes,
+    quizAttemptsRes,
+    blockedEventsRes,
+  ]) {
+    if (r.error) throw r.error;
+  }
+
+  const offers = offersRes.data;
+  const gatingItems = gatingItemsRes.data;
+  const completions = completionsRes.data;
+  const eligibility = eligibilityRes.data;
+  const categories = categoriesRes.data;
+  const online = onlineRes.data;
+  const quizAttempts = quizAttemptsRes.data;
+  const blockedEvents = blockedEventsRes.data;
 
   const gatingByCategory = new Map<string, { id: string; pass_score: number | null }[]>();
   for (const item of gatingItems ?? []) {

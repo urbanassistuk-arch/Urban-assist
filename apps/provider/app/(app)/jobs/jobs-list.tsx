@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, Badge, EmptyState, AnimatedIcon } from '@urban-assist/ui';
+import { Card, Badge, EmptyState, AnimatedIcon, LinkButton } from '@urban-assist/ui';
 import { pence, ukDate, ukDateTime } from '@urban-assist/lib';
 import {
   Location01Icon,
@@ -13,6 +13,7 @@ import { JOB_FILTERS, type JobFilter } from '../../../lib/provider-data';
 // One status vocabulary across customer, provider and admin — `assigned` used to
 // read "Upcoming/muted" here and "Scheduled/accent" to the customer.
 import { bookingStatusLabel, bookingStatusTone } from '@urban-assist/domain/job-status';
+import { JobsEmptyIllustration } from '../../../components/empty-illustrations';
 
 const TABS: { value: JobFilter; label: string }[] = [
   { value: 'active', label: 'Active' },
@@ -100,47 +101,54 @@ export function JobsList({ jobs }: { jobs: any[] }) {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex-1 min-w-[130px] flex flex-col gap-1">
-            <span className="font-mono-utility text-caption uppercase tracking-wider text-muted">
-              From
-            </span>
-            <input
-              type="date"
-              value={from}
-              max={to || undefined}
-              onChange={(e) => setFrom(e.target.value)}
-              className="tap w-full rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
-            />
-          </label>
-          <label className="flex-1 min-w-[130px] flex flex-col gap-1">
-            <span className="font-mono-utility text-caption uppercase tracking-wider text-muted">
-              To
-            </span>
-            <input
-              type="date"
-              value={to}
-              min={from || undefined}
-              onChange={(e) => setTo(e.target.value)}
-              className="tap w-full rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
-            />
-          </label>
-          {(from || to) && (
-            <button
-              onClick={() => {
-                setFrom('');
-                setTo('');
-              }}
-              className="tap pb-2 text-xs text-muted underline hover:text-ink"
-            >
-              Clear dates
-            </button>
-          )}
-        </div>
+        {/* Date tools belong to a populated *shown* list: on a filter-zero
+            screen there is nothing to narrow, so the row stands down unless
+            dates are already set (then it owns the Clear exit). The message
+            below leads straight into its own action. */}
+        {(shown.length > 0 || from || to) && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex-1 min-w-[130px] flex flex-col gap-1">
+              <span className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+                From
+              </span>
+              <input
+                type="date"
+                value={from}
+                max={to || undefined}
+                onChange={(e) => setFrom(e.target.value)}
+                className="tap w-full rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
+              />
+            </label>
+            <label className="flex-1 min-w-[130px] flex flex-col gap-1">
+              <span className="font-mono-utility text-caption uppercase tracking-wider text-muted">
+                To
+              </span>
+              <input
+                type="date"
+                value={to}
+                min={from || undefined}
+                onChange={(e) => setTo(e.target.value)}
+                className="tap w-full rounded-xl border border-input-border bg-white px-3 py-2 text-sm text-ink"
+              />
+            </label>
+            {(from || to) && (
+              <button
+                onClick={() => {
+                  setFrom('');
+                  setTo('');
+                }}
+                className="tap pb-2 text-xs text-muted underline hover:text-ink"
+              >
+                Clear dates
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
       {shown.length === 0 ? (
         <EmptyState
+          illustration={<JobsEmptyIllustration />}
           title="No jobs here"
           description={
             from || to
@@ -148,6 +156,21 @@ export function JobsList({ jobs }: { jobs: any[] }) {
               : tab === 'active'
                 ? 'Accepted jobs will appear here until they are complete.'
                 : 'Nothing to show for this filter yet.'
+          }
+          // Filter-zero always exits: Active points at the work that can be
+          // acted on (offers, one tap away); every other tab returns to the
+          // dashboard. Total-zero and filtered-zero share the rule so no tab
+          // strands the user with date tools and no next step.
+          action={
+            tab === 'active' ? (
+              <LinkButton href="/offers" size="sm">
+                View offers
+              </LinkButton>
+            ) : (
+              <LinkButton href="/" size="sm">
+                Go to dashboard
+              </LinkButton>
+            )
           }
         />
       ) : (

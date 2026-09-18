@@ -33,7 +33,12 @@ export default function Page() {
         </Suspense>
         <p className="mt-6 text-center text-xs text-muted">
           Trouble signing in? Email{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-ink">
+          {/* Inline prose link: py widens the tap target toward the 24px
+              minimum while -my keeps the paragraph rhythm untouched. */}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="inline-block py-1 -my-1 underline hover:text-ink"
+          >
             {SUPPORT_EMAIL}
           </a>
           .

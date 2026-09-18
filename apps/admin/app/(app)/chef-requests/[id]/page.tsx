@@ -33,7 +33,7 @@ export default async function ChefRequestDetailPage(props: {
   const db = createServiceRole();
   const { data: r } = await db
     .from('chef_bookings')
-    .select('*, customer:profiles!chef_bookings_customer_id_fkey(full_name, phone, email)')
+    .select('*, customer:profiles(full_name, phone, email)')
     .eq('id', id)
     .maybeSingle();
 

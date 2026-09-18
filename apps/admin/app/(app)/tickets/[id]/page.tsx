@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { requireAdminPermission } from '@/lib/admin-auth';
+import { permissionsFromRoles } from '@/lib/admin-policy';
 import { isUuid } from '@urban-assist/utils';
 import { ChevronLeft } from 'lucide-react';
 import { TicketClient } from './ticket-client';
@@ -11,12 +12,12 @@ export const dynamic = 'force-dynamic';
 export default async function SupportTicketDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) notFound();
-  const db = await getSupabaseServer();
+  const { db, roles } = await requireAdminPermission('can_manage_tickets');
 
   // 1. Fetch support ticket details
-  const { data: ticket, error } = await db
+  const { data: ticket, error } = await (db as any)
     .from('support_tickets')
-    .select('*, customer:profiles!support_tickets_raised_by_fkey(*)')
+    .select('*, customer:profiles!support_tickets_raised_by_fkey(id, full_name, email, phone)')
     .eq('id', params.id)
     .single();
 
@@ -33,7 +34,7 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
     method: string;
   } | null = null;
   if (ticket.booking_id) {
-    const { data: b } = await db
+    const { data: b } = await (db as any)
       .from('bookings')
       .select('*, address:addresses(*)')
       .eq('id', ticket.booking_id)
@@ -41,15 +42,15 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
     booking = b;
 
     if (booking?.provider_id) {
-      const { data: p } = await db
+      const { data: p } = await (db as any)
         .from('profiles')
-        .select('*')
+        .select('id, full_name, email, phone, rating_avg')
         .eq('id', booking.provider_id)
         .single();
       provider = p;
     }
 
-    const { data: pay } = await db
+    const { data: pay } = await (db as any)
       .from('payments')
       .select('amount_pence, status, method')
       .eq('booking_id', ticket.booking_id)
@@ -61,11 +62,11 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
   }
 
   // Staff options for assignment — admin_user_roles is service-role readable only.
-  const { data: staffRows } = await createServiceRole()
+  const { data: staffRows } = await (db as any)
     .from('admin_user_roles')
     .select('user_id, profile:profiles!admin_user_roles_user_id_fkey(full_name, email)');
-  const staffOptions = Array.from(
-    new Map(
+  const staffOptions: { id: string; name: string }[] = Array.from(
+    new Map<string, { id: string; name: string }>(
       (staffRows ?? []).map((row: any) => [
         row.user_id,
         { id: row.user_id as string, name: (row.profile?.full_name || row.profile?.email || 'Unnamed admin') as string },
@@ -188,6 +189,7 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
             payment={payment}
             timeline={timeline}
             staffOptions={staffOptions}
+            canManagePayments={permissionsFromRoles(roles).can_manage_payments}
           />
         </main>
       </div>

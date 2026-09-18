@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { getSupabaseServer } from '@urban-assist/db/server';
+import { requireAdminPermission } from '@/lib/admin-auth';
 import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { EmptyDeskIcon } from '@/components/icons/koboyo';
 import {
   PageHeader,
   TableTile,
@@ -11,7 +12,8 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function KYCQueuePage() {
-  const db = await getSupabaseServer();
+  // profiles.email is service_role-only (20260901091221); the session client 42501s here.
+  const { db } = await requireAdminPermission('can_manage_kyc');
   // `kyc_status = 'pending'` alone is not a review queue. It is also the schema
   // default (0001_schema.sql), so every abandoned signup — no name, no email, no
   // documents — sat here forever with nothing to action. Require a finished
@@ -38,7 +40,7 @@ export default async function KYCQueuePage() {
 
       {!pending || pending.length === 0 ? (
         <TableTile>
-          <BentoEmpty icon={ShieldCheck} message="All clear — no pending KYC reviews." />
+          <BentoEmpty icon={EmptyDeskIcon} message="All clear — no pending KYC reviews." />
         </TableTile>
       ) : (
         <TableTile>

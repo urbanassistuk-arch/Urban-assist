@@ -60,6 +60,7 @@ export function TicketClient({
   payment,
   timeline,
   staffOptions,
+  canManagePayments,
 }: {
   ticket: Ticket;
   booking: Booking | null;
@@ -67,6 +68,7 @@ export function TicketClient({
   payment: PaymentSummary | null;
   timeline: TimelineEvent[];
   staffOptions: { id: string; name: string }[];
+  canManagePayments: boolean;
 }) {
   const router = useRouter();
   const [ticketStatus, setTicketStatus] = React.useState(ticket.status);
@@ -90,7 +92,8 @@ export function TicketClient({
     payment && payment.method === 'card' && payment.status !== 'refunded'
       ? payment.amount_pence
       : 0;
-  const canRefund = maxRefundPence > 0 && booking != null;
+  // Refunds are a finance permission; the actions route returns 403 without it.
+  const canRefund = canManagePayments && maxRefundPence > 0 && booking != null;
 
   const handleStatusChange = async (newStatus: 'open' | 'in_review' | 'resolved' | 'closed') => {
     setBusy(true);
@@ -339,7 +342,9 @@ export function TicketClient({
               <span className="text-[11px] font-bold text-muted uppercase font-mono-utility block">Refund Customer</span>
               {!canRefund ? (
                 <p className="text-xs text-muted">
-                  {payment?.status === 'refunded'
+                  {!canManagePayments
+                    ? 'Refunds require the Payments permission — ask a finance admin.'
+                    : payment?.status === 'refunded'
                     ? 'Payment already fully refunded.'
                     : payment?.method === 'cash'
                       ? 'Cash booking — issue wallet credit instead.'

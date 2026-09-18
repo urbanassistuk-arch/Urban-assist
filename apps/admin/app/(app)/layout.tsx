@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { LogOut } from 'lucide-react';
 import { Logo } from '@urban-assist/ui';
+import { AdminBadgeIcon, LogOutIcon } from '@/components/icons/koboyo';
 import { DesktopNav, MobileNav } from './nav-links';
 
 function SearchForm({ className }: { className?: string }) {
@@ -109,17 +109,21 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
 
         <div className="mt-auto shrink-0">
           <div className="border-t border-hairline px-1 py-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 font-display text-sm font-bold text-accent-deep">
-              {(identityName[0] ?? 'A').toUpperCase()}
+            <div className="flex items-center gap-2.5">
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent-deep shrink-0">
+                <AdminBadgeIcon className="h-6 w-auto" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-ink">{identityName}</p>
+                <p className="truncate text-[11px] text-muted font-mono">{identityEmail}</p>
+                <p className="truncate text-[11px] capitalize text-accent-deep font-medium">{identityRole}</p>
+              </div>
             </div>
-            <p className="mt-2 truncate text-xs font-semibold text-ink">{identityName}</p>
-            <p className="truncate text-[11px] text-muted">{identityEmail}</p>
-            <p className="truncate text-[11px] capitalize text-muted">{identityRole}</p>
             <Link
               href="/settings/account"
-              className="mt-2 inline-block text-[11px] font-medium text-accent-deep hover:underline"
+              className="mt-2.5 inline-block text-[11px] font-medium text-accent-deep hover:underline"
             >
-              Account & password
+              Account & security →
             </Link>
           </div>
           <form action="/api/auth/logout" method="POST">
@@ -128,7 +132,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
               id="admin-logout"
               className="tap flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm text-muted transition-colors hover:bg-danger/10 hover:text-danger focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40 focus-visible:ring-inset"
             >
-              <LogOut className="h-4 w-4 shrink-0" />
+              <LogOutIcon className="h-4 w-auto shrink-0" />
               Sign out
             </button>
           </form>

@@ -29,7 +29,7 @@ export default async function ChefRequestsPage(props: {
   const db = createServiceRole();
   let query = db
     .from('chef_bookings')
-    .select('id, event_date, time_slot, guest_count, cuisine, dishes_count, status, quoted_price_pence, created_at, customer:profiles!chef_bookings_customer_id_fkey(full_name, phone)')
+    .select('id, event_date, time_slot, guest_count, cuisine, dishes_count, status, quoted_price_pence, created_at, customer:profiles(full_name, phone)')
     .order('created_at', { ascending: false })
     .limit(100);
   if (filter) query = query.eq('status', filter);
