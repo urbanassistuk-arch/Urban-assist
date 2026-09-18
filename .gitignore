@@ -131,3 +131,7 @@ e2e/.auth/
 # Local agent runtime state
 .claude-flow/
 .swarm/
+
+# Local tooling artifacts (committed by accident in 90fed9d)
+ruvector.db
+claude-flow.config.json
