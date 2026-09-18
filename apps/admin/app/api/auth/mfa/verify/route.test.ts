@@ -69,7 +69,7 @@ describe('POST /api/auth/mfa/verify', () => {
     expect(verify).not.toHaveBeenCalled();
   });
 
-  it('starts its own challenge when none is supplied', async () => {
+  it('always mints its own challenge, ignoring any supplied id', async () => {
     const res = await post({ factor_id: 'f1', code: '123456' });
 
     expect(res.status).toBe(200);
@@ -89,7 +89,10 @@ describe('POST /api/auth/mfa/verify', () => {
     const res = await post({ factor_id: 'f1', challenge_id: 'ch_9', code: '000000' });
 
     expect(res.status).toBe(400);
-    expect(challenge).not.toHaveBeenCalled();
+    // A stale challenge_id from the password step is ignored; a fresh one is minted so a
+    // slow authenticator lookup cannot surface as "that code is invalid".
+    expect(challenge).toHaveBeenCalledWith({ factorId: 'f1' });
+    expect(verify).toHaveBeenCalledWith({ factorId: 'f1', challengeId: 'ch_1', code: '000000' });
     expect(auditAdminLogin).not.toHaveBeenCalled();
   });
 

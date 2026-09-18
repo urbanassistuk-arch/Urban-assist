@@ -46,16 +46,11 @@ export async function POST(request: Request) {
 
   const verifiedFactor = factors.totp.find((factor) => factor.status === 'verified');
   if (verifiedFactor) {
-    const { data: challenge, error: challengeError } = await sessionDb.auth.mfa.challenge({
-      factorId: verifiedFactor.id,
-    });
-    if (challengeError) {
-      return NextResponse.json({ error: 'Unable to start the two-factor challenge.' }, { status: 500 });
-    }
+    // No challenge is minted here on purpose: it would start expiring before the person
+    // has opened their authenticator. /api/auth/mfa/verify mints one per submitted code.
     return NextResponse.json({
       mfa_required: true,
       factor_id: verifiedFactor.id,
-      challenge_id: challenge.id,
     });
   }
 

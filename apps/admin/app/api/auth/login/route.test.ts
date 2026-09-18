@@ -78,7 +78,7 @@ describe('POST /api/auth/login', () => {
     expect(signOut).toHaveBeenCalled();
   });
 
-  it('starts a TOTP challenge when a verified factor exists — never re-enrolls', async () => {
+  it('returns the verified factor without minting a challenge — never re-enrolls', async () => {
     listFactors.mockResolvedValueOnce({
       data: {
         all: [{ id: 'f1', status: 'verified', factor_type: 'totp' }],
@@ -86,13 +86,15 @@ describe('POST /api/auth/login', () => {
       },
       error: null,
     });
-    challenge.mockResolvedValueOnce({ data: { id: 'ch_1' }, error: null });
 
     const res = await post({ email: 'a@b.co', password: 'x' });
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ mfa_required: true, factor_id: 'f1', challenge_id: 'ch_1' });
+    expect(body).toEqual({ mfa_required: true, factor_id: 'f1' });
+    // The challenge is minted per submitted code in /api/auth/mfa/verify; one created
+    // here would expire while the person opens their authenticator.
+    expect(challenge).not.toHaveBeenCalled();
     expect(enroll).not.toHaveBeenCalled();
   });
 

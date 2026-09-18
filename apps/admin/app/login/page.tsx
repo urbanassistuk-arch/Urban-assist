@@ -7,7 +7,6 @@ import { SUPPORT_EMAIL } from '@urban-assist/utils';
 
 type MfaState = {
   factorId: string;
-  challengeId?: string;
   qrCode?: string;
   secret?: string;
 };
@@ -39,9 +38,12 @@ export default function AdminLoginPage() {
       return;
     }
 
+    // Deliberately does not keep result.challenge_id. A challenge minted here expires
+    // (~5 min) while the person is opening their authenticator, and GoTrue then rejects
+    // the verify, which the UI could only report as "invalid code". The verify route
+    // mints its own challenge at the moment the code is submitted instead.
     setMfa({
       factorId: result.factor_id,
-      challengeId: result.challenge_id,
       qrCode: result.qr_code,
       secret: result.secret,
     });
@@ -59,7 +61,6 @@ export default function AdminLoginPage() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         factor_id: mfa.factorId,
-        challenge_id: mfa.challengeId,
         code,
       }),
     });

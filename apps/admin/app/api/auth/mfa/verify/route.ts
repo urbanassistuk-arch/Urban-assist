@@ -35,21 +35,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Too many attempts — try again in a few minutes.' }, { status: 429 });
   }
 
-  let challengeId = parsed.data.challenge_id;
-  if (!challengeId) {
-    const { data: challenge, error } = await db.auth.mfa.challenge({
-      factorId: parsed.data.factor_id,
-    });
-    if (error) return NextResponse.json({ error: 'Unable to start verification.' }, { status: 400 });
-    challengeId = challenge.id;
+  // Always mint the challenge here, ignoring any challenge_id the client still sends.
+  // A challenge created during the password step expires (~5 min) while the person finds
+  // their authenticator; GoTrue then fails the verify and the only symptom was a wrong
+  // "That authenticator code is invalid." — which is how this presented in production.
+  const { data: challenge, error: challengeError } = await db.auth.mfa.challenge({
+    factorId: parsed.data.factor_id,
+  });
+  if (challengeError) {
+    return NextResponse.json({ error: 'Unable to start verification.' }, { status: 400 });
   }
 
   const { error } = await db.auth.mfa.verify({
     factorId: parsed.data.factor_id,
-    challengeId,
+    challengeId: challenge.id,
     code: parsed.data.code,
   });
-  if (error) return NextResponse.json({ error: 'That authenticator code is invalid.' }, { status: 400 });
+  if (error) {
+    // Keep the generic message for a genuinely wrong code, but never hide a server-side
+    // failure behind it again: anything that is not a rejected code is reported as such.
+    const wrongCode = /invalid|incorrect/i.test(error.message);
+    return NextResponse.json(
+      {
+        error: wrongCode
+          ? 'That authenticator code is invalid.'
+          : `Two-factor verification failed: ${error.message}`,
+      },
+      { status: 400 },
+    );
+  }
 
   await auditAdminLogin(user.id, request);
   return NextResponse.json({ ok: true });
