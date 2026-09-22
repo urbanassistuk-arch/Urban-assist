@@ -34,4 +34,27 @@ describe('mapRebookRows', () => {
     ]);
     expect(out[0]).toMatchObject({ id: 'z', pricePence: 8000, categorySlug: '', icon: 'wrench' });
   });
+
+  it('drops provider-side categories (chef-on-demand) even when the join is array-shaped', () => {
+    // A "book again" rail must not name a category the catalogue refuses to
+    // show. Absent flag = visible, so older rows and minimal fixtures still map.
+    const chef = {
+      provider_services: [
+        {
+          id: 'chef-1',
+          title: 'Private chef',
+          price_pence: 0,
+          categories: {
+            slug: 'chef-on-demand',
+            name: 'Chef on Demand',
+            icon: 'chef-hat',
+            is_customer_visible: false,
+          },
+        },
+      ],
+    };
+    expect(mapRebookRows([chef, row('a')]).map((s) => s.id)).toEqual(['a']);
+    // Missing flag must NOT be treated as hidden.
+    expect(mapRebookRows([row('a')])).toHaveLength(1);
+  });
 });

@@ -22,11 +22,37 @@ export const DEFAULT_CATEGORY_COLOR = '#004E72';
 const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
   try {
     const db = createAnonServer();
-    const [{ data: categories }, { data: subcategories }, { data: skus }] = await Promise.all([
-      db.from('service_categories').select('*').order('sort_order'),
+    // is_customer_visible=false is provider-side only (chef-on-demand). RLS
+    // cannot filter columns and `categories public read` is using(true), so
+    // this query is the gate: the tree feeds the grid, /browse, the sitemap
+    // walk and the provider profile "services offered" list (which intersects
+    // provider services with getAllServices()). A row left in here leaks into
+    // all four. Customers reach chef via the bespoke /services/chef-on-demand.
+    const [categoriesRes, { data: subcategories }, { data: skus }] = await Promise.all([
+      db
+        .from('service_categories')
+        .select('*')
+        .eq('is_customer_visible', true)
+        .order('sort_order'),
       db.from('service_subcategories').select('*').order('sort_order'),
       db.from('service_skus').select('*').eq('is_active', true).order('sort_order'),
     ]);
+
+    // Deploy-order guard. Ship the app ahead of 20260923110000 and the filter
+    // above names a column that does not exist: PostgREST answers 42703,
+    // categories comes back null, and the fallback below silently swaps the
+    // ENTIRE customer catalogue to the static taxonomy with nothing logged.
+    // The fallback is safe in itself (chef is deliberately absent from
+    // services-data.ts), so this stays a fallback rather than a throw - but
+    // silent is how a stale catalogue ships for a week before anyone notices.
+    if (categoriesRes.error) {
+      console.error(
+        `catalog: service_categories query failed (${categoriesRes.error.code}), serving the static taxonomy:`,
+        categoriesRes.error.message,
+      );
+    }
+
+    const categories = categoriesRes.data;
 
     if (!categories || categories.length === 0) {
       return SERVICE_CATEGORIES;

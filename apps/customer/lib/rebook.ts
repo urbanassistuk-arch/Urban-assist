@@ -16,8 +16,12 @@ export function mapRebookRows(rows: unknown[]): HomepageService[] {
     if (!svc?.id || seen.has(svc.id)) continue;
     seen.add(svc.id);
     const cat = (Array.isArray(svc.categories) ? svc.categories[0] : svc.categories) as
-      | { slug?: string; name?: string; icon?: string }
+      | { slug?: string; name?: string; icon?: string; is_customer_visible?: boolean }
       | undefined;
+    // Provider-side categories never render for customers. Absent flag means the
+    // caller didn't select it (older rows/tests) — treat that as visible so the
+    // pure mapper keeps working against minimal fixtures.
+    if (cat?.is_customer_visible === false) continue;
     out.push({
       id: svc.id,
       title: svc.title,
@@ -53,7 +57,7 @@ export async function getRebookServices(): Promise<HomepageService[]> {
     const { data } = await db
       .from('bookings')
       .select(
-        'provider_service_id, completed_at, provider_services!inner(id, title, price_pence, categories:category_id(slug, name, icon))',
+        'provider_service_id, completed_at, provider_services!inner(id, title, price_pence, categories:category_id(slug, name, icon, is_customer_visible))',
       )
       .eq('customer_id', user.id)
       .eq('status', 'completed')

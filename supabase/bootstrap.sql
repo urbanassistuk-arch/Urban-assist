@@ -72,7 +72,9 @@ create table service_categories (
   description text,
   min_price_pence integer not null default 1000,
   max_price_pence integer not null default 50000,
-  sort_order integer not null default 0
+  sort_order integer not null default 0,
+  -- False = provider-side only (chef-on-demand). Mirrors 20260923110000.
+  is_customer_visible boolean not null default true
 );
 
 create table provider_services (
@@ -623,8 +625,18 @@ insert into service_categories (slug, name, icon, description, min_price_pence, 
   ('appliance-repair',  'Appliance repair',  'settings',   'Washing machines, ovens, fridges and dryers',     3500, 25000, 5),
   ('handyman',          'Handyman',          'hammer',     'Small jobs around the house — mounting, fixing',  2500, 20000, 6),
   ('painting',          'Painting & decor',  'paintbrush', 'Interior and exterior decorating',                4000, 50000, 7),
-  ('locksmith',         'Locksmith',         'lock',       'Lock-outs, lock changes and security upgrades',   5000, 30000, 8)
+  ('locksmith',         'Locksmith',         'lock',       'Lock-outs, lock changes and security upgrades',   5000, 30000, 8),
+  -- Provider-side only (mirrors 20260923110000). Customers reach chef through
+  -- the bespoke /services/chef-on-demand route, never through the catalogue
+  -- tree. Price is 0 because chef is quoted per event - there is no honest
+  -- "from" price to show, and a SKU-less provider_services save derives its
+  -- price from this row.
+  ('chef-on-demand',    'Chef on Demand',    'chef-hat',   'Private chef for dinner parties and events - quoted per event', 0, 0, 15)
 on conflict (slug) do nothing;
+
+-- Chef is provider-side only. Set after the insert so the eight customer-facing
+-- rows above keep the column default (true) untouched.
+update service_categories set is_customer_visible = false where slug = 'chef-on-demand';
 
 -- Seed a couple of promo codes for demos
 insert into promo_codes (code, discount_type, discount_value, expires_at) values
