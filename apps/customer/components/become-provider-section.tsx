@@ -86,7 +86,7 @@ export function BecomeProviderSection({
           {/* z-10 over the globe: the canvas is square and bleeds out of its
               column, so without this it can cover the end of the headline. */}
           <div className="relative z-10 w-full max-w-md text-left">
-            <h2 className="text-balance text-title font-extrabold leading-[1.1] tracking-tight text-ink sm:text-display-xs">
+            <h2 className="text-balance text-title font-extrabold leading-[1.1] tracking-tight text-ink sm:text-display-sm">
               {title}
               {/* accent-deep, not accent: Ember on white measures 2.8:1 and is
                   banned as text. C84518 is the AA-safe step of the same hue. */}
@@ -98,7 +98,7 @@ export function BecomeProviderSection({
                 href={`${providerUrl}/register`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="tap inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-on-accent shadow-card transition-all duration-base ease-out-soft hover:bg-accent-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="tap inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-body-sm font-bold text-on-accent shadow-card transition-all duration-base ease-out-soft hover:bg-accent-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <span>{ctaText}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

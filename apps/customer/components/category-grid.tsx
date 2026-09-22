@@ -1,5 +1,4 @@
 import { Grid3X3, ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import { Badge, Reveal, ServiceImage, hasServiceCard, hasServiceIcon } from '@urban-assist/ui';
 import type { HomepageCategory } from '../lib/homepage-data';
 import { pence } from '@urban-assist/lib';
@@ -9,6 +8,22 @@ interface CategoryGridProps {
 }
 
 /*
+  ONE tile, two sizes (migration #5 of docs/PLAN-service-card-unification.md;
+  Floto usability audit 2026-09-21 findings #1 and #4).
+
+  This grid used to branch into five markup blocks — feature / wide /
+  all-services / photo-standard / text-only — with three title sizes, three
+  price formats and an inner "Browse X" button on two of fifteen cards. Every
+  card is now the same anatomy:
+
+      image band (4:3, or 2:1 on the one lg anchor)
+      title + optional icon
+      price on one line, `From £x`, mono
+
+  The only sanctioned differences between `lg` and `md` are the image ratio,
+  the title size and whether a description renders. Anything else is a
+  regression — see the plan's verification section.
+
   Editorial badges go through the Badge primitive — ink for the neutral
   "Browse" signal (an earlier fill-per-category palette made it read as a data
   attribute, which it is not), accent-solid reserved for the chef "Premium"
@@ -17,150 +32,195 @@ interface CategoryGridProps {
 type TileBadge = { tone: 'ink' | 'accent-solid'; label: string } | undefined;
 const TILE_BADGE_CLASS = 'rounded px-2 py-0.5 font-extrabold uppercase tracking-[0.04em]';
 
+// The canonical Tile container from the card spec. Identical on both sizes.
+const TILE_CLASS =
+  'group flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2';
+
+interface Tile {
+  id: string;
+  size: 'lg' | 'md';
+  href: string;
+  slug: string;
+  name: string;
+  description?: string;
+  caption: string;
+  stripeType: 'A' | 'B';
+  minPricePence?: number;
+  /** Replaces the price line when the tile is not a bookable category. */
+  priceNote?: string;
+  badge?: TileBadge;
+  spanClass: string;
+}
+
+function CategoryTile({ tile }: { tile: Tile }) {
+  const isLarge = tile.size === 'lg';
+  // `all-services` is not a service and has no photograph worth showing: its
+  // old asset was an illustration collage with marketing copy baked into the
+  // pixels, sitting next to twelve photographs. Same image band, honest
+  // contents. The text-only fallback (no registered card art) uses it too, so
+  // every cell in the grid has a band at the same ratio and every title sits
+  // at the same y.
+  const usePhoto = hasServiceCard(tile.slug) && tile.slug !== 'all-services';
+
+  return (
+    <a href={tile.href} className={TILE_CLASS}>
+      {/* md pins the 4:3 band and lets the text block absorb the row's slack,
+          so prices line up across a row. From sm up, lg is two rows tall, which
+          left the text block with ~350px of void under a fixed band — so there
+          the PICTURE absorbs the slack (`flex-1`) and the text block stays
+          natural. The resulting slot is ~1.2:1, near enough to the 4:3 card
+          asset's 8% safe margin, so both sizes use the same `card` art.
+          Below sm the lg tile is only one row tall, so `flex-1` had nothing to
+          fill and collapsed the picture to ~20px — it keeps a fixed 2:1 band
+          there. */}
+      <div
+        className={`relative overflow-hidden bg-surface-sunk ${
+          isLarge ? 'aspect-[2/1] sm:aspect-auto sm:min-h-0 sm:flex-1' : 'aspect-[4/3]'
+        }`}
+      >
+        {usePhoto ? (
+          <ServiceImage
+            slug={tile.slug}
+            caption={tile.caption}
+            stripeType={tile.stripeType}
+            variant="card"
+          />
+        ) : (
+          <span className="grid h-full w-full place-items-center">
+            {hasServiceIcon(tile.slug) ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={`/images/services/${tile.slug}.webp`}
+                alt=""
+                loading="lazy"
+                className="h-12 w-12 object-contain"
+              />
+            ) : (
+              <Grid3X3 className="h-8 w-8 text-muted" aria-hidden="true" />
+            )}
+          </span>
+        )}
+        {tile.badge && (
+          <Badge tone={tile.badge.tone} className={`absolute top-3 left-3 ${TILE_BADGE_CLASS}`}>
+            {tile.badge.label}
+          </Badge>
+        )}
+      </div>
+
+      <div className={`flex flex-col p-4 ${isLarge ? '' : 'flex-1'}`}>
+        <div className="flex items-start justify-between gap-2">
+          <h3
+            className={`font-extrabold leading-tight text-ink transition-colors group-hover:text-accent-deep ${
+              isLarge ? 'text-body' : 'text-body-sm'
+            }`}
+          >
+            {tile.name}
+          </h3>
+          {usePhoto && hasServiceIcon(tile.slug) && (
+            <span className="h-7 w-7 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/images/services/${tile.slug}.webp`}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-contain"
+              />
+            </span>
+          )}
+        </div>
+
+        {/* Description on the anchor tile only. Every md tile carrying one and
+            some not carrying one was half of what read as "noise". */}
+        {isLarge && tile.description && (
+          <p className="mt-2 text-meta leading-relaxed text-muted line-clamp-2">
+            {tile.description}
+          </p>
+        )}
+
+        {/* Bottom-anchored so every price in a row sits on one line — md tiles
+            stretch to the tallest card in their row and titles wrap to one or
+            two lines. The trending rail does the same. */}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          {tile.priceNote ? (
+            <span className="text-meta font-medium text-muted">{tile.priceNote}</span>
+          ) : tile.minPricePence != null ? (
+            <span className="font-mono-utility text-body-sm font-extrabold text-ink">
+              From {pence(tile.minPricePence)}
+            </span>
+          ) : (
+            <span />
+          )}
+          {/* The only affordance on the card. There used to be a bordered
+              "Browse {name}" button on two of fifteen tiles, promising an
+              interaction the other thirteen did not have — the whole tile is
+              the link. */}
+          <ArrowRight
+            className="h-4 w-4 -translate-x-1 shrink-0 text-accent-deep opacity-0 transition-all duration-fast group-hover:translate-x-0 group-hover:opacity-100"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </a>
+  );
+}
+
 export function CategoryGrid({ categories }: CategoryGridProps) {
-  // Find specific categories to arrange them in a Bento Grid structure
-  const cleaning = categories.find((c) => c.slug.includes('cleaning') || c.id === 'cleaning') || categories[0];
-  const plumbing = categories.find((c) => c.slug.includes('plumbing') || c.id === 'plumbing') || categories[1];
-  const electrical = categories.find((c) => c.slug.includes('electrical') || c.id === 'electrical') || categories[2];
-  const heating = categories.find((c) => c.slug.includes('heating') || c.id === 'heating') || categories[3];
-  const handyman = categories.find((c) => c.slug.includes('handyman') || c.id === 'handyman') || categories[4];
-  const painting = categories.find((c) => c.slug.includes('painting') || c.id === 'painting') || categories[5];
-  const gardening = categories.find((c) => c.slug.includes('gardening') || c.id === 'gardening') || categories[6];
+  const cleaning =
+    categories.find((c) => c.slug.includes('cleaning') || c.id === 'cleaning') || categories[0];
 
-  if (!cleaning || !plumbing) {
-    return null;
-  }
+  if (!cleaning) return null;
 
-  const tiles = [
+  const toTile = (c: HomepageCategory): Tile => ({
+    id: c.id,
+    size: 'md',
+    href: `/services/${c.slug}`,
+    slug: c.slug,
+    name: c.name,
+    description: c.description,
+    caption: c.name,
+    stripeType: 'A',
+    minPricePence: c.minPricePence,
+    spanClass: 'col-span-1 row-span-1',
+  });
+
+  const tiles: Tile[] = [
     {
-      id: cleaning.id,
-      type: 'feature' as const,
-      category: cleaning,
-      slug: cleaning.slug,
-      name: cleaning.name,
+      ...toTile(cleaning),
+      size: 'lg',
       description: cleaning.description || 'Professional home and flat cleaning services.',
-      icon: cleaning.icon,
-      stripeType: 'B' as const,
       caption: 'Cleaning service',
+      stripeType: 'B',
       spanClass: 'col-span-2 row-span-1 sm:row-span-2',
-      badge: undefined as TileBadge,
     },
-    {
-      id: plumbing.id,
-      type: 'standard' as const,
-      category: plumbing,
-      slug: plumbing.slug,
-      name: plumbing.name,
-      description: plumbing.description,
-      icon: plumbing.icon,
-      stripeType: 'A' as const,
-      caption: 'Plumbing service',
-      spanClass: 'col-span-1 row-span-1',
-      badge: undefined as TileBadge,
-    },
-    {
-      id: electrical.id,
-      type: 'standard' as const,
-      category: electrical,
-      slug: electrical.slug,
-      name: electrical.name,
-      description: electrical.description,
-      icon: electrical.icon,
-      stripeType: 'A' as const,
-      caption: 'Electrical service',
-      spanClass: 'col-span-1 row-span-1',
-      badge: undefined as TileBadge,
-    },
-    {
-      id: heating.id,
-      type: 'standard' as const,
-      category: heating,
-      slug: heating.slug,
-      name: heating.name,
-      description: heating.description,
-      icon: heating.icon,
-      stripeType: 'A' as const,
-      caption: 'Heating & boiler',
-      spanClass: 'col-span-1 row-span-1',
-      badge: undefined as TileBadge,
-    },
-    {
-      id: handyman.id,
-      type: 'standard' as const,
-      category: handyman,
-      slug: handyman.slug,
-      name: handyman.name,
-      description: handyman.description,
-      icon: handyman.icon,
-      stripeType: 'A' as const,
-      caption: 'Handyman service',
-      spanClass: 'col-span-1 row-span-1',
-      badge: undefined as TileBadge,
-    },
-    {
-      id: painting.id,
-      type: 'standard' as const,
-      category: painting,
-      slug: painting.slug,
-      name: painting.name,
-      description: painting.description,
-      icon: painting.icon,
-      stripeType: 'A' as const,
-      caption: 'Painting & decor',
-      spanClass: 'col-span-1 row-span-1',
-      badge: undefined as TileBadge,
-    },
-    {
-      id: 'all-services',
-      type: 'all-services' as const,
-      slug: 'all-services',
-      name: 'All services',
-      description: 'Browse our complete catalog of professional services.',
-      icon: 'grid',
-      stripeType: 'A' as const,
-      caption: 'Browse catalog',
-      spanClass: 'col-span-1 row-span-1',
-      badge: { tone: 'ink', label: 'Browse' } as TileBadge,
-    },
-    {
-      id: gardening.id,
-      type: 'wide' as const,
-      category: gardening,
-      slug: gardening.slug,
-      name: gardening.name,
-      description: gardening.description || 'Professional gardening and outdoor maintenance.',
-      icon: gardening.icon,
-      stripeType: 'B' as const,
-      caption: 'Gardening & outdoor',
-      spanClass: 'col-span-2 row-span-1',
-      badge: undefined as TileBadge,
-    },
+    // Catalog order (sortOrder), not a hand-written list. The old code named
+    // six categories explicitly and appended everything else, so a new
+    // category always landed at the tail and a renamed slug silently fell out
+    // of its slot. Cleaning stays pinned because it is the anchor tile.
+    ...categories.filter((c) => c.id !== cleaning.id).map(toTile),
   ];
 
-  const usedIds = new Set([cleaning.id, plumbing.id, electrical.id, heating.id, handyman.id, painting.id, gardening.id]);
-  const extraCategories = categories.filter(c => !usedIds.has(c.id)).map(c => ({
-      id: c.id,
-      type: 'standard' as const,
-      category: c,
-      slug: c.slug,
-      name: c.name,
-      description: c.description || '',
-      icon: c.icon,
-      stripeType: 'A' as const,
-      caption: c.name,
-      spanClass: 'col-span-1 row-span-1',
-      badge: undefined as TileBadge,
-  }));
-
-  tiles.push(...extraCategories);
-
+  // Not sourced from the catalog: it is a navigation target, not a service, so
+  // it has no SKUs and a catalog entry would leak "From £0" through the price
+  // aggregations.
+  tiles.splice(Math.min(6, tiles.length), 0, {
+    id: 'all-services',
+    size: 'md',
+    href: '/services',
+    slug: 'all-services',
+    name: 'All services',
+    caption: 'Browse catalog',
+    stripeType: 'A',
+    priceNote: 'Browse all categories',
+    badge: { tone: 'ink', label: 'Browse' },
+    spanClass: 'col-span-1 row-span-1',
+  });
 
   return (
     <section className="bg-white py-12 lg:py-16">
       <div className="mx-auto max-w-page px-6">
         <div className="mb-10 flex items-end justify-between gap-6">
           <div>
-          <h2 className="text-display-sm font-extrabold leading-tight tracking-tight text-ink lg:text-display">
+            <h2 className="text-display-sm font-extrabold leading-tight tracking-tight text-ink lg:text-display">
               Explore our services
             </h2>
           </div>
@@ -179,238 +239,12 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           {/* Chef on Demand is sold ONCE on this page, by <ChefBanner> directly
               above the grid (page.tsx). It used to be duplicated here as a
               pinned first tile — plus a trending-rail card — so the desktop
-              home pitched the same service three times. It is not sourced
-              from the catalog either: it has no SKUs, so a catalog entry would
-              leak "From £0" through the price aggregations.
-              (Honest-V1: no "Most booked" claim until the data backs it.) */}
-          {tiles.map((tile) => {
-
-            if (tile.type === 'feature') {
-              return (
-                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
-                <a
-                  key={tile.id}
-                  href={`/services/${tile.slug}`}
-                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                  {/* banner, not card: this slot is 2:1 and card art is 4:3
-                      with only an 8% safe margin (public/images/services/
-                      README.md), so cover-cropping it here ate a third of the
-                      frame. Banner art is 2.33:1 — a 7%-per-edge crop. Slugs
-                      with no banner file fall through to the card asset. */}
-                  <div className="relative aspect-[2/1] overflow-hidden">
-                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="banner" />
-                    {tile.badge && (
-                      <Badge tone={tile.badge.tone} className={`absolute top-4 left-4 ${TILE_BADGE_CLASS}`}>
-                        {tile.badge.label}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <h3 className="text-title-xs font-extrabold leading-tight text-ink group-hover:text-accent transition-colors">
-                          {tile.name}
-                        </h3>
-                        <span className="flex-shrink-0 h-9 w-9">
-                          <Image src={`/images/services/${tile.slug}.webp`} alt="" width={36} height={36} className="h-full w-full object-contain" />
-                        </span>
-                      </div>
-                      <p className="mt-2 text-meta leading-relaxed text-muted line-clamp-2 sm:line-clamp-none">
-                        {tile.description}
-                      </p>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
-                      {tile.category && (
-                        <div>
-                          <span className="text-caption uppercase tracking-wider text-muted block">From</span>
-                          <span className="font-mono-utility text-base font-extrabold text-ink">
-                            {pence(tile.category.minPricePence)}
-                          </span>
-                        </div>
-                      )}
-                      <span className="rounded-lg border border-accent text-accent-deep px-4 py-1.5 text-xs font-bold transition group-hover:bg-accent group-hover:text-on-accent">
-                        Browse {tile.name}
-                      </span>
-                    </div>
-                  </div>
-                </a>
-                </Reveal>
-              );
-            }
-
-            if (tile.type === 'wide') {
-              return (
-                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
-                <a
-                  key={tile.id}
-                  href={`/services/${tile.slug}`}
-                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:flex-row"
-                >
-                  <div className="p-4 flex-1 flex flex-col justify-between min-w-0">
-                    <div>
-                      {/* No "Popular Choice" here: an editorial claim with no
-                          data behind it (Honest-V1). Badges are data-driven
-                          or absent. */}
-                      {tile.badge && (
-                        <div className="mb-1.5">
-                          <Badge tone={tile.badge.tone} className={`px-1.5 ${TILE_BADGE_CLASS}`}>
-                            {tile.badge.label}
-                          </Badge>
-                        </div>
-                      )}
-                      <h3 className="text-base font-bold leading-tight text-ink group-hover:text-accent transition-colors flex items-center justify-between gap-2">
-                        {tile.name}
-                        <span className="sm:hidden flex-shrink-0 h-7 w-7">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
-                        </span>
-                      </h3>
-                      <p className="mt-1 text-meta leading-relaxed text-muted line-clamp-2">
-                        {tile.description}
-                      </p>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between">
-                      {tile.category && (
-                        <span className="font-mono-utility text-sm font-extrabold text-ink">
-                          From {pence(tile.category.minPricePence)}
-                        </span>
-                      )}
-                      <span className="text-xs font-bold text-accent-deep group-hover:text-accent-deep-hover flex items-center gap-1">
-                        Browse {tile.name} <ArrowRight className="h-3 w-3" />
-                      </span>
-                    </div>
-                  </div>
-                  {/* Card art is 4:3 with an 8% safe margin, so the slot has to
-                      stay near that ratio. Mobile was 3:1 (55% of the frame
-                      cropped away); 3:2 costs 5.5% per edge. Desktop stretched
-                      to the bento row height, which made the slot PORTRAIT and
-                      cut ~35% off the sides — so the column still stretches
-                      (it carries the divider) but the picture is a fixed 4:3
-                      box centred in it. */}
-                  <div className="relative aspect-[3/2] shrink-0 overflow-hidden border-t border-hairline sm:flex sm:aspect-auto sm:h-auto sm:w-1/2 sm:items-center sm:border-l sm:border-t-0">
-                    <div className="relative h-full w-full sm:h-auto sm:aspect-[4/3]">
-                      <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
-                    </div>
-                    <span className="hidden sm:block absolute bottom-4 right-4 h-9 w-9 rounded-full bg-white shadow-sm border border-input-border group-hover:border-accent transition p-0.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
-                    </span>
-                  </div>
-                </a>
-                </Reveal>
-              );
-            }
-
-            if (tile.type === 'all-services') {
-              return (
-                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
-                <a
-                  key={tile.id}
-                  href="/services"
-                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
-                    {tile.badge && (
-                      <Badge tone={tile.badge.tone} className={`absolute top-3 left-3 ${TILE_BADGE_CLASS}`}>
-                        {tile.badge.label}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="p-3 pt-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold leading-tight text-ink group-hover:text-accent transition-colors">
-                        {tile.name}
-                      </h3>
-                      <span className="flex-shrink-0 grid h-7 w-7 place-items-center rounded-lg bg-ink/5 group-hover:bg-accent/10 transition-colors">
-                        <Grid3X3 className="h-4 w-4 text-ink group-hover:text-accent transition-colors" />
-                      </span>
-                    </div>
-                    <p className="mt-1 text-caption font-medium text-muted">
-                      Browse all categories
-                    </p>
-                  </div>
-                </a>
-                </Reveal>
-              );
-            }
-
-            // Standard tile without registered card art: a compact text-only
-            // tile (same border/radius/padding, no image slot). ServiceImage
-            // would otherwise fall to icon-on-tile or stripes, and a row of
-            // those read as blank white boxes next to the photographed tiles.
-            if (!hasServiceCard(tile.slug)) {
-              return (
-                <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
-                <a
-                  key={tile.id}
-                  href={`/services/${tile.slug}`}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-hairline bg-white p-4 shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold leading-tight text-ink group-hover:text-accent transition-colors">
-                        {tile.name}
-                      </h3>
-                      {hasServiceIcon(tile.slug) && (
-                        <span className="flex-shrink-0 h-7 w-7">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
-                        </span>
-                      )}
-                    </div>
-                    {tile.description && (
-                      <p className="mt-1.5 text-meta leading-relaxed text-muted line-clamp-2">
-                        {tile.description}
-                      </p>
-                    )}
-                  </div>
-                  {tile.category && (
-                    <p className="mt-3 font-mono-utility text-caption font-extrabold text-ink">
-                      From {pence(tile.category.minPricePence)}
-                    </p>
-                  )}
-                </a>
-                </Reveal>
-              );
-            }
-
-            return (
-              <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
-              <a
-                key={tile.id}
-                href={`/services/${tile.slug}`}
-                className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-white shadow-card transition duration-base hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <ServiceImage slug={tile.slug} caption={tile.caption} stripeType={tile.stripeType} variant="card" />
-                  {tile.badge && (
-                    <Badge tone={tile.badge.tone} className={`absolute top-3 left-3 ${TILE_BADGE_CLASS}`}>
-                      {tile.badge.label}
-                    </Badge>
-                  )}
-                </div>
-                <div className="p-3 pt-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold leading-tight text-ink group-hover:text-accent transition-colors">
-                      {tile.name}
-                    </h3>
-                    <span className="flex-shrink-0 h-7 w-7">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/images/services/${tile.slug}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
-                    </span>
-                  </div>
-                  {tile.category && (
-                    <p className="mt-1 font-mono-utility text-caption font-extrabold text-ink">
-                      From {pence(tile.category.minPricePence)}
-                    </p>
-                  )}
-                </div>
-              </a>
-              </Reveal>
-            );
-          })}
+              home pitched the same service three times. */}
+          {tiles.map((tile) => (
+            <Reveal key={tile.id} className={`h-full ${tile.spanClass}`}>
+              <CategoryTile tile={tile} />
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

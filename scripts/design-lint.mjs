@@ -37,6 +37,12 @@ const THRESHOLDS = {
   linkWrapsButton: 0, // PR2 done (LinkButton, 15 sites).
   capsLiteral: 0, // PR5 done (/saved deleted — the % OFF template is gone).
   tapWithSmallMinH: 0, // PR3 done (tap floor owns the height, 13 sites).
+  // Floto usability audit 2026-09-21 #2: the home page rendered 12 distinct
+  // font sizes because raw Tailwind defaults (text-sm 14px, text-base 16px)
+  // sat beside the preset's own tokens (text-body-sm 13px, text-body 15px).
+  // Scoped to the home surface (HOME_SURFACE below) and already at 0 there —
+  // widen the file list only after measuring the new files.
+  legacyTextSize: 0,
 };
 
 const THRESHOLDS_PROVIDER = {
@@ -46,6 +52,7 @@ const THRESHOLDS_PROVIDER = {
   rawGlobalZ: 0,
   hardcodedTabbarClearance: 0,
   googleFontsLink: 0,
+  legacyTextSize: 0, // rule is scoped to the customer home surface; nothing here matches
   arbitraryTextSize: 0, // PR7 done (codemod over apps/provider, 52 sites)
   rawHex: 0, // PR7 done (login bg-[#F9F9F9] -> bg-bg)
   whiteOnInk: 1,
@@ -89,6 +96,7 @@ const mk = () => ({
   linkWrapsButton: [],
   capsLiteral: [],
   tapWithSmallMinH: [],
+  legacyTextSize: [],
 });
 
 const findings = { customer: mk(), provider: mk() };
@@ -98,6 +106,32 @@ const isNewRuleFile = (f) => {
   const n = f.replace(/\\/g, '/');
   return n.endsWith('.tsx') && (n.startsWith('apps/customer/') || n.startsWith('packages/ui/src/') || n.startsWith('apps/provider/'));
 };
+// Everything that renders on `/` (both UA trees). `text-sm`/`text-base`/… are
+// raw Tailwind defaults, NOT scale tokens: use text-body-sm (13) / text-body
+// (15). See packages/ui/README.md.
+const HOME_SURFACE = [
+  'apps/customer/app/(dashboard)/page.tsx',
+  'apps/customer/components/hero.tsx',
+  'apps/customer/components/chef-banner.tsx',
+  'apps/customer/components/category-grid.tsx',
+  'apps/customer/components/featured-services.tsx',
+  'apps/customer/components/trending-rail.tsx',
+  'apps/customer/components/why-us.tsx',
+  'apps/customer/components/become-provider-section.tsx',
+  'apps/customer/components/testimonials.tsx',
+  'apps/customer/components/book-again.tsx',
+  'apps/customer/components/footer.tsx',
+  'apps/customer/components/site-header.tsx',
+  'apps/customer/components/mobile-home.tsx',
+  'apps/customer/components/ui/gradient-card.tsx',
+  'apps/customer/components/postcode-gate.tsx',
+];
+const LEGACY_TEXT = new Set(['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-xs']);
+// A focused <input> under 16px makes iOS Safari zoom the page, so text-base on
+// a form control is deliberate, not drift. Avatar initials are sized to their
+// circle, same judgement call as the tinyText exclusions.
+const hasLegacyText = (line) =>  line.split(/[^A-Za-z0-9-]+/).some((t) => LEGACY_TEXT.has(t)) &&  !(line.includes('<input') || line.includes('placeholder:') || line.includes('ReviewAvatar'));
+
 const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /opengraph-image\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /chef-.*\.tsx$/, /\.test\./];
 const CHEF_ARBITRARY_EXCL = [/\/services\/chef-on-demand\//];
 const CAPS_ALLOW = new Set(['VAT', 'DPA', 'GBP', 'UK', 'FAQ', 'OTP', 'ID', 'AC', 'GDPR', 'SW1A']);
@@ -148,6 +182,7 @@ for (const file of files) {
         findings[pool].arbitraryTextSize.push(loc);
       if (/bg-ink[^"'`]*text-white|text-white[^"'`]*bg-ink/.test(line)) findings[pool].whiteOnInk.push(loc);
       if (/\btap\b[^"'`]*min-h-(10|11)\b/.test(line)) findings[pool].tapWithSmallMinH.push(loc);
+      if (HOME_SURFACE.includes(nf) && hasLegacyText(line)) findings[pool].legacyTextSize.push(loc);
       if (/<Link[^>]*>\s*<Button/.test(line)) findings[pool].linkWrapsButton.push(`${loc} (same-line)`);
       const caps = capsHit(line);
       if (caps) findings[pool].capsLiteral.push(`${loc} (${caps})`);

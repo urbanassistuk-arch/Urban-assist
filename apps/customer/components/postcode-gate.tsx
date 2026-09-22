@@ -149,7 +149,7 @@ export function PostcodeGate({
         <button
           type="submit"
           disabled={busy}
-          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-body-sm font-bold text-on-accent transition hover:bg-accent-hover disabled:opacity-50"
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -170,7 +170,7 @@ export function Footer() {
                   <button
                     onClick={() => toggleSection(heading)}
                     aria-expanded={isOpen}
-                    className="w-full flex min-h-[44px] items-center justify-between text-left text-sm font-bold text-[var(--f-fg)] uppercase tracking-wider py-1"
+                    className="w-full flex min-h-[44px] items-center justify-between text-left text-body-sm font-bold text-[var(--f-fg)] uppercase tracking-wider py-1"
                   >
                     <span>{heading}</span>
                     {isOpen ? (
@@ -185,7 +185,7 @@ export function Footer() {
                         <li key={link.label}>
                           <Link
                             href={link.href}
-                            className="inline-flex min-h-12 items-center text-xs text-[var(--f-muted)] hover:text-[var(--f-fg)] transition-colors"
+                            className="inline-flex min-h-12 items-center text-meta text-[var(--f-muted)] hover:text-[var(--f-fg)] transition-colors"
                           >
                             {link.label}
                           </Link>
@@ -202,7 +202,7 @@ export function Footer() {
 
           {/* The registered address and company number used to live in the
               desktop-only brand column, so mobile never rendered them at all. */}
-          <div className="py-4 text-center text-xs text-[var(--f-muted)]">
+          <div className="py-4 text-center text-meta text-[var(--f-muted)]">
             <p className="font-mono-utility">
               &copy; 2026 Urban Assist Services Ltd. Registered in England &amp; Wales. All rights
               reserved.

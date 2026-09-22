@@ -131,7 +131,7 @@ function HeroCard() {
             </p>
             <Link
               href="/services"
-              className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
+              className="tap mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-body-sm font-bold text-on-accent transition-colors hover:bg-accent-hover active:scale-[0.99]"
             >
               Browse services near you <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -285,7 +285,7 @@ function TopPros({ pros, nearYou }: { pros: HomepagePro[]; nearYou: boolean }) {
             <Reveal index={i}>
               <div className="flex flex-col items-center rounded-2xl border border-hairline bg-white px-4 py-5 text-center">
                 <ReviewAvatar name={pro.name} src={pro.avatarUrl} className="h-14 w-14 text-base" />
-                <p className="mt-3 line-clamp-1 text-sm font-bold text-charcoal">
+                <p className="mt-3 line-clamp-1 text-body-sm font-bold text-charcoal">
                   {displayName(pro.name)}
                 </p>
                 <p className="mt-1 flex items-center gap-1 text-meta font-semibold text-muted">
@@ -438,7 +438,7 @@ function ServiceRail({
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-surface-sunk">
                 <ServiceImage slug={item.categorySlug} caption="" variant="card" />
               </div>
-              <p className="mt-2 line-clamp-2 text-sm font-bold leading-5 text-charcoal">
+              <p className="mt-2 line-clamp-2 text-body-sm font-bold leading-5 text-charcoal">
                 {item.title}
               </p>
               {item.rating ? (
@@ -450,7 +450,7 @@ function ServiceRail({
               ) : (
                 <p className="mt-1 text-meta text-muted">{item.categoryName}</p>
               )}
-              <p className="mt-1 font-mono-utility text-sm font-extrabold text-ink">
+              <p className="mt-1 font-mono-utility text-body-sm font-extrabold text-ink">
                 {pence(item.pricePence)}
               </p>
             </Reveal>

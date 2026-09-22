@@ -25,6 +25,15 @@ defect.
 - Scale: 11px meta · 12–13px secondary · 14px body (`text-sm`) · 16px emphasised
   (`text-base`) · 18–20px section titles · 24px page titles (`text-2xl`) · 30px+
   display.
+- **Use the preset's tokens, not Tailwind's defaults.** `text-caption` (11) ·
+  `text-meta` (12) · `text-body-sm` (13) · `text-body` (15) · `text-lead` (17) ·
+  `text-title-*` · `text-display-*` all come from `tailwind-preset.cjs`.
+  `text-sm` (14) and `text-base` (16) are raw Tailwind defaults that sit 1–2px
+  off the tokens; mixing both is how the home page ended up rendering twelve
+  distinct font sizes. `design-lint`'s `legacyTextSize` rule enforces this on
+  the home surface — widen its file list as more surfaces are cleaned.
+  Exception: a focused `<input>` keeps `text-base`, because under 16px iOS
+  Safari zooms the page.
 - Adding a font-size token means adding it to **both** `tailwind-preset.cjs`
   and `SCALE_TEXT` in `src/cn.ts` — tailwind-merge only knows the tokens it is
   told about, and silently deletes the ones it does not (`cn.test.ts` guards

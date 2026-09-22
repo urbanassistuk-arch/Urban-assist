@@ -36,7 +36,7 @@ export function ChefBanner() {
             <h2 className="relative mt-2.5 text-title-sm font-extrabold leading-tight tracking-tight text-white sm:text-display-sm">
               Book a Chef for Your Party
             </h2>
-            <p className="relative mt-2 max-w-lg text-body-sm leading-relaxed text-white/75 sm:text-sm">
+            <p className="relative mt-2 max-w-lg text-body-sm leading-relaxed text-white/75 sm:text-body">
               Pro chefs cook &amp; serve at your home. Menu &amp; price fixed personally on call.
             </p>
             <div className="relative mt-4 flex flex-wrap items-center gap-3">

@@ -111,7 +111,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
             <div
               className={cn(
                 'inline-flex items-center gap-2 rounded-full bg-white/70 font-medium text-ink backdrop-blur-sm w-fit shadow-xs',
-                compact ? 'mb-3 px-2.5 py-0.5 text-caption' : 'mb-4 px-3 py-1 text-sm',
+                compact ? 'mb-3 px-2.5 py-0.5 text-meta' : 'mb-4 px-3 py-1 text-body-sm',
               )}
             >
               <span
@@ -126,7 +126,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
               <h3
                 className={cn(
                   'font-bold text-ink tracking-tight',
-                  compact ? 'mb-1.5 text-lead leading-snug' : 'mb-2 text-2xl',
+                  compact ? 'mb-1.5 text-title-xs leading-snug' : 'mb-2 text-2xl',
                 )}
               >
                 {title}
@@ -136,7 +136,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
                   'text-muted',
                   compact
                     ? 'text-meta leading-[1.45] max-w-[86%]'
-                    : 'text-sm leading-relaxed max-w-xs',
+                    : 'text-body-sm leading-relaxed max-w-xs',
                 )}
               >
                 {description}
@@ -152,7 +152,7 @@ const GradientCard = React.forwardRef<HTMLDivElement, GradientCardProps>(
                   // buy a 44px touch target without moving the visual baseline
                   // or growing the card — the bare text row measured 20px.
                   'group inline-flex min-h-12 items-center gap-2 py-4 -mb-4 font-semibold text-ink hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded',
-                  compact ? 'mt-1 text-body-sm' : 'mt-3 text-sm',
+                  compact ? 'mt-1 text-body-sm' : 'mt-3 text-body-sm',
                 )}
               >
                 {ctaText}

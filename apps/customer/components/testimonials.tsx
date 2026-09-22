@@ -42,11 +42,11 @@ function ReviewCard({
       <figure className="w-[min(88vw,380px)] shrink-0 rounded-3xl bg-surface-sunk p-2 text-white shadow-card snap-start">
         <div className="rounded-2xl bg-ink p-8">
           <Stars rating={review.rating} size="h-4 w-4" />
-          <blockquote className="mt-4 text-lead leading-relaxed">{review.comment}</blockquote>
+          <blockquote className="mt-4 text-title-xs leading-relaxed">{review.comment}</blockquote>
           <figcaption className="mt-6 flex items-center gap-3">
             <ReviewAvatar name={review.authorName} src={review.avatarUrl} />
             <div>
-              <span className="block text-sm font-bold text-white">{review.authorName}</span>
+              <span className="block text-body-sm font-bold text-white">{review.authorName}</span>
               <span className="text-meta text-footer-muted">{review.location}</span>
             </div>
           </figcaption>
@@ -58,7 +58,7 @@ function ReviewCard({
   return (
     <figure className="w-[min(80vw,320px)] shrink-0 rounded-2xl border border-hairline bg-bg p-6 snap-start">
       <Stars rating={review.rating} size="h-3.5 w-3.5" />
-      <blockquote className="mt-3 line-clamp-4 text-sm leading-relaxed text-charcoal">
+      <blockquote className="mt-3 line-clamp-4 text-body-sm leading-relaxed text-charcoal">
         {review.comment}
       </blockquote>
       <figcaption className="mt-4 flex items-center gap-2.5">
@@ -98,7 +98,7 @@ export function Testimonials({ reviews, reviewsAreReal }: TestimonialsProps) {
               after a completed booking — never a volume boast (honest-V1). The
               visible claim is gated on reviewsAreReal, exactly like the JSON-LD:
               fabricated fallbacks must not be presented as genuine. */}
-          <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-muted">
+          <p className="mt-2 max-w-[42ch] text-body-sm leading-relaxed text-muted">
             {reviewsAreReal
               ? 'Every review here is from a completed booking.'
               : 'Reviews appear after completed bookings.'}

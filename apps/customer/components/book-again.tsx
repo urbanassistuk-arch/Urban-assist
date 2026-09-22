@@ -47,7 +47,7 @@ export function BookAgain({ services }: { services: HomepageService[] }) {
                   <ServiceImage slug={s.categorySlug} caption="" variant="card" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold leading-5 text-ink">
+                  <span className="block truncate text-body-sm font-bold leading-5 text-ink">
                     {s.title}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5">
