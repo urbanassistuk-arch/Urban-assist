@@ -2,17 +2,55 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { ZoomIn, ZoomOut, Check, X, FileText, Download } from 'lucide-react';
-import { Button, Card, Field } from '@urban-assist/ui';
-import { userFacingError } from '@urban-assist/utils';
+import { Button, Card, Field, Badge } from '@urban-assist/ui';
+import { userFacingError, ukDate } from '@urban-assist/utils';
+import { dbsValidUntil } from '@urban-assist/domain/providers';
 
 interface Doc {
   id: string;
   doc_type: string;
-  storage_path: string;
+  /** Null once the retention cron has purged the stored certificate. */
+  storage_path: string | null;
   expires_at: string | null;
   uploaded_at: string;
+  issued_on: string | null;
+  dbs_level: string | null;
+  purged_at: string | null;
   signedUrl: string | null;
 }
+
+const DOC_TYPE_LABELS: Record<string, string> = {
+  id: 'GOVERNMENT ID',
+  selfie: 'SELFIE',
+  dbs: 'DBS CERTIFICATE',
+};
+
+/** Tab and sidebar share one label; the fallback keeps unknown types readable. */
+function docLabel(docType: string): string {
+  return DOC_TYPE_LABELS[docType] ?? docType.replace(/_/g, ' ').toUpperCase();
+}
+
+/**
+ * One list, two call sites. The desktop <select> and the mobile prompt() used to
+ * carry hand-typed copies of these strings, so any edit drifted immediately.
+ */
+const REJECTION_REASONS = [
+  'Illegible Document',
+  'Expired ID',
+  'Name Mismatch',
+  'Expired DBS Certificate',
+  'Unacceptable / Unofficial DBS Document',
+  'Other',
+] as const;
+
+/** Copy for the RPC's named exceptions; anything else falls back to the generic line. */
+const ACTION_ERRORS: Record<string, string> = {
+  dbs_missing_or_expired:
+    'This provider has no DBS certificate on file that is current, or its issue date is more than 12 months old. Request an up-to-date certificate instead of approving.',
+  no_documents_uploaded:
+    'Identity documents are missing or no longer available to view. Request documents instead of approving.',
+  vetting_reason_required: 'Give a reason of at least three characters.',
+};
 
 export function ReviewActions({
   providerId,
@@ -28,7 +66,7 @@ export function ReviewActions({
   const router = useRouter();
   const [activeDocIndex, setActiveDocIndex] = React.useState(0);
   const [zoom, setZoom] = React.useState(1.0);
-  const [rejectReason, setRejectReason] = React.useState('Illegible Document');
+  const [rejectReason, setRejectReason] = React.useState<string>(REJECTION_REASONS[0]);
   const [showRejectForm, setShowRejectForm] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -49,7 +87,9 @@ export function ReviewActions({
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        throw new Error(j.error || 'Failed to complete action');
+        // The approval guard raises named exceptions. Surfacing the raw code told the
+        // reviewer nothing about what to do next.
+        throw new Error(ACTION_ERRORS[j.error] ?? j.error ?? 'Failed to complete action');
       }
       router.refresh();
       router.push('/kyc');
@@ -61,12 +101,22 @@ export function ReviewActions({
 
   const isPdf = activeDoc?.storage_path?.toLowerCase().endsWith('.pdf') || false;
 
+  // A purged certificate is a decision on file, not a missing upload — the retention
+  // cron deleted the scan after review. Say so rather than showing a preview error.
+  const isPurged = Boolean(activeDoc?.purged_at);
+
+  const dbsValidTo =
+    activeDoc?.doc_type === 'dbs' && activeDoc.issued_on
+      ? dbsValidUntil(activeDoc.issued_on)
+      : null;
+  const dbsExpired = dbsValidTo ? dbsValidTo < new Date().toISOString().slice(0, 10) : false;
+
   return (
     <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
       {/* Center: Document Viewer */}
       <div className="flex-1 flex flex-col overflow-hidden border-r border-hairline relative">
         {/* Document Selection Tabs if multiple documents exist */}
-        {documents.length > 1 && (
+        {documents.length > 0 && (
           <div className="flex gap-2 p-3 bg-white border-b border-hairline">
             {documents.map((doc, idx) => (
               <button
@@ -81,7 +131,7 @@ export function ReviewActions({
                     : 'bg-bg/40 text-ink hover:bg-bg/70'
                 }`}
               >
-                {doc.doc_type.replace(/_/g, ' ').toUpperCase()}
+                {docLabel(doc.doc_type)}
               </button>
             ))}
           </div>
@@ -140,6 +190,17 @@ export function ReviewActions({
                   style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
                 />
               )
+            ) : isPurged ? (
+              <div className="text-center p-8 bg-white border border-hairline rounded-2xl max-w-sm">
+                <FileText className="h-10 w-10 text-muted mx-auto mb-2" />
+                <p className="text-sm font-semibold text-ink">
+                  Certificate purged on {ukDate(activeDoc.purged_at as string)}
+                </p>
+                <p className="text-xs text-muted mt-1">
+                  The scan was deleted after review under the retention policy. The level,
+                  issue date and the decision itself remain on file.
+                </p>
+              </div>
             ) : (
               <div className="text-center p-8 bg-white border border-hairline rounded-2xl max-w-sm">
                 <FileText className="h-10 w-10 text-muted mx-auto mb-2" />
@@ -169,7 +230,7 @@ export function ReviewActions({
             <Card className="p-4 border border-hairline bg-bg/10 rounded-xl space-y-3">
               <div>
                 <span className="text-[11px] text-muted uppercase font-mono-utility">Document Type</span>
-                <p className="text-sm font-bold text-ink mt-0.5">{activeDoc.doc_type.replace(/_/g, ' ').toUpperCase()}</p>
+                <p className="text-sm font-bold text-ink mt-0.5">{docLabel(activeDoc.doc_type)}</p>
               </div>
               <div>
                 <span className="text-[11px] text-muted uppercase font-mono-utility">Uploaded At</span>
@@ -180,6 +241,39 @@ export function ReviewActions({
                   <span className="text-[11px] text-muted uppercase font-mono-utility">Expires At</span>
                   <p className="text-xs text-ink mt-0.5">{new Date(activeDoc.expires_at).toLocaleDateString('en-GB')}</p>
                 </div>
+              )}
+              {activeDoc.doc_type === 'dbs' && (
+                <>
+                  <div>
+                    <span className="text-[11px] text-muted uppercase font-mono-utility">DBS Level</span>
+                    <p className="text-xs text-ink mt-0.5 capitalize">
+                      {activeDoc.dbs_level ?? 'Not stated'}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[11px] text-muted uppercase font-mono-utility">
+                      Certificate Status
+                    </span>
+                    <div className="mt-1">
+                      {/* Provider-supplied issue date. A DBS has no statutory expiry —
+                          12 months is our policy, and the same window gates approval
+                          in admin_set_provider_vetting. */}
+                      {dbsValidTo ? (
+                        <Badge tone={dbsExpired ? 'danger' : 'success'}>
+                          {dbsExpired ? `Expired ${ukDate(dbsValidTo)}` : `Valid until ${ukDate(dbsValidTo)}`}
+                        </Badge>
+                      ) : (
+                        <Badge tone="warning">No issue date given</Badge>
+                      )}
+                    </div>
+                    {activeDoc.issued_on && (
+                      <p className="text-[11px] text-muted mt-1.5">
+                        Issued {ukDate(activeDoc.issued_on)} — check this against the
+                        certificate before approving.
+                      </p>
+                    )}
+                  </div>
+                </>
               )}
             </Card>
           )}
@@ -194,10 +288,9 @@ export function ReviewActions({
                   onChange={(e) => setRejectReason(e.target.value)}
                   className="tap w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none"
                 >
-                  <option>Illegible Document</option>
-                  <option>Expired ID</option>
-                  <option>Name Mismatch</option>
-                  <option>Other</option>
+                  {REJECTION_REASONS.map((reason) => (
+                    <option key={reason}>{reason}</option>
+                  ))}
                 </select>
               </Field>
               <div className="flex gap-2">
@@ -245,7 +338,10 @@ export function ReviewActions({
           variant="outline"
           className="flex-1 text-danger border-danger/25 hover:border-danger"
           onClick={() => {
-            const reason = prompt('Please select a reason for rejection (Illegible Document, Expired ID, Name Mismatch, Other):', 'Illegible Document');
+            const reason = prompt(
+              `Please select a reason for rejection (${REJECTION_REASONS.join(', ')}):`,
+              REJECTION_REASONS[0],
+            );
             if (reason) {
               setRejectReason(reason);
               handleAction('reject');

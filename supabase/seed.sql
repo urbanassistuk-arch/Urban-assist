@@ -54,6 +54,19 @@ grant select (
   notification_prefs
 ) on public.profiles to authenticated;
 
+-- 20260922104500: a provider must not author their own DBS validity. expires_at and
+-- purged_at are withheld from the insert grant, and UPDATE is revoked outright, so the
+-- only unexpired-DBS claim the approval RPC can see is one the provider could not forge.
+-- storage_path stays insertable (the upload needs it) and nullable (the retention cron
+-- nulls it) — "a dbs row with no file" is blocked in the RPC, not by a grant.
+revoke insert, update on public.provider_documents from anon, authenticated;
+grant insert (provider_id, doc_type, storage_path, issued_on, dbs_level)
+  on public.provider_documents to authenticated;
+-- Column lists do not extend to columns added later, so the two profiles grants above
+-- do not cover these and the badge would silently read nothing.
+grant select (dbs_verified_until) on public.profiles to anon, authenticated;
+grant select (kyc_decided_at) on public.profiles to authenticated;
+
 -- 202608080007: offer responses are service-role only. Without this the blanket grant
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
@@ -385,7 +398,12 @@ update public.profiles set
   acceptance_rate = 0.92,
   travel_radius_miles = 12,
   bio = 'Reliable cleaner across North London.',
-  stripe_account_id = 'acct_local_demo_approved'
+  stripe_account_id = 'acct_local_demo_approved',
+  -- Admin-authored in production (only admin_set_provider_vetting writes these).
+  -- Seeded here to match the DBS document below, so the customer "DBS checked"
+  -- badge has something real to render against locally.
+  kyc_decided_at = now() - interval '30 days',
+  dbs_verified_until = ((current_date - 30) + interval '12 months')::date
 where id = 'a0000000-0000-4000-8000-000000000001';
 
 update public.profiles set
@@ -420,12 +438,16 @@ where id in (
 
 alter table public.profiles enable trigger trg_guard_profile_protected_columns;
 
--- ── Provider documents (approved provider has ID + selfie on file) ──────────
+-- ── Provider documents (approved provider has ID + selfie + DBS on file) ────
+-- The DBS row is not optional decoration: since 20260922104500 the approval RPC
+-- raises dbs_missing_or_expired without an unexpired one, so every local "approve"
+-- would fail. issued_on is relative to the reset date so the fixture never ages out.
 insert into public.provider_documents (
-  id, provider_id, doc_type, storage_path
+  id, provider_id, doc_type, storage_path, issued_on, dbs_level
 ) values
-  ('e1000000-0000-4000-8000-000000000001'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'id', 'seeds/provider-1-id.jpg'),
-  ('e1000000-0000-4000-8000-000000000002'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'selfie', 'seeds/provider-1-selfie.jpg')
+  ('e1000000-0000-4000-8000-000000000001'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'id', 'seeds/provider-1-id.jpg', null, null),
+  ('e1000000-0000-4000-8000-000000000002'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'selfie', 'seeds/provider-1-selfie.jpg', null, null),
+  ('e1000000-0000-4000-8000-000000000003'::uuid, 'a0000000-0000-4000-8000-000000000001'::uuid, 'dbs', 'seeds/provider-1-dbs.pdf', current_date - 30, 'enhanced')
 on conflict (id) do nothing;
 
 -- ── Addresses (real London lat/lng) ─────────────────────────────────────────

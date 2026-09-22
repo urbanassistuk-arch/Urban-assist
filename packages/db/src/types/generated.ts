@@ -1273,11 +1273,13 @@ export type Database = {
           bio: string | null
           business_name: string | null
           created_at: string
+          dbs_verified_until: string | null
           email: string | null
           full_name: string | null
           id: string
           is_blocked: boolean
           is_online: boolean
+          kyc_decided_at: string | null
           kyc_status: Database["public"]["Enums"]["kyc_status"]
           last_seen_at: string | null
           notification_prefs: Json
@@ -1297,11 +1299,13 @@ export type Database = {
           bio?: string | null
           business_name?: string | null
           created_at?: string
+          dbs_verified_until?: string | null
           email?: string | null
           full_name?: string | null
           id: string
           is_blocked?: boolean
           is_online?: boolean
+          kyc_decided_at?: string | null
           kyc_status?: Database["public"]["Enums"]["kyc_status"]
           last_seen_at?: string | null
           notification_prefs?: Json
@@ -1321,11 +1325,13 @@ export type Database = {
           bio?: string | null
           business_name?: string | null
           created_at?: string
+          dbs_verified_until?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
           is_blocked?: boolean
           is_online?: boolean
+          kyc_decided_at?: string | null
           kyc_status?: Database["public"]["Enums"]["kyc_status"]
           last_seen_at?: string | null
           notification_prefs?: Json
@@ -1453,27 +1459,36 @@ export type Database = {
       }
       provider_documents: {
         Row: {
+          dbs_level: string | null
           doc_type: string
           expires_at: string | null
           id: string
+          issued_on: string | null
           provider_id: string
-          storage_path: string
+          purged_at: string | null
+          storage_path: string | null
           uploaded_at: string
         }
         Insert: {
+          dbs_level?: string | null
           doc_type: string
           expires_at?: string | null
           id?: string
+          issued_on?: string | null
           provider_id: string
-          storage_path: string
+          purged_at?: string | null
+          storage_path?: string | null
           uploaded_at?: string
         }
         Update: {
+          dbs_level?: string | null
           doc_type?: string
           expires_at?: string | null
           id?: string
+          issued_on?: string | null
           provider_id?: string
-          storage_path?: string
+          purged_at?: string | null
+          storage_path?: string | null
           uploaded_at?: string
         }
         Relationships: [

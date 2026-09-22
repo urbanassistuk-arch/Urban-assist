@@ -11,7 +11,14 @@ export { findCandidates, sendNextOffer, respondToOffer, expireOfferIfStale } fro
 export { track } from './analytics';
 export type { AnalyticsEvent } from './analytics';
 
-export { submitProviderDocumentsForReview } from './providers';
+export {
+  submitProviderDocumentsForReview,
+  dbsValidUntil,
+  PROVIDER_DOC_TYPES,
+  REQUIRED_DOC_TYPES,
+  DBS_VALIDITY_MONTHS,
+} from './providers';
+export type { ProviderDocType, KycSubmissionResult } from './providers';
 
 export { exportUserData, deleteUserAccount } from './account';
 

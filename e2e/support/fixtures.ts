@@ -141,9 +141,15 @@ export async function ensureProviderDocuments(
     .eq('provider_id', providerId);
 
   const docTypes = new Set(((existing as any[]) ?? []).map((d) => d.doc_type));
+  // A DBS certificate issued 30 days ago. Without it admin_set_provider_vetting
+  // raises dbs_missing_or_expired, so any e2e that approves a provider fails.
+  const issuedOn = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
   const missing = [
-    { doc_type: 'id', storage_path: 'seeds/provider-1-id.jpg' },
-    { doc_type: 'selfie', storage_path: 'seeds/provider-1-selfie.jpg' },
+    { doc_type: 'id', storage_path: 'seeds/provider-1-id.jpg', issued_on: null, dbs_level: null },
+    { doc_type: 'selfie', storage_path: 'seeds/provider-1-selfie.jpg', issued_on: null, dbs_level: null },
+    { doc_type: 'dbs', storage_path: 'seeds/provider-1-dbs.pdf', issued_on: issuedOn, dbs_level: 'enhanced' },
   ].filter((d) => !docTypes.has(d.doc_type));
 
   if (missing.length > 0) {
@@ -152,6 +158,8 @@ export async function ensureProviderDocuments(
         provider_id: providerId,
         doc_type: m.doc_type,
         storage_path: m.storage_path,
+        issued_on: m.issued_on,
+        dbs_level: m.dbs_level,
       }))
     );
     if (error) {

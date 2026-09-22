@@ -37,7 +37,10 @@ export default async function KYCReviewDetail(props: { params: Promise<{ provide
     .order('created_at', { ascending: false });
 
   // 3. Generate signed URLs for documents to display in browser
+  // storage_path is null once the retention cron has purged a DBS scan; signing null
+  // throws, and the reviewer needs "purged", not "could not generate a URL".
   const documentsWithUrls = await Promise.all((documents || []).map(async (doc: any) => {
+    if (!doc.storage_path) return { ...doc, signedUrl: null };
     const { data: signData } = await db.storage
       .from('provider_documents')
       .createSignedUrl(doc.storage_path, 3600);

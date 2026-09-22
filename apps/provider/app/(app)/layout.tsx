@@ -65,6 +65,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       .select('*', { count: 'exact', head: true })
       .eq('profile_id', user.id)
       .is('read_at', null),
+    // Deliberately NOT ['id', 'selfie', 'dbs'], even though DBS is now required for
+    // approval. This gate decides who gets bounced out of the app entirely, and every
+    // provider approved before 20260922104500 has no DBS on file — widening it here
+    // would lock working providers out of jobs they have already accepted. DBS is
+    // enforced at the approval boundary (admin_set_provider_vetting) and surfaced as a
+    // prompt on /documents instead.
     db
       .from('provider_documents')
       .select('doc_type')

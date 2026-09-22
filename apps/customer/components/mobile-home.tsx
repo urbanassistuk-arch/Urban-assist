@@ -293,9 +293,12 @@ function TopPros({ pros, nearYou }: { pros: HomepagePro[]; nearYou: boolean }) {
                   {pro.ratingAvg.toFixed(1)}
                   <span>({pro.ratingCount})</span>
                 </p>
+                {/* Driven by the row, not by the caller's query filter. "Vetted"
+                    used to render unconditionally and was true only because
+                    fetchTopPros filters on kyc_status. */}
                 <p className="mt-1.5 flex items-center gap-1 text-caption font-bold text-success-deep">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Vetted
+                  {pro.dbsChecked ? 'DBS checked' : 'Vetted'}
                 </p>
               </div>
             </Reveal>

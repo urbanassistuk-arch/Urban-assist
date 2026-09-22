@@ -121,7 +121,10 @@ export async function getProviderKyc(db: SupabaseClient, providerId: string, rea
   db = reader;
   const [profile, docs] = await Promise.all([
     db.from('profiles').select('id, full_name, email, kyc_status').eq('id', providerId).single(),
-    db.from('provider_documents').select('*').eq('provider_id', providerId),
+    db
+      .from('provider_documents')
+      .select('id, doc_type, storage_path, expires_at, uploaded_at, issued_on, dbs_level, purged_at')
+      .eq('provider_id', providerId),
   ]);
   if (profile.error) throw profile.error;
   // Do not fall back to [] here. An RLS denial and a hard Postgres error both

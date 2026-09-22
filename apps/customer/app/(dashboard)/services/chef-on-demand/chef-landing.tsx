@@ -418,7 +418,10 @@ export function ChefLanding() {
             {/* Trust strip: compact 2-col proof cards on mobile, hairline dividers on desktop */}
             <dl className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-4 sm:mt-9 sm:gap-x-6 sm:gap-y-6 sm:pt-6 lg:grid-cols-4">
               {[
-                { icon: ShieldCheck, term: 'ID, DBS & hygiene checked', detail: 'Checked for your home' },
+                // Page-level copy speaks for every chef, so it can only claim what every
+                // chef's record proves. A DBS is verified per person and shown as a badge
+                // on that chef's profile, never asserted here for the whole roster.
+                { icon: ShieldCheck, term: 'ID checked & hygiene trained', detail: 'Checked for your home' },
                 { icon: MapPin, term: 'London & Home Counties', detail: 'Seven days a week' },
                 { icon: Users, term: '2 to 20+ guests', detail: 'Suppers to feasts' },
                 { icon: Check, term: 'No payment until confirmed', detail: 'Fixed price on the call' },
@@ -585,7 +588,7 @@ export function ChefLanding() {
                 ['References that mention discretion', 'Conduct confirmed with head chefs and private households we trust.'],
                 ['Food hygiene, current', 'Valid certification on file, checked before each season. Certificates seen, not claimed.'],
                 ['Allergens handled with care', 'Requirements designed into the menu, confirmed on the call, briefed on the night.'],
-                ['DBS-checked for family homes', 'Background checks completed for chefs working around children and vulnerable guests.'],
+                ['DBS checks for family homes', 'We require a current DBS certificate from any chef working around children or vulnerable guests, verified before we approve them.'],
                 ['Discreet by default', 'Quiet arrival, tidy working, private-household manners. Happy to sign an NDA.'],
               ].map(([title, detail]) => (
                 <li key={title} className="border-t border-white/10 pt-3 sm:pt-4">

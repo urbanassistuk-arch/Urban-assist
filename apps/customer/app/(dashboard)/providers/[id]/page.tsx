@@ -3,6 +3,7 @@ import * as React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { PUBLIC_PROVIDER_COLUMNS } from '@urban-assist/db';
 import { ProviderProfileClient } from '../../../../components/services/provider-profile-client';
 import { getAllServices } from '../../../../lib/catalog';
 
@@ -14,7 +15,7 @@ const getProvider = cache(async (id: string) => {
   const db = await getSupabaseServer();
   const { data: provider } = await db
     .from('profiles')
-    .select('id, full_name, avatar_url, rating_avg, rating_count, kyc_status, acceptance_rate')
+    .select(PUBLIC_PROVIDER_COLUMNS)
     .eq('id', id)
     .eq('role', 'provider')
     .single();

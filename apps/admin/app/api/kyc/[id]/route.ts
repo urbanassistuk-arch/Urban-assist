@@ -19,6 +19,8 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
     
     // Generate signed URLs for private files in provider_documents bucket
     const documentsWithUrls = await Promise.all((data.documents || []).map(async (doc: any) => {
+      // Purged DBS scans have no storage_path left to sign.
+      if (!doc.storage_path) return { ...doc, signedUrl: null };
       const { data: signData } = await db.storage
         .from('provider_documents')
         .createSignedUrl(doc.storage_path, 3600);
