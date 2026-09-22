@@ -25,6 +25,10 @@ defect.
 - Scale: 11px meta · 12–13px secondary · 14px body (`text-sm`) · 16px emphasised
   (`text-base`) · 18–20px section titles · 24px page titles (`text-2xl`) · 30px+
   display.
+- Adding a font-size token means adding it to **both** `tailwind-preset.cjs`
+  and `SCALE_TEXT` in `src/cn.ts` — tailwind-merge only knows the tokens it is
+  told about, and silently deletes the ones it does not (`cn.test.ts` guards
+  this).
 - Weights: 400 body, 500 UI, 600–700 headings, 800 display only.
 - Families come from `next/font` via `--font-sans` / `--font-mono`, set in each
   app's root layout. Do not add a `<link>` to fonts.googleapis.com.
