@@ -2,7 +2,6 @@ import { createServiceRole } from '@urban-assist/db/server';
 import {
   Briefcase,
   Users,
-  ShieldCheck,
   TicketCheck,
   AlertTriangle,
   ChevronRight,

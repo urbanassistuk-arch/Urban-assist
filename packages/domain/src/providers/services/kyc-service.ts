@@ -1,13 +1,84 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export const REQUIRED_DOC_TYPES = ['id', 'selfie'] as const;
+/**
+ * Every document type the platform knows about.
+ *
+ * Kept separate from REQUIRED_DOC_TYPES on purpose. ProviderAppPRD.md anticipates
+ * insurance / certification / gas_safe here, and `issued_on` exists for exactly that.
+ * If the two were aliases, adding one of those would silently make it mandatory for
+ * every provider and every approval would start raising.
+ */
+export const PROVIDER_DOC_TYPES = ['id', 'selfie', 'dbs'] as const;
+export type ProviderDocType = (typeof PROVIDER_DOC_TYPES)[number];
+
+/** Types a provider must have on file before an admin can approve them. */
+export const REQUIRED_DOC_TYPES = [
+  'id',
+  'selfie',
+  'dbs',
+] as const satisfies readonly ProviderDocType[];
+
+/**
+ * A DBS certificate carries no statutory expiry date — the Disclosure and Barring
+ * Service issues it as a snapshot, and only the Update Service can say whether it is
+ * still current. Treating one as valid for a year is platform policy, in line with
+ * how UK home-services marketplaces handle it.
+ *
+ * The authoritative copy of this number lives in SQL (admin_set_provider_vetting,
+ * migration 20260922104500), which is what actually gates approval. This constant
+ * drives the provider-facing "is my submission complete" check and the admin's
+ * validity chip; the two must agree.
+ */
+export const DBS_VALIDITY_MONTHS = 12;
+
+/** ISO date (YYYY-MM-DD) this DBS certificate stops counting as current. */
+export function dbsValidUntil(issuedOn: string): string {
+  const [year, month, day] = issuedOn.slice(0, 10).split('-').map(Number);
+  // Month overflow rolls the year, so 2026-01-31 + 12 months is 2027-01-31.
+  return new Date(Date.UTC(year, month - 1 + DBS_VALIDITY_MONTHS, day))
+    .toISOString()
+    .slice(0, 10);
+}
+
+// ponytail: UTC day boundary, not Europe/London. A window measured in months does not
+// care about one hour; swap for a tz-aware date if anything here ever becomes same-day.
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+interface DocumentRow {
+  doc_type: string;
+  expires_at: string | null;
+  issued_on: string | null;
+  purged_at: string | null;
+  storage_path: string | null;
+}
+
+/** Does this row still count as a valid instance of its document type? */
+function isCurrent(doc: DocumentRow, today: string): boolean {
+  // A purged row is the record of a past check, not a live document — the scan is
+  // gone, so there is nothing for an admin to review.
+  if (doc.purged_at || !doc.storage_path) return false;
+
+  // Date-only comparison. `new Date(expires_at) > new Date()` parsed a `date` column
+  // to midnight UTC and compared it against a wall-clock instant, so a document
+  // expiring today read as already expired.
+  if (doc.expires_at && doc.expires_at.slice(0, 10) < today) return false;
+
+  if (doc.doc_type === 'dbs') {
+    if (!doc.issued_on) return false;
+    if (dbsValidUntil(doc.issued_on) < today) return false;
+  }
+
+  return true;
+}
 
 export interface KycSubmissionResult {
-  /** Both required documents are present and unexpired. */
+  /** All required documents are present and current. */
   complete: boolean;
   /** Always 'pending' — nothing here can approve. */
   status: 'pending';
-  /** Required doc_types still missing or expired. */
+  /** Required doc_types still missing, expired or purged. */
   missing: string[];
 }
 
@@ -31,6 +102,11 @@ export interface KycSubmissionResult {
  * the submission is complete; 'approved' is reachable exclusively through
  * admin_set_provider_vetting, by a super_admin or ops_admin, and that path is
  * audited.
+ *
+ * Note what this deliberately does NOT do: it does not decide whether a DBS
+ * certificate is genuine, current with the Update Service, or the right level for
+ * the work. Those are human judgements on a criminal-records document. All this
+ * reports is that a provider has claimed one and the claim has not lapsed.
  */
 export async function submitProviderDocumentsForReview(
   db: SupabaseClient,
@@ -39,19 +115,18 @@ export async function submitProviderDocumentsForReview(
 ): Promise<KycSubmissionResult> {
   const { data: docs, error } = await db
     .from('provider_documents')
-    .select('doc_type, expires_at')
+    .select('doc_type, expires_at, issued_on, purged_at, storage_path')
     .eq('provider_id', providerId);
 
   if (error || !docs) {
     throw error ?? new Error('Documents not found');
   }
 
-  const today = new Date();
+  const today = todayIso();
   const validTypes = new Set<string>();
 
-  for (const doc of docs) {
-    const notExpired = !doc.expires_at || new Date(doc.expires_at) > today;
-    if (notExpired) {
+  for (const doc of docs as DocumentRow[]) {
+    if (isCurrent(doc, today)) {
       validTypes.add(doc.doc_type);
     }
   }

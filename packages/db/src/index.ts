@@ -6,7 +6,7 @@ export { createServer, getSupabaseServer } from './server';
 export { createServiceRole } from './client/service-role';
 export { readPublicEnv } from './client/env';
 export { readServerEnv } from './server-env';
-export { OWN_PROFILE_COLUMNS } from './profile-columns';
+export { OWN_PROFILE_COLUMNS, PUBLIC_PROVIDER_COLUMNS } from './profile-columns';
 export type { Database, Json } from './types/generated';
 export type {
   Profile, Address, ServiceCategory, ProviderService,

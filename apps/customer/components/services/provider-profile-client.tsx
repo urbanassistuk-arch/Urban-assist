@@ -28,6 +28,8 @@ interface ProviderProfileClientProps {
     rating_count: number;
     kyc_status: string;
     acceptance_rate?: number;
+    /** Admin-authored DBS validity window; null for providers with no check on file. */
+    dbs_verified_until?: string | null;
   };
   services: ServiceItem[];
   reviews?: ReviewItem[];
@@ -54,10 +56,20 @@ function Stars({ rating, starClass }: { rating: number; starClass: string }) {
 
 export function ProviderProfileClient({ provider, services, reviews = [] }: ProviderProfileClientProps) {
   // Only what a provider record actually proves. kyc_status 'approved' means
-  // identity and partner details were reviewed — it is not a DBS/background
-  // check. Anything short of 'approved' shows no verification claim at all:
-  // "Vetted" on an unreviewed named person was the strongest overclaim here.
+  // identity and partner details were reviewed. Anything short of 'approved'
+  // shows no verification claim at all: "Vetted" on an unreviewed named person
+  // was the strongest overclaim here.
   const vetted = provider.kyc_status === 'approved';
+
+  // DBS is now a separate, stronger claim with its own evidence, so it gets its
+  // own line rather than being folded into "Vetted". dbs_verified_until is
+  // written only by admin_set_provider_vetting on approve (20260922104500) — the
+  // provider cannot set it, and an expired window silently stops the claim.
+  // Providers approved before DBS was mandatory have it null and show nothing.
+  const dbsChecked = Boolean(
+    provider.dbs_verified_until &&
+      provider.dbs_verified_until >= new Date().toISOString().slice(0, 10),
+  );
 
   // A capability statement, not a menu. Anything tappable and priced next to a
   // named person reads as "book this pro", which is the one thing the product
@@ -136,6 +148,12 @@ export function ProviderProfileClient({ provider, services, reviews = [] }: Prov
                       <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
                       <span>Vetted</span>
                     </div>
+                    {dbsChecked && (
+                      <div className="flex items-center gap-2 text-xs text-charcoal">
+                        <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
+                        <span>DBS checked</span>
+                      </div>
+                    )}
                   </div>
                 </>
               )}

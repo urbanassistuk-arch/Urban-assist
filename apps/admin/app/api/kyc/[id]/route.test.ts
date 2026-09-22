@@ -44,4 +44,32 @@ describe('admin KYC mutation authorization boundary', () => {
     await expect(res.json()).resolves.toEqual({ error });
     expect(rpc).not.toHaveBeenCalled();
   });
+
+  it('approves through the RPC and returns the new vetting status', async () => {
+    rpc.mockResolvedValueOnce({ data: 'approved', error: null });
+
+    const res = await post({ action: 'approve' });
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ ok: true, vettingStatus: 'approved' });
+    expect(rpc).toHaveBeenCalledWith(
+      'admin_set_provider_vetting',
+      expect.objectContaining({
+        p_provider_id: 'a0000000-0000-4000-8000-000000000001',
+        p_action: 'approve',
+        p_actor_user_id: 'admin-1',
+      }),
+    );
+  });
+
+  it('surfaces the DBS guard instead of reporting a successful approval', async () => {
+    // The guard lives in SQL precisely so no caller can skip it; this proves the
+    // route propagates the refusal rather than swallowing it into an ok:true.
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'dbs_missing_or_expired' } });
+
+    const res = await post({ action: 'approve' });
+
+    expect(res.status).not.toBe(200);
+    await expect(res.json()).resolves.toEqual({ error: 'dbs_missing_or_expired' });
+  });
 });

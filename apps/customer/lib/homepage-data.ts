@@ -60,6 +60,11 @@ export interface HomepagePro {
   ratingAvg: number;
   ratingCount: number;
   location?: { lat: number; lng: number };
+  /** Backed by profiles.dbs_verified_until, which only an admin approval writes.
+      Carried on the row rather than assumed from the query filter: the card used
+      to print "Vetted" unconditionally and was only truthful because fetchTopPros
+      happened to pre-filter. Any other caller of that card would have lied. */
+  dbsChecked: boolean;
 }
 
 export interface HomepageData {
@@ -294,7 +299,7 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
     const db = createServiceRole();
     const { data } = await db
       .from('profiles')
-      .select('id, full_name, avatar_url, rating_avg, rating_count, location:provider_location(lat,lng)')
+      .select('id, full_name, avatar_url, rating_avg, rating_count, dbs_verified_until, location:provider_location(lat,lng)')
       .eq('role', 'provider')
       .eq('kyc_status', 'approved')
       .gt('rating_count', 0)
@@ -309,6 +314,9 @@ async function fetchTopPros(): Promise<HomepagePro[]> {
         avatarUrl: p.avatar_url ?? undefined,
         ratingAvg: Number(p.rating_avg) || 0,
         ratingCount: p.rating_count ?? 0,
+        dbsChecked: Boolean(
+          p.dbs_verified_until && p.dbs_verified_until >= new Date().toISOString().slice(0, 10),
+        ),
         location: Array.isArray(p.location) ? p.location[0] ?? undefined : p.location ?? undefined,
       }));
     }

@@ -187,7 +187,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'How are the chefs vetted?',
-    a: 'Identity, right to work and references, plus a current Food Hygiene Certificate and allergen training. Enhanced DBS checks apply where children or vulnerable guests are present.',
+    a: 'Identity, right to work and references, plus a current Food Hygiene Certificate and allergen training. We also require a DBS certificate, verified by our team before a chef is approved, and an Enhanced check where children or vulnerable guests are present.',
   },
   {
     q: 'How does pricing work?',

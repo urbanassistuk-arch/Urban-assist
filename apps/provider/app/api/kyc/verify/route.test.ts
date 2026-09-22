@@ -68,4 +68,23 @@ describe('POST /api/provider kyc/verify', () => {
     expect(res.status).toBe(400);
     await expect(res.json()).resolves.toEqual({ error: 'no_documents' });
   });
+
+  it('returns the incomplete submission verbatim so the provider learns the DBS is missing', async () => {
+    // A 200 here does not mean verified — it means recorded. The body is what the
+    // client reads to tell the provider what is still outstanding.
+    submitForReview.mockResolvedValueOnce({
+      complete: false,
+      status: 'pending',
+      missing: ['dbs'],
+    });
+
+    const res = await post({ bg_consent: true });
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({
+      complete: false,
+      status: 'pending',
+      missing: ['dbs'],
+    });
+  });
 });

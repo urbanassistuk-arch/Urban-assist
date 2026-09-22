@@ -7,6 +7,7 @@ const pro = (id: string, lat?: number, ratingAvg = 4, ratingCount = 1): Homepage
   name: id,
   ratingAvg,
   ratingCount,
+  dbsChecked: false,
   ...(lat === undefined ? {} : { location: { lat, lng: 0 } }),
 });
 

@@ -285,7 +285,7 @@ export async function getAdminProviderDetail(providerId: string) {
       .order('name'),
     adminDb
       .from('provider_documents')
-      .select('id, doc_type, storage_path, expires_at, uploaded_at')
+      .select('id, doc_type, storage_path, expires_at, uploaded_at, issued_on, dbs_level, purged_at')
       .eq('provider_id', providerId)
       .order('uploaded_at', { ascending: false }),
     adminDb
