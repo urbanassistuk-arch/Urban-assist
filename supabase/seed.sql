@@ -402,7 +402,14 @@ update public.profiles set
   -- Admin-authored in production (only admin_set_provider_vetting writes these).
   -- Seeded here to match the DBS document below, so the customer "DBS checked"
   -- badge has something real to render against locally.
-  kyc_decided_at = now() - interval '30 days',
+  --
+  -- Deliberately RECENT, not 30 days old. The retention cron purges scans whose
+  -- decision is older than RETENTION_DAYS (30), so a fixture decided exactly 30
+  -- days ago is already eligible: the first local run of
+  -- /api/cron/purge-dbs-scans deleted this provider's certificate, leaving a
+  -- storage_path of null that the approval guard then (correctly) refuses. To
+  -- exercise the cron, age a row yourself rather than relying on the fixture.
+  kyc_decided_at = now() - interval '2 days',
   dbs_verified_until = ((current_date - 30) + interval '12 months')::date
 where id = 'a0000000-0000-4000-8000-000000000001';
 
