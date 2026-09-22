@@ -383,7 +383,7 @@ describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
     expect(data?.length ?? 0).toBe(0);
   });
 
-  it('chef_payout_pence and admin_notes are column-hidden even from the owner', async () => {
+  it('chef_payout_pence, admin_notes and the triage columns are column-hidden even from the owner', async () => {
     const { error: payoutErr } = await customerA
       .from('chef_bookings')
       .select('chef_payout_pence')
@@ -395,6 +395,16 @@ describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
       .select('admin_notes')
       .eq('id', enquiryId);
     expect(notesErr).not.toBeNull();
+
+    // 20260923090000: Jev judgments are admin-only. Confirmed live, not with
+    // tsc — a column grant is the only lever, since RLS filters rows.
+    for (const col of ['triage', 'triage_model', 'triage_at']) {
+      const { error } = await customerA
+        .from('chef_bookings')
+        .select(col)
+        .eq('id', enquiryId);
+      expect(error, `select(${col}) must 42501`).not.toBeNull();
+    }
   });
 
   it('customer CANNOT write the quote fields', async () => {

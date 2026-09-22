@@ -3,13 +3,16 @@
 // quote, payout, margin (internal only, annotation 13), notes.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { requireAdminRole } from '@/lib/admin-auth';
 import { ChevronLeft, PhoneCall } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import { PageHeader, TableTile, StatusChip, statusToneFrom } from '@/components/bento';
+import { deterministicSignals, runChefTriage, toBadges } from '@urban-assist/domain/chef';
 import { EVENT_TYPE_LABELS, SLOT_LABELS, VENUE_LABELS } from '../labels';
 import { GOLD_BORDER, GOLD_BTN, GOLD_FOCUS, GOLD_HAIRLINE, GOLD_PANEL, GOLD_TEXT } from '../gold';
+import { TriageBadges } from '../triage-badges';
 import { updateChefRequest } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +42,19 @@ export default async function ChefRequestDetailPage(props: {
 
   if (!r) notFound();
   const customer = (r as any).customer;
+
+  // Backfill for pre-feature rows. triage is null means "never tried, skipped,
+  // or failed" — indistinguishably, by design. NOT awaited: awaiting would make
+  // the admin sit through the full 4s timeout on every view of a row that keeps
+  // failing. Badges appear on the next load.
+  if ((r as any).triage == null) {
+    after(() => runChefTriage(id));
+  }
+
+  const badges = toBadges(
+    ((r as any).triage?.answers ?? null) as never,
+    deterministicSignals(r as never),
+  );
 
   const facts: Array<[string, string]> = [
     ['Event', `${EVENT_TYPE_LABELS[r.event_type] ?? r.event_type} · ${new Date(r.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`],
@@ -94,6 +110,12 @@ export default async function ChefRequestDetailPage(props: {
             <p className="text-[11px] font-bold uppercase tracking-widest text-muted">
               Customer requirements (from app form)
             </p>
+          </div>
+          {/* Triage badges sit BESIDE the raw dietary and notes rows below —
+              never instead of them. Derived at render, so a threshold change
+              re-applies and the short-notice day count cannot go stale. */}
+          <div className="px-5 pb-3 pt-3">
+            <TriageBadges badges={badges} />
           </div>
           {facts.map(([label, value]) => (
             <div key={label} className="flex items-start justify-between gap-4 px-5 py-2.5">

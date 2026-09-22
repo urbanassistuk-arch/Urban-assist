@@ -6,10 +6,11 @@
 // RLS + column grants (update limited to status, notes) are the DB backstop;
 // exact transitions are enforced here.
 import type { NextRequest } from 'next/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
+import { runChefTriage } from '@urban-assist/domain/chef';
 
 const Schema = z.object({
   action: z.enum(['accept', 'discuss', 'cancel']),
@@ -61,5 +62,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const appended = `${row.notes ? `${row.notes}\n` : ''}[Customer, ${stamp}] Wants to discuss: ${message?.trim() || 'please call again'}`;
   const { error } = await db.from('chef_bookings').update({ notes: appended.slice(0, 4000) }).eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  // Re-run triage: "actually my son has a peanut allergy" arrives on exactly
+  // this branch, which is the case the badges exist to catch. Same after() as
+  // the insert — post-response, never blocking.
+  after(() => runChefTriage(id));
+
   return NextResponse.json({ ok: true, status: 'quoted' });
 }

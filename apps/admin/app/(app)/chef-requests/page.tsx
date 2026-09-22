@@ -16,6 +16,8 @@ import {
 } from '@/components/bento';
 import { SLOT_LABELS, STATUSES, STATUS_TABS } from './labels';
 import { GOLD_BTN } from './gold';
+import { TriageBadges } from './triage-badges';
+import { deterministicSignals, toBadges } from '@urban-assist/domain/chef';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +31,9 @@ export default async function ChefRequestsPage(props: {
   const db = createServiceRole();
   let query = db
     .from('chef_bookings')
-    .select('id, event_date, time_slot, guest_count, cuisine, dishes_count, status, quoted_price_pence, created_at, customer:profiles(full_name, phone)')
+    .select(
+      'id, event_date, time_slot, guest_count, cuisine, dishes_count, helpers_count, status, quoted_price_pence, created_at, triage, triage_model, triage_at, customer:profiles(full_name, phone)',
+    )
     .order('created_at', { ascending: false })
     .limit(100);
   if (filter) query = query.eq('status', filter);
@@ -96,6 +100,14 @@ export default async function ChefRequestsPage(props: {
                     {SLOT_LABELS[r.time_slot] ?? r.time_slot}
                     {r.quoted_price_pence != null ? ` · quoted ${pence(r.quoted_price_pence)}` : ''}
                   </p>
+                  <span className="mt-1.5 block">
+                    <TriageBadges
+                      badges={toBadges(
+                        (r as { triage?: { answers?: unknown } }).triage?.answers ?? null,
+                        deterministicSignals(r as never),
+                      )}
+                    />
+                  </span>
                 </Link>
                 <div className="flex items-center gap-2 shrink-0">
                   <StatusChip tone={statusToneFrom(r.status)}>

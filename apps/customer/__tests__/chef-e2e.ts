@@ -553,6 +553,17 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
       expect(deny).not.toBeNull();
       expect(deny!.code).toBe('42501');
       expect(deny!.message).toMatch(/permission denied/i);
+      // 20260923090000: the triage columns join chef_payout_pence and
+      // admin_notes as admin-only. 42501 ONLY. 42703 (undefined column) would
+      // mean the migration is not on this database, and a column that does not
+      // exist is not evidence that a grant is correct - accepting it turns this
+      // into an assertion that passes hardest when it is testing nothing.
+      for (const col of ['triage', 'triage_model', 'triage_at']) {
+        const { error, data } = await authed.from('chef_bookings').select(col).eq('id', bookingId).single();
+        expect(data, `select(${col}) must not return data`).toBeFalsy();
+        expect(error, `select(${col}) must fail`).not.toBeNull();
+        expect(error!.code, `select(${col}) code (42703 = migration not applied here)`).toBe('42501');
+      }
       // Readable columns succeed
       const { data: ok, error: okErr } = await authed.from('chef_bookings').select('id,event_type,event_date,guest_count,status,quote_summary').eq('id', bookingId).single();
       if (okErr) throw okErr;
@@ -757,3 +768,10 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
     }
   });
 });
+
+// The realtime payload assertion lives in e2e/tests/chef-realtime.e2e.spec.ts, not here.
+// This file is @vitest-environment jsdom, and jsdom's EventTarget rejects the
+// Event instances undici's WebSocket dispatches (ERR_INVALID_ARG_TYPE), so a
+// real socket can never SUBSCRIBE under jsdom. T4's "realtime" test mocks the
+// browser client's channel for exactly that reason and therefore never asserted
+// a payload at all.

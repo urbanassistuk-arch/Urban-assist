@@ -111,6 +111,12 @@ grant insert (
   time_slot, cuisine, dishes_count, venue_type, helpers_count, address
 ) on public.chef_bookings to authenticated;
 grant update (status, notes) on public.chef_bookings to authenticated;
+-- 20260923090000: chef triage columns are admin-only and deliberately absent
+-- from the grant list restated above. Mirror the migration's named-role revoke
+-- anyway: the blanket `grant select on all tables` at the top of this seed
+-- would otherwise hand them to authenticated on every `supabase db reset`.
+revoke select (triage, triage_model, triage_at)
+  on public.chef_bookings from anon, authenticated;
 
 -- 20260831060000: revoke anon execute granted by default ACL. Hosted default ACL
 -- grants every new function in public to anon/authenticated; local CLI does the same.

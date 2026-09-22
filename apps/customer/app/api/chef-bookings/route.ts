@@ -3,9 +3,10 @@
 // Explicit column list on select — chef_payout_pence/admin_notes are
 // column-revoked, so '*' would error.
 import type { NextRequest } from 'next/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { runChefTriage } from '@urban-assist/domain/chef';
 
 const Schema = z.object({
   event_type: z.enum(['dinner_party', 'birthday', 'corporate', 'wedding', 'meal_prep', 'other']),
@@ -53,6 +54,11 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  // Triage runs AFTER the response is out. This route is on the booking path:
+  // the customer's POST latency and response shape are unchanged, and a model
+  // outage can never surface as a 500 on a request that already committed.
+  after(() => runChefTriage(data.id));
 
   return NextResponse.json({ id: data.id });
 }
