@@ -6,10 +6,27 @@ import Link from 'next/link';
 import { ArrowRight, PhoneCall, Star } from 'lucide-react';
 import { Badge, Reveal, ServiceImage } from '@urban-assist/ui';
 
+// Desktop rhythm matches every other section on the page (py-12 lg:py-16 —
+// CategoryGrid, FeaturedServices, WhyUs, Testimonials). It sat on py-8, so the
+// one dark block on a light page was ALSO the one block with tighter gutters
+// than its neighbours, which is what makes an element read as inserted
+// advertising rather than as part of the page (Floto usability audit
+// 2026-09-21, #7). The ink + ember treatment itself is deliberate and stays —
+// see the header comment. Mobile keeps its tight py-3: there the banner is a
+// card in a scrolling feed, not a section.
 export function ChefBanner() {
   return (
-    <section className="bg-bg px-4 py-3 sm:bg-white sm:px-6 sm:py-8" aria-label="Chef on Demand premium service">
-      <Reveal className="mx-auto max-w-page">
+    <section
+      className="bg-bg px-4 py-3 sm:bg-white sm:px-0 sm:py-12 lg:py-16"
+      aria-label="Chef on Demand premium service"
+    >
+      {/* The gutter belongs INSIDE max-w-page, exactly like every other
+          section (`mx-auto max-w-page px-6`). With `px-6` on the <section>
+          instead, the 1440 cap applied to an already-inset box and the banner
+          landed 24px left of the grid's first tile and of every heading on the
+          page — a block that does not line up with the page grid is a block
+          that reads as inserted advertising. */}
+      <Reveal className="mx-auto max-w-page sm:px-6">
         <Link
           href="/services/chef-on-demand"
           className="group relative flex flex-col overflow-hidden rounded-2xl bg-ink shadow-card transition duration-base hover:-translate-y-0.5 hover:shadow-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:flex-row-reverse sm:items-stretch"

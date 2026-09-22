@@ -288,7 +288,7 @@ without an answer.
 
 ## Sequencing
 
-Phase 0 → 1 → 3 → 2 → 4; Phase 5 blocked on the owner. Phase 0 is its own PR
+Phase 0 → 1 → 3 → 2 → 4 → 5. Phase 0 is its own PR
 (43 badge sites, all three apps) and must land first — 16px arrives from
 stripped badge tokens, so Phase 3's size gate cannot pass before it. Phase 1 deletes two of
 Phase 3's collapse sites, so doing 1 first shrinks 3. Phase 2 is independent
@@ -297,7 +297,7 @@ against un-fixed code.
 
 ---
 
-## Status — 2026-09-22 (Phases 0–4 implemented, Phase 5 open)
+## Status — 2026-09-22 (all five phases implemented)
 
 | Phase | State | Notes |
 | --- | --- | --- |
@@ -306,7 +306,7 @@ against un-fixed code.
 | 2 rail controls | **DONE** | `components/trending-rail.tsx` (client) + `lib/service-href.ts`; `featured-services.tsx` stays a server component and keeps the ItemList JSON-LD |
 | 3 type scale | **DONE** | 12 → **8** rendered sizes |
 | 4 ratchet | **DONE** | `legacyTextSize` rule in `scripts/design-lint.mjs`, scoped to `HOME_SURFACE`, threshold 0, verified to fire on a planted violation; `packages/ui/README.md` documents tokens-vs-defaults and the cn.ts sync rule |
-| 5 chef banner | **OPEN** | needs the owner's A/B decision; nothing changed |
+| 5 chef banner | **DONE — option A** | owner said proceed without naming A or B, so the plan's documented default applied: ink + ember untouched, only the rhythm and the page grid. `sm:py-8` → `sm:py-12 lg:py-16` (every sibling section is `py-12 lg:py-16`), and the gutter moved from the `<section>` to inside `max-w-page`, which fixed a 24px misalignment found while verifying — see below. Option B (light treatment) was NOT built |
 
 ### Measured after the change (localhost, scrolled so `Reveal` has fired)
 
@@ -329,6 +329,29 @@ against un-fixed code.
   3 inputs and 1 avatar, both documented exemptions). **MobileHome layout is
   otherwise unverified visually.**
 - `pnpm -r typecheck` green · `vitest` 624 passed / 66 skipped · `design-lint` OK.
+
+### Phase 5, and a misalignment it uncovered
+
+Option A is "keep ink + ember, make the banner read as a page section rather
+than an inserted advert". Two changes, both structural, neither touching colour:
+
+1. **Rhythm.** `sm:py-8` → `sm:py-12 lg:py-16`. The one dark block on a light
+   page was also the one block with tighter gutters than its neighbours.
+2. **Alignment — found while verifying, not in the report.** The banner sat
+   **24px left of every other section's content**. `CategoryGrid` and friends
+   are `<section>` (no padding) → `div.mx-auto.max-w-page.px-6`, so the 1440
+   cap contains the gutter. `ChefBanner` was `<section className="sm:px-6">` →
+   `div.mx-auto.max-w-page`, so the cap applied to an already-inset box.
+   Measured at 1920: banner left edge 233, grid's first tile and every section
+   heading 257. Moving `px-6` inside `max-w-page` (`sm:px-0` on the section,
+   `sm:px-6` on the `Reveal`) puts all of them on 24 at 1440. A block that does
+   not line up with the page grid is a block that reads as advertising — this
+   was very likely a real contributor to Floto's "banner blindness" call.
+
+Mobile is untouched (`px-4 py-3`, verified unchanged at 390 and under an
+iPhone UA). `become-provider-section.tsx` is still off-rhythm at `py-6 sm:py-8
+lg:py-10`; Floto did not flag it and it is out of this plan's scope, but it is
+the last section on the page that does not use `py-12 lg:py-16`.
 
 ### Two things worth carrying forward
 
