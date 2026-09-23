@@ -269,7 +269,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
         {/* 1. UPLOAD GOVERNMENT ID */}
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex flex-col justify-between">
           <div className="space-y-4">
-            <h3 className="font-display text-sm font-bold text-ink">1. UPLOAD GOVERNMENT ID</h3>
+            <h3 className="font-display text-sm font-bold text-ink">1. Upload government ID</h3>
             <p className="text-xs text-muted">Supported: Passport, Driver's License. Max size: 5MB</p>
             
             <div className="flex gap-2">
@@ -340,7 +340,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
         {/* 2. TAKE A SELFIE */}
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex flex-col justify-between">
           <div className="space-y-4">
-            <h3 className="font-display text-sm font-bold text-ink">2. TAKE A SELFIE</h3>
+            <h3 className="font-display text-sm font-bold text-ink">2. Take a selfie</h3>
             <p className="text-xs text-muted">Selfie photo must match your Government ID photo.</p>
 
             {selfieDoc ? (
@@ -435,7 +435,7 @@ export function OnboardingClient({ profile, initialDocs }: OnboardingClientProps
         {/* 3. DBS CERTIFICATE */}
         <Card className="border border-hairline bg-white p-5 rounded-xl shadow-card flex flex-col justify-between">
           <div className="space-y-4">
-            <h3 className="font-display text-sm font-bold text-ink">3. DBS CERTIFICATE</h3>
+            <h3 className="font-display text-sm font-bold text-ink">3. DBS certificate</h3>
             <p className="text-xs text-muted">
               Your Disclosure and Barring Service certificate. PDF or photo, max 5MB.
             </p>
