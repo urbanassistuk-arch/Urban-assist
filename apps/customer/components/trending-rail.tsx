@@ -77,7 +77,7 @@ export function TrendingRail({ services }: TrendingRailProps) {
 
   return (
     <>
-      <div className="mb-8 flex items-end justify-between gap-6">
+      <div className="mb-6 flex items-end justify-between gap-6">
         <h3 className="text-title font-extrabold tracking-tight text-ink lg:text-display-sm">
           Trending Services
         </h3>

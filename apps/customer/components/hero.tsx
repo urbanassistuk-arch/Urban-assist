@@ -14,7 +14,7 @@ interface HeroProps {
 
 export function Hero({ promoCode, fromPence }: HeroProps) {
   return (
-    <section className="bg-bg pt-12 pb-16 lg:pt-16 lg:pb-20">
+    <section className="bg-bg pt-12 pb-16 lg:pt-16 lg:pb-16">
       <div className="mx-auto max-w-page px-6">
         <div className="grid items-center gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
           <Reveal>

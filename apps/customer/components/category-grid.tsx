@@ -218,7 +218,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
   return (
     <section className="bg-white py-12 lg:py-16">
       <div className="mx-auto max-w-page px-6">
-        <div className="mb-10 flex items-end justify-between gap-6">
+        <div className="mb-8 flex items-end justify-between gap-6">
           <div>
             <h2 className="text-display-sm font-extrabold leading-tight tracking-tight text-ink lg:text-display">
               Explore our services
