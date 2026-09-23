@@ -13,7 +13,7 @@ interface TrendingRailProps {
 }
 
 const NAV_BUTTON_CLASS =
-  'hidden h-9 w-9 place-items-center rounded-full border border-hairline bg-white text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero disabled:pointer-events-none disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 lg:grid';
+  'hidden h-11 w-11 place-items-center rounded-full border border-hairline bg-white text-ink shadow-card transition-all duration-base ease-out-soft hover:border-accent hover:shadow-hero disabled:pointer-events-none disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 lg:grid';
 
 /**
  * The rail overflows by roughly a card on a 1440 desktop and had no visible
