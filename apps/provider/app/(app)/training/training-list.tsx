@@ -121,6 +121,7 @@ export function TrainingList({
 
       {items.length === 0 ? (
         <EmptyState
+          as="h2"
           title="No training yet"
           description="Training relevant to the services you offer will appear here."
         />

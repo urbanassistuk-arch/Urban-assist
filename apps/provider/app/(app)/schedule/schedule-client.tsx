@@ -262,6 +262,7 @@ export function ScheduleClient({
       >
         {!jobs.length ? (
           <EmptyState
+            as="h2"
             title="No upcoming jobs"
             description="Your upcoming assigned bookings will be listed here. Go online on the dashboard to accept new offers."
             action={
@@ -311,6 +312,7 @@ export function ScheduleClient({
       >
         {!history.length ? (
           <EmptyState
+            as="h2"
             title="No past jobs yet"
             description="Completed and cancelled jobs will appear here."
           />

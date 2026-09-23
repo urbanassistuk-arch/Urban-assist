@@ -145,6 +145,7 @@ export function NotificationsClient({
 
       {notifications.length === 0 ? (
         <EmptyState
+          as="h2"
           title="No notifications yet"
           description="Jobs, payments, reviews, and account updates will appear here."
         />

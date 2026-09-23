@@ -428,6 +428,7 @@ export function ErrorState({
   onRetry,
   retryHref,
   art = false,
+  as: TitleTag = 'h3',
 }: {
   title?: string;
   description?: string;
@@ -439,6 +440,10 @@ export function ErrorState({
    * admin renders ErrorState and has no `images/empty/` folder.
    */
   art?: boolean;
+  /**
+   * Heading level for the title. Defaults to h3, mirroring EmptyState.
+   */
+  as?: 'h1' | 'h2' | 'h3';
 }) {
   return (
     <div
@@ -466,7 +471,7 @@ export function ErrorState({
         </span>
       )}
       <div className="space-y-1">
-        <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
+        <TitleTag className="font-display text-lg font-bold text-ink">{title}</TitleTag>
         <p className="mx-auto max-w-sm text-sm text-muted">{description}</p>
       </div>
       {onRetry && (

@@ -148,6 +148,7 @@ export function JobsList({ jobs }: { jobs: any[] }) {
 
       {shown.length === 0 ? (
         <EmptyState
+          as="h2"
           illustration={<JobsEmptyIllustration />}
           title="No jobs here"
           description={

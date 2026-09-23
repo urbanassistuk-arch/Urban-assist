@@ -90,6 +90,7 @@ export function OffersList({
 
       {shown.length === 0 ? (
         <EmptyState
+          as="h2"
           illustration={<OffersEmptyIllustration />}
           title={filter === 'live' ? 'No live offers' : 'No offers yet'}
           description={
