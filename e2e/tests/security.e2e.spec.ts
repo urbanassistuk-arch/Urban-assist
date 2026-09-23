@@ -80,8 +80,8 @@ test.describe('security probes', () => {
 
     const res = await page.request.get(`${APP_URLS.admin}/api/bookings/export?limit=5`);
     // requireAdminRole throws mfa_required; the export route maps
-    // non-unauthorized errors to 403 (see its catch block).
-    expect(res.status()).toBe(403);
+    // unauthorized/mfa_required to 401 (see its catch block / getAuthErrorStatus).
+    expect(res.status()).toBe(401);
     await expect(res.json()).resolves.toMatchObject({ error: 'mfa_required' });
   });
 

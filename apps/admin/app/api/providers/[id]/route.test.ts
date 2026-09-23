@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const requireAdminPermission = vi.fn();
+const requireAdminRole = vi.fn();
 const rpc = vi.fn();
 
 vi.mock('../../../../lib/admin-auth', () => ({
-  requireAdminPermission,
-  requireAdminRole: vi.fn(),
+  requireAdminRole,
 }));
 
 const { PATCH } = await import('./route');
@@ -24,9 +23,10 @@ function patch(body: unknown) {
 describe('admin provider mutation authorization boundary', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    requireAdminPermission.mockResolvedValue({
+    requireAdminRole.mockResolvedValue({
       db: { rpc },
       user: { id: 'admin-1' },
+      roles: ['super_admin'],
     });
   });
 
@@ -35,12 +35,37 @@ describe('admin provider mutation authorization boundary', () => {
     ['mfa_required', 401],
     ['forbidden', 403],
   ])('returns %s before invoking the provider mutation RPC', async (error, status) => {
-    requireAdminPermission.mockRejectedValueOnce(new Error(error));
+    requireAdminRole.mockRejectedValueOnce(new Error(error));
 
     const res = await patch({ action: 'unblock' });
 
+    expect(requireAdminRole).toHaveBeenCalledWith(['super_admin', 'ops_admin', 'support_agent']);
     expect(res.status).toBe(status);
     await expect(res.json()).resolves.toEqual({ error });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('rejects a support_agent block escalation with 403', async () => {
+    requireAdminRole.mockResolvedValueOnce({
+      db: { rpc },
+      user: { id: 'support-1' },
+      roles: ['support_agent'],
+    });
+
+    const res = await patch({ action: 'block', reason: 'abuse confirmed' });
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 (never 400) for anonymous callers even with an invalid body', async () => {
+    requireAdminRole.mockRejectedValueOnce(new Error('unauthorized'));
+
+    const res = await patch({});
+
+    expect(res.status).toBe(401);
+    await expect(res.json()).resolves.toEqual({ error: 'unauthorized' });
     expect(rpc).not.toHaveBeenCalled();
   });
 });

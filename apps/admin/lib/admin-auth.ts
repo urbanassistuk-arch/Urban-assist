@@ -1,6 +1,24 @@
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { ROLES_BY_PERMISSION, type PermissionKey } from './admin-policy';
 
+export const AUTH_UNAUTHORIZED = 'unauthorized';
+export const AUTH_MFA_REQUIRED = 'mfa_required';
+export const AUTH_FORBIDDEN = 'forbidden';
+
+export function getAuthErrorStatus(e: unknown): 401 | 403 | null {
+  const message =
+    e instanceof Error
+      ? e.message
+      : typeof e === 'string'
+        ? e
+        : typeof e === 'object' && e !== null && typeof (e as { message?: unknown }).message === 'string'
+          ? (e as { message: string }).message
+          : null;
+  if (message === AUTH_UNAUTHORIZED || message === AUTH_MFA_REQUIRED) return 401;
+  if (message === AUTH_FORBIDDEN) return 403;
+  return null;
+}
+
 export async function requireAdminPermission(permission: string) {
   // Single policy source: lib/admin-policy.ts. A second hardcoded map here
   // drifted from it silently — permission checks and the /staff matrix must agree.

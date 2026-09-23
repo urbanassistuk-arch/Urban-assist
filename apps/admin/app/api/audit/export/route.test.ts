@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const requireAdminRole = vi.fn();
 const rpc = vi.fn();
 
-vi.mock('../../../../lib/admin-auth', () => ({
-  requireAdminRole,
-  requireAdminPermission: vi.fn(),
-}));
+vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../lib/admin-auth')>();
+  return { ...actual, requireAdminRole, requireAdminPermission: vi.fn() };
+});
 vi.mock('../../../../lib/request-context', () => ({
   getRequestContext: () => ({ ipAddress: '203.0.113.1', userAgent: 'vitest' }),
 }));
@@ -54,6 +54,15 @@ describe('GET /api/audit/export', () => {
     const res = await get();
 
     expect(res.status).toBe(403);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 for mfa_required and reads no logs', async () => {
+    requireAdminRole.mockRejectedValueOnce(new Error('mfa_required'));
+
+    const res = await get();
+
+    expect(res.status).toBe(401);
     expect(rpc).not.toHaveBeenCalled();
   });
 

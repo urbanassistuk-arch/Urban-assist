@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireAdminRole } from '../../../../lib/admin-auth';
+import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { listAdminBookings, readBookingFilters } from '../../../../lib/admin-bookings';
 import { getRequestContext } from '../../../../lib/request-context';
 
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (error: any) {
-    const status = error?.message === 'unauthorized' ? 401 : 403;
+    const status = getAuthErrorStatus(error) ?? 403;
     return NextResponse.json({ error: error?.message ?? 'export_failed' }, { status });
   }
 }

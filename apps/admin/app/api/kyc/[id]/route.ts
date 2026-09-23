@@ -5,7 +5,7 @@ import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { getProviderKyc } from '@urban-assist/domain';
 
-import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { getAuthErrorStatus, requireAdminPermission } from '../../../../lib/admin-auth';
 import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
@@ -49,10 +49,11 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
+    const { db, user } = await requireAdminPermission('can_manage_kyc');
+
     const parsed = ActionSchema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
-    const { db, user } = await requireAdminPermission('can_manage_kyc');
     const requestContext = getRequestContext(req);
     const { data, error } = await (db as any).rpc('admin_set_provider_vetting', {
       p_provider_id: params.id,
@@ -65,12 +66,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     if (error) throw error;
     return NextResponse.json({ ok: true, vettingStatus: data });
   } catch (e: any) {
-    const status =
-      e.message === 'forbidden' || e.message === 'mfa_required'
-        ? 403
-        : e.message === 'unauthorized'
-          ? 401
-          : 400;
+    const status = getAuthErrorStatus(e) ?? 400;
     return NextResponse.json({ error: e.message }, { status });
   }
 }

@@ -4,7 +4,7 @@ import { isUuid } from '@urban-assist/utils';
 import { appendBookingStatus, sendPush } from '@urban-assist/integrations/firebase';
 import { createServiceRole } from '@urban-assist/db/server';
 import { emailBookingAssigned } from '@urban-assist/domain/notifications';
-import { requireAdminPermission } from '../../../../../lib/admin-auth';
+import { getAuthErrorStatus, requireAdminPermission } from '../../../../../lib/admin-auth';
 
 import { AssignmentEngine, resolveAssignmentStrategy } from '../../../../../lib/assignment-engine';
 import { getRequestContext } from '../../../../../lib/request-context';
@@ -74,7 +74,7 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     const status = raw === 'unauthorized'
       ? 401
       : raw === 'mfa_required'
-        ? 403
+        ? (getAuthErrorStatus(error) ?? 401)
       : raw.includes('forbidden')
         ? 403
         : raw.includes('already') || raw.includes('not_assignable')

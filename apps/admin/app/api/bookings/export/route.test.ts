@@ -4,10 +4,10 @@ const requireAdminRole = vi.fn();
 const listAdminBookings = vi.fn();
 const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
 
-vi.mock('../../../../lib/admin-auth', () => ({
-  requireAdminRole,
-  requireAdminPermission: vi.fn(),
-}));
+vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../lib/admin-auth')>();
+  return { ...actual, requireAdminRole, requireAdminPermission: vi.fn() };
+});
 vi.mock('../../../../lib/admin-bookings', () => ({
   listAdminBookings,
   readBookingFilters: (v: Record<string, string>) => v,
@@ -66,6 +66,15 @@ describe('GET /api/bookings/export', () => {
     const res = await get();
 
     expect(res.status).toBe(403);
+    expect(listAdminBookings).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 for mfa_required and reads no bookings', async () => {
+    requireAdminRole.mockRejectedValueOnce(new Error('mfa_required'));
+
+    const res = await get();
+
+    expect(res.status).toBe(401);
     expect(listAdminBookings).not.toHaveBeenCalled();
   });
 

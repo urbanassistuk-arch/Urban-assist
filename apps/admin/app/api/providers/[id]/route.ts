@@ -4,7 +4,8 @@ import { z } from 'zod';
 
 import { getAdminProviderDetail } from '../../../../lib/admin-providers';
 import { isUuid } from '@urban-assist/utils';
-import { requireAdminPermission, requireAdminRole } from '../../../../lib/admin-auth';
+import { requireAdminRole } from '../../../../lib/admin-auth';
+import { permissionsFromRoles } from '../../../../lib/admin-policy';
 import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
@@ -39,15 +40,18 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'provider_not_found' }, { status: 404 });
   try {
+    const preliminary = await requireAdminRole(['super_admin', 'ops_admin', 'support_agent']);
+
     const parsed = MutationSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
     const body = parsed.data;
-    const authorization = body.action === 'note'
-      ? await requireAdminRole(['super_admin', 'ops_admin', 'support_agent'])
-      : await requireAdminPermission('can_manage_providers');
+    if (body.action !== 'note' && !permissionsFromRoles(preliminary.roles).can_manage_providers) {
+      throw new Error('forbidden');
+    }
+    const authorization = preliminary;
     const context = getRequestContext(req);
     const db = authorization.db as any;
 

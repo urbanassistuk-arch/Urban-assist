@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { assignTicket, updateTicketStatus } from '@urban-assist/domain';
+import { requireAdminPermission } from '../../../../lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
   try {
     const db = await getSupabaseServer();
+    await requireAdminPermission('can_manage_tickets');
     const parsed = Schema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 

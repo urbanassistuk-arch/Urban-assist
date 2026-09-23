@@ -2,7 +2,8 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { runQualityAction } from '@/lib/admin-ratings';
+import { runQualityAction } from '../../../../lib/admin-ratings';
+import { requireAdminPermission } from '../../../../lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,8 @@ const BodySchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    await requireAdminPermission('can_manage_users');
+
     const parsed = BodySchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

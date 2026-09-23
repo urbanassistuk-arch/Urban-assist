@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const requireAdminPermission = vi.fn();
 const rpc = vi.fn();
 
-vi.mock('../../../../lib/admin-auth', () => ({ requireAdminPermission }));
+vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../lib/admin-auth')>();
+  return { ...actual, requireAdminPermission };
+});
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(),
 }));
@@ -33,7 +36,7 @@ describe('admin KYC mutation authorization boundary', () => {
 
   it.each([
     ['unauthorized', 401],
-    ['mfa_required', 403],
+    ['mfa_required', 401],
     ['forbidden', 403],
   ])('returns %s before calling the vetting RPC', async (error, status) => {
     requireAdminPermission.mockRejectedValueOnce(new Error(error));
@@ -42,6 +45,16 @@ describe('admin KYC mutation authorization boundary', () => {
 
     expect(res.status).toBe(status);
     await expect(res.json()).resolves.toEqual({ error });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 (never 400) for anonymous callers even with an invalid body', async () => {
+    requireAdminPermission.mockRejectedValueOnce(new Error('unauthorized'));
+
+    const res = await post({});
+
+    expect(res.status).toBe(401);
+    await expect(res.json()).resolves.toEqual({ error: 'unauthorized' });
     expect(rpc).not.toHaveBeenCalled();
   });
 

@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const requireAdminPermission = vi.fn();
 const AssignmentEngine = vi.fn();
 
-vi.mock('../../../../../lib/admin-auth', () => ({ requireAdminPermission }));
+vi.mock('../../../../../lib/admin-auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../../lib/admin-auth')>();
+  return { ...actual, requireAdminPermission };
+});
 vi.mock('../../../../../lib/assignment-engine', () => ({
   AssignmentEngine,
   resolveAssignmentStrategy: vi.fn((strategy: string) => strategy),
@@ -31,7 +34,7 @@ describe('admin booking assignment authorization boundary', () => {
 
   it.each([
     ['unauthorized', 401],
-    ['mfa_required', 403],
+    ['mfa_required', 401],
     ['forbidden', 403],
   ])('returns %s before constructing the assignment engine', async (error, status) => {
     requireAdminPermission.mockRejectedValueOnce(new Error(error));
