@@ -141,7 +141,7 @@ Requires aal2 super_admin (checked inline via MFA assurance level).
 | `/api/tickets/[id]` | GET | Single ticket detail. |
 | `/api/tickets/[id]` | PATCH | Update ticket status (`in_review`/`resolved`/`closed`) and/or assignee. |
 | `/api/tickets/[id]/actions` | POST | Ticket macro actions (permission `can_manage_tickets`): • **refund** — Stripe refund (full remaining balance or partial, idempotency-keyed on refunded snapshot); marks payment `refunded` when fully consumed; optionally cancels booking (default: auto-cancel on full refund); logs analytics + `DISPUTE_REFUND` admin action. • **credit** — inserts wallet credit (≤£500) into `wallet_ledger` + notification + `WALLET_GRANT` audit. • **penalize** — writes PENALTY note to `provider_admin_notes` + analytics + `PENALIZE_PROVIDER` audit. • **note** — internal note in analytics + `ADD_DISPUTE_NOTE` audit. All append IP/user-agent action logs. |
-| `/api/ratings/actions` | POST | Quality actions on low-rated reviews: `warn`, `open_ticket`, `restrict_category` (via `runQualityAction`). |
+| `/api/ratings/actions` | POST | Quality actions on low-rated reviews: `warn`, `open_ticket`, `restrict_category` (via `runQualityAction`). Gated on `can_manage_users` — intentional, see **Known scope decisions**. |
 
 ### KYC review
 
@@ -194,7 +194,15 @@ Requires aal2 super_admin (checked inline via MFA assurance level).
 - **Idempotency**: Stripe webhook uses a claim table with unique-violation dedupe and 5-minute claim takeover; refunds use Stripe idempotency keys derived from refund snapshots.
 - **Money safety**: terminal payment statuses are never regressed; partial refunds and disputes place payout holds (`set_booking_payout_hold`); holds release only on won disputes; tips bypass booking payouts entirely.
 - **Audit**: admin mutations write `append_admin_action_log` with actor, role, IP, user-agent; money webhooks write `audit_log`.
-- **Unauthenticated endpoints** (by design): `/api/auth/*`, `/api/stripe/webhook` (signature-verified), `/api/monitoring` + `/api/csp-report` (browser-origin collectors, size-capped), `/api/cron/aggregate` (secret-verified).
+- **Unauthenticated endpoints** (by design): `/api/auth/*`, `/api/stripe/webhook` (signature-verified), `/api/postcode/[code]` (public coverage lookup, `rl:lookup` rate-limited), `/api/monitoring` + `/api/csp-report` (browser-origin collectors, size-capped), `/api/cron/aggregate` (secret-verified).
+
+### Known scope decisions
+
+- `POST /api/ratings/actions` gating on `can_manage_users` is **INTENTIONAL** (owner confirmed; quality follow-ups owned by the support/customer role). A future users-vs-tickets role split must not silently re-scope it — re-decide explicitly and update this note.
+
+### Reviewing new API routes
+
+New routes under `apps/*/app/api/**/route.ts` default to gated. A public route needs an `ALLOWLIST` entry with a non-empty reason (narrowest expect list) plus this file's unauthenticated list + rate-limit row updated in the same PR. See the "New route checklist" in the `e2e/tests/route-surface.security.e2e.spec.ts` header comment (mirrored in `.github/pull_request_template.md`).
 
 ---
 
