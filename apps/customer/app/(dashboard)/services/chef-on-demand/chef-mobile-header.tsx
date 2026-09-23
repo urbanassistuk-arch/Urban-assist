@@ -115,7 +115,7 @@ export function ChefMobileHeader() {
 
             <div className="mt-4 flex items-center justify-center gap-2 text-center text-[12px] text-white/55">
               <ShieldCheck className="h-3.5 w-3.5 text-[#C9A227]" aria-hidden="true" />
-              <span>Checked chefs · London & South East · Free to enquire</span>
+              <span>Hand-matched chefs · London & South East · Free to enquire</span>
             </div>
           </div>
         </div>

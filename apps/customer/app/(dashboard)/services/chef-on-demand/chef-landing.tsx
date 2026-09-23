@@ -8,7 +8,8 @@
 //
 // Core constraints strictly honoured:
 // 1. Zero numeric prices on page — menu & price agreed personally on a free call.
-// 2. Truthful vetting claims only — exact checks itemised, no fabricated ratings.
+// 2. Truthful claims only — no identity, reference, hygiene or DBS check may be
+//    asserted without evidence (Phase 0). Checks become re-earnable in Phase 3.
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -393,7 +394,7 @@ export function ChefLanding() {
             </h1>
 
             <p className="mt-3 max-w-[44ch] text-pretty text-[0.925rem] leading-[1.55] text-white/65 sm:mt-6 sm:text-lead">
-              Checked, referenced chefs who cook and serve in your kitchen, for two or for twenty.
+              Personally chosen chefs who cook and serve in your kitchen, for two or for twenty.
               Menu and fixed price agreed with you on one free call.
             </p>
 
@@ -418,10 +419,11 @@ export function ChefLanding() {
             {/* Trust strip: compact 2-col proof cards on mobile, hairline dividers on desktop */}
             <dl className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-4 sm:mt-9 sm:gap-x-6 sm:gap-y-6 sm:pt-6 lg:grid-cols-4">
               {[
-                // Page-level copy speaks for every chef, so it can only claim what every
-                // chef's record proves. A DBS is verified per person and shown as a badge
-                // on that chef's profile, never asserted here for the whole roster.
-                { icon: ShieldCheck, term: 'ID checked & hygiene trained', detail: 'Checked for your home' },
+                // Page-level copy speaks for every chef, so it can only claim what is
+                // true for every chef today: personal selection by our team and a
+                // fixed price agreed on the call. No check may be asserted here
+                // until Phase 3 can evidence it per chef.
+                { icon: ShieldCheck, term: 'Personally chosen chefs', detail: 'Matched to your evening' },
                 { icon: MapPin, term: 'London & Home Counties', detail: 'Seven days a week' },
                 { icon: Users, term: '2 to 20+ guests', detail: 'Suppers to feasts' },
                 { icon: Check, term: 'No payment until confirmed', detail: 'Fixed price on the call' },
@@ -544,18 +546,19 @@ export function ChefLanding() {
       </Band>
 
       {/* ── 3 · SAFETY TAKEN SERIOUSLY (mobile: heading → image → proof) ─── */}
-      <Band label="Safety and vetting" className="order-3 lg:order-3">
+      <Band label="Our chefs" className="order-3 lg:order-3">
         <div className="flex flex-col gap-6 sm:gap-10 lg:grid lg:items-center lg:gap-x-16 lg:gap-y-8 lg:grid-cols-[1fr_1.08fr]">
           <div className="contents lg:col-start-2 lg:row-start-1 lg:block">
-              <Marker>Vetting and safety</Marker>
-              <H2 className="mt-3 sm:mt-4">Trusted in your home, by standard.</H2>
+              <Marker>Our chefs</Marker>
+              <H2 className="mt-3 sm:mt-4">Chefs chosen for your table.</H2>
               <p className="mt-3 max-w-[42ch] text-balance text-[1.05rem] font-medium leading-[1.35] tracking-[-0.01em] text-white/90 sm:mt-5 sm:text-[1.35rem]">
-                Nobody cooks in your kitchen until we know exactly who they are.
+                Tell us about the evening and we match the right chef for it.
               </p>
               {/* The statement carries mobile; the expansion returns at sm */}
               <p className="mt-3 hidden max-w-[54ch] text-[0.95rem] leading-[1.65] text-white/60 sm:mt-4 sm:block sm:text-body sm:leading-[1.7]">
-                A closed network. Every chef is checked, referenced and certified before
-                a first booking, and every booking carries the same discipline.
+                Chefs from restaurant and private-household kitchens, chosen personally
+                by our team. Every menu and fixed price is agreed with you on a free
+                call before anything is confirmed.
               </p>
           </div>
           <figure className="relative order-2 rounded-[1.5rem] border border-white/[0.14] bg-white/[0.02] p-1.5 shadow-[0_30px_70px_-28px_rgba(0,0,0,0.9)] sm:rounded-[1.75rem] sm:p-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:order-none">
@@ -571,7 +574,7 @@ export function ChefLanding() {
               />
               <p className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[#C9A227]/40 bg-black/65 px-3 py-1.5 text-caption font-semibold uppercase tracking-[0.14em] text-[#C9A227] backdrop-blur-md">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Verified network
+                Hand-matched chefs
               </p>
               <figcaption className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
                 <p className="rounded-full border border-white/20 bg-black/70 px-3.5 py-1.5 text-caption font-medium tracking-[0.04em] text-white/90 backdrop-blur-md">
@@ -584,11 +587,9 @@ export function ChefLanding() {
           <div className="order-3 lg:col-start-2 lg:row-start-2 lg:order-none">
             <ul className="grid gap-x-8 gap-y-3 sm:gap-y-6 sm:grid-cols-2">
               {[
-                ['Identity and right to work', 'Seen in person from original documents. No admission without both.'],
-                ['References that mention discretion', 'Conduct confirmed with head chefs and private households we trust.'],
-                ['Food hygiene, current', 'Valid certification on file, checked before each season. Certificates seen, not claimed.'],
+                // Phase 0: only claims true today. Identity, reference, hygiene
+                // and DBS rows deleted — none is evidenced. Re-earnable in Phase 3.
                 ['Allergens handled with care', 'Requirements designed into the menu, confirmed on the call, briefed on the night.'],
-                ['DBS checks for family homes', 'We require a current DBS certificate from any chef working around children or vulnerable guests, verified before we approve them.'],
                 ['Discreet by default', 'Quiet arrival, tidy working, private-household manners. Happy to sign an NDA.'],
               ].map(([title, detail]) => (
                 <li key={title} className="border-t border-white/10 pt-3 sm:pt-4">
@@ -602,7 +603,7 @@ export function ChefLanding() {
             </ul>
 
             <p className="mt-5 rounded-2xl border border-[#C9A227]/25 bg-[#C9A227]/[0.06] px-4 py-3 text-[0.8125rem] leading-relaxed text-white/70 sm:mt-8 sm:px-5 sm:py-4 sm:text-body-sm">
-              Closed network, carefully kept. If a chef leaves the standard, they leave the network.
+              Every evening is agreed on the call first: menu, timings and one fixed price.
             </p>
           </div>
         </div>
@@ -770,7 +771,7 @@ export function ChefLanding() {
 
             <ul className="mt-4 border-t border-white/10 sm:mt-6">
               {[
-                ['Paired to your kitchen and diets', 'Cuisine, allergies and domestic equipment checked before anyone is offered.'],
+                ['Paired to your kitchen and diets', 'Cuisine, allergies and domestic equipment discussed on the call before anyone is offered.'],
                 ['Chefs we know personally', 'Restaurant and private-household cooks, tried with us and invited in. Never an open list.'],
                 ['No surprises on the night', 'Timings, table and arrival agreed with your chef directly, ahead of the evening.'],
               ].map(([title, desc]) => (

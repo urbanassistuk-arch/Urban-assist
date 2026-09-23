@@ -30,7 +30,9 @@ export interface Feature {
  * Six confidence points, one purpose each, under twenty words apiece. The
  * first is the pillar the layout leads with; the other five run as a list
  * beside it. Language is hosting confidence, not feature inventory: closed
- * network, home-fit formats, concierge call, hygiene discipline, local cover.
+ * network, home-fit formats, concierge call, allergen care, local cover.
+ * No entry may assert an identity, reference, hygiene or DBS check — none is
+ * evidenced yet (Phase 0). Checks become re-earnable in Phase 3.
  */
 export const FEATURES: Feature[] = [
   {
@@ -40,8 +42,8 @@ export const FEATURES: Feature[] = [
   },
   {
     icon: BadgeCheck,
-    title: 'A closed, checked network',
-    body: 'Identity, right to work, references and background checks before anyone joins. Never an open list.',
+    title: 'A closed, hand-matched network',
+    body: 'Chefs chosen personally by our team from restaurant and private-household kitchens. Never an open list.',
   },
   {
     icon: CalendarRange,
@@ -55,8 +57,8 @@ export const FEATURES: Feature[] = [
   },
   {
     icon: ShieldCheck,
-    title: 'Quiet hygiene discipline',
-    body: 'Current food hygiene certification and careful allergen practice on every booking.',
+    title: 'Careful allergen practice',
+    body: 'Allergy requirements designed into the menu, confirmed on the call and briefed on the night.',
   },
   {
     icon: MapPinned,
@@ -187,7 +189,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'How are the chefs vetted?',
-    a: 'Identity, right to work and references, plus a current Food Hygiene Certificate and allergen training. We also require a DBS certificate, verified by our team before a chef is approved, and an Enhanced check where children or vulnerable guests are present.',
+    a: 'Our chefs are chosen personally by our team from restaurant and private-household cooks we know. Every menu and fixed price is agreed with you on a free call before anything is confirmed.',
   },
   {
     q: 'How does pricing work?',

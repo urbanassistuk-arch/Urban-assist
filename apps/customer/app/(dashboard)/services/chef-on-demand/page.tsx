@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   // carried its own copy and ran 79 chars, so the SERP truncated it mid-phrase.
   title: 'Private Chef Hire for Parties & Events',
   description:
-    'Book a professional chef for parties, birthdays and dinners. Verified chefs cook and serve in your kitchen — menu and price fixed personally on a free callback.',
+    'Book a professional chef for parties, birthdays and dinners. Hand-matched chefs cook and serve in your kitchen — menu and price fixed personally on a free callback.',
   alternates: { canonical: '/services/chef-on-demand' },
   openGraph: {
     title: 'Private Chef Hire for Parties & Events — Urban Assist',
@@ -48,7 +48,7 @@ export default async function ChefOnDemandPage() {
     '@type': 'Service',
     name: 'Chef on Demand',
     description:
-      'Private chef hire for parties, birthdays and dinners — verified chefs cook and serve in your kitchen across London and the South East. Menu and price fixed on a free callback.',
+      'Private chef hire for parties, birthdays and dinners — hand-matched chefs cook and serve in your kitchen across London and the South East. Menu and price fixed on a free callback.',
     provider: { '@type': 'Organization', name: 'Urban Assist' },
     areaServed: [
       { '@type': 'City', name: 'London' },
