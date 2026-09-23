@@ -42,7 +42,7 @@ jobs:
       - name: API route surface changed without a security probe update
         run: |
           BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
-          [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] && exit 0
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then exit 0; fi
           ROUTES=$(git diff --name-only --diff-filter=AD "$BASE" HEAD -- 'apps/*/app/api/**/route.ts')
           [ -z "$ROUTES" ] && exit 0
           if git diff --name-only "$BASE" HEAD -- e2e/tests/security.e2e.spec.ts e2e/tests/route-surface.security.e2e.spec.ts | grep -q .; then exit 0; fi

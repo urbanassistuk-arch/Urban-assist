@@ -233,7 +233,7 @@ function walkRouteFiles(apiDir: string): string[] {
   return out.sort();
 }
 
-const VERB_RE = /export\s+(?:async\s+function|const)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
+const VERB_RE = /export\s+(?:(?:async\s+)?function|const)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
 
 function detectVerbs(source: string): Verb[] {
   const found = new Set<Verb>();
