@@ -13,6 +13,17 @@
 // meaningless noise, and Supabase realtime needs the wss origin in connect-src.
 const SUPABASE_HTTP = 'https://*.supabase.co';
 const SUPABASE = [SUPABASE_HTTP, 'wss://*.supabase.co'];
+// Local Supabase (`supabase start` at http://127.0.0.1:54321, realtime over ws)
+// that local dev and CI (`next start` + lhci) point at. The (app) shell's
+// notification bell makes browser Supabase + Realtime calls on every page, so
+// without these origins the report-only policy logs connect-src violations on
+// every local/CI page load. Production talks to *.supabase.co only, so these
+// are appended exclusively outside Vercel production — the production
+// directive below is untouched.
+const LOCAL_SUPABASE =
+  process.env.VERCEL_ENV !== 'production'
+    ? ['http://127.0.0.1:54321', 'ws://127.0.0.1:54321']
+    : [];
 const STRIPE = ['https://js.stripe.com', 'https://api.stripe.com', 'https://hooks.stripe.com'];
 const FIREBASE = [
   'https://*.googleapis.com',
@@ -45,7 +56,7 @@ function contentSecurityPolicy() {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${SUPABASE_HTTP} https://*.gstatic.com https://*.googleapis.com`,
     "font-src 'self' data:",
-    `connect-src 'self' ${SUPABASE.join(' ')} ${STRIPE.join(' ')} ${FIREBASE.join(' ')} ${VERCEL.join(' ')}`,
+    `connect-src 'self' ${[...SUPABASE, ...LOCAL_SUPABASE].join(' ')} ${STRIPE.join(' ')} ${FIREBASE.join(' ')} ${VERCEL.join(' ')}`,
     // frame-src does NOT fall back to default-src, so every framed origin must be listed:
     // Stripe payment element + 3DS challenges, Google Maps embeds, and the Supabase
     // signed-URL iframe the admin KYC reviewer uses to view passports/DBS/insurance

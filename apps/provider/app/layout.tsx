@@ -40,7 +40,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-GB" className={`${outfit.variable} ${jetbrainsMono.variable}`}>
       <body>
         <Providers>{children}</Providers>
-        <SpeedInsights />
+        {/* /_vercel/speed-insights/script.js is served by Vercel's platform,
+            not by `next start` — rendering this locally or in CI 404s the
+            script on every page (a network console error plus a MIME-type
+            refusal, which is what Lighthouse errors-in-console flags). Gate on
+            a Vercel deployment so production telemetry is untouched. */}
+        {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>
     </html>
   );
