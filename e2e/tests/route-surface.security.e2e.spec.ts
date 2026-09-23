@@ -79,7 +79,7 @@ const ALLOWLIST: AllowEntry[] = [
     app: 'customer',
     path: '/api/auth/wrong-app',
     method: 'GET',
-    reason: 'Redirect helper that signs out and bounces to /login; followed redirects land on 200.',
+    reason: 'Redirect helper that signs out and bounces to /login; probes do not follow redirects, so the 307 itself is asserted.',
     expect: [200, 302, 307, 308],
   },
   {
@@ -116,7 +116,7 @@ const ALLOWLIST: AllowEntry[] = [
     app: 'provider',
     path: '/api/auth/wrong-app',
     method: 'GET',
-    reason: 'Redirect helper that signs out and bounces to /login; followed redirects land on 200.',
+    reason: 'Redirect helper that signs out and bounces to /login; probes do not follow redirects, so the 307 itself is asserted.',
     expect: [200, 302, 307, 308],
   },
   {
@@ -154,7 +154,7 @@ const ALLOWLIST: AllowEntry[] = [
     app: 'admin',
     path: '/api/auth/logout',
     method: 'POST',
-    reason: 'Logout signs out unconditionally and redirects to /login; followed redirects land on 200.',
+    reason: 'Logout signs out unconditionally and redirects to /login; probes do not follow redirects, so the 307 itself is asserted.',
     expect: [200, 302, 307, 308],
   },
   {
@@ -307,16 +307,20 @@ test.describe('route-surface auth guard', () => {
         expect(existsSync(entry.file)).toBe(true);
 
         const url = `${APP_URLS[entry.app]}${entry.urlPath}`;
+        // maxRedirects: 0 — assert the route's own status, not whatever a
+        // followed redirect lands on. A 307-preserving POST (e.g. logout)
+        // would otherwise re-POST a page route and 405, tripping the
+        // verb-drift tripwire below for a route whose verbs are correct.
         const res =
           method === 'GET'
-            ? await request.get(url)
+            ? await request.get(url, { maxRedirects: 0 })
             : method === 'DELETE'
-              ? await request.delete(url)
+              ? await request.delete(url, { maxRedirects: 0 })
               : method === 'PATCH'
-                ? await request.patch(url, { data: {} })
+                ? await request.patch(url, { data: {}, maxRedirects: 0 })
                 : method === 'PUT'
-                  ? await request.put(url, { data: {} })
-                  : await request.post(url, { data: {} });
+                  ? await request.put(url, { data: {}, maxRedirects: 0 })
+                  : await request.post(url, { data: {}, maxRedirects: 0 });
         const status = res.status();
 
         // A 405 means the verb detector is wrong, not that the route is
