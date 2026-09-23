@@ -27,6 +27,28 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The route-surface tripwire below diffs against the PR base / push
+          # base, so the full history (or at least the base commit) must be
+          # present. Default fetch-depth 1 leaves no base to diff against.
+          fetch-depth: 0
+
+      # Stopgap tripwire for route-surface drift (see e2e/tests/route-surface
+      # spec): fails when API route files are added/deleted without touching
+      # the security spec in the same push/PR. Crude and mechanical — noisy on
+      # pure renames, blind to auth changes inside an existing route, and
+      # satisfiable by a whitespace edit — but it catches exactly the deletion
+      # that passed unnoticed before. The enumeration spec is the real control.
+      - name: API route surface changed without a security probe update
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] && exit 0
+          ROUTES=$(git diff --name-only --diff-filter=AD "$BASE" HEAD -- 'apps/*/app/api/**/route.ts')
+          [ -z "$ROUTES" ] && exit 0
+          if git diff --name-only "$BASE" HEAD -- e2e/tests/security.e2e.spec.ts e2e/tests/route-surface.security.e2e.spec.ts | grep -q .; then exit 0; fi
+          echo "API routes added/deleted without touching a security spec (e2e/tests/security.e2e.spec.ts or e2e/tests/route-surface.security.e2e.spec.ts):"
+          echo "$ROUTES"
+          exit 1
 
       # No `version:` input on purpose — pnpm/action-setup errors with "Multiple versions of
       # pnpm specified" when the version is given here AND in package.json's packageManager
