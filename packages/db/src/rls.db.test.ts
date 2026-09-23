@@ -396,7 +396,7 @@ describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
       .eq('id', enquiryId);
     expect(notesErr).not.toBeNull();
 
-    // 20260923090000: Jev judgments are admin-only. Confirmed live, not with
+    // 20260922205301: Jev judgments are admin-only. Confirmed live, not with
     // tsc — a column grant is the only lever, since RLS filters rows.
     for (const col of ['triage', 'triage_model', 'triage_at']) {
       const { error } = await customerA

@@ -38,7 +38,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
       db.from('service_skus').select('*').eq('is_active', true).order('sort_order'),
     ]);
 
-    // Deploy-order guard. Ship the app ahead of 20260923110000 and the filter
+    // Deploy-order guard. Ship the app ahead of 20260922205310 and the filter
     // above names a column that does not exist: PostgREST answers 42703,
     // categories comes back null, and the fallback below silently swaps the
     // ENTIRE customer catalogue to the static taxonomy with nothing logged.

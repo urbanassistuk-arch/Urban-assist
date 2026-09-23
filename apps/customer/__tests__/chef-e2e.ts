@@ -553,7 +553,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
       expect(deny).not.toBeNull();
       expect(deny!.code).toBe('42501');
       expect(deny!.message).toMatch(/permission denied/i);
-      // 20260923090000: the triage columns join chef_payout_pence and
+      // 20260922205301: the triage columns join chef_payout_pence and
       // admin_notes as admin-only. 42501 ONLY. 42703 (undefined column) would
       // mean the migration is not on this database, and a column that does not
       // exist is not evidence that a grant is correct - accepting it turns this

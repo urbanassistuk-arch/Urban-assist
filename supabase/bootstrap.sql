@@ -73,7 +73,7 @@ create table service_categories (
   min_price_pence integer not null default 1000,
   max_price_pence integer not null default 50000,
   sort_order integer not null default 0,
-  -- False = provider-side only (chef-on-demand). Mirrors 20260923110000.
+  -- False = provider-side only (chef-on-demand). Mirrors 20260922205310.
   is_customer_visible boolean not null default true
 );
 
@@ -626,7 +626,7 @@ insert into service_categories (slug, name, icon, description, min_price_pence, 
   ('handyman',          'Handyman',          'hammer',     'Small jobs around the house — mounting, fixing',  2500, 20000, 6),
   ('painting',          'Painting & decor',  'paintbrush', 'Interior and exterior decorating',                4000, 50000, 7),
   ('locksmith',         'Locksmith',         'lock',       'Lock-outs, lock changes and security upgrades',   5000, 30000, 8),
-  -- Provider-side only (mirrors 20260923110000). Customers reach chef through
+  -- Provider-side only (mirrors 20260922205310). Customers reach chef through
   -- the bespoke /services/chef-on-demand route, never through the catalogue
   -- tree. Price is 0 because chef is quoted per event - there is no honest
   -- "from" price to show, and a SKU-less provider_services save derives its

@@ -11,7 +11,7 @@
 --     comes back null and the customer catalogue silently falls back to the
 --     static taxonomy
 --
--- So: this file, then deploy, then 20260923120000 inserts the row.
+-- So: this file, then deploy, then 20260922211024 inserts the row.
 --
 -- Default true leaves all 14 existing categories untouched. RLS cannot filter
 -- columns and "categories public read" is using(true), so the customer surface

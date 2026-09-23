@@ -1,7 +1,7 @@
 -- V2 PR1, step 2 of 2: the chef category row.
 --
 -- APPLY ONLY AFTER the app carrying the catalog.ts filter is deployed. See
--- 20260923110000 for why the split exists.
+-- 20260922205310 for why the split exists.
 --
 -- DO NOT add chef to apps/customer/lib/services-data.ts. That TS taxonomy is
 -- the source of truth and the DB is the copy, guarded in CI

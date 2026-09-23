@@ -111,7 +111,7 @@ grant insert (
   time_slot, cuisine, dishes_count, venue_type, helpers_count, address
 ) on public.chef_bookings to authenticated;
 grant update (status, notes) on public.chef_bookings to authenticated;
--- 20260923090000: chef triage columns are admin-only and deliberately absent
+-- 20260922205301: chef triage columns are admin-only and deliberately absent
 -- from the grant list restated above. Mirror the migration's named-role revoke
 -- anyway: the blanket `grant select on all tables` at the top of this seed
 -- would otherwise hand them to authenticated on every `supabase db reset`.
