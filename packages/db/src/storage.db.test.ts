@@ -8,6 +8,7 @@ const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
 const PROVIDER_A_PHONE = '447700900001';
 const PROVIDER_B_PHONE = '447700900002';
 const TEST_OTP = '123456';
+const RUN = Math.floor(Math.random() * 1e6).toString().padStart(6, '0');
 
 async function localSupabaseReachable(): Promise<boolean> {
   if (!ANON_KEY) return false;
@@ -24,14 +25,26 @@ async function localSupabaseReachable(): Promise<boolean> {
 
 const reachable = await localSupabaseReachable();
 
-async function requestOtpWithBackoff(client: SupabaseClient, phone: string, attempts = 4) {
+function throttleSleepMs(message: string, attempt: number): number {
+  const wait = /after (\d+) seconds/.exec(message);
+  return wait ? (Number(wait[1]) + 1) * 1_000 : 1_100 * (attempt + 1);
+}
+
+async function withOtpBackoff(
+  op: () => Promise<{ error: { message: string } | null }>,
+  attempts = 8,
+): Promise<void> {
   for (let i = 0; i < attempts; i++) {
-    const { error } = await client.auth.signInWithOtp({ phone });
+    const { error } = await op();
     if (!error) return;
     const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
     if (!throttled || i === attempts - 1) throw error;
-    await new Promise((r) => setTimeout(r, 1_100 * (i + 1)));
+    await new Promise((r) => setTimeout(r, throttleSleepMs(error.message, i)));
   }
+}
+
+async function requestOtpWithBackoff(client: SupabaseClient, phone: string, attempts = 8) {
+  await withOtpBackoff(() => client.auth.signInWithOtp({ phone }), attempts);
 }
 
 // Bucket limits (20260909040000): avatars 5MB image-only, provider_documents
@@ -54,8 +67,7 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
       [providerB, PROVIDER_B_PHONE],
     ] as const) {
       await requestOtpWithBackoff(client, phone);
-      const { error } = await client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' });
-      if (error) throw error;
+      await withOtpBackoff(() => client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' }));
     }
     const { data } = await providerA.auth.getUser();
     aId = data.user!.id;
@@ -72,7 +84,7 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
   it('rejects text/html uploads to avatars (MIME allowlist)', async () => {
     // Positive path first: the same owner CAN put a real image in the same
     // folder, so the rejection below is the MIME rule, not RLS or a bad path.
-    const okPath = `${aId}/pr3-probe-${Date.now()}.png`;
+    const okPath = `${aId}/pr3-${RUN}-${Date.now()}-probe.png`;
     const { error: okErr } = await providerA.storage.from('avatars').upload(
       okPath,
       new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], { type: 'image/png' }),
@@ -81,7 +93,7 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
     expect(okErr).toBeNull();
     created.push({ bucket: 'avatars', path: okPath });
 
-    const path = `${aId}/pr3-probe-${Date.now()}.html`;
+    const path = `${aId}/pr3-${RUN}-${Date.now()}-probe.html`;
     const { error } = await providerA.storage.from('avatars').upload(
       path,
       new Blob(['<h1>not an image</h1>'], { type: 'text/html' }),
@@ -91,7 +103,7 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
   });
 
   it('rejects oversize uploads to avatars (>5MB)', async () => {
-    const path = `${aId}/pr3-probe-big-${Date.now()}.jpg`;
+    const path = `${aId}/pr3-${RUN}-${Date.now()}-probe-big.jpg`;
     const big = new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/jpeg' });
     const { error } = await providerA.storage.from('avatars').upload(path, big, {
       contentType: 'image/jpeg',
@@ -101,7 +113,7 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
   });
 
   it("provider B CANNOT download A's provider_documents file", async () => {
-    const path = `${aId}/pr3-probe-${Date.now()}.png`;
+    const path = `${aId}/pr3-${RUN}-${Date.now()}-probe.png`;
     const small = new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], {
       type: 'image/png',
     });
