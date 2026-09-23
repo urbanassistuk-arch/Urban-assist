@@ -78,9 +78,10 @@ test.describe('security probes', () => {
     // Fresh enrollment or pending challenge: either way the cookie is aal1.
     expect(body.mfa_required ?? body.mfa_enrollment_required).toBeTruthy();
 
-    const res = await page.request.get(`${APP_URLS.admin}/api/bookings?limit=5`);
-    // requirePermission throws mfa_required; the route maps it to 401.
-    expect(res.status()).toBe(401);
+    const res = await page.request.get(`${APP_URLS.admin}/api/bookings/export?limit=5`);
+    // requireAdminRole throws mfa_required; the export route maps
+    // non-unauthorized errors to 403 (see its catch block).
+    expect(res.status()).toBe(403);
     await expect(res.json()).resolves.toMatchObject({ error: 'mfa_required' });
   });
 
@@ -169,7 +170,7 @@ test.describe('security probes', () => {
       request.patch(`${APP_URLS.provider}/api/jobs/${id}/status`, {
         data: { status: 'arrived' },
       }),
-      request.get(`${APP_URLS.admin}/api/bookings`),
+      request.get(`${APP_URLS.admin}/api/bookings/export`),
     ]);
     for (const res of responses) {
       expect(res.status()).not.toBe(200);
