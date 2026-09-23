@@ -54,3 +54,14 @@ row.
 - The customer suite runs under an iPhone user agent on purpose: the home tree
   is chosen server-side by `isMobileUA()`, so a bare 390px viewport would walk
   the desktop tree and verify nothing.
+- Without Stripe test keys (`STRIPE_SECRET_KEY` + `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`),
+  expect 2 skips (card-step C1, mobile + desktop) — a visible skip, never a
+  false green. With both keys set, expect 0 skips. Half-config (exactly one
+  key) is a hard error: the Pay-now radio never renders without a skip.
+- Never run the customer and provider quality suites in parallel: they share
+  one OTP budget (5 sends / 15min per seeded phone). The provider suite caches
+  its login in `e2e/.auth/provider.json` for 10 minutes to stay under the cap.
+- The Playwright browser image must match the `@playwright/test` version in
+  `pnpm-lock.yaml` (currently derived to `mcr.microsoft.com/playwright:v1.63.0-noble`).
+  `scripts/local-ci-docker.ps1` derives and asserts this; a stale image cannot
+  launch the repo's browsers and every browser test dies at launch.

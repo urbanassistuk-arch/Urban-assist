@@ -44,8 +44,9 @@ jobs:
           BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then exit 0; fi
           ROUTES=$(git diff --name-only --diff-filter=AD "$BASE" HEAD -- 'apps/*/app/api/**/route.ts')
-          [ -z "$ROUTES" ] && exit 0
-          if git diff --name-only "$BASE" HEAD -- e2e/tests/security.e2e.spec.ts e2e/tests/route-surface.security.e2e.spec.ts | grep -q .; then exit 0; fi
+          if [ -z "$ROUTES" ]; then exit 0; fi
+          SPEC=$(git diff --name-only "$BASE" HEAD -- e2e/tests/security.e2e.spec.ts e2e/tests/route-surface.security.e2e.spec.ts)
+          if [ -n "$SPEC" ]; then exit 0; fi
           echo "API routes added/deleted without touching a security spec (e2e/tests/security.e2e.spec.ts or e2e/tests/route-surface.security.e2e.spec.ts):"
           echo "$ROUTES"
           exit 1
@@ -144,11 +145,12 @@ jobs:
         run: |
           node -e '
             const r = require("./vitest-report.json");
-            const skipped = (r.testResults ?? []).flatMap(f => f.assertionResults ?? [])
-              .filter(t => t.status === "pending" || t.status === "skipped");
+            const skipped = (r.testResults ?? []).flatMap(f => (f.assertionResults ?? [])
+              .filter(t => t.status === "pending" || t.status === "skipped")
+              .map(t => ({ file: f.name, name: t.fullName })));
             if (skipped.length) {
               console.error(`${skipped.length} test(s) skipped — the database suites did not run:`);
-              for (const t of skipped.slice(0, 20)) console.error(`  - ${t.fullName}`);
+              for (const t of skipped.slice(0, 20)) console.error(`  - ${t.file}: ${t.name}`);
               process.exit(1);
             }
             console.log("no skipped tests");

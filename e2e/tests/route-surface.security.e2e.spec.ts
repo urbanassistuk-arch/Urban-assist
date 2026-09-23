@@ -6,11 +6,17 @@ import { APP_URLS } from '../support/env';
 // Route-surface auth guard: enumerate the API surface instead of hardcoding it.
 //
 // Every `apps/<app>/app/api/**/route.ts` is discovered from disk at collection
-// time, its exported verbs are detected from source, and each (route, verb)
-// gets an unauthenticated probe asserting the response is never 200. Anything
+// time, its exported verbs are detected from source (direct declarations AND
+// barrel re-exports: `export { GET }`, `export { GET as GET }`,
+// `export { h as GET }`), and each (route, verb) gets an unauthenticated
+// probe asserting the response is never 200. Anything
 // public on purpose must be declared in ALLOWLIST with the status it is
 // expected to return — the allowlist is the reviewable record of the public
 // surface.
+//
+// Explicit HEAD/OPTIONS handlers are forbidden outright (collection-time
+// throw): VERBS stays the five probed verbs, so such handlers would ship
+// unprobed — allowlist-or-extend-VERBS is the only sanctioned path.
 //
 // Properties this gives the hand-written probes in security.e2e.spec.ts cannot:
 //   - a new route is covered by default; someone must justify it into the
@@ -21,6 +27,13 @@ import { APP_URLS } from '../support/env';
 // Keep the seven hand-written probes. They assert semantics this enumeration
 // cannot — IDOR, forged totals, cross-provider completion, TOTP rate limiting.
 // This file only proves that something rejects an anonymous caller.
+//
+// New route checklist (mirrored in .github/pull_request_template.md):
+//   - New apps/*/app/api/**/route.ts defaults to gated: anonymous probe must be 401/403 (429 tolerated pre-auth; 503 only for /api/cron/ with unset CRON_SECRET).
+//   - If public on purpose: allowlist entry with non-empty reason, narrowest expect list, and no 200 unless anonymous 200 is genuinely intended.
+//   - 404 is not a refusal: existence-hiding 404s need an explicit allowlist entry; otherwise 401/403.
+//   - Scope check: permission string matches the side effect (users vs tickets vs providers vs payments); inner money gates where applicable.
+//   - docs/API_MAP.md unauthenticated list + rate-limit row updated in the same PR.
 //
 // File-name note: playwright.security.config.ts matches
 // /security\.e2e\.spec\.ts/ (substring), so this file runs under `pnpm attack`
@@ -101,7 +114,8 @@ const ALLOWLIST: AllowEntry[] = [
     app: 'customer',
     path: '/api/postcode/[code]',
     method: 'GET',
-    reason: 'Public coverage lookup — confirm this staying public is intended.',
+    reason:
+      'Public coverage lookup — owner confirmed this stays public. Risk: anonymous validity oracle + provider-footprint probe, bounded by 60/15m/IP rate limit; fail-open covered-check is intentional while the coverage gate is non-blocking.',
     expect: [200, 404, 429],
   },
   // -- provider ------------------------------------------------------------
@@ -233,13 +247,26 @@ function walkRouteFiles(apiDir: string): string[] {
   return out.sort();
 }
 
-const VERB_RE = /export\s+(?:(?:async\s+)?function|const)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
+const VERB_RE = /export\s+(?:(?:async\s+)?function|const|let|var)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
+const BARREL_RE = /export\s*\{([^}]*)\}/g;
+// Direct HEAD/OPTIONS declarations only — barrel re-exports of HEAD/OPTIONS
+// are filtered by the VERBS check in detectVerbs, same as before.
+const HEAD_OPTIONS_FORBID_RE = /\bexport\s+(?:(?:async\s+)?function|const|let|var)\s+(HEAD|OPTIONS)\b/;
 
 function detectVerbs(source: string): Verb[] {
   const found = new Set<Verb>();
   for (const match of source.matchAll(VERB_RE)) {
     const verb = match[1] as string;
     if ((VERBS as string[]).includes(verb)) found.add(verb as Verb);
+  }
+  // Barrel / re-export pass. The exported binding is the right-hand side of
+  // ` as ` when present (`export { h as GET }` exports GET), else the part
+  // itself. HEAD/OPTIONS stay filtered — VERBS is the five probed verbs.
+  for (const match of source.matchAll(BARREL_RE)) {
+    for (const part of match[1].split(',')) {
+      const name = (part.split(/\s+as\s+/i).pop() ?? '').trim();
+      if ((VERBS as string[]).includes(name)) found.add(name as Verb);
+    }
   }
   return VERBS.filter((v) => found.has(v));
 }
@@ -254,7 +281,16 @@ function enumerateSurface(): SurfaceEntry[] {
       const rel = path.relative(path.join(root, 'apps', app, 'app'), file);
       const routePath = `/${rel.split(path.sep).join('/').replace(/\/route\.ts$/, '')}`;
       const urlPath = routePath.replace(/\[[^\]]+\]/g, PROBE_ID);
-      const verbs = detectVerbs(readFileSync(file, 'utf8'));
+      const source = readFileSync(file, 'utf8');
+      // Option 2: explicit HEAD/OPTIONS handlers are unprobed (VERBS is five
+      // verbs on purpose), so fail loud at collection time rather than ship a
+      // handler the probes never touch.
+      if (HEAD_OPTIONS_FORBID_RE.test(source)) {
+        throw new Error(
+          `[route-surface] ${file}: explicit HEAD/OPTIONS handlers are unprobed — allowlist-or-extend-VERBS`,
+        );
+      }
+      const verbs = detectVerbs(source);
       entries.push({ app, routePath, urlPath, file, verbs });
     }
   }
@@ -324,7 +360,9 @@ test.describe('route-surface auth guard', () => {
         const status = res.status();
 
         // A 405 means the verb detector is wrong, not that the route is
-        // safe. Fail loud so the detector stays honest.
+        // safe. Fail loud so the detector stays honest. Source is scanned raw
+        // (comments and strings deliberately not stripped): a phantom match
+        // fails closed here via this 405 tripwire.
         expect(status, `${method} ${url}: 405 means verb detection drift, fix the detector`).not.toBe(405);
 
         if (allowed) {
