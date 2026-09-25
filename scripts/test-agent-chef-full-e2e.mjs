@@ -51,34 +51,40 @@ function noteIssue(text) {
 
 // ─── .env.local pre-flight ───
 const customerEnvLocal = path.resolve('apps/customer/.env.local');
-const customerEnvLocalBak = path.resolve('apps/customer/.env.local.bak');
+// Dedicated backup name: a plain `.env.local.bak` already exists in this repo
+// with different contents, and renameSync would silently overwrite it.
+const customerEnvLocalBak = path.resolve('apps/customer/.env.local.e2e-bak');
 let renamedEnvLocal = false;
+// Returns false when the run must abort (never clobber an existing backup).
 function preflightEnv() {
-  try {
-    const raw = fs.readFileSync(customerEnvLocal, 'utf8');
-    const activeLocal = raw.split('\n').some((line) => {
-      const t = line.trim();
-      if (!t || t.startsWith('#')) return false;
-      return t.includes('127.0.0.1:54321');
-    });
-    if (activeLocal) {
-      fs.renameSync(customerEnvLocal, customerEnvLocalBak);
-      renamedEnvLocal = true;
-      gate('preflight: .env.local with active 127.0.0.1:54321 renamed to .bak', true, 'Next.js will now read real DB from apps/customer/.env');
-    } else {
-      gate('preflight: .env.local has no ACTIVE 127.0.0.1:54321 (all lines commented)', true, 'no rename needed; remote DB from apps/customer/.env is live');
-    }
-  } catch (e) {
-    gate('preflight: .env.local check', true, `no .env.local (${String(e.message).slice(0, 80)}) — using apps/customer/.env`);
+  if (!fs.existsSync(customerEnvLocal)) {
+    gate('preflight: no apps/customer/.env.local', true, 'using apps/customer/.env');
+    return true;
   }
+  const activeLocal = fs.readFileSync(customerEnvLocal, 'utf8').split('\n').some((line) => {
+    const t = line.trim();
+    return !!t && !t.startsWith('#') && t.includes('127.0.0.1:54321');
+  });
+  if (!activeLocal) {
+    gate('preflight: .env.local has no ACTIVE 127.0.0.1:54321 (all lines commented)', true, 'no rename needed; remote DB from apps/customer/.env is live');
+    return true;
+  }
+  if (fs.existsSync(customerEnvLocalBak)) {
+    gate('preflight: .env.local backup slot free', false, `${customerEnvLocalBak} exists (crashed earlier run?) — restore it by hand, then re-run`);
+    return false;
+  }
+  fs.renameSync(customerEnvLocal, customerEnvLocalBak);
+  renamedEnvLocal = true;
+  gate('preflight: .env.local with active 127.0.0.1:54321 moved to .env.local.e2e-bak', true, 'Next.js will now read real DB from apps/customer/.env');
+  return true;
 }
 function restoreEnv() {
   if (renamedEnvLocal) {
     try {
       fs.renameSync(customerEnvLocalBak, customerEnvLocal);
-      gate('teardown: restored apps/customer/.env.local from .bak', true);
+      gate('teardown: restored apps/customer/.env.local from .e2e-bak', true);
     } catch (e) {
-      gate('teardown: restored apps/customer/.env.local from .bak', false, String(e.message).slice(0, 200));
+      gate('teardown: restored apps/customer/.env.local from .e2e-bak', false, String(e.message).slice(0, 200));
     }
   } else {
     gate('teardown: .env.local restore not needed (was never renamed)', true);
@@ -136,12 +142,12 @@ async function main() {
   console.log(`Customer: ${CUSTOMER_BASE} | Admin: ${ADMIN_BASE}`);
   console.log(`Customer phone: ${CUSTOMER_PHONE_E164} | Admin: ${ADMIN_EMAIL}`);
 
-  preflightEnv();
+  if (!preflightEnv()) { process.exitCode = 1; return; }
   loadDotEnv('apps/customer/.env');
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   gate('preflight: real Supabase env loaded', !!(supabaseUrl && serviceKey), supabaseUrl || 'missing URL');
-  if (!supabaseUrl || !serviceKey) { process.exitCode = 1; return; }
+  if (!supabaseUrl || !serviceKey) { restoreEnv(); process.exitCode = 1; return; }
 
   // Server reachability
   for (const [name, url] of [['customer dev server', `${CUSTOMER_BASE}/login`], ['admin dev server', `${ADMIN_BASE}/login`]]) {
@@ -357,9 +363,9 @@ async function main() {
     // Quote builder — use name= selectors (ids #req-* exist but names are stable)
     await aPage.locator('[name="quoted_pounds"]').fill(QUOTE.quotedPounds);
     await aPage.locator('[name="payout_pounds"]').fill(QUOTE.payoutPounds);
-    // Margin is server-rendered from DB — it CANNOT update live as you type. Spec expectation is wrong pre-save.
-    const preSaveBody = await aPage.content();
-    if (!/Platform margin £130/.test(preSaveBody)) noteIssue('Platform margin indicator is server-rendered: it only shows "Platform margin £130.00 (~29%)" AFTER save+reload, not live while typing. Spec step "assert margin updates" pre-submit is unachievable without client JS.');
+    // Margin preview is live (client island) — must show before any save.
+    const liveMargin = await aPage.locator('#req-margin').innerText().catch(() => '');
+    gate('B9a live margin £130.00 (~29%) shown before save', /Platform margin £130\.00 \(~29%\)/.test(liveMargin), liveMargin.slice(0, 100));
     await aPage.locator('[name="quote_summary"]').fill(QUOTE.summary);
     await aPage.locator('[name="assigned_chef"]').fill(QUOTE.chef);
     await aPage.locator('[name="admin_notes"]').fill(QUOTE.notes);
@@ -367,9 +373,21 @@ async function main() {
 
     // Real click: buttons use bound formActions (no name/value attrs), and the
     // original bug was a plain click silently saving with intent=save.
+    // Realtime probe: the customer tab has sat on the tracking page since A13
+    // with its postgres_changes channel open. Start a NO-reload wait before
+    // the click so the card can only arrive via realtime.
+    const realtimeSeen = cPage.getByText(/£450/).first()
+      .waitFor({ timeout: 45000 }).then(() => Date.now()).catch(() => 0);
     quoteSentAt = Date.now();
     await aPage.getByRole('button', { name: 'Send Quote → QUOTED' }).click();
     await aPage.waitForURL('**?saved=1', { timeout: 30000 });
+    const savedAt = Date.now();
+    const saveMs = savedAt - quoteSentAt;
+    gate('B11a Send Quote save round-trip measured', true, `${(saveMs / 1000).toFixed(1)}s click → ?saved=1`);
+    if (saveMs > 10000) noteIssue(`Send Quote took ${(saveMs / 1000).toFixed(1)}s to redirect — first-compile on a dev server does this; re-check on a production build if it repeats warm.`);
+    const rtAt = await realtimeSeen;
+    gate('C0 realtime: quote card reached customer tab WITHOUT reload', rtAt > 0,
+      rtAt ? `${((rtAt - quoteSentAt) / 1000).toFixed(1)}s after click (admin redirect took ${(saveMs / 1000).toFixed(1)}s)` : 'not delivered within 45s');
     await aPage.waitForLoadState('networkidle').catch(() => {});
     await aPage.waitForTimeout(1500);
     await aPage.reload();
@@ -452,13 +470,6 @@ async function main() {
       if (row.status !== 'confirmed' || row.quoted_price_pence !== 45000) noteIssue(`DB mismatch: status=${row.status} quoted=${row.quoted_price_pence} payout=${row.chef_payout_pence} chef=${row.assigned_chef}`);
     }
 
-    // ═══ E. CLEANUP ═══
-    console.log(`\n--- E. Cleanup ${ts()} ---`);
-    const sb2 = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { error: delErr } = await sb2.from('chef_bookings').delete().eq('id', bookingId);
-    gate('E1 test chef_bookings row deleted', !delErr, delErr?.message || bookingId);
-    // NOTE: customer profile/auth user is the shared +447700900003 seed — must NOT be deleted.
-    gate('E2 shared customer (+447700900003) preserved (only booking row removed)', true, 'profile + auth user untouched by design');
   } catch (err) {
     gate('E2E flow completed without uncaught exception', false, String(err?.message || err).slice(0, 500));
     try {
@@ -468,6 +479,18 @@ async function main() {
     } catch { /* ignore */ }
     process.exitCode = 1;
   } finally {
+    // ═══ E. CLEANUP ═══ in finally: a mid-run failure used to skip the
+    // delete and leave a live 'requested' row in the admin queue.
+    console.log(`\n--- E. Cleanup ${ts()} ---`);
+    if (bookingId) {
+      const sb2 = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error: delErr } = await sb2.from('chef_bookings').delete().eq('id', bookingId);
+      gate('E1 test chef_bookings row deleted', !delErr, delErr?.message || bookingId);
+    } else {
+      gate('E1 no booking created, nothing to delete', true);
+    }
+    // NOTE: customer profile/auth user is the shared +447700900003 seed — must NOT be deleted.
+    gate('E2 shared customer (+447700900003) preserved (only booking row removed)', true, 'profile + auth user untouched by design');
     restoreEnv();
     await customerContext.close().catch(() => {});
     await adminContext.close().catch(() => {});
