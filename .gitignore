@@ -135,3 +135,9 @@ e2e/.auth/
 # Local tooling artifacts (committed by accident in 90fed9d)
 ruvector.db
 claude-flow.config.json
+
+# chef e2e run artefacts (screenshots + report.json contain admin email / test customer PII)
+scripts/.e2e-shots/
+scripts/.e2e-admin-state.json
+scripts/.e2e-chef-booking.json
+scripts/.e2e-chef-*-failure.png

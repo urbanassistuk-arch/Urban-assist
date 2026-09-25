@@ -222,7 +222,7 @@ async function main() {
     // Date (native input type=date)
     await cPage.locator('#chef-date').fill(eventDateIso);
     // Time slot — label in code is "Dinner (8–11)", spec says chip "Dinner"
-    const dinnerChip = cPage.getByRole('button', { name: /Dinner/ });
+    const dinnerChip = cPage.getByRole('button', { name: 'Dinner (8–11)' }); // exact: /Dinner/ matched the already-pressed 'Dinner party' chip
     await dinnerChip.first().click();
     const slotAria = await dinnerChip.first().getAttribute('aria-pressed').catch(() => null);
     gate('A5 occasion/date/slot selected', slotAria === 'true', `date=${eventDateIso} slotAria=${slotAria}`);
@@ -289,8 +289,8 @@ async function main() {
     gate('A11 timeline step 1 "Request received" visible', /Request received/.test(cText1));
     gate('A12 no price/quote card before admin quote', !/£450/.test(cText1) && !/Your quoted price/.test(cText1), 'no £450 / quote card');
     if (/Your quoted price/.test(cText1)) noteIssue('Quote card rendered before admin quoted — should only appear when quoted_price_pence is set.');
-    const detailsOk = cText1.includes('10 guests') && cText1.includes('6 dishes') && cText1.includes(BOOKING_INPUT.address.slice(0, 20));
-    gate('A13 event details match submitted inputs', detailsOk, '10 guests / 6 dishes / address');
+    const detailsOk = cText1.includes('10 guests') && cText1.includes('6 dishes') && cText1.includes(BOOKING_INPUT.address.slice(0, 20)) && cText1.includes('Dinner (8–11)');
+    gate('A13 event details match submitted inputs', detailsOk, '10 guests / 6 dishes / address / Dinner (8–11) slot');
     if (!detailsOk) noteIssue(`Tracking page event summary mismatch. Body excerpt: ${cText1.slice(0, 300).replace(/\s+/g, ' ')}`);
 
     // ═══ B. ADMIN LOGIN + QUEUE + QUOTE ═══
