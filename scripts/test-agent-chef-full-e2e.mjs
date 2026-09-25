@@ -17,7 +17,9 @@ const CUSTOMER_PHONE_NATIONAL = '7700900003';
 const CUSTOMER_PHONE_E164 = '+447700900003';
 const CUSTOMER_OTP = '123456';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'e2e-chef-admin@urbanassist.internal';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'AdminSecret123!';
+// Password comes from env only (apps/admin/.env E2E_ADMIN_PASSWORD, gitignored):
+// this is a real super admin on the live project, never hard-code it.
+let ADMIN_PASSWORD = '';
 
 const QUOTE = {
   quotedPounds: '450.00',
@@ -144,6 +146,12 @@ async function main() {
 
   if (!preflightEnv()) { process.exitCode = 1; return; }
   loadDotEnv('apps/customer/.env');
+  loadDotEnv('apps/admin/.env');
+  ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || process.env.E2E_ADMIN_PASSWORD || '';
+  if (!ADMIN_PASSWORD) {
+    gate('preflight: ADMIN_PASSWORD or E2E_ADMIN_PASSWORD set', false, 'add E2E_ADMIN_PASSWORD to apps/admin/.env');
+    restoreEnv(); process.exitCode = 1; return;
+  }
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   gate('preflight: real Supabase env loaded', !!(supabaseUrl && serviceKey), supabaseUrl || 'missing URL');

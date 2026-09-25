@@ -4,7 +4,9 @@ import fs from 'node:fs';
 
 const BASE = 'http://localhost:3002';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'e2e-admin@urbanassist.internal';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'AdminPass123!';
+// Env only (source apps/admin/.env first): a real admin on the live project.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || process.env.E2E_ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD) throw new Error('Set ADMIN_PASSWORD or E2E_ADMIN_PASSWORD (apps/admin/.env)');
 
 function ts() { return new Date().toISOString(); }
 const gates = [];
