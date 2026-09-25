@@ -7,13 +7,13 @@ import { after } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { requireAdminRole } from '@/lib/admin-auth';
 import { ChevronLeft, PhoneCall } from 'lucide-react';
-import { pence } from '@urban-assist/lib';
 import { PageHeader, TableTile, StatusChip, statusToneFrom } from '@/components/bento';
 import { deterministicSignals, runChefTriage, toBadges } from '@urban-assist/domain/chef';
 import { EVENT_TYPE_LABELS, SLOT_LABELS, VENUE_LABELS } from '../labels';
 import { GOLD_BORDER, GOLD_BTN, GOLD_FOCUS, GOLD_HAIRLINE, GOLD_PANEL, GOLD_TEXT } from '../gold';
 import { TriageBadges } from '../triage-badges';
 import { updateChefRequest, updateChefRequestWithIntent } from './actions';
+import { CancelRequestButton, QuoteMoneyFields } from './quote-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,11 +73,6 @@ export default async function ChefRequestDetailPage(props: {
     ['Received', new Date(r.created_at).toLocaleString('en-GB')],
   ];
   if (r.assigned_chef) facts.push(['Assigned chef', r.assigned_chef]);
-
-  const margin =
-    r.quoted_price_pence != null && r.chef_payout_pence != null
-      ? r.quoted_price_pence - r.chef_payout_pence
-      : null;
 
   return (
     <div>
@@ -145,49 +140,14 @@ export default async function ChefRequestDetailPage(props: {
           <form action={updateChefRequest} className="mt-4 space-y-4">
             <input type="hidden" name="id" value={r.id} />
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="req-quote" className={GOLD_LABEL}>Quoted price (£)</label>
-                <input
-                  id="req-quote"
-                  name="quoted_pounds"
-                  type="number"
-                  min={1}
-                  step="0.01"
-                  inputMode="decimal"
-                  defaultValue={r.quoted_price_pence != null ? (r.quoted_price_pence / 100).toFixed(2) : ''}
-                  placeholder="e.g. 450"
-                  className={`${INPUT} border-2 ${GOLD_BORDER} font-mono-utility font-extrabold`}
-                />
-              </div>
-              <div>
-                <label htmlFor="req-payout" className={GOLD_LABEL}>Chef payout (£)</label>
-                <input
-                  id="req-payout"
-                  name="payout_pounds"
-                  type="number"
-                  min={1}
-                  step="0.01"
-                  inputMode="decimal"
-                  defaultValue={r.chef_payout_pence != null ? (r.chef_payout_pence / 100).toFixed(2) : ''}
-                  placeholder="e.g. 320"
-                  className={INPUT}
-                />
-              </div>
-            </div>
-
-            {/* Internal-only margin — never in any customer-facing query;
-                chef_payout_pence/admin_notes are column-revoked from authenticated. */}
-            <p className={`rounded-lg border border-dashed bg-white px-3 py-2 text-[12px] text-ink ${GOLD_HAIRLINE}`}>
-              {margin != null ? (
-                <>
-                  Chef payout {pence(r.chef_payout_pence!)} → <strong>Platform margin {pence(margin)}
-                  {r.quoted_price_pence ? ` (~${Math.round((margin / r.quoted_price_pence) * 100)}%)` : ''}</strong>
-                </>
-              ) : (
-                'Margin appears once both prices are saved. Internal only — never shown to the customer.'
-              )}
-            </p>
+            <QuoteMoneyFields
+              defaultQuoted={r.quoted_price_pence != null ? (r.quoted_price_pence / 100).toFixed(2) : ''}
+              defaultPayout={r.chef_payout_pence != null ? (r.chef_payout_pence / 100).toFixed(2) : ''}
+              labelClass={GOLD_LABEL}
+              inputClass={INPUT}
+              quotedInputClass={`${INPUT} border-2 ${GOLD_BORDER} font-mono-utility font-extrabold`}
+              hintClass={`rounded-lg border border-dashed bg-white px-3 py-2 text-[12px] ${GOLD_HAIRLINE}`}
+            />
 
             <div>
               <label htmlFor="req-summary" className={GOLD_LABEL}>Quote summary (shown to customer)</label>
@@ -250,9 +210,7 @@ export default async function ChefRequestDetailPage(props: {
                 <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'complete')} className="tap text-[12px] font-medium text-muted underline">
                   Mark completed
                 </button>
-                <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'cancel')} className="tap text-[12px] font-medium text-danger underline">
-                  Cancel request
-                </button>
+                <CancelRequestButton formAction={updateChefRequestWithIntent.bind(null, 'cancel')} />
               </span>
             </div>
           </form>

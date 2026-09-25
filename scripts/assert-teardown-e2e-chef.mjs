@@ -17,7 +17,7 @@ console.log(`Asserting booking ${bookingId}`);
 const { data: r, error } = await sb.from('chef_bookings').select('*').eq('id', bookingId).single();
 gate('row exists', !error && !!r, error?.message || r?.id);
 if (r) {
-  gate("status === 'quoted'", r.status === 'quoted', String(r.status));
+  gate("status === 'cancelled'", r.status === 'cancelled', String(r.status));
   gate('quoted_price_pence === 45000', r.quoted_price_pence === 45000, String(r.quoted_price_pence));
   gate('chef_payout_pence === 32000', r.chef_payout_pence === 32000, String(r.chef_payout_pence));
   gate("assigned_chef === 'Chef Rahul (Pro #12)'", r.assigned_chef === 'Chef Rahul (Pro #12)', String(r.assigned_chef));

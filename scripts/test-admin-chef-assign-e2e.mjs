@@ -153,6 +153,8 @@ async function main() {
     const detailUrl = `${BASE}/chef-requests/${bookingId}`;
     await page.locator('[name="quoted_pounds"]').fill('100.00');
     await page.locator('[name="payout_pounds"]').fill('200.00');
+    const liveNeg = await page.locator('#req-margin').innerText();
+    gate('live margin warns on negative before save', liveNeg.includes('will not save'), liveNeg.slice(0, 120));
     await page.getByRole('button', { name: 'Save without status change' }).click();
     await page.waitForURL('**error=negative_margin', { timeout: 20000 });
     await page.getByText('Chef payout cannot be higher').waitFor({ timeout: 15000 }).catch(() => {});
@@ -173,6 +175,8 @@ async function main() {
     await page.locator('[name="payout_pounds"]').fill('320.00');
     // margin is server-rendered after save; before save it shows placeholder. Verify after save.
     // Fill remaining fields
+    const liveOk = await page.locator('#req-margin').innerText();
+    gate('live margin shows £130.00 (~29%) before save', /Platform margin £130\.00 \(~29%\)/.test(liveOk), liveOk.slice(0, 120));
     await page.locator('[name="quote_summary"]').fill('Chef + 1 helper · 5 dishes · 4 hrs · live grill');
     await page.locator('[name="assigned_chef"]').fill('Chef Rahul (Pro #12)');
     await page.locator('[name="admin_notes"]').fill('Spoke with customer, menu finalized and chef confirmed.');
@@ -203,6 +207,19 @@ async function main() {
     await page.getByText('not allowed from the current status').waitFor({ timeout: 15000 }).catch(() => {});
     const btText = await page.locator('body').innerText();
     gate('quoted -> completed refused (bad_transition)', btText.includes('not allowed from the current status') && /quoted/.test(btText), page.url());
+
+    // Two-step cancel: first click only arms, Keep disarms, Yes submits
+    await page.getByRole('button', { name: 'Cancel request' }).click();
+    const armed = await page.getByRole('button', { name: 'Yes, cancel request' }).isVisible();
+    gate('cancel first click only arms (no submit)', armed && !page.url().includes('saved=1'), page.url());
+    await page.getByRole('button', { name: 'Keep' }).click();
+    gate('Keep disarms cancel', await page.getByRole('button', { name: 'Cancel request' }).isVisible());
+    await page.getByRole('button', { name: 'Cancel request' }).click();
+    await page.getByRole('button', { name: 'Yes, cancel request' }).click();
+    await page.waitForURL('**?saved=1', { timeout: 30000 });
+    await page.goto(detailUrl);
+    const cText = await page.locator('body').innerText();
+    gate('confirmed cancel submits, status cancelled', /cancelled/.test(cText), (cText.match(/\b(new|quoted|confirmed|cancelled)\b/) || ['?'])[0]);
 
     // DB assertion is done by separate step; print booking id for it
     console.log(`BOOKING_ID=${bookingId}`);
