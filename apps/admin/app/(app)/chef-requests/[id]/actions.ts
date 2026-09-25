@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createServiceRole } from '@urban-assist/db/server';
 import { requireAdminPermission } from '@/lib/admin-auth';
+import { TRANSITIONS } from '@/lib/chef-transitions';
 
 type Intent = 'save' | 'send_quote' | 'confirm' | 'complete' | 'cancel';
 
@@ -22,13 +23,26 @@ function parsePounds(raw: string): number | null | 'invalid' {
 
 const UpdateChefRequestSchema = z.object({
   id: z.string().uuid(),
-  intent: z.enum(['save', 'send_quote', 'confirm', 'complete', 'cancel']).catch('save'),
+  // No .catch('save'): a silent fallback is what hid the dropped-submitter
+  // bug below. An unknown intent is now a visible error.
+  intent: z.enum(['save', 'send_quote', 'confirm', 'complete', 'cancel']),
   quoted_pounds: z.string().max(32),
   payout_pounds: z.string().max(32),
   quote_summary: z.string().trim().max(5000),
   assigned_chef: z.string().trim().max(5000),
   admin_notes: z.string().trim().max(5000),
 });
+
+export async function updateChefRequestWithIntent(intent: Intent, formData: FormData) {
+  // Per-button formAction entrypoint. The quote form used to rely on the
+  // clicked submit button's name/value reaching the server action, but
+  // Next.js App Router drops the submitter value when invoking a form
+  // `action` — every click silently fell back to intent='save', so
+  // "Send Quote → QUOTED" saved prices without ever transitioning status.
+  // Binding the intent as an argument makes it explicit and reliable.
+  formData.set('intent', intent);
+  return updateChefRequest(formData);
+}
 
 export async function updateChefRequest(formData: FormData) {
   await requireAdminPermission('can_manage_bookings');
@@ -58,6 +72,9 @@ export async function updateChefRequest(formData: FormData) {
   if (quoted === 'invalid' || payout === 'invalid') {
     redirect(`/chef-requests/${id}?error=invalid_price`);
   }
+  if (quoted != null && payout != null && payout > quoted) {
+    redirect(`/chef-requests/${id}?error=negative_margin`);
+  }
 
   const update: Record<string, unknown> = {
     quoted_price_pence: quoted,
@@ -67,26 +84,25 @@ export async function updateChefRequest(formData: FormData) {
     admin_notes: parsed.data.admin_notes || null,
   };
 
-  if (intent === 'send_quote') {
-    if (quoted == null) redirect(`/chef-requests/${id}?error=needs_price`);
-    update.status = 'quoted';
-  } else if (intent === 'confirm') {
-    if (quoted == null) redirect(`/chef-requests/${id}?error=needs_price`);
-    update.status = 'confirmed';
-  } else if (intent === 'complete') {
-    update.status = 'completed';
-  } else if (intent === 'cancel') {
-    update.status = 'cancelled';
+  if ((intent === 'send_quote' || intent === 'confirm') && quoted == null) {
+    redirect(`/chef-requests/${id}?error=needs_price`);
   }
 
-  const { error } = await createServiceRole()
-    .from('chef_bookings')
-    .update(update)
-    .eq('id', id);
+  const transition = intent === 'save' ? null : TRANSITIONS[intent];
+  if (transition) update.status = transition.to;
+  let query = createServiceRole().from('chef_bookings').update(update).eq('id', id);
+  // Conditional on the current status, so a stale page or a concurrent
+  // customer accept can't push the booking backwards.
+  if (transition) query = query.in('status', transition.from);
+  const { data: updated, error } = await query.select('id');
 
   if (error) {
     const reason = error.message.includes('confirmed_requires_price') ? 'needs_price' : 'save_failed';
     redirect(`/chef-requests/${id}?error=${reason}`);
+  }
+  // Zero rows: either the id is gone or the status guard rejected the move.
+  if (!updated?.length) {
+    redirect(`/chef-requests/${id}?error=${intent === 'save' ? 'save_failed' : 'bad_transition'}`);
   }
 
   revalidatePath('/chef-requests');

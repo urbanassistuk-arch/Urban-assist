@@ -13,13 +13,16 @@ import { deterministicSignals, runChefTriage, toBadges } from '@urban-assist/dom
 import { EVENT_TYPE_LABELS, SLOT_LABELS, VENUE_LABELS } from '../labels';
 import { GOLD_BORDER, GOLD_BTN, GOLD_FOCUS, GOLD_HAIRLINE, GOLD_PANEL, GOLD_TEXT } from '../gold';
 import { TriageBadges } from '../triage-badges';
-import { updateChefRequest } from './actions';
+import { updateChefRequest, updateChefRequestWithIntent } from './actions';
 
 export const dynamic = 'force-dynamic';
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_price: 'Prices must be positive amounts in pounds.',
   needs_price: 'Set a quoted price before sending a quote or confirming.',
+  negative_margin: 'Chef payout cannot be higher than the quoted price.',
+  bad_transition: 'That action is not allowed from the current status — reload to see the latest.',
+  invalid: 'Some fields were invalid — check them and try again.',
   save_failed: 'Could not save — try again.',
 };
 
@@ -226,30 +229,28 @@ export default async function ChefRequestDetailPage(props: {
             <div className="flex gap-2">
               <button
                 type="submit"
-                name="intent"
-                value="send_quote"
+                formAction={updateChefRequestWithIntent.bind(null, 'send_quote')}
                 className={`tap flex-1 rounded-xl px-4 py-2.5 text-sm font-extrabold transition active:scale-[0.99] ${GOLD_BTN}`}
               >
                 Send Quote → QUOTED
               </button>
               <button
                 type="submit"
-                name="intent"
-                value="confirm"
+                formAction={updateChefRequestWithIntent.bind(null, 'confirm')}
                 className="tap flex-1 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold text-ink transition active:scale-[0.99]"
               >
                 Mark CONFIRMED
               </button>
             </div>
             <div className="flex items-center justify-between">
-              <button type="submit" name="intent" value="save" className="tap text-[12px] font-bold text-ink underline">
+              <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'save')} className="tap text-[12px] font-bold text-ink underline">
                 Save without status change
               </button>
               <span className="flex gap-3">
-                <button type="submit" name="intent" value="complete" className="tap text-[12px] font-medium text-muted underline">
+                <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'complete')} className="tap text-[12px] font-medium text-muted underline">
                   Mark completed
                 </button>
-                <button type="submit" name="intent" value="cancel" className="tap text-[12px] font-medium text-danger underline">
+                <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'cancel')} className="tap text-[12px] font-medium text-danger underline">
                   Cancel request
                 </button>
               </span>
