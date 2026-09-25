@@ -3,6 +3,15 @@
 // Absent TYPESAFE_API_KEY is a no-op, matching the Resend optional pattern,
 // so CI, E2E and a fresh clone run without model credentials.
 //
+// A MISSING KEY IS NOT A GATE. dietary_requirements is special-category health
+// data under UK GDPR Art. 9, and the decision to keep this feature dark was
+// enforced only by "nobody has set a key". That failed on 2026-09-25: the key
+// was a literal in ~/.claude/settings.json, which the agent harness injects
+// into every shell it spawns, so a local dev server inherited it and sent one
+// booking's dietary text to the processor. Four layers can supply a key (.env,
+// Vercel, the shell, an agent harness); only one can supply an explicit
+// acknowledgement. Hence the second switch below, which is the actual gate.
+//
 // NEVER throws. Callers on the booking path (after()) depend on that: a model
 // outage must not surface as a 500 on a request that already committed.
 import 'server-only';
@@ -45,7 +54,7 @@ export type SystemOneResult =
       ok: true;
       answers: Record<string, TypesafeAnswer> | null;
       model: string | null;
-      skipped?: 'not_configured';
+      skipped?: 'not_configured' | 'dpa_not_acknowledged';
     }
   | { ok: false; error: string };
 
@@ -54,8 +63,19 @@ const DEFAULT_MODEL = 'jev-latest';
 /** One bounded judgment call. Anything slower is a fail-soft, not a slow page. */
 const TIMEOUT_MS = 4000;
 
+/**
+ * Explicit, deliberate acknowledgement that a processor agreement covering
+ * Art. 9 special-category data exists for TypeSafe. Exactly the string "true";
+ * anything else (unset, "1", "yes", "TRUE") reads as not acknowledged, because
+ * a gate this consequential should not be trippable by a loose truthy value.
+ */
+export function isTypesafeDpaAcknowledged(): boolean {
+  return process.env.TYPESAFE_DPA_ACKNOWLEDGED === 'true';
+}
+
+/** A key alone is NOT enough — see the header. Both switches, or nothing goes out. */
 export function isTypesafeConfigured(): boolean {
-  return Boolean(process.env.TYPESAFE_API_KEY);
+  return Boolean(process.env.TYPESAFE_API_KEY) && isTypesafeDpaAcknowledged();
 }
 
 export async function callSystemOne(
@@ -65,6 +85,12 @@ export async function callSystemOne(
 ): Promise<SystemOneResult> {
   const apiKey = process.env.TYPESAFE_API_KEY;
   if (!apiKey) return { ok: true, answers: null, model: null, skipped: 'not_configured' };
+  // Deliberately AFTER the key check so the two are distinguishable in logs: a
+  // key present without the acknowledgement is the dangerous state, not a
+  // benign unconfigured one.
+  if (!isTypesafeDpaAcknowledged()) {
+    return { ok: true, answers: null, model: null, skipped: 'dpa_not_acknowledged' };
+  }
   if (Object.keys(questions).length === 0) {
     return { ok: false, error: 'no_questions' };
   }

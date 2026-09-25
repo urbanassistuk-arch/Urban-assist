@@ -21,6 +21,7 @@ vi.mock('@urban-assist/db/server', () => ({ createServiceRole: vi.fn() }));
 import { createServiceRole } from '@urban-assist/db/server';
 
 const ORIGINAL_KEY = process.env.TYPESAFE_API_KEY;
+const ORIGINAL_DPA = process.env.TYPESAFE_DPA_ACKNOWLEDGED;
 
 const NOW = new Date('2026-09-23T12:00:00Z');
 
@@ -52,6 +53,8 @@ beforeEach(() => {
 afterEach(() => {
   if (ORIGINAL_KEY === undefined) delete process.env.TYPESAFE_API_KEY;
   else process.env.TYPESAFE_API_KEY = ORIGINAL_KEY;
+  if (ORIGINAL_DPA === undefined) delete process.env.TYPESAFE_DPA_ACKNOWLEDGED;
+  else process.env.TYPESAFE_DPA_ACKNOWLEDGED = ORIGINAL_DPA;
   vi.unstubAllGlobals();
 });
 
@@ -264,6 +267,7 @@ describe('buildQuestions', () => {
 describe('runChefTriage without TYPESAFE_API_KEY', () => {
   it('resolves, writes nothing, throws nothing, and code-only badges still render', async () => {
     delete process.env.TYPESAFE_API_KEY;
+    process.env.TYPESAFE_DPA_ACKNOWLEDGED = 'true';
     const from = vi.fn();
     vi.mocked(createServiceRole).mockReturnValue({ from } as never);
 
@@ -286,7 +290,7 @@ describe('runChefTriage without TYPESAFE_API_KEY', () => {
   });
 });
 
-describe('runChefTriage with a key', () => {
+describe('runChefTriage with a key AND the Art. 9 DPA acknowledged', () => {
   const KEY_ROW = row();
 
   function mockDb(updateResult: { error: unknown } = { error: null }) {
@@ -308,6 +312,7 @@ describe('runChefTriage with a key', () => {
 
   it('persists only numeric answers — no customer text is stored back', async () => {
     process.env.TYPESAFE_API_KEY = 'ts_test';
+    process.env.TYPESAFE_DPA_ACKNOWLEDGED = 'true';
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -344,6 +349,7 @@ describe('runChefTriage with a key', () => {
 
   it('returns ok:false without throwing when the call fails', async () => {
     process.env.TYPESAFE_API_KEY = 'ts_test';
+    process.env.TYPESAFE_DPA_ACKNOWLEDGED = 'true';
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNRESET')));
     mockDb();
     await expect(runChefTriage('11111111-1111-4111-8111-111111111111')).resolves.toEqual({
