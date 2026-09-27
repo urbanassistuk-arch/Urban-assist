@@ -3,7 +3,7 @@
 // so the check and the write are one statement and cannot race a concurrent
 // customer accept. 'save' never touches status, so it is absent here.
 export type ChefStatus = 'requested' | 'quoted' | 'confirmed' | 'completed' | 'cancelled';
-export type StatusIntent = 'send_quote' | 'confirm' | 'complete' | 'cancel';
+export type StatusIntent = 'send_quote' | 'confirm' | 'complete' | 'cancel' | 'reopen' | 'requote';
 
 export const TRANSITIONS: Record<StatusIntent, { to: ChefStatus; from: readonly ChefStatus[] }> = {
   // Re-quoting is allowed until the customer accepts; after that a price
@@ -13,6 +13,8 @@ export const TRANSITIONS: Record<StatusIntent, { to: ChefStatus; from: readonly 
   confirm: { to: 'confirmed', from: ['requested', 'quoted'] },
   complete: { to: 'completed', from: ['confirmed'] },
   cancel: { to: 'cancelled', from: ['requested', 'quoted', 'confirmed'] },
+  reopen: { to: 'requested', from: ['cancelled'] },
+  requote: { to: 'quoted', from: ['confirmed'] },
 };
 
 export function canTransition(intent: StatusIntent, current: ChefStatus): boolean {

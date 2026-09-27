@@ -12,13 +12,28 @@ export default defineConfig({
   // Component tests render JSX; plugin-react applies the automatic runtime.
   plugins: [react()],
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./apps/customer', import.meta.url)),
+    alias: [
+      // Each app's tsconfig maps '@/' to its own root. Resolve by importer so
+      // an admin component test gets apps/admin; anything else (including
+      // tests under packages/) keeps the customer default.
+      {
+        find: /^@\//,
+        replacement: '@/',
+        customResolver(source, importer) {
+          const app =
+            importer?.replace(/\\/g, '/').match(/\/apps\/(admin|provider|customer)\//)?.[1] ?? 'customer';
+          const root = fileURLToPath(new URL(`./apps/${app}/`, import.meta.url));
+          return this.resolve(source.replace(/^@\//, root), importer, { skipSelf: true });
+        },
+      },
       // Test-only stub (see test-support/server-only-stub.ts): the real
       // package throws outside React Server Components, including vitest.
       // Next builds resolve the real package and keep the guard.
-      'server-only': fileURLToPath(new URL('./test-support/server-only-stub.ts', import.meta.url)),
-    },
+      {
+        find: 'server-only',
+        replacement: fileURLToPath(new URL('./test-support/server-only-stub.ts', import.meta.url)),
+      },
+    ],
   },
   test: {
     include: [

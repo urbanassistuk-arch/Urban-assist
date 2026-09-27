@@ -8,6 +8,7 @@ release but were never automated:
 | `tests/customer.e2e.spec.ts` | OTP login → mobile home tree → category → subcategory → 3-step wizard → **cash** booking → bookings list |
 | `tests/provider.e2e.spec.ts` | login → go online → receive offer → accept → `on_the_way → arrived → in_progress` (4-digit start code) → complete with photo |
 | `tests/admin.e2e.spec.ts` | login incl. **TOTP enrollment** → assign an unassigned booking → audit row lands in `audit.admin_action_logs` and renders on `/audit` |
+| `tests/chef-quote-form.e2e.spec.ts` | admin TOTP login → chef request: **Enter in the price field saves, never quotes** (hidden default Save), hidden Save out of the Tab order, Send Quote carries its own intent → customer OTP login → stale accept after a requote **409s**, fresh accept pins the new price |
 | `tests/security.e2e.spec.ts` | **attack harness**: aal1 session vs admin API, cross-user pay/view, forged PostgREST insert, cross-provider complete, unauthenticated sweep, TOTP brute force, wrong-MIME upload |
 
 ## Prerequisites

@@ -7,12 +7,15 @@
 // (session + aal2 + role) gates every intent before the service role is used.
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole } from '@urban-assist/db/server';
+import { emailChefQuote } from '@urban-assist/domain/notifications';
 import { requireAdminPermission } from '@/lib/admin-auth';
 import { TRANSITIONS } from '@/lib/chef-transitions';
+import { customerAppUrl } from '@/lib/customer-app-url';
 
-type Intent = 'save' | 'send_quote' | 'confirm' | 'complete' | 'cancel';
+type Intent = 'save' | 'send_quote' | 'confirm' | 'complete' | 'cancel' | 'reopen' | 'requote';
 
 function parsePounds(raw: string): number | null | 'invalid' {
   if (raw.trim() === '') return null;
@@ -25,7 +28,7 @@ const UpdateChefRequestSchema = z.object({
   id: z.string().uuid(),
   // No .catch('save'): a silent fallback is what hid the dropped-submitter
   // bug below. An unknown intent is now a visible error.
-  intent: z.enum(['save', 'send_quote', 'confirm', 'complete', 'cancel']),
+  intent: z.enum(['save', 'send_quote', 'confirm', 'complete', 'cancel', 'reopen', 'requote']),
   quoted_pounds: z.string().max(32),
   payout_pounds: z.string().max(32),
   quote_summary: z.string().trim().max(5000),
@@ -33,17 +36,9 @@ const UpdateChefRequestSchema = z.object({
   admin_notes: z.string().trim().max(5000),
 });
 
-export async function updateChefRequestWithIntent(intent: Intent, formData: FormData) {
-  // Per-button formAction entrypoint. The quote form used to rely on the
-  // clicked submit button's name/value reaching the server action, but
-  // Next.js App Router drops the submitter value when invoking a form
-  // `action` — every click silently fell back to intent='save', so
-  // "Send Quote → QUOTED" saved prices without ever transitioning status.
-  // Binding the intent as an argument makes it explicit and reliable.
-  formData.set('intent', intent);
-  return updateChefRequest(formData);
-}
-
+// Next.js drops the submitter's name/value when invoking a form `action`, so
+// every button writes its intent into the hidden `intent` input on click
+// (setFormIntent in quote-client.tsx) and this single action reads it.
 export async function updateChefRequest(formData: FormData) {
   await requireAdminPermission('can_manage_bookings');
 
@@ -76,15 +71,21 @@ export async function updateChefRequest(formData: FormData) {
     redirect(`/chef-requests/${id}?error=negative_margin`);
   }
 
-  const update: Record<string, unknown> = {
-    quoted_price_pence: quoted,
-    chef_payout_pence: payout,
-    quote_summary: parsed.data.quote_summary || null,
-    assigned_chef: parsed.data.assigned_chef || null,
-    admin_notes: parsed.data.admin_notes || null,
-  };
+  // complete/cancel/reopen only move status (plus the notes field they sit
+  // beside). Writing the money fields from those buttons let a stale tab
+  // silently revert a price a colleague had just changed.
+  const statusOnly = intent === 'complete' || intent === 'cancel' || intent === 'reopen';
+  const update: Record<string, unknown> = statusOnly
+    ? { admin_notes: parsed.data.admin_notes || null }
+    : {
+        quoted_price_pence: quoted,
+        chef_payout_pence: payout,
+        quote_summary: parsed.data.quote_summary || null,
+        assigned_chef: parsed.data.assigned_chef || null,
+        admin_notes: parsed.data.admin_notes || null,
+      };
 
-  if ((intent === 'send_quote' || intent === 'confirm') && quoted == null) {
+  if ((intent === 'send_quote' || intent === 'confirm' || intent === 'requote') && quoted == null) {
     redirect(`/chef-requests/${id}?error=needs_price`);
   }
 
@@ -105,6 +106,25 @@ export async function updateChefRequest(formData: FormData) {
     redirect(`/chef-requests/${id}?error=${intent === 'save' ? 'save_failed' : 'bad_transition'}`);
   }
 
+  // Post-response: the composer escapes, reads the persisted row, and logs
+  // (never throws) on a Resend failure. Both quote intents notify; the
+  // customer needs the new price either way.
+  if (intent === 'send_quote' || intent === 'requote') {
+    const quoteUrl = customerAppUrl(`/bookings/chef/${id}`);
+    after(() => emailChefQuote(createServiceRole(), id, quoteUrl));
+  }
+
+  const actionKey =
+    intent === 'send_quote' || intent === 'requote'
+      ? 'quote_sent'
+      : intent === 'confirm'
+        ? 'confirmed'
+        : intent === 'reopen'
+          ? 'reopened'
+          : intent === 'complete'
+            ? 'completed'
+            : 'saved';
+
   revalidatePath('/chef-requests');
-  redirect(`/chef-requests/${id}?saved=1`);
+  redirect(`/chef-requests/${id}?saved=1&action=${actionKey}`);
 }

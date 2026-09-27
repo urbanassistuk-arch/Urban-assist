@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const sendEmail = vi.hoisted(() => vi.fn());
 vi.mock('@urban-assist/integrations/resend', () => ({ sendEmail }));
 
-import { emailBookingAssigned, emailSupportTicket } from './email';
+import { emailBookingAssigned, emailChefQuote, emailSupportTicket } from './email';
 
 const BOOKING = {
   short_code: 'AB12CD34',
@@ -143,5 +143,61 @@ describe('emailSupportTicket', () => {
     const sent = sendEmail.mock.calls[0][0];
     expect(sent.replyTo).toBeUndefined();
     expect(sent.text).toContain('Raised by: Unknown user');
+  });
+});
+
+describe('emailChefQuote', () => {
+  const CHEF = {
+    customer_id: 'cust-1',
+    event_date: '2026-10-12',
+    quoted_price_pence: 45000,
+    quote_summary: 'Three courses for 8 <b>guests</b>',
+    assigned_chef: 'Chef Rahul',
+  };
+  const URL = 'https://app.example/bookings/chef/cb-1';
+
+  /** chef_bookings + profiles lookups, both `.select().eq().maybeSingle()`. */
+  function chefDb(opts: { chef?: unknown; customer?: unknown }) {
+    return {
+      from(table: string) {
+        const data = table === 'chef_bookings' ? (opts.chef ?? null) : (opts.customer ?? null);
+        return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data }) }) }) };
+      },
+    } as any;
+  }
+
+  it('sends the persisted quote with an escaped body and the accept link', async () => {
+    await emailChefQuote(chefDb({ chef: CHEF, customer: { email: 'c@example.com', full_name: 'Cara' } }), 'cb-1', URL);
+
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    const sent = sendEmail.mock.calls[0][0];
+    expect(sent.to).toBe('c@example.com');
+    expect(sent.subject).toContain('£450.00');
+    expect(sent.html).toContain(`href="${URL}"`);
+    expect(sent.html).not.toContain('<b>guests</b>');
+    expect(sent.html).toContain('&lt;b&gt;guests&lt;/b&gt;');
+    expect(sent.html).toContain('Chef Rahul');
+    expect(sent.text).toContain(URL);
+    expect(sent.text).toContain('Quote: £450.00');
+  });
+
+  it('skips silently when the customer has no email or there is no price', async () => {
+    await emailChefQuote(chefDb({ chef: CHEF, customer: { email: null, full_name: 'Cara' } }), 'cb-1', URL);
+    await emailChefQuote(
+      chefDb({ chef: { ...CHEF, quoted_price_pence: null }, customer: { email: 'c@example.com' } }),
+      'cb-1',
+      URL,
+    );
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('logs a Resend failure instead of throwing (sendEmail never rejects)', async () => {
+    sendEmail.mockResolvedValue({ ok: false, error: 'resend_http_422' });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(
+      emailChefQuote(chefDb({ chef: CHEF, customer: { email: 'c@example.com' } }), 'cb-1', URL),
+    ).resolves.toBeUndefined();
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('chef.quote not delivered: resend_http_422'));
+    spy.mockRestore();
   });
 });

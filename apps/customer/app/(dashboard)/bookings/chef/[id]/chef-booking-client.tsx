@@ -85,8 +85,26 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
       const res = await fetch(`/api/chef-bookings/${booking.id}/respond`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action, message }),
+        // Send the price on screen so an accept can never confirm a requote
+        // the customer has not seen (the route conditions the write on it).
+        body: JSON.stringify({
+          action,
+          message,
+          ...(action === 'accept' && booking.quoted_price_pence != null
+            ? { quoted_price_pence: booking.quoted_price_pence }
+            : {}),
+        }),
       });
+      if (res.status === 409) {
+        // quote_changed: a requote landed after this page rendered. Anything
+        // else (not_quoted, not_cancellable): the booking moved on entirely.
+        const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(
+          error === 'quote_changed'
+            ? 'This quote has just changed — check the new price and try again.'
+            : 'This booking has just been updated — refresh to see its current status.',
+        );
+      }
       if (!res.ok) throw new Error('Could not update — please try again or call us.');
       const { status } = await res.json();
       setBooking((cur) => ({ ...cur, status }));

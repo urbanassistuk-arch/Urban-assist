@@ -1,5 +1,6 @@
-// Transactional email for the three moments that need one: a booking gets a
-// provider, a provider gets a job, ops get a support ticket.
+// Transactional email for the moments that need one: a booking gets a
+// provider, a provider gets a job, ops get a support ticket, a chef quote is
+// ready for the customer.
 //
 // Every function here is best-effort and NEVER throws. They are called from
 // inside the offer-accept lock and from route handlers that have already
@@ -26,7 +27,12 @@ function esc(s: string): string {
 }
 
 /** Minimal inline-styled shell. Email clients strip <style>, so styles are inline. */
-function layout(heading: string, rows: Array<[string, string]>, footer?: string): string {
+function layout(
+  heading: string,
+  rows: Array<[string, string]>,
+  footer?: string,
+  cta?: { label: string; href: string },
+): string {
   const cells = rows
     .map(
       ([label, value]) =>
@@ -38,14 +44,28 @@ function layout(heading: string, rows: Array<[string, string]>, footer?: string)
     '<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1c1917;">',
     `<h1 style="font-size:20px;margin:0 0 16px;">${esc(heading)}</h1>`,
     `<table role="presentation" cellpadding="0" cellspacing="0">${cells}</table>`,
+    cta
+      ? `<p style="margin:24px 0 0;"><a href="${esc(cta.href)}" style="background:#1c1917;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;display:inline-block;">${esc(cta.label)}</a></p>`
+      : '',
     footer ? `<p style="margin:20px 0 0;font-size:13px;color:#6b6560;">${esc(footer)}</p>` : '',
     `<p style="margin:24px 0 0;font-size:12px;color:#a8a29e;">${BRAND}</p>`,
     '</div>',
   ].join('');
 }
 
-function plain(heading: string, rows: Array<[string, string]>, footer?: string): string {
-  return [heading, '', ...rows.map(([l, v]) => `${l}: ${v}`), footer ? `\n${footer}` : '']
+function plain(
+  heading: string,
+  rows: Array<[string, string]>,
+  footer?: string,
+  cta?: { label: string; href: string },
+): string {
+  return [
+    heading,
+    '',
+    ...rows.map(([l, v]) => `${l}: ${v}`),
+    cta ? `\n${cta.label}: ${cta.href}` : '',
+    footer ? `\n${footer}` : '',
+  ]
     .join('\n')
     .trim();
 }
@@ -155,6 +175,69 @@ export async function emailBookingAssigned(admin: SupabaseClient, bookingId: str
     }
   } catch (err) {
     console.error('[email] booking assigned failed', err instanceof Error ? err.message : err);
+  }
+}
+
+interface ChefQuoteRow {
+  customer_id: string;
+  event_date: string;
+  quoted_price_pence: number | null;
+  quote_summary: string | null;
+  assigned_chef: string | null;
+}
+
+/**
+ * Tells the customer their private-chef quote is ready. Reads the persisted
+ * row (not the form) so the email matches what the accept button will confirm.
+ * `quoteUrl` is the customer-app page for this booking; the caller owns the
+ * base-URL decision. `admin` must be a service-role client (profiles.email).
+ */
+export async function emailChefQuote(
+  admin: SupabaseClient,
+  bookingId: string,
+  quoteUrl: string,
+): Promise<void> {
+  try {
+    const { data: booking } = await admin
+      .from('chef_bookings')
+      .select('customer_id, event_date, quoted_price_pence, quote_summary, assigned_chef')
+      .eq('id', bookingId)
+      .maybeSingle();
+    const row = booking as unknown as ChefQuoteRow | null;
+    if (!row || row.quoted_price_pence == null) return;
+
+    const { data: customer } = await admin
+      .from('profiles')
+      .select('email, full_name')
+      .eq('id', row.customer_id)
+      .maybeSingle<{ email: string | null; full_name: string | null }>();
+    // Phone-first sign-in: no email is the normal case, not a failure.
+    if (!customer?.email) return;
+
+    const when = new Date(row.event_date).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const rows: Array<[string, string]> = [
+      ['Event date', when],
+      ['Quote', pence(row.quoted_price_pence)],
+      ['Includes', row.quote_summary || 'Private chef experience'],
+    ];
+    if (row.assigned_chef) rows.push(['Your chef', row.assigned_chef]);
+    const heading = 'Your private chef quote is ready';
+    const cta = { label: 'View & accept quote', href: quoteUrl };
+    await report(
+      'chef.quote',
+      sendEmail({
+        to: customer.email,
+        subject: `Private chef quote: ${pence(row.quoted_price_pence)} — ${BRAND}`,
+        html: layout(heading, rows, 'Reply to this email or call us if you would like to discuss it.', cta),
+        text: plain(heading, rows, undefined, cta),
+      }),
+    );
+  } catch (err) {
+    console.error('[email] chef quote failed', err instanceof Error ? err.message : err);
   }
 }
 

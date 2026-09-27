@@ -23,4 +23,18 @@ describe('chef booking status transitions', () => {
       expect(canTransition(intent, 'cancelled')).toBe(false);
     }
   });
+
+  it('allows reopening cancelled requests back to requested', () => {
+    expect(canTransition('reopen', 'cancelled')).toBe(true);
+    expect(canTransition('reopen', 'completed')).toBe(false);
+    expect(canTransition('reopen', 'requested')).toBe(false);
+  });
+
+  it('only requotes a confirmed booking (send_quote covers the earlier states)', () => {
+    expect(canTransition('requote', 'confirmed')).toBe(true);
+    expect(canTransition('requote', 'quoted')).toBe(false);
+    expect(canTransition('requote', 'requested')).toBe(false);
+    expect(canTransition('requote', 'completed')).toBe(false);
+    expect(canTransition('requote', 'cancelled')).toBe(false);
+  });
 });

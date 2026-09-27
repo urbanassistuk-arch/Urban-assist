@@ -6,14 +6,21 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { requireAdminRole } from '@/lib/admin-auth';
+import { customerAppUrl } from '@/lib/customer-app-url';
 import { ChevronLeft, PhoneCall } from 'lucide-react';
 import { PageHeader, TableTile, StatusChip, statusToneFrom } from '@/components/bento';
 import { deterministicSignals, runChefTriage, toBadges } from '@urban-assist/domain/chef';
 import { EVENT_TYPE_LABELS, SLOT_LABELS, VENUE_LABELS } from '../labels';
 import { GOLD_BORDER, GOLD_BTN, GOLD_FOCUS, GOLD_HAIRLINE, GOLD_PANEL, GOLD_TEXT } from '../gold';
 import { TriageBadges } from '../triage-badges';
-import { updateChefRequest, updateChefRequestWithIntent } from './actions';
-import { CancelRequestButton, QuoteMoneyFields } from './quote-client';
+import { updateChefRequest } from './actions';
+import {
+  CustomerPortalQuoteLink,
+  DefaultSaveSubmit,
+  ProviderChefSelect,
+  QuoteFormActions,
+  QuoteMoneyFields,
+} from './quote-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,20 +38,28 @@ const INPUT = `w-full rounded-xl border border-hairline bg-white px-3 py-2 text-
 
 export default async function ChefRequestDetailPage(props: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; action?: string }>;
 }) {
   await requireAdminRole();
-  const [{ id }, { error: errorKey, saved }] = await Promise.all([props.params, props.searchParams]);
+  const [{ id }, { error: errorKey, saved, action }] = await Promise.all([props.params, props.searchParams]);
 
   const db = createServiceRole();
-  const { data: r } = await db
-    .from('chef_bookings')
-    .select('*, customer:profiles(full_name, phone, email)')
-    .eq('id', id)
-    .maybeSingle();
+  const [{ data: r }, { data: rawProviders }] = await Promise.all([
+    db
+      .from('chef_bookings')
+      .select('*, customer:profiles(full_name, phone, email)')
+      .eq('id', id)
+      .maybeSingle(),
+    db
+      .from('profiles')
+      .select('id, full_name, email, phone, kyc_status, is_online')
+      .eq('role', 'provider')
+      .order('full_name'),
+  ]);
 
   if (!r) notFound();
   const customer = (r as any).customer;
+  const providers = (rawProviders ?? []) as any[];
 
   // Backfill for pre-feature rows. triage is null means "never tried, skipped,
   // or failed" — indistinguishably, by design. NOT awaited: awaiting would make
@@ -91,9 +106,30 @@ export default async function ChefRequestDetailPage(props: {
       />
 
       {saved && (
-        <p className="mb-4 rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium text-success-deep shadow-card">
-          Saved.
-        </p>
+        <div className="mb-4 flex flex-col gap-1 rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium text-success-deep shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Saved.</span>
+            {action === 'quote_sent' && (
+              <span className="font-semibold text-ink">
+                Quote {r.quoted_price_pence ? `(£${(r.quoted_price_pence / 100).toFixed(2)})` : ''} sent to customer via email and published to customer portal.
+              </span>
+            )}
+            {action === 'confirmed' && (
+              <span className="font-semibold text-ink">Booking marked as CONFIRMED.</span>
+            )}
+            {action === 'reopened' && (
+              <span className="font-semibold text-ink">Request reopened to REQUESTED status.</span>
+            )}
+            {action === 'completed' && (
+              <span className="font-semibold text-ink">Booking marked as COMPLETED.</span>
+            )}
+          </div>
+          {r.status === 'quoted' && (
+            <span className="text-xs font-bold text-accent-deep">
+              Awaiting customer acceptance
+            </span>
+          )}
+        </div>
       )}
       {errorKey && (
         <p className="mb-4 rounded-xl border border-danger/30 bg-white px-4 py-3 text-sm font-medium text-danger shadow-card">
@@ -137,8 +173,20 @@ export default async function ChefRequestDetailPage(props: {
             Call {customer?.full_name?.split(' ')[0] ?? 'customer'} — {customer?.phone ?? 'no phone on file'}
           </a>
 
+          {(r.status === 'quoted' || r.status === 'confirmed') && (
+            <div className="mt-3">
+              <CustomerPortalQuoteLink
+                customerUrl={customerAppUrl(`/bookings/chef/${r.id}`)}
+                status={r.status}
+                quotedPence={r.quoted_price_pence}
+              />
+            </div>
+          )}
+
           <form action={updateChefRequest} className="mt-4 space-y-4">
             <input type="hidden" name="id" value={r.id} />
+            <input type="hidden" name="intent" id="chef-req-intent" defaultValue="save" />
+            <DefaultSaveSubmit />
 
             <QuoteMoneyFields
               defaultQuoted={r.quoted_price_pence != null ? (r.quoted_price_pence / 100).toFixed(2) : ''}
@@ -161,17 +209,12 @@ export default async function ChefRequestDetailPage(props: {
               />
             </div>
 
-            <div>
-              <label htmlFor="req-chef" className={GOLD_LABEL}>Assigned chef (optional)</label>
-              <input
-                id="req-chef"
-                name="assigned_chef"
-                maxLength={120}
-                defaultValue={r.assigned_chef ?? ''}
-                placeholder="e.g. 'Chef Rahul' or 'TBD'"
-                className={INPUT}
-              />
-            </div>
+            <ProviderChefSelect
+              providers={providers}
+              defaultValue={r.assigned_chef ?? ''}
+              labelClass={GOLD_LABEL}
+              inputClass={INPUT}
+            />
 
             <div>
               <label htmlFor="req-notes" className={GOLD_LABEL}>Internal notes / call log</label>
@@ -186,33 +229,7 @@ export default async function ChefRequestDetailPage(props: {
               />
             </div>
 
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                formAction={updateChefRequestWithIntent.bind(null, 'send_quote')}
-                className={`tap flex-1 rounded-xl px-4 py-2.5 text-sm font-extrabold transition active:scale-[0.99] ${GOLD_BTN}`}
-              >
-                Send Quote → QUOTED
-              </button>
-              <button
-                type="submit"
-                formAction={updateChefRequestWithIntent.bind(null, 'confirm')}
-                className="tap flex-1 rounded-xl border-2 border-ink bg-white px-4 py-2.5 text-sm font-extrabold text-ink transition active:scale-[0.99]"
-              >
-                Mark CONFIRMED
-              </button>
-            </div>
-            <div className="flex items-center justify-between">
-              <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'save')} className="tap text-[12px] font-bold text-ink underline">
-                Save without status change
-              </button>
-              <span className="flex gap-3">
-                <button type="submit" formAction={updateChefRequestWithIntent.bind(null, 'complete')} className="tap text-[12px] font-medium text-muted underline">
-                  Mark completed
-                </button>
-                <CancelRequestButton formAction={updateChefRequestWithIntent.bind(null, 'cancel')} />
-              </span>
-            </div>
+            <QuoteFormActions status={r.status} goldBtnClass={GOLD_BTN} />
           </form>
         </div>
       </div>

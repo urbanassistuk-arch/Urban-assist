@@ -1,2 +1,2 @@
-export { emailBookingAssigned, emailSupportTicket } from './email';
+export { emailBookingAssigned, emailChefQuote, emailSupportTicket } from './email';
 export type { SupportTicketEmail } from './email';
