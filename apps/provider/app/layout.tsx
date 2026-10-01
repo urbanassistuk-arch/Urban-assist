@@ -2,20 +2,23 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from './providers';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Outfit, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 
-// next/font self-hosts and preloads: no render-blocking request to fonts.googleapis.com,
-// no layout shift from a late swap. The CSS variables feed the shared Tailwind preset.
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+// Fonts are committed (latin subset, variable woff2, SIL OFL 1.1: see fonts/OFL.txt) and
+// loaded with next/font/local. next/font/google fetched them from Google during
+// next build, and under Turbopack that rewrite failed intermittently in CI
+// ("next/font/google queries have exactly one entry"). Still preloaded, no layout
+// shift; the CSS variables feed the shared Tailwind preset.
+const outfit = localFont({
+  src: './fonts/outfit-latin.woff2',
+  weight: '400 800',
   variable: '--font-sans',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600'],
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  weight: '500 600',
   variable: '--font-mono',
   display: 'swap',
 });
