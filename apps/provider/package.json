@@ -7,7 +7,7 @@
     "dev:provider": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
-    "lint": "next lint",
+    "lint": "eslint --ext .ts,.tsx app components lib",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -30,7 +30,7 @@
     "framer-motion": "^13.4.0",
     "idb-keyval": "6",
     "lucide-react": "^1.47.0",
-    "next": "15.5.25",
+    "next": "16.3.8",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-hook-form": "^7.88.0",

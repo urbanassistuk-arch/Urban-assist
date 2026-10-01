@@ -1,5 +1,5 @@
 const path = require('path');
-const { withSentryConfig } = require('@sentry/nextjs');
+const { withSentryConfig } = require('@sentry/nextjs/config');
 const { securityHeaders, noStoreHeaders } = require('../../tooling/security-headers');
 
 /** @type {import('next').NextConfig} */
@@ -36,9 +36,6 @@ const nextConfig = {
   // experimental.instrumentationHook flag is gone.
   experimental: {
     serverActions: { bodySizeLimit: '5mb' },
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
   },
 };
 
@@ -78,7 +75,6 @@ module.exports = withSentryConfig(nextConfig, {
   webpack: { treeshake: { removeDebugLogging: true } },
 });
 
-// Expected build warning: the SDK suggests moving sentry.client.config.ts to
-// instrumentation-client.ts. That file convention needs Next 15.3+; this app is on Next 14,
-// where it would simply never be loaded. The warning's actual caveat is Turbopack, which we
-// do not use. Revisit when upgrading Next.
+// Next 16: Turbopack builds by default, so the browser SDK is initialised from
+// instrumentation-client.ts (sentry.client.config.ts is webpack-only and never loads).
+// The `eslint` config key was removed with `next lint`; linting is the `lint` script.

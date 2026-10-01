@@ -10,7 +10,7 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 // it 307s into login HTML which the browser then fails to parse as JSON.
 const PUBLIC_PATHS = new Set(['/login', '/offline', '/robots.txt', '/manifest.webmanifest']);
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   return updateSupabaseSession(request, {
     isProtectedRoute: !PUBLIC_PATHS.has(request.nextUrl.pathname),
   });

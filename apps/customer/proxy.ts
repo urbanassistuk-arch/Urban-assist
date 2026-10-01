@@ -37,7 +37,7 @@ const PROTECTED_PREFIXES = [
   '/reviews',
 ];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isProtectedRoute =
     PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

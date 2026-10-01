@@ -1,6 +1,6 @@
-// Browser-side Sentry init. Loaded automatically by @sentry/nextjs.
+// Browser-side Sentry init. Next 16 + Turbopack load instrumentation-client.ts; the old
+// sentry.client.config.ts convention is webpack-only and would silently never run.
 //
-// Next 14 still uses sentry.client.config.ts (instrumentation-client.ts is Next 15.3+).
 import * as Sentry from '@sentry/nextjs';
 import {
   scrubSentryEvent,
@@ -45,5 +45,8 @@ if (dsn) {
     // replay recording.
   });
 
-  Sentry.setTag('app', 'provider');
+  Sentry.setTag('app', 'admin');
 }
+
+// Lets the SDK start a navigation span on each App Router transition.
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

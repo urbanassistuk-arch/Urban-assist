@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { updateSupabaseSession } from '@urban-assist/db/middleware';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // /robots.txt stays public: crawlers never have a session, and a 307 to
   // /login would leave the disallow rules unreadable (PR1). Static content,
   // no auth or data involved.
