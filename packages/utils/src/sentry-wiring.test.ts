@@ -18,7 +18,12 @@ function read(path: string): string {
 describe('Sentry wiring', () => {
   for (const app of APPS) {
     for (const runtime of RUNTIMES) {
-      const file = `apps/${app}/sentry.${runtime}.config.ts`;
+      // Next 16 + Turbopack load the browser init from instrumentation-client.ts; the
+      // server and edge inits are still imported by instrumentation.ts under their old names.
+      const file =
+        runtime === 'client'
+          ? `apps/${app}/instrumentation-client.ts`
+          : `apps/${app}/sentry.${runtime}.config.ts`;
 
       it(`${app}/${runtime}: scrubs events and suppresses default PII`, () => {
         const src = read(file);
@@ -46,16 +51,16 @@ describe('Sentry wiring', () => {
     it(`${app}: does not enable Session Replay`, () => {
       // Replay records the DOM, which on these apps means addresses, phone numbers and KYC
       // documents. beforeSend cannot reach into a replay recording.
-      const src = read(`apps/${app}/sentry.client.config.ts`);
+      const src = read(`apps/${app}/instrumentation-client.ts`);
       expect(src).not.toMatch(/replaysSessionSampleRate|replaysOnErrorSampleRate|replayIntegration/);
     });
 
     it(`${app}: the Sentry tunnel is reachable without a session and pinned`, () => {
-      // The browser posts envelopes to /api/monitoring. The provider and admin middleware
+      // The browser posts envelopes to /api/monitoring. The provider and admin proxy
       // protect everything except /login, so a tunnel outside /api would be redirected and
       // client-side errors would silently never arrive - /api is already excluded.
-      expect(read(`apps/${app}/sentry.client.config.ts`)).toContain("tunnel: '/api/monitoring'");
-      expect(read(`apps/${app}/middleware.ts`)).toContain('(?!api|');
+      expect(read(`apps/${app}/instrumentation-client.ts`)).toContain("tunnel: '/api/monitoring'");
+      expect(read(`apps/${app}/proxy.ts`)).toContain('(?!api|');
 
       // The SDK's own tunnelRoute takes org/project from the request's query params, making
       // the origin a relay into any Sentry tenant. Our route pins the destination instead,

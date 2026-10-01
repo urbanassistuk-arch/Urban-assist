@@ -19,6 +19,13 @@ env:
   # without an auth token, but being explicit means a future secret cannot turn CI into a
   # release-publishing job by accident.
   SENTRY_AUTH_TOKEN: ''
+  # Production builds need the public origins: packages/utils/src/site-url.ts throws
+  # when one is unset and NODE_ENV=production. Next 16 evaluates the root layout's
+  # metadata (metadataBase) while collecting /_not-found at build time, which Next 15
+  # did not, so the customer build now needs these in CI. Same ports the e2e webServers use.
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  NEXT_PUBLIC_PROVIDER_APP_URL: http://localhost:3001
+  NEXT_PUBLIC_ADMIN_APP_URL: http://localhost:3002
 
 jobs:
   static:
