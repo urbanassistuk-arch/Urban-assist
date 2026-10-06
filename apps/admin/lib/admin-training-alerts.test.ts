@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AdminTrainingComplianceRow } from '@urban-assist/domain';
+import type { AdminTrainingComplianceRow } from '@urban-assist/domain/training';
 import { buildTrainingQualityAlerts } from './admin-training-alerts';
 
 function row(

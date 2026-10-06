@@ -1,8 +1,7 @@
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import type { BookingStatusEventInput } from '@urban-assist/types';
-import { createPrivateKey } from 'node:crypto';
+import { createPrivateKey, createSign } from 'node:crypto';
 
 interface FirebaseServiceAccount {
   project_id: string;
@@ -109,8 +108,40 @@ export async function appendBookingStatus(
   }
 }
 
+const b64url = (input: string | Buffer): string =>
+  Buffer.from(input).toString('base64url');
+
+/**
+ * Mint a Firebase custom token with node:crypto only. Mirrors firebase-admin's
+ * createCustomToken claim-for-claim, but never loads firebase-admin/auth: that
+ * entrypoint drags in jwks-rsa → jose (ESM-only), which crashes SSR with
+ * ERR_REQUIRE_ESM when Turbopack externalises firebase-admin on Vercel.
+ */
 export async function createFirebaseCustomToken(uid: string): Promise<string> {
-  const app = getFirebaseAdminApp();
-  if (!app) throw new Error('firebase_not_configured');
-  return getAuth(app).createCustomToken(uid, { urban_assist: true });
+  const account = getServiceAccount();
+  if (!account) throw new Error('firebase_not_configured');
+  // Same bound firebase-admin enforces; Identity Toolkit rejects anything else.
+  if (typeof uid !== 'string' || uid.length === 0 || uid.length > 128) {
+    throw new Error('firebase_uid_invalid');
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const payload = b64url(
+    JSON.stringify({
+      iss: account.client_email,
+      sub: account.client_email,
+      aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
+      iat: now,
+      exp: now + 3600,
+      uid,
+      claims: { urban_assist: true },
+    }),
+  );
+
+  const sign = createSign('RSA-SHA256');
+  sign.update(`${header}.${payload}`);
+  const signature = sign.sign(account.private_key, 'base64url');
+
+  return `${header}.${payload}.${signature}`;
 }

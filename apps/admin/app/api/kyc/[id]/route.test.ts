@@ -10,7 +10,7 @@ vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(),
 }));
-vi.mock('@urban-assist/domain', () => ({ getProviderKyc: vi.fn() }));
+vi.mock('@urban-assist/domain/admin', () => ({ getProviderKyc: vi.fn() }));
 
 const { POST } = await import('./route');
 

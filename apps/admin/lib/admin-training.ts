@@ -2,7 +2,7 @@ import {
   buildOfferedCategoryTrainingRow,
   filterAdminTrainingRows,
   type AdminTrainingComplianceRow,
-} from '@urban-assist/domain';
+} from '@urban-assist/domain/training';
 import { requireAdminPermission } from './admin-auth';
 import type { AdminTrainingListFilters } from './admin-training-filters';
 import {

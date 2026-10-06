@@ -20,7 +20,8 @@
     "./pricing": "./src/pricing/index.ts",
     "./analytics": "./src/analytics/index.ts",
     "./notifications": "./src/notifications/index.ts",
-    "./job-status": "./src/bookings/job-status.ts"
+    "./job-status": "./src/bookings/job-status.ts",
+    "./training": "./src/training/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

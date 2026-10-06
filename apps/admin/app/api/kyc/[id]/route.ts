@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
-import { getProviderKyc } from '@urban-assist/domain';
+import { getProviderKyc } from '@urban-assist/domain/admin';
 
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../lib/admin-auth';
 import { getRequestContext } from '../../../../lib/request-context';

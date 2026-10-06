@@ -10,7 +10,7 @@ vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer,
   createServiceRole: vi.fn(),
 }));
-vi.mock('@urban-assist/domain', () => ({ assignTicket, updateTicketStatus }));
+vi.mock('@urban-assist/domain/admin', () => ({ assignTicket, updateTicketStatus }));
 
 const { PATCH } = await import('./route');
 

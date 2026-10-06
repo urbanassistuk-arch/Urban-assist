@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
-import { assignTicket, updateTicketStatus } from '@urban-assist/domain';
+import { assignTicket, updateTicketStatus } from '@urban-assist/domain/admin';
 import { requireAdminPermission } from '../../../../lib/admin-auth';
 
 export const dynamic = 'force-dynamic';

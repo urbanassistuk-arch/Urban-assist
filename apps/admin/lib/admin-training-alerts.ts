@@ -1,4 +1,4 @@
-import type { AdminTrainingComplianceRow } from '@urban-assist/domain';
+import type { AdminTrainingComplianceRow } from '@urban-assist/domain/training';
 
 export type TrainingQualityAlertId =
   | 'high_risk_incomplete'

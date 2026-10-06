@@ -1,4 +1,4 @@
-import { buildOfferedCategoryTrainingRow } from '@urban-assist/domain';
+import { buildOfferedCategoryTrainingRow } from '@urban-assist/domain/training';
 
 import { requireAdminPermission } from './admin-auth';
 import {

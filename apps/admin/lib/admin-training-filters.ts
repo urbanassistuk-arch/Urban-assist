@@ -1,4 +1,4 @@
-import type { AdminTrainingFilters } from '@urban-assist/domain';
+import type { AdminTrainingFilters } from '@urban-assist/domain/training';
 
 export type AdminTrainingListFilters = AdminTrainingFilters & {
   q?: string | null;

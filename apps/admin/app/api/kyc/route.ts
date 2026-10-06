@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { listPendingKyc } from '@urban-assist/domain';
+import { listPendingKyc } from '@urban-assist/domain/admin';
 
 export const dynamic = 'force-dynamic';
 

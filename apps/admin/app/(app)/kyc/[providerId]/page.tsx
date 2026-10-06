@@ -2,7 +2,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { getProviderKyc } from '@urban-assist/domain';
+import { getProviderKyc } from '@urban-assist/domain/admin';
 import { ChevronLeft } from 'lucide-react';
 import { ReviewActions } from './review-actions';
 
