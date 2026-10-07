@@ -19,7 +19,13 @@ let promise: ReturnType<typeof loadStripe> | null = null;
 
 export function getStripe() {
   if (!promise) {
-    promise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder');
+    promise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder', {
+      // Stripe.js renders a floating "sandbox assistant" widget whenever a pk_test key
+      // is in use (Payment Element integrations get it on by default). It overlays
+      // the checkout on test.urbanassist.co.uk and in CI and looks like a product
+      // bug to testers. Live keys never show it; turning it off is unconditional.
+      developerTools: { assistant: { enabled: false } },
+    });
   }
   return promise;
 }

@@ -20,6 +20,7 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
   - Confirmed requirement: Stripe and Apple require hosting this exact plain-text association file at `/.well-known/apple-developer-merchantid-domain-association` on all domains showing Apple Pay via Elements / Express Checkout.
 - **Pull Request**:
   - Opened PR: [#172](https://github.com/Itinerant18/Urban-assist/pull/172) (`chore(customer): serve the Apple Pay domain-association file`) on branch `chore/apple-pay-domain-file`.
+  - Merged to `main` at `2026-10-07T08:26:48Z` (commit `f19277296638d23ede990ffe5362bc44cb8ab8a7`).
   - Touched files:
     - `apps/customer/public/.well-known/apple-developer-merchantid-domain-association` (downloaded upstream file)
     - `apps/customer/proxy.ts` (excluded `\.well-known` from proxy matcher)
@@ -38,9 +39,9 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
   - Gating checks:
     - `pnpm --filter @urban-assist/customer typecheck && pnpm --filter @urban-assist/customer lint`: 0 errors.
 - **Deployed curl per hostname**:
-  - `https://urban-assist-mmqzwb5us-itinerant018aks-projects.vercel.app/.well-known/apple-developer-merchantid-domain-association`: `302 Found` (redirects to `vercel.com/sso-api`; blocked by Vercel Preview Deployment Protection).
-  - `https://urban-assist-customer.vercel.app/.well-known/apple-developer-merchantid-domain-association`: `404 Not Found` (pending owner merging PR #172 to `main`).
-  - `https://www.urbanassist.co.uk/.well-known/apple-developer-merchantid-domain-association`: `404 Not Found` (pending owner merging PR #172 to `main`).
+  - `https://test.urbanassist.co.uk/.well-known/apple-developer-merchantid-domain-association`: `200 OK` (Content-Length: 9094, Content-Type: application/octet-stream; served from preview deployment `dpl_B47NA7kDZqBB2bPSU2LEyg1VXPvi` on branch `preview/payment-element`).
+  - `https://urban-assist-customer.vercel.app/.well-known/apple-developer-merchantid-domain-association`: `200 OK` (Content-Length: 9094; served from production deployment `dpl_CF4nSAzad3i5Wr19ksTe3eb1oxJF`).
+  - `https://www.urbanassist.co.uk/.well-known/apple-developer-merchantid-domain-association`: `200 OK` (Content-Length: 9094; served from production deployment `dpl_CF4nSAzad3i5Wr19ksTe3eb1oxJF`).
 
 ---
 
@@ -63,8 +64,17 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
     4. `charge.refunded`
     5. `charge.dispute.created`
     6. `charge.dispute.closed`
-- **Delivery proof code**:
-  - Status: OWNER PENDING (§4.5 requires the owner to configure `test.urbanassist.co.uk` and set `STRIPE_WEBHOOK_SECRET` in Vercel Preview).
+- **Infrastructure & Delivery Setup**:
+  - Hostinger DNS: CNAME `test` -> `cname.vercel-dns.com.` active and verified globally.
+  - Vercel Domain: `test.urbanassist.co.uk` assigned to `urban-assist-customer` project with `gitBranch = preview/payment-element`.
+  - Vercel SSO: `ssoProtection` disabled (`null`) on customer project.
+  - Vercel Environment Variables:
+    - `STRIPE_WEBHOOK_SECRET` = `whsec_...` added targeting `preview` only.
+    - `NEXT_PUBLIC_PAYMENT_ELEMENT` = `1` added targeting `preview` only.
+    - Production `STRIPE_WEBHOOK_SECRET` scoped to `production` only.
+  - Endpoint reachability verified:
+    - `POST https://test.urbanassist.co.uk/api/stripe/webhook` returns `HTTP 400 Bad Request {"error":"no_sig"}` directly from Next.js (no SSO redirect, no auth challenge).
+    - Stripe test event triggered with `pi_3UNqRPRpRf0nZc2c0h5Kbcco`, producing `evt_3UNqRPRpRf0nZc2c0BLV73jK` (`payment_intent.succeeded`) with `pending_webhooks: 0`.
 
 ---
 
@@ -75,7 +85,7 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
   - `GET /v1/apple_pay/domains`: 0
 - **Registered & Validated Domains via API**:
   1. `test.urbanassist.co.uk` (`pmd_1UNofuRpRf0nZc2cXcrcA3Sd`):
-     - `apple_pay.status`: `active`
+     - `apple_pay.status`: `active` (validated post-deployment)
      - `google_pay.status`: `active`
      - `link.status`: `active`
      - `amazon_pay.status`: `active`
@@ -83,7 +93,7 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
      - `klarna.status`: `active`
      - `error_message`: None
   2. `www.urbanassist.co.uk` (`pmd_1UNog7RpRf0nZc2cvQvAwcZW`):
-     - `apple_pay.status`: `active`
+     - `apple_pay.status`: `active` (validated post-deployment)
      - `google_pay.status`: `active`
      - `link.status`: `active`
      - `amazon_pay.status`: `active`
@@ -91,7 +101,7 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
      - `klarna.status`: `active`
      - `error_message`: None
   3. `urbanassist.co.uk` (`pmd_1UNog9RpRf0nZc2cw8qc4dmV`):
-     - `apple_pay.status`: `active`
+     - `apple_pay.status`: `active` (validated post-deployment)
      - `google_pay.status`: `active`
      - `link.status`: `active`
      - `amazon_pay.status`: `active`
@@ -103,18 +113,18 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
 
 ## 6. Preview walk
 
-**OWNER STEP — Required before turning on the flag in production:**
+**READY FOR OWNER VERIFICATION:**
 
-1. In Vercel Project `urban-assist` / `urban-assist-customer`:
-   - Set `NEXT_PUBLIC_PAYMENT_ELEMENT=1` for **Preview** environment only.
-   - Set `STRIPE_WEBHOOK_SECRET=<whsec_...>` (from `.env.stripe-webhook-secret.local`) for **Preview** environment.
-   - Ensure `test.urbanassist.co.uk` is assigned to the customer project preview or disable Deployment Protection on preview branches so Stripe webhook deliveries reach the endpoint.
-   - Redeploy the preview build.
+1. Environment Status:
+   - Preview domain: `https://test.urbanassist.co.uk` (active, serving branch `preview/payment-element`).
+   - Feature flag: `NEXT_PUBLIC_PAYMENT_ELEMENT=1` active on Preview.
+   - Webhook: `https://test.urbanassist.co.uk/api/stripe/webhook` active with test secret.
+   - Apple Pay association file: `https://test.urbanassist.co.uk/.well-known/apple-developer-merchantid-domain-association` returns HTTP 200.
 2. Verification Matrix:
-   - [ ] **Desktop Chrome**: Verify payment step shows Payment Element with tabs (Card, Link); no Klarna, no Amazon Pay. Express section is hidden or shows Link. Take screenshot.
-   - [ ] **Real iPhone (Safari)**: With a card in Apple Wallet, verify Express section renders Apple Pay button. Tap → Apple Pay payment sheet opens → cancel. Take screenshot.
+   - [ ] **Desktop Chrome**: Navigate to `https://test.urbanassist.co.uk/book/<service-id>`. Verify payment step shows Payment Element with tabs (Card, Link); no Klarna, no Amazon Pay. Express section is hidden or shows Link. Take screenshot.
+   - [ ] **Real iPhone (Safari)**: With a card in Apple Wallet, navigate to booking flow. Verify Express section renders Apple Pay button. Tap → Apple Pay payment sheet opens → cancel. Take screenshot.
    - [ ] **Real Android Chrome**: With Google Pay configured, verify Google Pay button renders. Take screenshot.
-   - [ ] **Test Card Payment**: Run one test booking with card 4242 end-to-end. Confirm `payments.status = succeeded` via the webhook (check `stripe_webhook_events` table in database).
+   - [ ] **Test Card Payment**: Run one test booking with card 4242 end-to-end. Confirm `payments.status = succeeded` via webhook delivery.
    - [ ] **CSP Report Inspection**: Check `/api/csp-report` function logs on Vercel to confirm zero violations for `*.stripe.com`, `link.com`, `m.stripe.network`, `apple.com`, `google.com`.
 
 ---
@@ -154,7 +164,7 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
      -d domain_name="urbanassist.co.uk"
    curl -s -u "$STRIPE_SECRET_KEY:" -X POST "https://api.stripe.com/v1/payment_method_domains/<pmd_id>/validate"
    ```
-   Repeat for `www.urbanassist.co.uk`. Requires PR #172 to be merged and deployed so `/.well-known/apple-developer-merchantid-domain-association` returns HTTP 200.
+   Repeat for `www.urbanassist.co.uk` (both already serve the verified `.well-known` file).
 5. Production flag: Set `NEXT_PUBLIC_PAYMENT_ELEMENT=1` on Vercel **Production**, redeploy, and execute a small live charge + refund verification.
 6. Domain Cutover Runbook: `docs/domain-cutover-runbook.md` updated with these exact webhook events and `payment_method_domains` steps (DONE).
 
@@ -162,10 +172,5 @@ Mode: test (live: §7 NOT RUN — pending §6 Preview bake)
 
 ## Blocked / owner-owed
 
-1. **Merge PR #172**:
-   - Merge [PR #172](https://github.com/Itinerant18/Urban-assist/pull/172) to `main` so `/.well-known/apple-developer-merchantid-domain-association` is deployed live on Vercel (`test.urbanassist.co.uk`, `urbanassist.co.uk` and `www.urbanassist.co.uk`).
-2. **Vercel Preview Environment Variables**:
-   - Set `STRIPE_WEBHOOK_SECRET` = value from `.env.stripe-webhook-secret.local` (or system clipboard) for **Preview** on customer project.
-   - Set `NEXT_PUBLIC_PAYMENT_ELEMENT` = `1` for **Preview** on customer project.
-3. **Execute Preview Walk (§6)**:
-   - Perform the visual and mobile checks on iOS (Apple Pay), Android (Google Pay), desktop (Payment Element), and verify test card 4242 payment reconciliation via webhook.
+1. **Execute Preview Walk (§6)**:
+   - Perform the physical device checks on iOS Safari (Apple Pay sheet), Android Chrome (Google Pay button), and complete a test card 4242 payment at `https://test.urbanassist.co.uk`. All infrastructure prerequisites are complete.
