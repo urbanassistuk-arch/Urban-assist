@@ -142,13 +142,15 @@ not blanket-disable caching either.
 
 - **Supabase Auth Site URL and redirect allowlist** must include every new hostname, or login
   breaks on the new domains. This is the most commonly missed item.
-- **Stripe webhook endpoint URL** if the customer app's domain changes. The webhook is at
-  `/api/stripe/webhook` on the customer app.
-- **Apple Pay domain verification**: register every customer-app hostname (production AND any
-  preview/test hostname used for wallet testing) in the Stripe Dashboard → Settings → Payment
-  methods → Apple Pay → Add domain, and serve the verification file. Without this the Apple Pay
-  button never appears in the Express Checkout Element on the new domain. Google Pay needs no
-  registration but only renders over HTTPS.
+- **Stripe webhook endpoint URL**: when cutting over or changing domains, configure or update the webhook endpoint at `/api/stripe/webhook` on the customer app. Ensure all six required events are enabled:
+  - `payment_intent.succeeded`
+  - `payment_intent.payment_failed`
+  - `payment_intent.processing`
+  - `charge.refunded`
+  - `charge.dispute.created`
+  - `charge.dispute.closed`
+  Note: Updating via API (`POST /v1/webhook_endpoints/<id>`) replaces the `enabled_events` array entirely; pass the full list. Update `STRIPE_WEBHOOK_SECRET` in Vercel Production if creating a new endpoint.
+- **Apple Pay / Payment Method Domains**: register and validate every customer-app hostname (live `urbanassist.co.uk`, `www.urbanassist.co.uk`, and any test/preview host) using the Stripe API `POST /v1/payment_method_domains` (`domain_name=<host>`) followed by `POST /v1/payment_method_domains/<pmd_id>/validate`. Requires the Apple Pay domain association file served at `/.well-known/apple-developer-merchantid-domain-association` returning HTTP 200. Without this the Apple Pay button will not appear in Express Checkout.
 - `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_PROVIDER_APP_URL` per Vercel project.
 - Firebase authorised domains, if FCM/web push is in use on the new hostnames.
 

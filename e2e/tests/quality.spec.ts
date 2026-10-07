@@ -224,6 +224,11 @@ test('LEGAL_ROUTES covers the inline-link exemption', () => {
   for (const r of ['/help', '/about', '/terms']) expect(LEGAL_ROUTES.has(r)).toBe(true);
 });
 
+test('serves Apple Pay domain association file', async ({ request }) => {
+  const res = await request.get(`${APP_URLS.customer}/.well-known/apple-developer-merchantid-domain-association`);
+  expect(res.status()).toBe(200);
+});
+
 test.describe('quality — postcode coverage (PR4 J1)', () => {  test('unknown postcode JSON 404s', async ({ request }) => {
     const res = await request.get(`${APP_URLS.customer}/api/postcode/ZZ999ZZ`);
     expect(res.status()).toBe(404);
