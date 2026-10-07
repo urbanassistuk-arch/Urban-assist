@@ -58,6 +58,12 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
         await admin.from('payments').update({ status: 'succeeded' }).eq('id', payment.id);
         return NextResponse.json({ status: 'succeeded' });
       }
+      if (pi.status === 'processing') {
+        // Async rail (wallet / redirect) still in flight: confirming again
+        // errors instead of charging twice, so stand the client down into a
+        // pending state and let the webhook settle it.
+        return NextResponse.json({ status: 'processing' });
+      }
       if (pi.status !== 'canceled') {
         return NextResponse.json({ clientSecret: pi.client_secret });
       }

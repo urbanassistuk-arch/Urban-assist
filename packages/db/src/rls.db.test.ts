@@ -32,12 +32,17 @@ async function localSupabaseReachable(): Promise<boolean> {
 
 const reachable = await localSupabaseReachable();
 
+function throttleSleepMs(message: string, attempt: number): number {
+  const wait = /after (\d+) seconds/.exec(message);
+  return wait ? (Number(wait[1]) + 1) * 1_000 : 1_100 * (attempt + 1);
+}
+
 // Retries only the throttle, and rethrows anything else immediately — a genuine auth failure
 // must not be hidden behind a wait.
 async function requestOtpWithBackoff(
   client: SupabaseClient,
   phone: string,
-  attempts = 4,
+  attempts = 8,
 ): Promise<void> {
   for (let i = 0; i < attempts; i++) {
     const { error } = await client.auth.signInWithOtp({ phone });
@@ -45,7 +50,7 @@ async function requestOtpWithBackoff(
     const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
     if (!throttled || i === attempts - 1) throw error;
     // GoTrue's interval is short; a second is plenty and keeps the suite fast.
-    await new Promise((r) => setTimeout(r, 1_100 * (i + 1)));
+    await new Promise((r) => setTimeout(r, throttleSleepMs(error.message, i)));
   }
 }
 

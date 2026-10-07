@@ -723,18 +723,30 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
     const test = 'T12';
     let bid: string | null = null;
     try {
-      const { data: ins } = await authed.from('chef_bookings').insert({
-        customer_id: customerId,
-        event_type: 'other',
-        event_date: new Date(Date.now() + 13 * 86400000).toISOString().slice(0, 10),
-        guest_count: 5,
-        time_slot: 'lunch',
-        cuisine: ['Chinese'],
-        dishes_count: 3,
-        venue_type: 'outdoor',
-        helpers_count: 0,
-        address: 'T12 cancel address',
-      }).select('id').single();
+      let ins: any = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await authed.from('chef_bookings').insert({
+          customer_id: customerId,
+          event_type: 'other',
+          event_date: new Date(Date.now() + 13 * 86400000).toISOString().slice(0, 10),
+          guest_count: 5,
+          time_slot: 'lunch',
+          cuisine: ['Chinese'],
+          dishes_count: 3,
+          venue_type: 'outdoor',
+          helpers_count: 0,
+          address: 'T12 cancel address',
+        }).select('id').single();
+        if (res.data) {
+          ins = res.data;
+          break;
+        }
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 1000));
+        } else if (res.error) {
+          throw res.error;
+        }
+      }
       bid = ins!.id;
       createdBookingIds.push(bid!);
       // Cancel via authenticated (allowed: requested→cancelled)

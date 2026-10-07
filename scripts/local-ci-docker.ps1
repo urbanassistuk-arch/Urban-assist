@@ -75,6 +75,7 @@ function Ensure-UaCiNet {
 function Sync-UaCiSrc {
   # Named-volume worktree: git-tracked files only. Gitignored runtime state
   # (apps/*/.env.local lives in the image env; e2e/.auth is copied below).
+  docker volume rm -f $UaVol 2>$null | Out-Null
   Invoke-Native "docker volume create $UaVol"
   Invoke-Native "git archive --format=tar HEAD | docker run --rm -i -v ${UaVol}:/repo -w /repo $NodeImage tar -xf -"
   if (Test-Path "$repoRoot/e2e/.auth") {
@@ -86,7 +87,7 @@ function Sync-UaCiSrc {
 function Export-UaArtifacts($paths) {
   # Copy back out what CI uploads: playwright-report/, .lighthouseci/, vitest-report.json
   foreach ($p in $paths) {
-    Invoke-Native "docker run --rm -v ${UaVol}:/repo -v `"${repoRoot}:/out`" -w /repo $NodeImage bash -lc 'mkdir -p /out/$(dirname $p 2>/dev/null || echo .) && cp -r $p /out/$p 2>/dev/null || true'"
+    Invoke-Native "docker run --rm -v ${UaVol}:/repo -v `"${repoRoot}:/out`" -w /repo $NodeImage bash -lc 'mkdir -p /out/`$(dirname $p 2>/dev/null || echo .) && cp -r $p /out/$p 2>/dev/null || true'"
   }
 }
 
@@ -115,13 +116,26 @@ $playwrightImage = "mcr.microsoft.com/playwright:v$lockPw-noble"
 function Assert-PlaywrightVersion {
   Write-Host "Playwright lock version: $lockPw → image $playwrightImage" -ForegroundColor DarkGray
   Invoke-Native "docker pull $playwrightImage"
-  Invoke-Native "docker run --rm -e EXPECTED_PW=$lockPw $playwrightImage bash -lc 'node -e `"const v=require(`"@playwright/test/package.json`").version; if(v!==process.env.EXPECTED_PW){console.error(`"image PW `"+v+`" != lock `"+process.env.EXPECTED_PW);process.exit(1);console.log(`"PW OK `"+v)}`"'"
+  & docker run --rm -e "EXPECTED_PW=$lockPw" $playwrightImage bash -lc 'pw=$(npx --yes playwright --version 2>/dev/null | grep -oE "[0-9]+\.[0-9]+\.[0-9]+"); if [ "$pw" != "$EXPECTED_PW" ]; then echo "image PW $pw != lock $EXPECTED_PW"; exit 1; fi; echo "PW OK $pw"'
+  if ($LASTEXITCODE -ne 0) { throw "Playwright image assertion failed ($LASTEXITCODE)" }
 }
 
 function Invoke-DockerNode($innerCmd) {
   # CI=1 suppresses pnpm's interactive "remove modules?" prompt and matches CI's env.
-  $dockerCmd = "docker run --rm --network $UaNet -v ${UaVol}:/repo -w /repo -e CI=1 -e SENTRY_AUTH_TOKEN= $NodeImage bash -lc `"corepack enable && corepack prepare pnpm@9.0.0 --activate && $innerCmd`""
-  Invoke-Native $dockerCmd
+  # Global env mirrors ci.yml lines 26-28:
+  $envArgs = @(
+    '-e', 'CI=1',
+    '-e', 'SENTRY_AUTH_TOKEN=',
+    '-e', 'NEXT_PUBLIC_APP_URL=http://localhost:3000',
+    '-e', 'NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001',
+    '-e', 'NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002'
+  )
+  if ($env:NEXT_PUBLIC_PAYMENT_ELEMENT) {
+    $envArgs += @('-e', "NEXT_PUBLIC_PAYMENT_ELEMENT=$env:NEXT_PUBLIC_PAYMENT_ELEMENT")
+  }
+  Write-Host "› docker run (node:22-bookworm) $innerCmd" -ForegroundColor DarkGray
+  & docker run --rm --network $UaNet -v "${UaVol}:/repo" -w /repo @envArgs $NodeImage bash -lc "corepack enable && corepack prepare pnpm@9.0.0 --activate && $innerCmd"
+  if ($LASTEXITCODE -ne 0) { throw "Command failed ($LASTEXITCODE): $innerCmd" }
 }
 
 function Get-SocatPreamble {
@@ -175,17 +189,13 @@ if ($Job -contains 'static') {
   Write-Host "✓ static passed" -ForegroundColor Green
 }
 
-# ── test (vitest + supabase) ────────────────────────────────────────────
-if ($Job -contains 'test') {
-  Write-Step "test — vitest with local Supabase (requires supabase CLI + Docker)"
-  # Ensure Supabase is running (idempotent)
+function Ensure-SupabaseEnv {
   $supaStatus = supabase status 2>&1 | Out-String
   if ($supaStatus -match "Stopped services" -or $supaStatus -match "not running") {
     Write-Host "Starting Supabase local stack..." -ForegroundColor DarkGray
     supabase start | Out-Host
   } else { Write-Host "Supabase already running." -ForegroundColor DarkGray }
 
-  # Export credentials exactly like CI does
   $envOut = supabase status -o env 2>&1 | Out-String
   $apiUrl = ($envOut | Select-String -Pattern 'API_URL="([^"]+)"').Matches[0].Groups[1].Value
   $anonKey = ($envOut | Select-String -Pattern 'ANON_KEY="([^"]+)"').Matches[0].Groups[1].Value
@@ -194,14 +204,37 @@ if ($Job -contains 'test') {
   $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = $anonKey.Trim('"')
   $env:SUPABASE_SERVICE_ROLE_KEY = $svcKey.Trim('"')
   $env:NEXT_PUBLIC_SENTRY_DSN = "https://examplepublickey@o0.ingest.de.sentry.io/0"
-
   Write-Host "API_URL=$env:NEXT_PUBLIC_SUPABASE_URL" -ForegroundColor DarkGray
+}
+
+# ── test (vitest + supabase) ────────────────────────────────────────────
+if ($Job -contains 'test') {
+  Write-Step "test — vitest with local Supabase (requires supabase CLI + Docker)"
+  Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
   $socaCmd = "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 -e SENTRY_AUTH_TOKEN= -e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY -e NEXT_PUBLIC_SENTRY_DSN=$env:NEXT_PUBLIC_SENTRY_DSN $NodeImage bash -lc `"$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm vitest run --reporter=default --reporter=json --outputFile=vitest-report.json`""
   Invoke-Native $socaCmd
   Export-UaArtifacts @('vitest-report.json')
   # Fail on skipped tests (mirrors ci.yml Fail if any test was skipped)
-  Invoke-Native 'node -e "const r=require(\"./vitest-report.json\");const s=(r.testResults??[]).flatMap(f=>(f.assertionResults??[]).filter(t=>t.status===\"pending\"||t.status===\"skipped\").map(t=>({file:f.name,name:t.fullName})));if(s.length){console.error(s.length+\" test(s) skipped:\");s.slice(0,20).forEach(t=>console.error(\"  - \"+t.file+\": \"+t.name));process.exit(1)}console.log(\"no skipped tests\")"'
+  $report = Get-Content "$repoRoot/vitest-report.json" -Raw | ConvertFrom-Json
+  $skipped = @()
+  if ($report.testResults) {
+    foreach ($f in $report.testResults) {
+      if ($f.assertionResults) {
+        foreach ($t in $f.assertionResults) {
+          if ($t.status -eq 'pending' -or $t.status -eq 'skipped') {
+            $skipped += [PSCustomObject]@{ file = $f.name; name = $t.fullName }
+          }
+        }
+      }
+    }
+  }
+  if ($skipped.Count -gt 0) {
+    Write-Error "$($skipped.Count) test(s) skipped:"
+    $skipped | Select-Object -First 20 | ForEach-Object { Write-Error "  - $($_.file): $($_.name)" }
+    throw "Failing because tests were skipped"
+  }
+  Write-Host "no skipped tests"
   Write-Host "✓ test passed (no skipped suites)" -ForegroundColor Green
   # supabase stop is `if: always()` in CI — leave running locally for a11y-perf reuse
 }
@@ -209,6 +242,9 @@ if ($Job -contains 'test') {
 # ── build (3 apps) ──────────────────────────────────────────────────────
 if ($Job -contains 'build') {
   Write-Step "build — matrix: customer, provider, admin + source-map guard"
+  if ($UseDockerForStatic) {
+    Invoke-DockerNode "pnpm install --frozen-lockfile"
+  }
   foreach ($app in @('customer','provider','admin')) {
     Write-Host "`n— building @urban-assist/$app" -ForegroundColor Yellow
     if ($UseDockerForStatic) {
@@ -241,17 +277,26 @@ if ($Job -contains 'a11y-perf') {
   $stripeEnv = ''
   if ($stripeSecret) {
     $stripeEnv = "-e STRIPE_SECRET_KEY=$stripeSecret -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$stripePublishable "
+    # Payment Element rollout flag: inlined at build time, so it must reach the
+    # container's build AND test run or the job silently proves the Card Element
+    # fallback instead (payment-element C1 skips, card-step C1 runs).
+    if ($env:NEXT_PUBLIC_PAYMENT_ELEMENT) {
+      $stripeEnv += "-e NEXT_PUBLIC_PAYMENT_ELEMENT=$env:NEXT_PUBLIC_PAYMENT_ELEMENT "
+      Write-Host "NEXT_PUBLIC_PAYMENT_ELEMENT=$env:NEXT_PUBLIC_PAYMENT_ELEMENT (payment-element C1 runs, card-step C1 skips)" -ForegroundColor DarkGray
+    }
   } else {
     Write-Warning "card-step C1 will skip (2 tests: mobile+desktop). All other quality assertions (axe, viewport, postcode, links, height) still run."
   }
 
+  Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
   $supaEnv = "-e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY "
+  $globalOrigins = "-e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 "
   # The quality spec expects NEXT_PUBLIC_COVERAGE_GATE=on + seeded catalogue + built customer
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e NEXT_PUBLIC_COVERAGE_GATE=on ${supaEnv}${stripeEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && node scripts/seed-service-skus.mjs && node scripts/seed-service-skus.mjs --check --allow-orphans && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm exec playwright test --config e2e/playwright.quality.config.ts'"
+  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e NEXT_PUBLIC_COVERAGE_GATE=on ${globalOrigins}${supaEnv}${stripeEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && node scripts/seed-service-skus.mjs && node scripts/seed-service-skus.mjs --check --allow-orphans && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm exec playwright test --config e2e/playwright.quality.config.ts'"
   # Lighthouse desktop+mobile (CHROME_PATH resolved inside the same container —
   # the old outer `docker run` probe ran without the repo's node_modules)
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && export CHROME_PATH=`$(node -e `"console.log(require('@playwright/test').chromium.executablePath())`") && pnpm exec lhci autorun --config=lighthouserc.json && pnpm exec lhci autorun --config=lighthouserc.mobile.json'"
+  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && pnpm exec lhci autorun --config=lighthouserc.json && pnpm exec lhci autorun --config=lighthouserc.mobile.json'"
   Export-UaArtifacts @('playwright-report/', '.lighthouseci/')
   Write-Host "✓ a11y-perf passed" -ForegroundColor Green
 }
@@ -261,9 +306,11 @@ if ($Job -contains 'security-e2e') {
   Write-Step "security-e2e — attack harness (all 3 apps)"
   Write-Host "Replicates ci.yml security-e2e: build all 3 apps → pnpm attack (playwright.security.config.ts)" -ForegroundColor DarkGray
   Assert-PlaywrightVersion
+  Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
   $supaEnv = "-e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY "
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 ${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm --filter @urban-assist/provider build && pnpm --filter @urban-assist/admin build && pnpm attack'"
+  $globalOrigins = "-e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 "
+  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm --filter @urban-assist/provider build && pnpm --filter @urban-assist/admin build && pnpm attack'"
   Export-UaArtifacts @('playwright-report/', 'test-results/')
 }
 
@@ -272,9 +319,11 @@ if ($Job -contains 'a11y-perf-provider') {
   Assert-PlaywrightVersion
   Ensure-ProviderAuth
   Sync-UaCiSrc  # re-sync so the just-refreshed auth cache is in the volume
+  Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
   $supaEnv = "-e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY "
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/provider build && pnpm exec playwright test --config e2e/playwright.quality.provider.config.ts && export CHROME_PATH=`$(node -e `"console.log(require('@playwright/test').chromium.executablePath())`") && pnpm exec lhci autorun --config=lighthouserc.provider.json && pnpm exec lhci autorun --config=lighthouserc.provider.mobile.json'"
+  $globalOrigins = "-e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 "
+  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/provider build && pnpm exec playwright test --config e2e/playwright.quality.provider.config.ts && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && pnpm exec lhci autorun --config=lighthouserc.provider.json && pnpm exec lhci autorun --config=lighthouserc.provider.mobile.json'"
   Export-UaArtifacts @('playwright-report-provider/', '.lighthouseci/')
 }
 

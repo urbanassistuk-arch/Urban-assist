@@ -35,6 +35,11 @@ export function RatingPrompt({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
+  // Tips stay on the legacy Card Element by design (not migrated to the shared
+  // Payment Element): createTipIntent uses a Connect destination charge
+  // (transfer_data.destination), and wallet/redirect method support for that
+  // setup is unverified. Revisit only after confirming Dashboard-enabled
+  // methods settle correctly for destination charges.
   const [cardElement, setCardElement] = React.useState<any>(null);
 
   React.useEffect(() => {

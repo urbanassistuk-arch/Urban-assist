@@ -75,7 +75,7 @@ export default function CookiesPolicy() {
           </li>
           <li>
             <strong>Payments (Stripe)</strong> — fraud prevention and payment completion when you pay by
-            card. Stripe may set its own strictly necessary cookies when the payment form loads.
+            card or another payment method. Stripe may set its own strictly necessary cookies when the payment form loads.
           </li>
         </ul>
       </Section>
@@ -83,7 +83,7 @@ export default function CookiesPolicy() {
       <Section title="Third-party cookies">
         <p>
           When you open a map preview, Google Maps may set cookies to display the map. When you enter
-          card details, Stripe sets cookies inside its hosted payment form. We do not control those
+          payment details, Stripe sets cookies inside its hosted payment form. We do not control those
           cookies directly, and their own policies apply. We do not pass your name or contact details
           to these providers through cookies.
         </p>

@@ -182,7 +182,7 @@ stateDiagram-v2
 |---|---|
 | **Currency** | `'gbp'` — hardcoded |
 | **All amounts** | In **pence** (Stripe's smallest unit for GBP) |
-| **Payment methods** | `automatic_payment_methods: { enabled: true }` (Stripe detects UK cards, Apple Pay, Google Pay) |
+| **Payment methods** | `automatic_payment_methods: { enabled: true }` (Dashboard-enabled UK methods; never hard-code `payment_method_types`). Checkout collects them via Stripe's Payment Element + Express Checkout Element (`apps/customer/lib/stripe-payment-ui.ts`, behind `NEXT_PUBLIC_PAYMENT_ELEMENT=1`; legacy Card Element is the fallback). Cash path untouched. |
 | **Stripe API version** | `2026-07-29.dahlia` |
 | **Idempotency** | Payout transfers use `urban-assist:booking:{id}:payout:v1` |
 
@@ -190,7 +190,7 @@ stateDiagram-v2
 
 | Method | Flow | When charged |
 |---|---|---|
-| **Card** | Stripe PaymentIntent → customer confirms in-app | Before booking dispatched |
+| **Card / wallet** | Stripe PaymentIntent → customer confirms in-app (Payment Element, or Express Checkout wallets with redirect return to the booking tracking page) | Before booking dispatched |
 | **Cash** | Provider collects after service | After completion |
 
 ---

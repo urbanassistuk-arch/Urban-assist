@@ -14,6 +14,7 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
 }));
 
 const { POST } = await import('./route');
+const stripeMod = await import('@urban-assist/integrations/stripe');
 
 function post() {
   return POST(
@@ -39,5 +40,81 @@ describe('customer booking payment authorization boundary', () => {
 
     expect(res.status).toBe(401);
     expect(from).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/bookings/[id]/pay intent reuse', () => {
+  const stripeMock = vi.mocked(stripeMod.stripe);
+  const stripeConfiguredMock = vi.mocked(stripeMod.stripeConfigured);
+  const createBookingIntentMock = vi.mocked(stripeMod.createBookingIntent);
+
+  const bookingRow = {
+    id: 'b0000000-0000-4000-8000-000000000001',
+    customer_id: 'customer-1',
+    short_code: 'AB12',
+    status: 'pending_match',
+    payment_method: 'card',
+  };
+  const paymentRow = {
+    id: 'pay-1',
+    status: 'pending',
+    amount_pence: 2500,
+    stripe_payment_intent_id: 'pi_1',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getUser.mockResolvedValue({ data: { user: { id: 'customer-1' } } });
+    stripeConfiguredMock.mockReturnValue(true);
+    from.mockImplementation((table: string) => {
+      if (table === 'bookings') {
+        return {
+          select: () => ({
+            eq: () => ({ single: () => Promise.resolve({ data: bookingRow }) }),
+          }),
+        };
+      }
+      if (table === 'payments') {
+        return {
+          select: () => ({
+            eq: () => ({
+              eq: () => ({
+                order: () => ({
+                  limit: () => ({ single: () => Promise.resolve({ data: paymentRow }) }),
+                }),
+              }),
+            }),
+          }),
+          update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+        };
+      }
+      throw new Error(`unexpected table ${table}`);
+    });
+  });
+
+  it('stands down to pending when the intent is still processing (no double-confirm)', async () => {
+    stripeMock.mockReturnValue({
+      paymentIntents: { retrieve: async () => ({ status: 'processing' }) },
+    } as never);
+
+    const res = await post();
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ status: 'processing' });
+    expect(createBookingIntentMock).not.toHaveBeenCalled();
+  });
+
+  it('reuses a still-confirmable intent after a failed attempt', async () => {
+    stripeMock.mockReturnValue({
+      paymentIntents: {
+        retrieve: async () => ({ status: 'requires_payment_method', client_secret: 'cs_reuse' }),
+      },
+    } as never);
+
+    const res = await post();
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ clientSecret: 'cs_reuse' });
+    expect(createBookingIntentMock).not.toHaveBeenCalled();
   });
 });

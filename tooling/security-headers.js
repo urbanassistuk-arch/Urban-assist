@@ -25,6 +25,11 @@ const LOCAL_SUPABASE =
     ? ['http://127.0.0.1:54321', 'ws://127.0.0.1:54321']
     : [];
 const STRIPE = ['https://js.stripe.com', 'https://api.stripe.com', 'https://hooks.stripe.com'];
+// Stripe's CSP guidance (security guide): allow the *.js.stripe.com frame/script
+// variants Stripe.js uses for performance, plus Link's own origins — the Express
+// Checkout Element serves Link auth UI and assets from link.com subdomains.
+const STRIPE_SCRIPT_EXTRA = 'https://*.js.stripe.com';
+const STRIPE_LINK = ['https://link.com', 'https://*.link.com'];
 const FIREBASE = [
   'https://*.googleapis.com',
   'https://*.firebaseio.com',
@@ -52,16 +57,18 @@ function contentSecurityPolicy() {
     // 'unsafe-inline'/'unsafe-eval': Next's runtime and the Stripe loader both need them
     // without a nonce pipeline. Tightening this is a separate job — it needs per-request
     // nonces threaded through the app shell.
-    `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${STRIPE.join(' ')} ${FIREBASE_SDK} ${VERCEL.join(' ')}`,
+    `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${STRIPE.join(' ')} ${STRIPE_SCRIPT_EXTRA} ${FIREBASE_SDK} ${VERCEL.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${SUPABASE_HTTP} https://*.gstatic.com https://*.googleapis.com`,
+    // *.stripe.com: Stripe's CSP guide lists it for img-src — the 3DS challenge and the
+    // Payment Element load card-brand / bank logos from there (seen as Report-Only hits).
+    `img-src 'self' data: blob: ${SUPABASE_HTTP} https://*.gstatic.com https://*.googleapis.com https://*.stripe.com`,
     "font-src 'self' data:",
-    `connect-src 'self' ${[...SUPABASE, ...LOCAL_SUPABASE].join(' ')} ${STRIPE.join(' ')} ${FIREBASE.join(' ')} ${VERCEL.join(' ')}`,
+    `connect-src 'self' ${[...SUPABASE, ...LOCAL_SUPABASE].join(' ')} ${STRIPE.join(' ')} ${STRIPE_LINK.join(' ')} ${FIREBASE.join(' ')} ${VERCEL.join(' ')}`,
     // frame-src does NOT fall back to default-src, so every framed origin must be listed:
     // Stripe payment element + 3DS challenges, Google Maps embeds, and the Supabase
     // signed-URL iframe the admin KYC reviewer uses to view passports/DBS/insurance
     // (apps/admin/app/(app)/kyc/[providerId]/review-actions.tsx:131).
-    `frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://*.stripe.com https://m.stripe.network ${MAPS_EMBED} ${SUPABASE_HTTP}`,
+    `frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://*.stripe.com https://m.stripe.network ${STRIPE_LINK.join(' ')} ${MAPS_EMBED} ${SUPABASE_HTTP}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@urban-assist/integrations/stripe';
 import { track } from '@urban-assist/domain/analytics';
 import { createServiceRole } from '@urban-assist/db/server';
+import { chargeMethodLabel } from '../../../../lib/stripe-charge-method';
 
 export const runtime = 'nodejs';
 
@@ -20,6 +21,13 @@ const CLAIM_TAKEOVER_MS = 5 * 60 * 1000;
 // guarantee delivery order: a retried payment_intent.succeeded arriving after a
 // charge.refunded must not flip the payment back to succeeded and re-open it for payout.
 const NON_TERMINAL = ['pending', 'authorized'];
+
+// payment_intent.succeeded additionally heals a 'failed' row: a failed wallet /
+// redirect / 3DS attempt marks the row failed, the customer retries on the SAME
+// intent (still confirmable in requires_payment_method), and the success must
+// land. 'refunded' stays excluded — a success arriving after a refund must never
+// reopen the payment (see NON_TERMINAL above).
+const SUCCEEDABLE_FROM = ['pending', 'authorized', 'failed'];
 
 export async function POST(req: NextRequest) {
   const sig = req.headers.get('stripe-signature');
@@ -120,6 +128,19 @@ async function claimEvent(
   return taken ? 'claimed' : 'in_flight';
 }
 
+// The event's PaymentIntent carries only a charge id, so one retrieve resolves
+// which rail settled (card / apple_pay / google_pay / link / …) for the funnel
+// split. Best-effort: a failed lookup must never fail the webhook.
+async function settledMethod(pi: any): Promise<string | undefined> {
+  const chargeId = typeof pi.latest_charge === 'string' ? pi.latest_charge : pi.latest_charge?.id;
+  if (!chargeId) return undefined;
+  try {
+    return chargeMethodLabel(await stripe().charges.retrieve(chargeId));
+  } catch {
+    return undefined;
+  }
+}
+
 async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any) {
   if (event.type === 'payment_intent.succeeded') {
     const pi = event.data.object as any;
@@ -142,7 +163,7 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       .from('payments')
       .update({ status: 'succeeded' }, { count: 'exact' })
       .eq('stripe_payment_intent_id', pi.id)
-      .in('status', NON_TERMINAL);
+      .in('status', SUCCEEDABLE_FROM);
     if (error) throw error;
     // Zero rows means either no payments row exists for this intent, or the payment is
     // already terminal. Neither is an error worth retrying, but both are worth seeing.
@@ -153,7 +174,7 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
 
     await track(db, pi.metadata?.customer_profile_id ?? null, {
       type: 'payment.succeeded',
-      payload: { booking_id: bookingId, amount_pence: pi.amount },
+      payload: { booking_id: bookingId, amount_pence: pi.amount, method: await settledMethod(pi) },
     });
     return;
   }
@@ -166,6 +187,16 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       .eq('stripe_payment_intent_id', pi.id)
       .in('status', NON_TERMINAL);
     if (error) throw error;
+    return;
+  }
+
+  if (event.type === 'payment_intent.processing') {
+    // Async rails (wallets, bank redirects): money is in flight, not paid. The
+    // row deliberately stays 'pending' — payment_status has no 'processing'
+    // value, claim_booking_payout only pays out 'succeeded', and the client
+    // shows a pending state until succeeded/payment_failed settles it. This
+    // branch exists so the event is claimed, marked processed, and visible,
+    // rather than falling through silently.
     return;
   }
 

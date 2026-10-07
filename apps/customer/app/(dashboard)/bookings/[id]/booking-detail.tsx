@@ -27,6 +27,12 @@ import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime, userFaci
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { getStripe } from '../../../../lib/stripe-client';
 import { stripeElementColors } from '../../../../lib/stripe-appearance';
+import {
+  isPaymentElementEnabled,
+  mountStripePaymentUI,
+  type PaymentResult,
+  type StripePaymentHandle,
+} from '../../../../lib/stripe-payment-ui';
 import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -324,30 +330,98 @@ export function BookingDetail({
   const [payError, setPayError] = React.useState<string | null>(null);
   const [payStripe, setPayStripe] = React.useState<Stripe | null>(null);
   const [payCard, setPayCard] = React.useState<StripeCardElement | null>(null);
+  // Payment Element path (NEXT_PUBLIC_PAYMENT_ELEMENT=1): the shared module owns
+  // the Elements instance; the legacy card state above stays as the fallback.
+  const paymentElementEnabled = isPaymentElementEnabled();
+  const [retryHandle, setRetryHandle] = React.useState<StripePaymentHandle | null>(null);
+  const [retryReady, setRetryReady] = React.useState(false);
+  const [retryComplete, setRetryComplete] = React.useState(false);
+  const [retryExpressAvailable, setRetryExpressAvailable] = React.useState(false);
 
   React.useEffect(() => {
     if (!paySecret) return;
-    let active = true;
-    async function initStripe() {
-      const stripe = await getStripe();
-      if (!stripe || !active) return;
-      const card = stripe.elements().create('card', {
-        style: {
-          base: {
-            fontSize: '15px',
-            color: stripeElementColors().ink,
-            fontFamily: 'Inter, system-ui, sans-serif',
-            '::placeholder': { color: stripeElementColors().muted },
+    if (!paymentElementEnabled) {
+      let active = true;
+      let card: StripeCardElement | null = null;
+      const initStripe = async () => {
+        const stripe = await getStripe();
+        if (!stripe || !active) return;
+        card = stripe.elements().create('card', {
+          style: {
+            base: {
+              fontSize: '15px',
+              color: stripeElementColors().ink,
+              fontFamily: 'Inter, system-ui, sans-serif',
+              '::placeholder': { color: stripeElementColors().muted },
+            },
           },
+        });
+        card.mount('#retry-card-element');
+        setPayStripe(stripe);
+        setPayCard(card);
+      };
+      void initStripe();
+      return () => {
+        active = false;
+        // Retry can cycle secret → form → secret; a stale card input must not
+        // survive under the next mount.
+        try {
+          card?.unmount();
+        } catch {
+          /* already gone */
+        }
+        try {
+          document.getElementById('retry-card-element')?.replaceChildren();
+        } catch {
+          /* already gone */
+        }
+        setPayCard(null);
+      };
+    }
+
+    // Payment Element path: wallets + card/other methods via the shared module.
+    // The return target is this tracking page — redirect methods come back here
+    // and the return-reconcile effect below re-reads server truth.
+    let active = true;
+    let handle: StripePaymentHandle | null = null;
+    setRetryReady(false);
+    setRetryComplete(false);
+    setRetryExpressAvailable(false);
+
+    const initPaymentElement = async () => {
+      handle = await mountStripePaymentUI({
+        clientSecret: paySecret,
+        paymentElementId: 'retry-payment-element',
+        expressElementId: 'retry-express-checkout-element',
+        returnUrl: typeof window !== 'undefined' ? window.location.href : '',
+        onPaymentReady: () => {
+          if (active) setRetryReady(true);
+        },
+        onPaymentChange: (state) => {
+          if (active) setRetryComplete(state.complete);
+        },
+        onExpressAvailable: (available) => {
+          if (active) setRetryExpressAvailable(available);
+        },
+        onExpressResult: (result) => {
+          if (!active) return;
+          handleRetryResult(result).catch((e: unknown) => {
+            if (active) setPayError(e instanceof Error ? e.message : 'Payment failed');
+          });
         },
       });
-      card.mount('#retry-card-element');
-      setPayStripe(stripe);
-      setPayCard(card);
-    }
-    initStripe();
+      if (!active) {
+        handle?.destroy();
+        return;
+      }
+      setRetryHandle(handle);
+    };
+    void initPaymentElement();
+
     return () => {
       active = false;
+      handle?.destroy();
+      setRetryHandle(null);
     };
   }, [paySecret]);
 
@@ -363,6 +437,11 @@ export function BookingDetail({
         toast.success('This booking is already paid.');
         return;
       }
+      if (j.status === 'processing') {
+        toast.success('Payment processing — this booking will update when it clears.');
+        router.refresh();
+        return;
+      }
       setPaySecret(j.clientSecret);
     } catch (e: any) {
       setPayError(e.message);
@@ -371,7 +450,76 @@ export function BookingDetail({
     }
   }
 
+  /**
+   * Route a Payment Element / Express Checkout retry result. Succeeded → paid;
+   * async `processing` (wallets, redirect leftovers) is a visible pending state
+   * the webhook + realtime resolve — never an error, and the form is stood down
+   * so a second tap cannot double-confirm while the first is in flight.
+   */
+  async function handleRetryResult(result: PaymentResult) {
+    if (result.status === 'succeeded') {
+      setPayment((cur: any) => ({ ...cur, status: 'succeeded' }));
+      setPaySecret(null);
+      toast.success('Payment complete — you’re all set.');
+      // The webhook normally persists success; re-hitting /pay makes the server
+      // verify the intent and update the row now, so a missed webhook can't
+      // leave the receipt on "pending".
+      void fetch(`/api/bookings/${booking.id}/pay`, { method: 'POST' }).catch(() => {});
+      return;
+    }
+    if (result.status === 'processing') {
+      setPaySecret(null);
+      toast.success('Payment processing — this booking will update when it clears.');
+      router.refresh();
+      return;
+    }
+    if (result.status === 'requires_action') {
+      throw new Error('Additional authentication is required — try again or use another method.');
+    }
+    throw new Error(result.message);
+  }
+
+  // Redirect return: Stripe appends payment_intent / redirect_status to the
+  // return_url (this page). Never trust those params — strip them so a refresh
+  // or share never replays the return, then reconcile with server truth via
+  // /pay, which heals a succeeded intent, reuses a confirmable one, or issues
+  // a fresh secret for a genuinely failed attempt.
+  React.useEffect(() => {
+    let params: URLSearchParams;
+    try {
+      params = new URL(window.location.href).searchParams;
+    } catch {
+      return;
+    }
+    if (!params.has('payment_intent') && !params.has('redirect_status')) return;
+    // Strip unconditionally: a paid booking reached via the return_url must not
+    // keep a shareable "?redirect_status=succeeded" in the address bar either.
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payment_intent');
+      url.searchParams.delete('payment_intent_client_secret');
+      url.searchParams.delete('redirect_status');
+      window.history.replaceState(null, '', url);
+    } catch {
+      /* non-browser render — nothing to strip */
+    }
+    if (cardPaymentDue) void startCardPayment();
+    // Mount-once: the return params are gone after the strip above.
+  }, []);
+
   async function confirmCardPayment() {
+    if (paymentElementEnabled && retryHandle && paySecret) {
+      setPayBusy(true);
+      setPayError(null);
+      try {
+        await handleRetryResult(await retryHandle.confirm());
+      } catch (e: any) {
+        setPayError(e.message);
+      } finally {
+        setPayBusy(false);
+      }
+      return;
+    }
     if (!payStripe || !payCard || !paySecret) return;
     setPayBusy(true);
     setPayError(null);
@@ -727,6 +875,30 @@ export function BookingDetail({
           </div>
         )}
         {cardPaymentDue && paySecret && (
+          paymentElementEnabled ? (
+            <div className="space-y-3 border-t border-hairline pt-3">
+              <div className="text-xs font-mono-utility text-muted">Secure payment</div>
+              <div
+                id="retry-express-checkout-element"
+                aria-hidden={retryExpressAvailable ? undefined : true}
+                className={retryExpressAvailable ? '' : 'hidden'}
+              />
+              {!retryReady && (
+                <div aria-busy="true" className="rounded-xl border border-input-border bg-white px-3 py-3 text-xs text-muted">
+                  Loading secure payment form…
+                </div>
+              )}
+              <div
+                id="retry-payment-element"
+                aria-hidden={!retryReady || undefined}
+                className={`rounded-xl border border-input-border bg-white px-3 py-3 ${retryReady ? '' : 'hidden'}`}
+              />
+              <Button onClick={confirmCardPayment} disabled={payBusy || !retryComplete} className="w-full">
+                {payBusy ? 'Processing payment…' : `Pay ${pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))}`}
+              </Button>
+              {payError && <p className="text-xs text-danger">{payError}</p>}
+            </div>
+          ) : (
           <div className="space-y-3 border-t border-hairline pt-3">
             <div className="text-xs font-mono-utility text-muted">Secure card input</div>
             <div id="retry-card-element" className="rounded-xl border border-input-border bg-white px-3 py-3" />
@@ -735,6 +907,7 @@ export function BookingDetail({
             </Button>
             {payError && <p className="text-xs text-danger">{payError}</p>}
           </div>
+          )
         )}
       </Card>
 

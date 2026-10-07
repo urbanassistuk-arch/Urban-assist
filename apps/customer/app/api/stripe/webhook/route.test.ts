@@ -131,3 +131,75 @@ describe('POST /api/stripe/webhook signature gate', () => {
     await expect(res.json()).resolves.toEqual({ error: 'event_in_flight' });
   });
 });
+
+describe('POST /api/stripe/webhook payment-intent settlement', () => {
+  const paymentUpdates: { data: unknown; statuses: unknown }[] = [];
+  let paymentCount = 1;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_test');
+    paymentUpdates.length = 0;
+    paymentCount = 1;
+    from.mockImplementation((table: string) => {
+      if (table === 'payments') {
+        return {
+          update: (data: unknown) => ({
+            eq: () => ({
+              in: (_col: string, statuses: unknown) => {
+                paymentUpdates.push({ data, statuses });
+                return Promise.resolve({ error: null, count: paymentCount });
+              },
+            }),
+          }),
+        };
+      }
+      if (table !== 'stripe_webhook_events') throw new Error(`unexpected table ${table}`);
+      return {
+        insert: () => Promise.resolve({ error: null }),
+        update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+      };
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function paymentIntentEvent(type: string) {
+    constructEvent.mockReturnValue({
+      id: `evt_${type}`,
+      type,
+      data: {
+        object: {
+          id: 'pi_1',
+          amount: 2500,
+          metadata: { booking_id: 'booking-1', customer_profile_id: 'customer-1' },
+        },
+      },
+    });
+  }
+
+  it('succeeded heals a failed row (retry on the same intent)', async () => {
+    paymentIntentEvent('payment_intent.succeeded');
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(200);
+    expect(paymentUpdates).toHaveLength(1);
+    expect(paymentUpdates[0]).toEqual({
+      data: { status: 'succeeded' },
+      statuses: ['pending', 'authorized', 'failed'],
+    });
+  });
+
+  it('processing leaves the row pending for the webhook to settle', async () => {
+    paymentIntentEvent('payment_intent.processing');
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ received: true });
+    expect(paymentUpdates).toHaveLength(0);
+  });
+});

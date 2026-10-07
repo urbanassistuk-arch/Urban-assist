@@ -144,6 +144,11 @@ not blanket-disable caching either.
   breaks on the new domains. This is the most commonly missed item.
 - **Stripe webhook endpoint URL** if the customer app's domain changes. The webhook is at
   `/api/stripe/webhook` on the customer app.
+- **Apple Pay domain verification**: register every customer-app hostname (production AND any
+  preview/test hostname used for wallet testing) in the Stripe Dashboard → Settings → Payment
+  methods → Apple Pay → Add domain, and serve the verification file. Without this the Apple Pay
+  button never appears in the Express Checkout Element on the new domain. Google Pay needs no
+  registration but only renders over HTTPS.
 - `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_PROVIDER_APP_URL` per Vercel project.
 - Firebase authorised domains, if FCM/web push is in use on the new hostnames.
 

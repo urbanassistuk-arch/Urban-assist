@@ -114,7 +114,7 @@ export default function CookieReference() {
       <Section title="Third-party cookies we do not control">
         <p>
           When you open a map preview, Google Maps may set cookies to render the map. When you enter
-          card details, Stripe may set additional device cookies inside its hosted form. Those cookies
+          payment details, Stripe may set additional device cookies inside its hosted form. Those cookies
           are covered by Google&apos;s and Stripe&apos;s own policies. We do not set advertising or
           cross-site tracking cookies.
         </p>

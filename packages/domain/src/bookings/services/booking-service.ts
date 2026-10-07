@@ -464,7 +464,10 @@ export async function createBooking(
     );
   }
 
-  track(admin, input.customerId, { type: 'booking.created', payload: { booking_id: booking.id } });
+  track(admin, input.customerId, {
+    type: 'booking.created',
+    payload: { booking_id: booking.id, payment_method: input.paymentMethod },
+  });
 
   return { booking, payment: { method: input.paymentMethod, clientSecret } };
 }

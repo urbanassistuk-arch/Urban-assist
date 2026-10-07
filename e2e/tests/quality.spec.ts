@@ -96,6 +96,7 @@ test.describe('quality — focus after client navigation (PR3)', () => {
 test.describe('quality — card step (PR3 C1)', () => {
   test('Stripe card element mounts with skeleton + ready state', async ({ page }) => {
     test.skip(!process.env.STRIPE_SECRET_KEY, 'no Stripe test key — C1 assertions degrade to a visible skip, never a false green');
+    test.skip(process.env.NEXT_PUBLIC_PAYMENT_ELEMENT === '1', 'payment-element build — the element walk below covers this instead');
     // Three projects × two logins (the auth matrix above plus this walk) is six
     // OTP sends for the one seeded phone inside one job, and /api/auth/start
     // caps a number at five per 15 minutes. The sixth is the tablet card walk,
@@ -154,6 +155,67 @@ test.describe('quality — card step (PR3 C1)', () => {
     await expect(page.locator('#card-element iframe').first()).toBeAttached({ timeout: 45_000 });
     await expect(skeleton).toBeHidden({ timeout: 45_000 });
     // Pay stays disabled until the card is complete — nothing is charged here.
+    await expect(page.getByRole('button', { name: /^Pay £/ }).first()).toBeDisabled();
+  });
+});
+
+test.describe('quality — payment-element step (C1)', () => {
+  test('Stripe Payment Element mounts with skeleton + ready state, no wallets headless', async ({ page }) => {
+    test.skip(!process.env.STRIPE_SECRET_KEY, 'no Stripe test key — C1 assertions degrade to a visible skip, never a false green');
+    test.skip(
+      process.env.NEXT_PUBLIC_PAYMENT_ELEMENT !== '1',
+      'card-element build — run with NEXT_PUBLIC_PAYMENT_ELEMENT=1 at build + test time to exercise the new UI',
+    );
+    // Same per-phone OTP cap as the card walk above: tablet stays out, and the
+    // card walk itself skips on element builds, so this adds no net OTP sends.
+    test.skip(test.info().project.name === 'tablet', 'per-phone OTP cap (5/15m) — payment element is proven on mobile and desktop');
+    const skuId = await firstActiveSkuId();
+    test.skip(!skuId, 'no active service_skus row in the local DB');
+    test.setTimeout(120_000);
+    await signInAsSeededCustomer(page);
+
+    // Same real path as the card walk: address → window → pay-now → confirm.
+    await page.goto(`${APP_URLS.customer}/book/${skuId}`);
+    const address = page.locator('input[type="radio"][name="addressId"]').first();
+    await address.waitFor({ timeout: 30_000 });
+    await address.check({ force: true });
+    await page.getByRole('button', { name: /^Next$/ }).click();
+
+    const dayIndex = test.info().project.name === 'desktop' ? 2 : 1;
+    const days = page
+      .locator('[role="radio"]:not([disabled])')
+      .filter({ hasText: /^(today|mon|tue|wed|thu|fri|sat|sun)/i });
+    await days.first().waitFor({ timeout: 30_000 });
+    await days.nth(Math.min(dayIndex, (await days.count()) - 1)).click();
+    const slots = page.locator('[role="radio"]:not([disabled])').filter({ hasText: /\d{2}:00/ });
+    await slots.first().waitFor({ timeout: 30_000 });
+    await slots.last().click();
+    await page.getByRole('button', { name: /^Next$/ }).click();
+
+    const card = page.getByRole('radio', { name: /Pay now/ });
+    await card.waitFor({ timeout: 30_000 });
+    await card.check({ force: true });
+    await page.getByRole('button', { name: /^Confirm( booking)?/ }).first().click();
+
+    const skeleton = page.getByText('Loading secure payment form…');
+    const bookingError = page.getByRole('alert').filter({ hasText: /already have an active booking|could not|try again/i });
+    await expect(skeleton.or(bookingError).first()).toBeVisible({ timeout: 30_000 });
+    if (await bookingError.count()) {
+      throw new Error(`booking was rejected before the payment step: ${(await bookingError.first().innerText()).trim()}`);
+    }
+    await expect(page.locator('#payment-element iframe').first()).toBeAttached({ timeout: 45_000 });
+    await expect(skeleton).toBeHidden({ timeout: 45_000 });
+    // Headless Chromium has no Apple/Google Pay, but Link can still render an
+    // express button. Either the section is hidden (nothing available) or it
+    // is visible AND holds a mounted Stripe iframe — never a visible empty box.
+    const express = page.locator('#express-checkout-element');
+    await expect
+      .poll(async () => {
+        if (await express.isHidden()) return 'hidden';
+        return (await express.locator('iframe').count()) > 0 ? 'mounted' : 'empty';
+      }, { timeout: 15_000 })
+      .not.toBe('empty');
+    // Pay stays disabled until the element reports complete — nothing is charged here.
     await expect(page.getByRole('button', { name: /^Pay £/ }).first()).toBeDisabled();
   });
 });

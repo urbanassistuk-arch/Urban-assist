@@ -32,11 +32,11 @@ async function signInAsSeededCustomer(page: import('@playwright/test').Page) {
   await expect(page).toHaveURL(`${APP_URLS.customer}/`);
 }
 
-/** First link whose href starts with `prefix` (e.g. "/services/cleaning"). */
+/** First visible link whose href starts with `prefix` (e.g. "/services/cleaning"). */
 async function firstHref(page: import('@playwright/test').Page, prefix: string): Promise<string> {
-  const links = page.locator(`a[href^="${prefix}"]`);
-  await links.first().waitFor({ state: 'visible' });
-  const href = await links.first().getAttribute('href');
+  const link = page.locator(`a[href^="${prefix}"]:visible`).first();
+  await link.waitFor({ state: 'visible' });
+  const href = await link.getAttribute('href');
   if (!href) throw new Error(`no link found with href prefix ${prefix}`);
   return href;
 }
@@ -55,9 +55,23 @@ test.describe('customer happy path', () => {
     await page.goto(`${APP_URLS.customer}${subHref}`);
 
     // A concrete service card leads into the three-step wizard.
-    const bookHref = await firstHref(page, '/book/');
+    let bookHref: string;
+    const directBook = page.locator('a[href^="/book/"]');
+    if (await directBook.count() > 0 && await directBook.first().isVisible()) {
+      bookHref = await directBook.first().getAttribute('href') ?? '';
+    } else {
+      const details = page.locator('details').first();
+      if (await details.count() > 0) {
+        await details.locator('summary').click();
+        const detailLink = details.locator('a[href*="/services/"]').first();
+        await detailLink.waitFor({ state: 'visible', timeout: 5000 });
+        const detailHref = await detailLink.getAttribute('href');
+        if (detailHref) await page.goto(`${APP_URLS.customer}${detailHref}`);
+      }
+      bookHref = await firstHref(page, '/book/');
+    }
     await page.goto(`${APP_URLS.customer}${bookHref}`);
-    await expect(page.getByText('Booking progress')).toBeVisible();
+    await expect(page.getByText('Where should we come?')).toBeVisible();
 
     // Step 1 (address): the seeded default address is preselected — advance.
     // Step 2 (schedule): a platform window is preselected — advance.
@@ -66,17 +80,12 @@ test.describe('customer happy path', () => {
     await next.click();
 
     // Step 3 (confirm): pay with cash and place the booking.
-    const cash = page.locator('input[type="radio"]').filter({ hasNot: page.locator('[disabled]') });
-    await page.getByRole('radio').first().waitFor({ state: 'attached' });
-    const cashRadio = page.locator('input[type="radio"][value="cash"]');
-    if (await cashRadio.count()) {
-      await cashRadio.check();
-    } else {
-      await cash.click(); // card disabled without a Stripe key — cash is the only option
-    }
-    await page.getByRole('button', { name: /Confirm booking/ }).click();
+    const cashRadio = page.getByRole('radio', { name: /Cash|Pay after/i });
+    await cashRadio.waitFor({ state: 'attached' });
+    await cashRadio.check();
+    await page.getByRole('button', { name: /^Confirm( booking)?/ }).first().click();
 
-    await expect(page).not.toHaveURL(/\/book\//, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/book\/success\?id=/, { timeout: 30_000 });
 
     // The new job is visible in the customer's bookings list.
     await page.goto(`${APP_URLS.customer}/bookings`);

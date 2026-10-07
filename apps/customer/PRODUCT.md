@@ -10,7 +10,7 @@ Homeowners and renters in the UK (London and South East first). Busy professiona
 
 ## Product Purpose
 
-Urban Assist is a home-services marketplace: customers discover services by category or search, book a fixed-price slot, and the platform handles provider assignment, payment (Stripe or cash), messaging, and reviews. V1 uses **manual provider assignment by admins** — the customer books a time window; an admin matches the professional. Success = visitor→booking conversion, 90-day rebooking rate, sustained 4.5★+ average rating.
+Urban Assist is a home-services marketplace: customers discover services by category or search, book a fixed-price slot, and the platform handles provider assignment, payment (Stripe — card, Apple Pay, Google Pay, Link via the Payment Element — or cash), messaging, and reviews. V1 uses **manual provider assignment by admins** — the customer books a time window; an admin matches the professional. Success = visitor→booking conversion, 90-day rebooking rate, sustained 4.5★+ average rating.
 
 ## Brand Personality
 
