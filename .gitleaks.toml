@@ -21,12 +21,21 @@ paths = [
   # only on NEW secrets. Rotate that key in the 21st dashboard.
   '''^\.agents/mcp_config\.json$''',
   '''^opencode\.json$''',
+  # Generated vector-index metadata; contains entry ids only.
+  '''^data/memory/hnsw\.metadata\.json$''',
 ]
 
 regexes = [
   # Supabase's local development keys are published in their own documentation and are
   # identical for every developer. They appear in seed/config and in test fixtures.
   '''supabase-demo''',
+  # gitleaks matches the SECRET, and a JWT is base64 — the literal above never fires on a
+  # token. This is the base64 of {"iss":"supabase-demo","role": which every published
+  # local-stack key starts with. Live project keys carry a "ref" claim and never match.
+  '''^eyJ[A-Za-z0-9_-]+\.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6''',
+  # Agent memory-store entry ids (scripts/store-memory.mjs, data/memory/*): labels, not keys.
+  '''^dbs-vetting-''',
+  '''^(entry|plan-e)[_-]''',
   # A Sentry DSN is write-only and ships in the client bundle by design; it is not a
   # credential. The auth token, which IS one, is not matched by this.
   '''ingest\.[a-z]{2}\.sentry\.io''',
@@ -38,6 +47,9 @@ regexes = [
   '''whsec_bbbbbbbbbbbb''',
   '''pi_1A2b3C_secret_9Z8y7X''',
   '''pi_1A_secret_9Z''',
+  # Runbook docs show curl -u "$STRIPE_SECRET_KEY:" — a shell variable, not a key. The
+  # curl-auth-user rule captures the -u value as the secret; allow that exact variable name.
+  '''\$STRIPE_SECRET_KEY''',
   '''examplepublickey''',
 ]
 

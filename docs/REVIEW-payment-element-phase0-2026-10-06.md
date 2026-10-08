@@ -13,10 +13,11 @@ docs). One blocker, several unverified items.
 
 - **Typecheck fails.** `packages/integrations/src/stripe/client.ts:27` pins
   `apiVersion: '2026-07-29.dahlia'` with a comment claiming the installed SDK requires it.
-  Wrong: installed `stripe@22.6.2` ships `ApiVersion = '2026-08-26.dahlia'`, which is what
-  `main` has. Error: `TS2322: Type '"2026-07-29.dahlia"' is not assignable to type
-  '"2026-08-26.dahlia"'`. Fails `typecheck` in both `integrations` and `customer`.
-  Fix: revert that hunk to `main`. Plan §2 also states the wrong version.
+  At review time, that literal was older than the one required by installed
+  `stripe@22.6.2`, causing TS2322 in both `integrations` and `customer`.
+  The fix was to restore the SDK-aligned pin from `main`; Plan §2 also stated the
+  wrong version. As of 2026-10-08, the Node SDK is `stripe@23.0.0` and the pin is
+  `2026-09-30.endive`. The Deno payment-release function is upgraded separately.
 
 ## Verified (green)
 
@@ -40,7 +41,8 @@ docs). One blocker, several unverified items.
 
 ## Fixed on this branch after Phase 0 (2026-10-06)
 
-- apiVersion reverted to `'2026-08-26.dahlia'` — typecheck green (`d91daa9`).
+- apiVersion restored to the stripe 22 SDK-aligned literal — typecheck green (`d91daa9`).
+  Superseded on 2026-10-08 by stripe 23 + `2026-09-30.endive` (Node only).
 - **Express Checkout never showed**: Stripe reports availability as an object
   (`{ applePay, googlePay, link, … }`), the module checked `Array.isArray` → always "none".
   Now listens to `availablepaymentmethodschange` with `ready.availablePaymentMethods` as a

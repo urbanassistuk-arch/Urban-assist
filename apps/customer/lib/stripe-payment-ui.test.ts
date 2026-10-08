@@ -7,7 +7,6 @@ import { getStripe } from './stripe-client';
 import {
   availableExpressMethods,
   buildBookingReturnUrl,
-  isPaymentElementEnabled,
   mountStripePaymentUI,
   normaliseConfirmResult,
   stripePaymentAppearance,
@@ -78,18 +77,6 @@ describe('normaliseConfirmResult', () => {
 
   it('treats a missing status (redirect left the page) as processing', () => {
     expect(normaliseConfirmResult({})).toEqual({ status: 'processing', paymentIntentId: undefined });
-  });
-});
-
-describe('isPaymentElementEnabled', () => {
-  it('is flag-gated so the Card Element stays the fallback', () => {
-    const prev = process.env.NEXT_PUBLIC_PAYMENT_ELEMENT;
-    process.env.NEXT_PUBLIC_PAYMENT_ELEMENT = '1';
-    expect(isPaymentElementEnabled()).toBe(true);
-    process.env.NEXT_PUBLIC_PAYMENT_ELEMENT = '0';
-    expect(isPaymentElementEnabled()).toBe(false);
-    if (prev === undefined) delete process.env.NEXT_PUBLIC_PAYMENT_ELEMENT;
-    else process.env.NEXT_PUBLIC_PAYMENT_ELEMENT = prev;
   });
 });
 

@@ -2,6 +2,7 @@
 // is where the Supabase session refresh and the auth gates run.
 import * as Sentry from '@sentry/nextjs';
 import {
+  SENTRY_DATA_COLLECTION,
   scrubSentryEvent,
   scrubSentrySpan,
   sentrySampleRate,
@@ -18,11 +19,10 @@ if (dsn) {
 
     tracesSampleRate: sentrySampleRate(process.env.SENTRY_TRACES_SAMPLE_RATE, 0.1),
 
-    sendDefaultPii: false,
+    dataCollection: SENTRY_DATA_COLLECTION,
     ignoreErrors: SENTRY_IGNORE_ERRORS,
 
     beforeSend: (event) => scrubSentryEvent(event),
-    beforeSendTransaction: (event) => scrubSentryEvent(event),
     beforeSendSpan: (span) => scrubSentrySpan(span),
   });
 

@@ -56,14 +56,10 @@ row.
   is chosen server-side by `isMobileUA()`, so a bare 390px viewport would walk
   the desktop tree and verify nothing.
 - Without Stripe test keys (`STRIPE_SECRET_KEY` + `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`),
-  expect 2 skips (card-step C1, mobile + desktop) — a visible skip, never a
+  expect 2 skips (payment-element C1, mobile + desktop) — a visible skip, never a
   false green. With both keys set, expect 0 skips. Half-config (exactly one
   key) is a hard error: the Pay-now radio never renders without a skip.
-- Payment Element rollout (`NEXT_PUBLIC_PAYMENT_ELEMENT=1`, baked at build time):
-  the legacy card-step C1 skips and the payment-element C1 runs instead (same OTP
-  budget — no net new sends). To exercise the new UI: `NEXT_PUBLIC_PAYMENT_ELEMENT=1`
-  must be set for BOTH the production build and the Playwright run. Default builds
-  (flag unset) keep asserting the Card Element fallback.
+- The Payment Element is the only booking checkout UI; its C1 quality test needs `STRIPE_SECRET_KEY`.
 - Never run the customer and provider quality suites in parallel: they share
   one OTP budget (5 sends / 15min per seeded phone). The provider suite caches
   its login in `e2e/.auth/provider.json` for 10 minutes to stay under the cap.

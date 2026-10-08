@@ -26,14 +26,11 @@ import { pence, ukDateTime } from '@urban-assist/lib';
 import { CANCELLATION_POLICY, londonWallTimeToUtc, utcToLondonWallTime, userFacingError } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { getStripe } from '../../../../lib/stripe-client';
-import { stripeElementColors } from '../../../../lib/stripe-appearance';
 import {
-  isPaymentElementEnabled,
   mountStripePaymentUI,
   type PaymentResult,
   type StripePaymentHandle,
 } from '../../../../lib/stripe-payment-ui';
-import type { Stripe, StripeCardElement } from '@stripe/stripe-js';
 import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -328,11 +325,6 @@ export function BookingDetail({
   const [paySecret, setPaySecret] = React.useState<string | null>(null);
   const [payBusy, setPayBusy] = React.useState(false);
   const [payError, setPayError] = React.useState<string | null>(null);
-  const [payStripe, setPayStripe] = React.useState<Stripe | null>(null);
-  const [payCard, setPayCard] = React.useState<StripeCardElement | null>(null);
-  // Payment Element path (NEXT_PUBLIC_PAYMENT_ELEMENT=1): the shared module owns
-  // the Elements instance; the legacy card state above stays as the fallback.
-  const paymentElementEnabled = isPaymentElementEnabled();
   const [retryHandle, setRetryHandle] = React.useState<StripePaymentHandle | null>(null);
   const [retryReady, setRetryReady] = React.useState(false);
   const [retryComplete, setRetryComplete] = React.useState(false);
@@ -340,45 +332,6 @@ export function BookingDetail({
 
   React.useEffect(() => {
     if (!paySecret) return;
-    if (!paymentElementEnabled) {
-      let active = true;
-      let card: StripeCardElement | null = null;
-      const initStripe = async () => {
-        const stripe = await getStripe();
-        if (!stripe || !active) return;
-        card = stripe.elements().create('card', {
-          style: {
-            base: {
-              fontSize: '15px',
-              color: stripeElementColors().ink,
-              fontFamily: 'Inter, system-ui, sans-serif',
-              '::placeholder': { color: stripeElementColors().muted },
-            },
-          },
-        });
-        card.mount('#retry-card-element');
-        setPayStripe(stripe);
-        setPayCard(card);
-      };
-      void initStripe();
-      return () => {
-        active = false;
-        // Retry can cycle secret → form → secret; a stale card input must not
-        // survive under the next mount.
-        try {
-          card?.unmount();
-        } catch {
-          /* already gone */
-        }
-        try {
-          document.getElementById('retry-card-element')?.replaceChildren();
-        } catch {
-          /* already gone */
-        }
-        setPayCard(null);
-      };
-    }
-
     // Payment Element path: wallets + card/other methods via the shared module.
     // The return target is this tracking page — redirect methods come back here
     // and the return-reconcile effect below re-reads server truth.
@@ -507,38 +460,12 @@ export function BookingDetail({
     // Mount-once: the return params are gone after the strip above.
   }, []);
 
-  async function confirmCardPayment() {
-    if (paymentElementEnabled && retryHandle && paySecret) {
-      setPayBusy(true);
-      setPayError(null);
-      try {
-        await handleRetryResult(await retryHandle.confirm());
-      } catch (e: any) {
-        setPayError(e.message);
-      } finally {
-        setPayBusy(false);
-      }
-      return;
-    }
-    if (!payStripe || !payCard || !paySecret) return;
+  async function confirmRetryPayment() {
+    if (!retryHandle || !paySecret) return;
     setPayBusy(true);
     setPayError(null);
     try {
-      const { paymentIntent, error } = await payStripe.confirmCardPayment(paySecret, {
-        payment_method: { card: payCard },
-      });
-      if (error) throw new Error(error.message ?? 'Payment failed');
-      if (paymentIntent?.status !== 'succeeded') {
-        throw new Error('Payment was not completed successfully.');
-      }
-      setPayment((cur: any) => ({ ...cur, status: 'succeeded' }));
-      setPaySecret(null);
-      setPayCard(null);
-      toast.success('Payment complete — you’re all set.');
-      // The webhook normally persists success; re-hitting /pay makes the server
-      // verify the intent and update the row now, so a missed webhook can't
-      // leave the receipt on "pending".
-      void fetch(`/api/bookings/${booking.id}/pay`, { method: 'POST' }).catch(() => {});
+      await handleRetryResult(await retryHandle.confirm());
     } catch (e: any) {
       setPayError(e.message);
     } finally {
@@ -875,7 +802,6 @@ export function BookingDetail({
           </div>
         )}
         {cardPaymentDue && paySecret && (
-          paymentElementEnabled ? (
             <div className="space-y-3 border-t border-hairline pt-3">
               <div className="text-xs font-mono-utility text-muted">Secure payment</div>
               <div
@@ -893,21 +819,11 @@ export function BookingDetail({
                 aria-hidden={!retryReady || undefined}
                 className={`rounded-xl border border-input-border bg-white px-3 py-3 ${retryReady ? '' : 'hidden'}`}
               />
-              <Button onClick={confirmCardPayment} disabled={payBusy || !retryComplete} className="w-full">
+              <Button onClick={confirmRetryPayment} disabled={payBusy || !retryComplete} className="w-full">
                 {payBusy ? 'Processing payment…' : `Pay ${pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))}`}
               </Button>
               {payError && <p className="text-xs text-danger">{payError}</p>}
             </div>
-          ) : (
-          <div className="space-y-3 border-t border-hairline pt-3">
-            <div className="text-xs font-mono-utility text-muted">Secure card input</div>
-            <div id="retry-card-element" className="rounded-xl border border-input-border bg-white px-3 py-3" />
-            <Button onClick={confirmCardPayment} disabled={payBusy || !payCard} className="w-full">
-              {payBusy ? 'Processing payment…' : `Pay ${pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))}`}
-            </Button>
-            {payError && <p className="text-xs text-danger">{payError}</p>}
-          </div>
-          )
         )}
       </Card>
 

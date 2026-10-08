@@ -28,10 +28,8 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { CreditCard, Banknote, MapPin, Plus, CheckCircle2, ChevronLeft, ChevronUp } from 'lucide-react';
 import { getStripe } from '../../../../lib/stripe-client';
-import { stripeElementColors } from '../../../../lib/stripe-appearance';
 import {
   buildBookingReturnUrl,
-  isPaymentElementEnabled,
   mountStripePaymentUI,
   type PaymentResult,
   type StripePaymentHandle,
@@ -249,18 +247,6 @@ export function BookFlow({
   }, [step, formSnapshot, storageKey, paymentSecret]);
   const [payError, setPayError] = React.useState<string | null>(null);
   const [payBusy, setPayBusy] = React.useState(false);
-  const [stripeElements, setStripeElements] = React.useState<any>(null);
-  const [cardElementRef, setCardElementRef] = React.useState<any>(null);
-  // C1: mount state for the Stripe card element. While paymentSecret is set
-  // and the element has not fired `ready`, a Skeleton holds the layout.
-  const [cardReady, setCardReady] = React.useState(false);
-  const [cardState, setCardState] = React.useState<{ complete: boolean; error: string | null }>({
-    complete: false,
-    error: null,
-  });
-  // Payment Element path (NEXT_PUBLIC_PAYMENT_ELEMENT=1): the shared module owns
-  // the Elements instance; the legacy card state above stays as the fallback.
-  const paymentElementEnabled = isPaymentElementEnabled();
   const [payHandle, setPayHandle] = React.useState<StripePaymentHandle | null>(null);
   const [payReady, setPayReady] = React.useState(false);
   const [payComplete, setPayComplete] = React.useState(false);
@@ -403,54 +389,6 @@ export function BookFlow({
 
   React.useEffect(() => {
     if (!paymentSecret) return;
-    if (!paymentElementEnabled) {
-      let active = true;
-      let card: any = null;
-      setCardReady(false);
-      setCardState({ complete: false, error: null });
-
-      const initStripe = async () => {
-        const stripe = await getStripe();
-        if (!stripe || !active) return;
-
-        const elements = stripe.elements();
-        const { ink, muted } = stripeElementColors();
-        card = elements.create('card', {
-          style: {
-            base: {
-              fontSize: '15px',
-              color: ink,
-              fontFamily: 'Inter, system-ui, sans-serif',
-              '::placeholder': { color: muted },
-            },
-          },
-        });
-        card.mount('#card-element');
-        card.on('ready', () => {
-          if (active) setCardReady(true);
-        });
-        card.on('change', (e: any) => {
-          if (!active) return;
-          setCardState({ complete: Boolean(e.complete), error: e.error?.message ?? null });
-        });
-        setStripeElements(stripe);
-        setCardElementRef(card);
-      };
-      void initStripe();
-
-      return () => {
-        active = false;
-        // "Cancel this booking" clears paymentSecret; the element must go with
-        // it or the next confirm mounts a second card input over a dead one.
-        try {
-          card?.unmount();
-        } catch {
-          /* already gone */
-        }
-        setCardElementRef(null);
-      };
-    }
-
     // Payment Element path: one shared mount for wallets + card/other methods.
     let active = true;
     let handle: StripePaymentHandle | null = null;
@@ -527,7 +465,6 @@ export function BookFlow({
       }
       setPaymentSecret(null);
       setCreatedBookingId(null);
-      setStripeElements(null);
       toast.success('Booking cancelled. Nothing was charged.');
     } catch (e: unknown) {
       setPayError(userFacingError(e, 'Could not cancel the booking. Try again or manage it from My bookings.'));
@@ -560,35 +497,13 @@ export function BookFlow({
   }
 
   async function confirmPayment() {
-    if (paymentElementEnabled && payHandle && paymentSecret && createdBookingId) {
-      setPayBusy(true);
-      setPayError(null);
-      try {
-        await handleElementResult(await payHandle.confirm());
-      } catch (e: unknown) {
-        setPayError(userFacingError(e, 'Payment did not go through. Try another method.'));
-      } finally {
-        setPayBusy(false);
-      }
-      return;
-    }
-    if (!stripeElements || !cardElementRef || !paymentSecret || !createdBookingId) return;
+    if (!payHandle || !paymentSecret || !createdBookingId) return;
     setPayBusy(true);
     setPayError(null);
     try {
-      const { paymentIntent, error: payErr } = await stripeElements.confirmCardPayment(paymentSecret, {
-        payment_method: { card: cardElementRef },
-      });
-      if (payErr) throw new Error(payErr.message ?? 'Payment failed');
-      if (paymentIntent?.status === 'succeeded') {
-        buzz();
-        clearBookedItemFromCart();
-        router.replace(`/book/success?id=${createdBookingId}`);
-      } else {
-        throw new Error('Payment was not completed successfully.');
-      }
+      await handleElementResult(await payHandle.confirm());
     } catch (e: unknown) {
-      setPayError(userFacingError(e, 'Payment did not go through. Check your card details and try again.'));
+      setPayError(userFacingError(e, 'Payment did not go through. Try another method.'));
     } finally {
       setPayBusy(false);
     }
@@ -1203,9 +1118,7 @@ export function BookFlow({
                           </div>
                           <span className="ml-6 text-xs text-muted">
                             {cardEnabled
-                              ? (paymentElementEnabled
-                                ? 'Cards and other payment methods via Stripe. Secures your booking window and reduces no-shows. Charged on the next step, after you choose how to pay.'
-                                : 'Card via Stripe. Secures your booking window and reduces no-shows. Charged on the next step, after you enter your card.')
+                              ? 'Cards and other payment methods via Stripe. Secures your booking window and reduces no-shows. Charged on the next step, after you choose how to pay.'
                               : 'Card payments are not available in this environment yet.'}
                           </span>
                         </label>
@@ -1235,7 +1148,6 @@ export function BookFlow({
                       </div>
 
                       {field.value === 'card' && paymentSecret && (
-                        paymentElementEnabled ? (
                           <div className="mt-2 space-y-3 rounded-xl border border-hairline bg-bg/50 p-4">
                             <span className="block font-mono-utility text-xs text-muted">Secure payment</span>
                             {/* Express wallets (Apple Pay / Google Pay / Link) when the
@@ -1274,43 +1186,6 @@ export function BookFlow({
                               {cancelBusy ? 'Cancelling…' : 'Cancel this booking'}
                             </Button>
                           </div>
-                        ) : (
-                        <div className="mt-2 space-y-3 rounded-xl border border-hairline bg-bg/50 p-4">
-                          <span className="block font-mono-utility text-xs text-muted">Secure card input</span>
-                          {!cardReady && (
-                            <Skeleton aria-busy="true" aria-hidden={false} className="p-3.5 text-xs text-muted">
-                              Loading secure card form…
-                            </Skeleton>
-                          )}
-                          <div
-                            id="card-element"
-                            aria-hidden={!cardReady || undefined}
-                            className={`rounded-xl border border-hairline bg-white p-3.5 shadow-inner ${cardReady ? '' : 'hidden'}`}
-                          />
-                          {cardState.error && (
-                            <p role="alert" className="text-xs font-medium text-danger">
-                              {cardState.error}
-                            </p>
-                          )}
-                          {payError && (
-                            <p role="alert" className="text-xs font-medium text-danger">
-                              {payError}
-                            </p>
-                          )}
-                          {/* The booking row already exists at this point; this is
-                              the way back out that does not leave a live, unpaid
-                              booking blocking every retry (UA-09). */}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={cancelUnpaidBooking}
-                            disabled={payBusy || cancelBusy}
-                            className="tap w-full text-danger hover:bg-danger/10"
-                          >
-                            {cancelBusy ? 'Cancelling…' : 'Cancel this booking'}
-                          </Button>
-                        </div>
-                        )
                       )}
                     </div>
                   )}
@@ -1366,7 +1241,7 @@ export function BookFlow({
                   Next
                 </Button>
               ) : selectedPaymentMethod === 'card' && paymentSecret ? (
-                <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || (paymentElementEnabled ? !payComplete : !cardState.complete)} className="min-h-12 px-8">
+                <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || !payComplete} className="min-h-12 px-8">
                   {payBusy ? 'Processing payment…' : `Pay ${pence(q.total_pence)}`}
                 </Button>
               ) : (
@@ -1437,7 +1312,7 @@ export function BookFlow({
             Next
           </Button>
         ) : selectedPaymentMethod === 'card' && paymentSecret ? (
-          <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || (paymentElementEnabled ? !payComplete : !cardState.complete)} className="min-h-12 px-5">
+          <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || !payComplete} className="min-h-12 px-5">
             {payBusy ? 'Processing…' : `Pay ${pence(q.total_pence)}`}
           </Button>
         ) : (

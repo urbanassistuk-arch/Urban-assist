@@ -1,5 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { scrubSentryEvent, scrubString, sentrySampleRate } from './sentry-scrub';
+import { SENTRY_DATA_COLLECTION, scrubSentryEvent, scrubSentrySpan, scrubString, sentrySampleRate } from './sentry-scrub';
+
+describe('SENTRY_DATA_COLLECTION', () => {
+  it('opts out of every sensitive collection category', () => {
+    expect(SENTRY_DATA_COLLECTION).toEqual({
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { request: false, response: false },
+      httpBodies: [],
+      urlQueryParams: false,
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      graphQL: { document: false, variables: false },
+      queues: false,
+      stackFrameVariables: false,
+    });
+  });
+});
+
+describe('scrubSentrySpan', () => {
+  for (const is_segment of [true, false]) {
+    it(`scrubs streamed span names and attributes (segment=${is_segment})`, () => {
+      const span = {
+        name: 'GET https://x.test/profiles?email=eq.a@b.test',
+        attributes: {
+          'http.query': '?email=eq.a@b.test',
+          'http.method': 'GET',
+          'http.url': 'https://x.test/profiles?name=Jordan+Lee',
+          'url.full': 'https://x.test/book?street=14+Upper+Street',
+          'db.statement': "SELECT * FROM profiles WHERE full_name = 'Jordan Lee'",
+          'sentry.origin': 'https://x.test/trace?name=Jordan+Lee',
+          customer: { phone: '07700900001', id: 'keep-me' },
+        },
+        is_segment,
+        parent_span_id: 'parent-id',
+        status: 'ok',
+        end_timestamp: 12345,
+      };
+      const out = scrubSentrySpan(span);
+      expect(out.name).toBe('GET https://x.test/profiles?[redacted]');
+      expect(out.attributes).toEqual({
+        'http.query': '[redacted]',
+        'http.method': 'GET',
+        'http.url': 'https://x.test/profiles?[redacted]',
+        'url.full': 'https://x.test/book?[redacted]',
+        'db.statement': '[redacted]',
+        'sentry.origin': 'https://x.test/trace?[redacted]',
+        customer: { phone: '[redacted]', id: 'keep-me' },
+      });
+      expect(out).toMatchObject({ is_segment, parent_span_id: 'parent-id', status: 'ok', end_timestamp: 12345 });
+      expect(span.attributes['http.query']).toContain('a@b.test');
+    });
+  }
+
+  it('keeps legacy span scrubbing and does not add absent attributes', () => {
+    const out = scrubSentrySpan({
+      description: 'GET https://x.test/profiles?email=eq.a@b.test',
+      data: { 'http.query': '?email=eq.a@b.test', 'http.method': 'GET' },
+    });
+    expect(out.description).toBe('GET https://x.test/profiles?[redacted]');
+    expect(out.data).toEqual({ 'http.query': '[redacted]', 'http.method': 'GET' });
+    const streamed = scrubSentrySpan({ name: 'GET /profiles', attributes: { 'http.method': 'GET' }, is_segment: true });
+    expect(streamed.attributes).toEqual({ 'http.method': 'GET' });
+  });
+});
 
 describe('sentrySampleRate', () => {
   it('falls back for unset, blank and unparseable values', () => {
@@ -107,6 +171,20 @@ describe('scrubSentryEvent', () => {
     expect(sp.description).not.toContain('a@b.test');
     expect(sp.data['http.query']).toBe('[redacted]');
     expect(sp.data['http.method']).toBe('GET');
+  });
+
+  it('strips query strings from streamed span attributes and names', () => {
+    const out = scrubSentryEvent({
+      spans: [{
+        name: 'GET https://x.supabase.co/rest/v1/profiles?email=eq.a@b.test',
+        attributes: { 'http.query': '?email=eq.a@b.test', 'http.method': 'GET' },
+        is_segment: true,
+      }],
+    })!;
+    expect(out.spans[0].name).not.toContain('a@b.test');
+    expect(out.spans[0].attributes['http.query']).toBe('[redacted]');
+    expect(out.spans[0].attributes['http.method']).toBe('GET');
+    expect(out.spans[0].is_segment).toBe(true);
   });
 
   // CRITICAL from review: fetch/xhr/navigation breadcrumbs keep full URLs with query

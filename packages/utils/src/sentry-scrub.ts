@@ -4,9 +4,23 @@
 // and a customer's home address, a provider's bank details, or a Stripe secret. Three
 // copies would drift, and the drift would be invisible until something leaked.
 //
-// Sentry's own `sendDefaultPii: false` is not enough here — it stops the SDK volunteering
-// IPs and cookies, but says nothing about values this app puts in URLs, breadcrumbs, spans,
-// or error messages.
+// Disabling SDK data collection is not enough: values this app puts in URLs,
+// breadcrumbs, spans or error messages must also be scrubbed.
+
+/** v11 replacement for sendDefaultPii:false — collect no PII categories by default. */
+export const SENTRY_DATA_COLLECTION = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: { request: false, response: false },
+  // The SDK accepts a mutable array; keep the empty tuple assignable to that type.
+  httpBodies: [] as [],
+  urlQueryParams: false,
+  genAI: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  graphQL: { document: false, variables: false },
+  queues: false,
+  stackFrameVariables: false,
+} as const;
 
 // Long, distinctive tokens, matched as substrings so `customer_email` and
 // `bank_sort_code` are both caught.
@@ -56,7 +70,7 @@ function isSensitiveKey(key: string): boolean {
 
 // Keys whose value is a whole URL. The query string is where booking ids, postcodes and
 // signed-URL tokens travel, so these are stripped rather than pattern-matched.
-const URLISH_KEY = /^(url|to|from|referer|referrer|location|href|http\.url|url\.full)$/i;
+const URLISH_KEY = /^(url|to|from|referer|referrer|location|href|http\.url|url\.full|sentry\.origin)$/i;
 
 // Keys whose value is ALREADY just a query string or fragment, so scrubUrl (which looks
 // for a `?`) would pass it straight through. The SDK populates `http.query` on fetch/http
@@ -101,7 +115,8 @@ function scrubValue(value: unknown, depth: number): unknown {
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (isSensitiveKey(k) || QUERY_ONLY_KEY.test(k)) {
+      // Raw SQL can contain arbitrary names and addresses, not just known patterns.
+      if (isSensitiveKey(k) || QUERY_ONLY_KEY.test(k) || (k === 'db.statement' && typeof v === 'string')) {
         out[k] = REDACTED;
       } else if (URLISH_KEY.test(k) && typeof v === 'string') {
         out[k] = scrubUrl(v);
@@ -115,7 +130,7 @@ function scrubValue(value: unknown, depth: number): unknown {
 }
 
 /**
- * beforeSend / beforeSendTransaction hook. Typed loosely so this module does not need to
+ * beforeSend hook (also handles legacy transaction events). Typed loosely so it need not
  * depend on @sentry/nextjs — it is imported by config files in three apps.
  *
  * Returns null if scrubbing itself fails. Dropping a report is strictly better than
@@ -156,9 +171,8 @@ function scrubEventUnsafe<T extends Record<string, any>>(event: T): T {
     }));
   }
 
-  // Transaction events carry spans, and http client spans put the raw query string in
-  // data['http.query'] (@sentry/core fetch.js, @sentry/node-core outgoingFetchRequest.js).
-  // Without this branch beforeSendTransaction did nothing for the data that matters.
+  // Legacy transaction envelopes can still carry spans. v11 streams each span
+  // separately through beforeSendSpan, including the transaction's segment span.
   if (Array.isArray(e.spans)) e.spans = e.spans.map(scrubSpanLike);
 
   if (e.extra) e.extra = scrubValue(e.extra, 0);
@@ -179,7 +193,7 @@ function scrubEventUnsafe<T extends Record<string, any>>(event: T): T {
   return event;
 }
 
-/** beforeSendSpan hook. Standalone spans (web vitals) never pass through beforeSend. */
+/** beforeSendSpan hook for every v11 streamed span and legacy standalone spans. */
 export function scrubSentrySpan<T extends Record<string, any>>(span: T): T {
   try {
     return scrubSpanLike(span);

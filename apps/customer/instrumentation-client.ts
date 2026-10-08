@@ -3,6 +3,7 @@
 //
 import * as Sentry from '@sentry/nextjs';
 import {
+  SENTRY_DATA_COLLECTION,
   scrubSentryEvent,
   scrubSentrySpan,
   sentrySampleRate,
@@ -30,13 +31,12 @@ if (dsn) {
 
     // Never let the SDK volunteer IPs, cookies or request bodies. scrubSentryEvent then
     // removes what this app itself puts into events.
-    sendDefaultPii: false,
+    dataCollection: SENTRY_DATA_COLLECTION,
 
     ignoreErrors: SENTRY_IGNORE_ERRORS,
     denyUrls: SENTRY_DENY_URLS,
 
     beforeSend: (event) => scrubSentryEvent(event),
-    beforeSendTransaction: (event) => scrubSentryEvent(event),
     // Standalone spans (web vitals) never pass through beforeSend.
     beforeSendSpan: (span) => scrubSentrySpan(span),
 

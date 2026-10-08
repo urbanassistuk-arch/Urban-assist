@@ -93,88 +93,18 @@ test.describe('quality — focus after client navigation (PR3)', () => {
   });
 });
 
-test.describe('quality — card step (PR3 C1)', () => {
-  test('Stripe card element mounts with skeleton + ready state', async ({ page }) => {
-    test.skip(!process.env.STRIPE_SECRET_KEY, 'no Stripe test key — C1 assertions degrade to a visible skip, never a false green');
-    test.skip(process.env.NEXT_PUBLIC_PAYMENT_ELEMENT === '1', 'payment-element build — the element walk below covers this instead');
-    // Three projects × two logins (the auth matrix above plus this walk) is six
-    // OTP sends for the one seeded phone inside one job, and /api/auth/start
-    // caps a number at five per 15 minutes. The sixth is the tablet card walk,
-    // which then waits forever for a code that was never sent. Mobile and
-    // desktop already prove the card element mounts; 768px adds no seam here.
-    test.skip(test.info().project.name === 'tablet', 'per-phone OTP cap (5/15m) — card element is proven on mobile and desktop');
-    const skuId = await firstActiveSkuId();
-    test.skip(!skuId, 'no active service_skus row in the local DB');
-    test.setTimeout(120_000);
-    await signInAsSeededCustomer(page);
-
-    // The skeleton only exists once a PaymentIntent exists, and the intent is
-    // created by "Confirm booking" — not by landing on the confirm step. So
-    // this walks the real path: address → window → card → confirm. The first
-    // version of this test jumped to ?step=confirm and asserted the skeleton
-    // cold; it could never pass, which is why it only ever skipped or failed.
-    await page.goto(`${APP_URLS.customer}/book/${skuId}`);
-    const address = page.locator('input[type="radio"][name="addressId"]').first();
-    await address.waitFor({ timeout: 30_000 });
-    await address.check({ force: true });
-    await page.getByRole('button', { name: /^Next$/ }).click();
-
-    // Both projects run in one job, as the same seeded customer, against one
-    // DB — and the dedupe index rejects a second booking on the same service
-    // + window with a 409 (UA-09). The first version of this walk let mobile
-    // and desktop pick the same "last window": mobile booked it, desktop got
-    // the 409, never received a paymentSecret, and timed out waiting for a
-    // skeleton that could not appear. Choose a different DAY per project.
-    const dayIndex = test.info().project.name === 'desktop' ? 2 : 1;
-    const days = page
-      .locator('[role="radio"]:not([disabled])')
-      .filter({ hasText: /^(today|mon|tue|wed|thu|fri|sat|sun)/i });
-    await days.first().waitFor({ timeout: 30_000 });
-    await days.nth(Math.min(dayIndex, (await days.count()) - 1)).click();
-    const slots = page.locator('[role="radio"]:not([disabled])').filter({ hasText: /\d{2}:00/ });
-    await slots.first().waitFor({ timeout: 30_000 });
-    await slots.last().click();
-    await page.getByRole('button', { name: /^Next$/ }).click();
-
-    // Card is only offered when STRIPE_SECRET_KEY reached the server; if this
-    // radio is missing the env plumbing is wrong, and that is the failure to see.
-    const card = page.getByRole('radio', { name: /Pay now/ });
-    await card.waitFor({ timeout: 30_000 });
-    await card.check({ force: true });
-    await page.getByRole('button', { name: /^Confirm( booking)?/ }).first().click();
-
-    // C1: skeleton while Stripe mounts, then the real element once `ready` fires.
-    // A dedupe 409 or any other booking error must read as what it is, not as
-    // a 30s timeout on the skeleton.
-    const skeleton = page.getByText('Loading secure card form…');
-    const bookingError = page.getByRole('alert').filter({ hasText: /already have an active booking|could not|try again/i });
-    await expect(skeleton.or(bookingError).first()).toBeVisible({ timeout: 30_000 });
-    if (await bookingError.count()) {
-      throw new Error(`booking was rejected before the card step: ${(await bookingError.first().innerText()).trim()}`);
-    }
-    await expect(page.locator('#card-element iframe').first()).toBeAttached({ timeout: 45_000 });
-    await expect(skeleton).toBeHidden({ timeout: 45_000 });
-    // Pay stays disabled until the card is complete — nothing is charged here.
-    await expect(page.getByRole('button', { name: /^Pay £/ }).first()).toBeDisabled();
-  });
-});
-
 test.describe('quality — payment-element step (C1)', () => {
   test('Stripe Payment Element mounts with skeleton + ready state, no wallets headless', async ({ page }) => {
     test.skip(!process.env.STRIPE_SECRET_KEY, 'no Stripe test key — C1 assertions degrade to a visible skip, never a false green');
-    test.skip(
-      process.env.NEXT_PUBLIC_PAYMENT_ELEMENT !== '1',
-      'card-element build — run with NEXT_PUBLIC_PAYMENT_ELEMENT=1 at build + test time to exercise the new UI',
-    );
-    // Same per-phone OTP cap as the card walk above: tablet stays out, and the
-    // card walk itself skips on element builds, so this adds no net OTP sends.
+    // Three projects × two logins would exceed the per-phone OTP cap (5/15m).
+    // Mobile and desktop prove the Payment Element; tablet adds no seam here.
     test.skip(test.info().project.name === 'tablet', 'per-phone OTP cap (5/15m) — payment element is proven on mobile and desktop');
     const skuId = await firstActiveSkuId();
     test.skip(!skuId, 'no active service_skus row in the local DB');
     test.setTimeout(120_000);
     await signInAsSeededCustomer(page);
 
-    // Same real path as the card walk: address → window → pay-now → confirm.
+    // Walk the real path: address → window → pay-now → confirm.
     await page.goto(`${APP_URLS.customer}/book/${skuId}`);
     const address = page.locator('input[type="radio"][name="addressId"]').first();
     await address.waitFor({ timeout: 30_000 });

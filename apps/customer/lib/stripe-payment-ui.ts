@@ -6,7 +6,7 @@ import { stripeElementColors } from './stripe-appearance';
  * Shared Stripe Payment + Express Checkout Element wrapper (vanilla Stripe.js).
  *
  * Replaces the legacy `elements.create('card')` + `confirmCardPayment` pattern in
- * book-flow / booking-detail / rating-prompt with the Payment Element (cards +
+ * book-flow / booking-detail with the Payment Element (cards +
  * any Dashboard-enabled UK method: Apple Pay redirect, Google Pay, Link, …) plus
  * the Express Checkout Element (one-tap wallets where the device supports them).
  *
@@ -47,15 +47,6 @@ export interface StripePaymentHandle {
   destroy: () => void;
   isExpressAvailable: () => boolean;
   isPaymentComplete: () => boolean;
-}
-
-/** Feature flag for rollout: Card Element stays the fallback until this is '1'. */
-export function isPaymentElementEnabled(): boolean {
-  try {
-    return (process.env.NEXT_PUBLIC_PAYMENT_ELEMENT ?? '') === '1';
-  } catch {
-    return false;
-  }
 }
 
 /** Booking tracking page — the return target for redirect-based methods. */

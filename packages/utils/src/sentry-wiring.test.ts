@@ -1,5 +1,20 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SENTRY_DATA_COLLECTION } from './sentry-scrub';
+
+const { init } = vi.hoisted(() => ({ init: vi.fn() }));
+// Sentry is an app dependency, not a root/utils dependency. Resolve its real
+// pnpm module so all three apps hit the same mock instead of a virtual module.
+vi.mock('../../../apps/customer/node_modules/@sentry/nextjs', () => ({
+  init,
+  setTag: vi.fn(),
+  captureRouterTransitionStart: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+});
 
 // The Sentry config is duplicated across three apps (Next requires these files at each app
 // root). Duplication means it can silently drift, and the failure mode is a report that
@@ -25,16 +40,21 @@ describe('Sentry wiring', () => {
           ? `apps/${app}/instrumentation-client.ts`
           : `apps/${app}/sentry.${runtime}.config.ts`;
 
-      it(`${app}/${runtime}: scrubs events and suppresses default PII`, () => {
+      it(`${app}/${runtime}: scrubs events and suppresses default PII`, async () => {
         const src = read(file);
         expect(src, `${file} must import the shared scrubber`).toContain(
           '@urban-assist/utils/sentry-scrub',
         );
         expect(src, `${file} must scrub errors`).toMatch(/beforeSend:\s*\(event\)\s*=>\s*scrubSentryEvent/);
-        expect(src, `${file} must scrub transactions`).toMatch(
-          /beforeSendTransaction:\s*\(event\)\s*=>\s*scrubSentryEvent/,
-        );
-        expect(src, `${file} must not let the SDK volunteer PII`).toContain('sendDefaultPii: false');
+        vi.resetModules();
+        vi.stubEnv('SENTRY_DSN', 'https://examplepublickey@o0.ingest.de.sentry.io/0');
+        vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://examplepublickey@o0.ingest.de.sentry.io/0');
+        await import(/* @vite-ignore */ `../../../${file}`);
+        expect(init).toHaveBeenCalledOnce();
+        const options = init.mock.calls[0][0];
+        expect(options.dataCollection).toEqual(SENTRY_DATA_COLLECTION);
+        expect(options).not.toHaveProperty('sendDefaultPii');
+        expect(options).not.toHaveProperty('beforeSendTransaction');
         // Standalone spans (web vitals) never pass through beforeSend, so they need their
         // own hook or they bypass scrubbing entirely.
         expect(src, `${file} must scrub standalone spans`).toMatch(

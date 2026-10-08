@@ -18,11 +18,9 @@ export function stripe(): Stripe {
   }
   // ponytail: '' previously slipped past `??` and sent an empty Bearer header
   _stripe = new Stripe(key || 'sk_test_placeholder', {
-    // Moves with the SDK major: stripe 22 types this field as the literal it ships against,
-    // so it cannot be left behind without lying to the compiler. This is a two-year jump in
-    // API version, which changes server-side response shapes as well as types — see the
-    // migration notes on PR #20 for what was checked.
-    apiVersion: '2026-08-26.dahlia',
+    // Keep the API pin aligned with stripe 23's literal type. PaymentIntents use
+    // automatic_payment_methods, which remains supported by Endive.
+    apiVersion: '2026-09-30.endive',
     typescript: true,
   });
   return _stripe;

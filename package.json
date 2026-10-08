@@ -33,7 +33,7 @@
     "images:convert": "python scripts/convert-to-webp.py"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.116.0"
+    "@supabase/supabase-js": "2.117.2"
   },
   "pnpm": {
     "overrides": {
@@ -45,9 +45,10 @@
       "brace-expansion@2": "2.1.6",
       "@grpc/grpc-js@<1.14.5": "1.14.5",
       "postcss@<8.5.23": "8.5.23",
-      "sharp@<0.35.4": "0.35.4"
+      "sharp@<0.35.5": "0.35.5",
+      "source-map-js@<1.2.2": "1.2.2"
     },
-    "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS, postcss sourceMappingURL file-read/traversal 2026-08 batch, sharp libvips CVE-2026-33327/8+35590 incl. libheif GHSA-rgj7-g3m4-5g8c fixed in 0.35.4). postcss/sharp are re-pinned because next@15.5.23 carries vulnerable versions again; drop these two floors when a Next release catches up. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug. qs <6.16.0 (GHSA-x5fp-wj9c-mxmx arrayLimit bypass, GHSA-4mjr-xmp4-gh2g isBuffer TypeError) and tmp <0.2.6 (GHSA-ph9p-34f9-6g65 prefix/dir traversal, GHSA-52f5-9888-hmc6 symlink dir) are floored 2026-09-15; both reach us only through @lhci/cli (express, inquirer/external-editor) on the CI runner. js-yaml floor raised 4.3.1→4.3.2 for GHSA-2883-xcg3-v3hh (empty-merge CPU). 2026-10-01: brace-expansion@2 floor 2.1.4→2.1.6 (recursion DoS) and @grpc/grpc-js floored (GHSA-m9gg-hp2v-232j getAuthContext + the 1.14.x follow-up; reaches us via firebase-admin → google-gax) — both surfaced when CI ran for the Next 16 PR."
+    "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS, postcss sourceMappingURL file-read/traversal 2026-08 batch, sharp libvips CVE-2026-33327/8+35590 incl. libheif GHSA-rgj7-g3m4-5g8c fixed in 0.35.4). postcss/sharp are re-pinned because next@15.5.23 carries vulnerable versions again; drop these two floors when a Next release catches up. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug. qs <6.16.0 (GHSA-x5fp-wj9c-mxmx arrayLimit bypass, GHSA-4mjr-xmp4-gh2g isBuffer TypeError) and tmp <0.2.6 (GHSA-ph9p-34f9-6g65 prefix/dir traversal, GHSA-52f5-9888-hmc6 symlink dir) are floored 2026-09-15; both reach us only through @lhci/cli (express, inquirer/external-editor) on the CI runner. js-yaml floor raised 4.3.1→4.3.2 for GHSA-2883-xcg3-v3hh (empty-merge CPU). 2026-10-01: brace-expansion@2 floor 2.1.4→2.1.6 (recursion DoS) and @grpc/grpc-js floored (GHSA-m9gg-hp2v-232j getAuthContext + the 1.14.x follow-up; reaches us via firebase-admin → google-gax) — both surfaced when CI ran for the Next 16 PR. 2026-10-08: sharp floor 0.35.4→0.35.5 (GHSA-wq5f-xc86-pv6w librsvg) and source-map-js floored 1.2.2 (GHSA-68fv-2mgg-jv7q), both via @sentry/nextjs > next."
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -55,15 +56,15 @@
     "@playwright/test": "^1.63.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.1",
+    "@types/node": "26.6.4",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^4.1.11",
     "autocannon": "^8.0.0",
     "eslint": "^8.57.0",
-    "jsdom": "^30.1.0",
-    "prettier": "^3.9.8",
+    "jsdom": "30.1.1",
+    "prettier": "3.9.9",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^5.4.5",

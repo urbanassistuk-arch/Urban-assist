@@ -21,7 +21,7 @@
       image cannot launch the repo's browsers.
 
   Stripe: without STRIPE_SECRET_KEY + NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY the
-  card-step C1 assertions skip (2 tests: mobile+desktop) — visible skip, never a
+  payment-element C1 assertions skip (2 tests: mobile+desktop) — visible skip, never a
   false green. Half-config (exactly one key) is a hard error.
 
 .EXAMPLE
@@ -130,9 +130,6 @@ function Invoke-DockerNode($innerCmd) {
     '-e', 'NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001',
     '-e', 'NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002'
   )
-  if ($env:NEXT_PUBLIC_PAYMENT_ELEMENT) {
-    $envArgs += @('-e', "NEXT_PUBLIC_PAYMENT_ELEMENT=$env:NEXT_PUBLIC_PAYMENT_ELEMENT")
-  }
   Write-Host "› docker run (node:22-bookworm) $innerCmd" -ForegroundColor DarkGray
   & docker run --rm --network $UaNet -v "${UaVol}:/repo" -w /repo @envArgs $NodeImage bash -lc "corepack enable && corepack prepare pnpm@9.0.0 --activate && $innerCmd"
   if ($LASTEXITCODE -ne 0) { throw "Command failed ($LASTEXITCODE): $innerCmd" }
@@ -272,20 +269,13 @@ if ($Job -contains 'a11y-perf') {
   $stripePublishable = $env:NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   Write-Host "STRIPE_SECRET_KEY: $(if ($stripeSecret) {'set'} else {'unset'})  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: $(if ($stripePublishable) {'set'} else {'unset'})" -ForegroundColor DarkGray
   if ([bool]$stripeSecret -xor [bool]$stripePublishable) {
-    throw "Half-configured Stripe: set BOTH STRIPE_SECRET_KEY and NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, or neither (neither = 2 documented card-step skips)."
+    throw "Half-configured Stripe: set BOTH STRIPE_SECRET_KEY and NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, or neither (neither = 2 documented payment-element skips)."
   }
   $stripeEnv = ''
   if ($stripeSecret) {
     $stripeEnv = "-e STRIPE_SECRET_KEY=$stripeSecret -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$stripePublishable "
-    # Payment Element rollout flag: inlined at build time, so it must reach the
-    # container's build AND test run or the job silently proves the Card Element
-    # fallback instead (payment-element C1 skips, card-step C1 runs).
-    if ($env:NEXT_PUBLIC_PAYMENT_ELEMENT) {
-      $stripeEnv += "-e NEXT_PUBLIC_PAYMENT_ELEMENT=$env:NEXT_PUBLIC_PAYMENT_ELEMENT "
-      Write-Host "NEXT_PUBLIC_PAYMENT_ELEMENT=$env:NEXT_PUBLIC_PAYMENT_ELEMENT (payment-element C1 runs, card-step C1 skips)" -ForegroundColor DarkGray
-    }
   } else {
-    Write-Warning "card-step C1 will skip (2 tests: mobile+desktop). All other quality assertions (axe, viewport, postcode, links, height) still run."
+    Write-Warning "payment-element C1 will skip (2 tests: mobile+desktop). All other quality assertions (axe, viewport, postcode, links, height) still run."
   }
 
   Ensure-SupabaseEnv
