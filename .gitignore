@@ -141,3 +141,10 @@ scripts/.e2e-shots/
 scripts/.e2e-admin-state.json
 scripts/.e2e-chef-booking.json
 scripts/.e2e-chef-*-failure.png
+
+# Generated per-app agent rule files (Next 16 agentRules) and agent run artefacts.
+apps/*/AGENTS.md
+apps/*/CLAUDE.md
+.lighthouseci*/
+.posthog-wizard-cache/
+docs/test-evidence/

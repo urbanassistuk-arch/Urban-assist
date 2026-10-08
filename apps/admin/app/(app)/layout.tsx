@@ -67,7 +67,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
   const identityRole = memberships[0]?.admin_roles?.code?.replaceAll('_', ' ') ?? 'admin';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface-sunk">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-surface-sunk">
       <a
         href="#main-content"
         className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-card"
@@ -90,7 +90,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       </header>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex flex-col w-64 border-r border-hairline px-4 py-6 gap-1 shrink-0 bg-white">
+      <aside className="hidden lg:flex flex-col w-64 border-r border-hairline px-4 py-6 gap-1 shrink-0 bg-white h-full overflow-hidden">
         <div className="px-1 mb-5 flex items-center gap-2.5">
           <Logo className="h-7 w-7" />
           <div className="flex items-center gap-1.5">
@@ -140,7 +140,7 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       </aside>
 
       {/* MAIN CONTENT AREA — sunk gutter so white bento tiles lift */}
-      <main id="main-content" tabIndex={-1} className="flex-1 overflow-auto p-6 pb-24 lg:p-8 lg:pb-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 h-full overflow-y-auto p-6 pb-24 lg:p-8 lg:pb-8">
         <div className="mx-auto w-full max-w-[1200px]">{children}</div>
       </main>
 
