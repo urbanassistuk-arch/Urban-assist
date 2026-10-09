@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
+import { localSupabaseEnv, localSupabaseUrl, signInWithTestOtp } from '../../../test-support/local-supabase';
 
 // provider_job_events (20260909020000) is the offline-replay dedupe key for the
 // provider app. Service-role only: the two job routes are the sole writers and
@@ -13,7 +13,6 @@ const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
 const PROVIDER_APPROVED = 'a0000000-0000-4000-8000-000000000001';
 const PROVIDER_PHONE = '447700900001';
-const TEST_OTP = '123456';
 
 async function localSupabaseReachable(): Promise<boolean> {
   if (!ANON_KEY || !SERVICE_KEY) return false;
@@ -30,16 +29,6 @@ async function localSupabaseReachable(): Promise<boolean> {
 
 const reachable = await localSupabaseReachable();
 
-async function requestOtpWithBackoff(client: SupabaseClient, phone: string, attempts = 4) {
-  for (let i = 0; i < attempts; i++) {
-    const { error } = await client.auth.signInWithOtp({ phone });
-    if (!error) return;
-    const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
-    if (!throttled || i === attempts - 1) throw error;
-    await new Promise((r) => setTimeout(r, 1_100 * (i + 1)));
-  }
-}
-
 describe.skipIf(!reachable)('provider_job_events grants + dedupe (local Supabase)', () => {
   let admin: SupabaseClient;
   let authed: SupabaseClient;
@@ -54,9 +43,7 @@ describe.skipIf(!reachable)('provider_job_events grants + dedupe (local Supabase
     authed = createClient(LOCAL_URL, ANON_KEY!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    await requestOtpWithBackoff(authed, `+${PROVIDER_PHONE}`);
-    const { error } = await authed.auth.verifyOtp({ phone: `+${PROVIDER_PHONE}`, token: TEST_OTP, type: 'sms' });
-    if (error) throw error;
+    await signInWithTestOtp(authed, `+${PROVIDER_PHONE}`);
 
     // Any booking the seeded provider owns will do as the FK target.
     const { data } = await admin
@@ -75,7 +62,7 @@ describe.skipIf(!reachable)('provider_job_events grants + dedupe (local Supabase
 
   afterAll(async () => {
     await admin.from('provider_job_events').delete().in('client_event_id', ids);
-    await authed.auth.signOut().catch(() => {});
+    await authed.auth.signOut({ scope: 'local' }).catch(() => {});
   });
 
   it('service role can insert and read a claim', async () => {

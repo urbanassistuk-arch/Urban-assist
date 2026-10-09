@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
+import { localSupabaseEnv, localSupabaseUrl, signInWithTestOtp } from '../../../test-support/local-supabase';
 import { dbsValidUntil } from '../../domain/src/providers/services/kyc-service';
 
 /**
@@ -21,7 +21,6 @@ const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 
 const PROVIDER_APPROVED = 'a0000000-0000-4000-8000-000000000001';
 const PROVIDER_PHONE = '447700900001';
-const TEST_OTP = '123456';
 
 // Its own throwaway provider and admin rather than a seeded id: this suite drives
 // vetting decisions, and the seeded providers are read by rls.db.test.ts running in
@@ -59,25 +58,6 @@ async function localSupabaseReachable(): Promise<boolean> {
 
 const reachable = await localSupabaseReachable();
 
-function throttleSleepMs(message: string, attempt: number): number {
-  const wait = /after (\d+) seconds/.exec(message);
-  return wait ? (Number(wait[1]) + 1) * 1_000 : 1_100 * (attempt + 1);
-}
-
-async function requestOtpWithBackoff(
-  client: SupabaseClient,
-  phone: string,
-  attempts = 8,
-): Promise<void> {
-  for (let i = 0; i < attempts; i++) {
-    const { error } = await client.auth.signInWithOtp({ phone });
-    if (!error) return;
-    const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
-    if (!throttled || i === attempts - 1) throw error;
-    await new Promise((r) => setTimeout(r, throttleSleepMs(error.message, i)));
-  }
-}
-
 describe.skipIf(!reachable)('provider_documents DBS grants and approval guard', () => {
   let authed: SupabaseClient;
   let service: SupabaseClient;
@@ -101,13 +81,7 @@ describe.skipIf(!reachable)('provider_documents DBS grants and approval guard', 
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    await requestOtpWithBackoff(authed, PROVIDER_PHONE);
-    const { error: verifyErr } = await authed.auth.verifyOtp({
-      phone: PROVIDER_PHONE,
-      token: TEST_OTP,
-      type: 'sms',
-    });
-    if (verifyErr) throw verifyErr;
+    await signInWithTestOtp(authed, PROVIDER_PHONE);
 
     adminId = await createUser(ADMIN_PHONE);
     subjectId = await createUser(SUBJECT_PHONE);
@@ -131,7 +105,7 @@ describe.skipIf(!reachable)('provider_documents DBS grants and approval guard', 
   });
 
   afterAll(async () => {
-    await authed?.auth.signOut();
+    await authed?.auth.signOut({ scope: 'local' });
     if (adminId) await service.auth.admin.deleteUser(adminId);
     if (subjectId) await service.auth.admin.deleteUser(subjectId);
   });

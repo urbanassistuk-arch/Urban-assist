@@ -1,13 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
+import { localSupabaseEnv, localSupabaseUrl, signInWithTestOtp } from '../../../test-support/local-supabase';
 
 const LOCAL_URL = localSupabaseUrl();
 const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
 
 const PROVIDER_A_PHONE = '447700900001';
 const PROVIDER_B_PHONE = '447700900002';
-const TEST_OTP = '123456';
 const RUN = Math.floor(Math.random() * 1e6).toString().padStart(6, '0');
 
 async function localSupabaseReachable(): Promise<boolean> {
@@ -24,28 +23,6 @@ async function localSupabaseReachable(): Promise<boolean> {
 }
 
 const reachable = await localSupabaseReachable();
-
-function throttleSleepMs(message: string, attempt: number): number {
-  const wait = /after (\d+) seconds/.exec(message);
-  return wait ? (Number(wait[1]) + 1) * 1_000 : 1_100 * (attempt + 1);
-}
-
-async function withOtpBackoff(
-  op: () => Promise<{ error: { message: string } | null }>,
-  attempts = 8,
-): Promise<void> {
-  for (let i = 0; i < attempts; i++) {
-    const { error } = await op();
-    if (!error) return;
-    const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
-    if (!throttled || i === attempts - 1) throw error;
-    await new Promise((r) => setTimeout(r, throttleSleepMs(error.message, i)));
-  }
-}
-
-async function requestOtpWithBackoff(client: SupabaseClient, phone: string, attempts = 8) {
-  await withOtpBackoff(() => client.auth.signInWithOtp({ phone }), attempts);
-}
 
 // Bucket limits (20260909040000): avatars 5MB image-only, provider_documents
 // 10MB image+pdf. Storage enforces Content-Type and size at upload.
@@ -66,8 +43,7 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
       [providerA, PROVIDER_A_PHONE],
       [providerB, PROVIDER_B_PHONE],
     ] as const) {
-      await requestOtpWithBackoff(client, phone);
-      await withOtpBackoff(() => client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' }));
+      await signInWithTestOtp(client, phone);
     }
     const { data } = await providerA.auth.getUser();
     aId = data.user!.id;
@@ -77,8 +53,8 @@ describe.skipIf(!reachable)('storage bucket limits (local Supabase)', () => {
     for (const { bucket, path } of created) {
       await providerA?.storage.from(bucket).remove([path]).catch(() => undefined);
     }
-    await providerA?.auth.signOut();
-    await providerB?.auth.signOut();
+    await providerA?.auth.signOut({ scope: 'local' });
+    await providerB?.auth.signOut({ scope: 'local' });
   });
 
   it('rejects text/html uploads to avatars (MIME allowlist)', async () => {
