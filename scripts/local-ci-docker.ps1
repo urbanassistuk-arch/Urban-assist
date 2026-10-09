@@ -4,29 +4,30 @@
   Run the full GitHub CI locally via Docker — no GitHub minutes required.
 
 .DESCRIPTION
-  Replicates .github/workflows/ci.yml + secret-scan.yml using the same
-  Docker images CI uses. Jobs: static (typecheck/lint/design:lint/audit/
-  security:lint), test (vitest + supabase), build (3 apps), gitleaks,
-  a11y-perf, security-e2e (heavy — opt-in).
+  Runs .github/workflows/ci.yml + secret-scan.yml gates in Docker with Node 22.
+  Jobs: static, test (vitest + isolated Supabase), build (3 apps), gitleaks,
+  customer/provider a11y + Lighthouse, and security-e2e. -Job all selects all seven.
+  No deployment, shared-database reset, or GitHub status override is performed.
 
   Windows/Docker Desktop model (not bind mounts, not --network host):
-    - Source lives in the named volume `ua-ci-src`, synced from `git archive HEAD`
-      (git-tracked files only; e2e/.auth is copied in when present).
-    - Containers join the `ua-ci-net` bridge with
-      `--add-host=host.docker.internal:host-gateway`. Host Supabase is reached
-      through a per-container socat loopback forwarder on 127.0.0.1:54321/54322,
+    - Source lives in a fresh per-run volume, synced from `git archive HEAD`.
+      Host env files and saved browser sessions are never imported.
+    - Containers join a fresh per-run bridge with
+      `--add-host=host.docker.internal:host-gateway`. A dedicated Supabase project
+      on free host ports is reached through loopback forwarders on 54321/54322,
       because test-support/local-supabase.ts refuses non-local Supabase hosts.
     - The Playwright browser image is derived from pnpm-lock.yaml (authoritative
       over the package.json range) and asserted before any heavy job — a stale
       image cannot launch the repo's browsers.
 
   Stripe: without STRIPE_SECRET_KEY + NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY the
-  payment-element C1 assertions skip (2 tests: mobile+desktop) — visible skip, never a
+  payment-element C1 assertions skip on all three viewports — visible skips, never a
   false green. Half-config (exactly one key) is a hard error.
 
 .EXAMPLE
-  ./scripts/local-ci-docker.ps1                    # static + gitleaks (fastest)
-  ./scripts/local-ci-docker.ps1 -Job all           # everything (30-40min)
+  ./scripts/local-ci-docker.ps1                    # all seven CI jobs
+  ./scripts/local-ci-docker.ps1 -Job all           # every CI gate (30-60+ minutes)
+  ./scripts/local-ci-docker.ps1 -Job all -Plan     # read-only job selection
   ./scripts/local-ci-docker.ps1 -Job static,test,build
   ./scripts/local-ci-docker.ps1 -Job gitleaks -Verbose
   ./scripts/local-ci-docker.ps1 -Job a11y-perf     # needs build + playwright
@@ -34,37 +35,121 @@
 .PARAMETER Job
   Comma-separated list: static,test,build,gitleaks,a11y-perf,security-e2e,a11y-perf-provider,all
 
+.PARAMETER BaseRef
+  Git ref for the API-route security-probe tripwire (default: origin/main).
+
 .PARAMETER UseDockerForStatic
-  When $true (default), static runs inside node:22-bookworm Docker to match CI's
-  Node 22 exactly. When $false, runs on host Node (faster, but 22 vs 25 drift).
+  Retained for caller compatibility; $false is refused to prevent host/CI drift.
+
+.PARAMETER Plan
+  Print the selected jobs without Docker, database, or filesystem side effects.
 
 .NOTES
   Mirrors ci.yml env: SENTRY_AUTH_TOKEN='' and Node 22 (WebSocket fix for
-  supabase-js). For a pixel-perfect YAML replay, see the `act` alternative
-  at the bottom of this file.
+  supabase-js). Logs and reports are private; they can contain local credentials.
+  A partial run exits nonzero and does not count as passing GitHub CI.
 #>
 param(
   [ValidateSet('static','test','build','gitleaks','a11y-perf','security-e2e','a11y-perf-provider','all')]
-  [string[]]$Job = @('static','gitleaks'),
-  [bool]$UseDockerForStatic = $true
+  [string[]]$Job = @('all'),
+  [string]$BaseRef = 'origin/main',
+  [bool]$UseDockerForStatic = $true,
+  [switch]$Plan
 )
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Resolve-Path "$PSScriptRoot/.."
 Set-Location $repoRoot
 
-if ($Job -contains 'all') { $Job = @('static','test','build','gitleaks') }
+$allJobs = @('static','test','build','gitleaks','a11y-perf','security-e2e','a11y-perf-provider')
+if ($Job -contains 'all') { $Job = $allJobs }
+$Job = @($Job | Select-Object -Unique)
+if (-not $UseDockerForStatic) { throw 'This runner requires Docker for CI parity.' }
+if ($Plan) {
+  @{ jobs = $Job; nodeMajor = 22; isolatedDatabase = $true; source = 'git archive HEAD'; importsHostSessions = $false } | ConvertTo-Json
+  return
+}
 
-# ── container model (Windows/Docker Desktop) ────────────────────────────────
-$UaNet = 'ua-ci-net'
-$UaVol = 'ua-ci-src'
+# Every invocation owns its resources; never delete or reuse a developer volume.
+$runId = 'ua-ci-' + [Guid]::NewGuid().ToString('N').Substring(0,12)
+$UaNet = $runId
+$UaVol = $runId
 $NodeImage = 'node:22-bookworm'
+$ArtifactRoot = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) $runId)).FullName
+$CiDbRoot = (New-Item -ItemType Directory -Path (Join-Path $ArtifactRoot 'database')).FullName
+$CiResults = [Collections.Generic.List[object]]::new()
+$PartialJobs = [Collections.Generic.HashSet[string]]::new()
+$CiDbStarted = $false
+$CiLogIndex = 0
+$PwReady = $false
+$CurrentJob = 'setup'
+$sourceCommit = (git rev-parse HEAD).Trim()
+Write-Host "Source: $sourceCommit; private reports: $ArtifactRoot"
+if ($IsWindows) {
+  $acl = Get-Acl $ArtifactRoot
+  $acl.SetAccessRuleProtection($true, $false)
+  $rule = [Security.AccessControl.FileSystemAccessRule]::new(
+    [Security.Principal.WindowsIdentity]::GetCurrent().User, 'FullControl',
+    'ContainerInherit,ObjectInherit', 'None', 'Allow')
+  $acl.AddAccessRule($rule)
+  Set-Acl -Path $ArtifactRoot -AclObject $acl
+} else { & chmod 700 $ArtifactRoot }
 
 function Write-Step($msg) { Write-Host "`n━━━ $msg ━━━" -ForegroundColor Cyan }
 function Invoke-Native($cmd) {
-  Write-Host "› $cmd" -ForegroundColor DarkGray
-  Invoke-Expression $cmd
-  if ($LASTEXITCODE -ne 0) { throw "Command failed ($LASTEXITCODE): $cmd" }
+  # Docker runs Linux shells even when this script has Windows line endings.
+  $cmd = $cmd.Replace("`r`n", "`n")
+  # Commands contain environment variable NAMES only, never credential values.
+  # Child output can contain cookies or local credentials: keep it off the console.
+  $script:CiLogIndex++
+  $log = Join-Path $ArtifactRoot ("{0}-{1:D3}.log" -f $script:CurrentJob, $script:CiLogIndex)
+  Write-Host "Running $CurrentJob step $CiLogIndex (private log: $log)" -ForegroundColor DarkGray
+  # Flush each line so a hung or interrupted job still leaves diagnostic evidence.
+  $writer = [IO.StreamWriter]::new($log)
+  $writer.AutoFlush = $true
+  try {
+    Invoke-Expression "$cmd 2>&1" | ForEach-Object { $writer.WriteLine($_.ToString()) }
+    $code = $LASTEXITCODE
+  } finally { $writer.Dispose() }
+  if ($code -ne 0) { throw "Step $CiLogIndex exited $code; inspect the private log locally." }
+}
+
+function Invoke-CiJob([string]$name, [scriptblock]$body) {
+  if ($Job -notcontains $name) { return }
+  $script:CurrentJob = $name
+  $timer = [Diagnostics.Stopwatch]::StartNew()
+  $status = 'passed'
+  $reason = $null
+  try {
+    & $body
+    if ($PartialJobs.Contains($name)) { $status = 'partial'; $reason = 'Stripe test credentials missing; payment coverage skipped.' }
+  } catch {
+    $status = 'failed'
+    $reason = 'Job failed; inspect its private logs.'
+    [IO.File]::WriteAllText((Join-Path $ArtifactRoot "$name-error.log"), ($_ | Out-String))
+    Write-Warning "$name failed; continuing with the other requested jobs."
+    # Export failure evidence too, without copying .auth or mounting the host repository writable.
+    $reports = switch ($name) {
+      'test' { @('vitest-report.json') }
+      'a11y-perf' { @('playwright-report/', '.lighthouseci/') }
+      'a11y-perf-provider' { @('playwright-report-provider/', '.lighthouseci/') }
+      'security-e2e' { @('playwright-report/', 'test-results/') }
+      default { @() }
+    }
+    try { if ($reports.Count) { Export-UaArtifacts $reports } }
+    catch { Write-Warning "Could not export all $name reports." }
+  }
+  $CiResults.Add([pscustomobject]@{ job=$name; status=$status; seconds=[Math]::Round($timer.Elapsed.TotalSeconds); reason=$reason })
+  @{ sourceCommit=$sourceCommit; jobs=$CiResults.ToArray() } | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $ArtifactRoot 'summary.json')
+  Write-Host "$name : $status"
+}
+
+function Get-FreeCiPort {
+  $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+  $listener.Start()
+  $port = $listener.LocalEndpoint.Port
+  $listener.Stop()
+  return $port
 }
 
 function Ensure-UaCiNet {
@@ -73,21 +158,17 @@ function Ensure-UaCiNet {
 }
 
 function Sync-UaCiSrc {
-  # Named-volume worktree: git-tracked files only. Gitignored runtime state
-  # (apps/*/.env.local lives in the image env; e2e/.auth is copied below).
-  docker volume rm -f $UaVol 2>$null | Out-Null
   Invoke-Native "docker volume create $UaVol"
-  Invoke-Native "git archive --format=tar HEAD | docker run --rm -i -v ${UaVol}:/repo -w /repo $NodeImage tar -xf -"
-  if (Test-Path "$repoRoot/e2e/.auth") {
-    # Preserve the provider OTP-cookie cache across volume syncs (gitignored).
-    Invoke-Native "docker run --rm -v ${UaVol}:/repo -v `"${repoRoot}/e2e/.auth:/in:ro`" -w /repo $NodeImage bash -lc 'mkdir -p /repo/e2e/.auth && cp -r /in/. /repo/e2e/.auth/ 2>/dev/null || true'"
-  }
+  Invoke-Native "git archive --format=tar $sourceCommit | docker run --rm -i -v ${UaVol}:/repo -w /repo $NodeImage tar -xf -"
+  # Overlay only the runner's new config helper, never working-tree app code or auth state.
+  Invoke-Native "docker run --rm -v ${UaVol}:/repo -v `"${PSScriptRoot}/local-ci-provider.lhci.cjs:/ci/provider.cjs:ro`" $NodeImage cp /ci/provider.cjs /repo/scripts/local-ci-provider.lhci.cjs"
 }
 
 function Export-UaArtifacts($paths) {
-  # Copy back out what CI uploads: playwright-report/, .lighthouseci/, vitest-report.json
+  # Reports stay in the private run directory; never overwrite prior host reports.
+  $destination = (New-Item -ItemType Directory -Force -Path (Join-Path $ArtifactRoot $CurrentJob)).FullName
   foreach ($p in $paths) {
-    Invoke-Native "docker run --rm -v ${UaVol}:/repo -v `"${repoRoot}:/out`" -w /repo $NodeImage bash -lc 'mkdir -p /out/`$(dirname $p 2>/dev/null || echo .) && cp -r $p /out/$p 2>/dev/null || true'"
+    Invoke-Native "docker run --rm -v ${UaVol}:/repo:ro -v `"${destination}:/out`" -w /repo $NodeImage bash -lc 'if test -e $p; then cp -r $p /out/; fi'"
   }
 }
 
@@ -97,7 +178,9 @@ function Get-PlaywrightLockVersion {
   # NOTE: -match on an array filters it and does NOT populate $Matches —
   # iterate the PostContext lines and match each one individually.
   $lockPw = $null
-  foreach ($m in (Select-String -Path pnpm-lock.yaml -Pattern "'@playwright/test':\s*$" -Context 0,3)) {
+  $committedLock = & git show "${sourceCommit}:pnpm-lock.yaml"
+  if ($LASTEXITCODE -ne 0) { throw 'Could not read committed pnpm lockfile.' }
+  foreach ($m in ($committedLock | Select-String -Pattern "'@playwright/test':\s*$" -Context 0,3)) {
     foreach ($line in $m.Context.PostContext) {
       if ($line -match 'version:\s+(\d+\.\d+\.\d+)') {
         $lockPw = $Matches[1]
@@ -111,13 +194,14 @@ function Get-PlaywrightLockVersion {
 }
 
 $lockPw = Get-PlaywrightLockVersion
-$playwrightImage = "mcr.microsoft.com/playwright:v$lockPw-noble"
+$playwrightImage = "urban-assist-ci:pw-$lockPw-node22"
 
 function Assert-PlaywrightVersion {
-  Write-Host "Playwright lock version: $lockPw → image $playwrightImage" -ForegroundColor DarkGray
-  Invoke-Native "docker pull $playwrightImage"
-  & docker run --rm -e "EXPECTED_PW=$lockPw" $playwrightImage bash -lc 'pw=$(npx --yes playwright --version 2>/dev/null | grep -oE "[0-9]+\.[0-9]+\.[0-9]+"); if [ "$pw" != "$EXPECTED_PW" ]; then echo "image PW $pw != lock $EXPECTED_PW"; exit 1; fi; echo "PW OK $pw"'
-  if ($LASTEXITCODE -ne 0) { throw "Playwright image assertion failed ($LASTEXITCODE)" }
+  if ($script:PwReady) { return }
+  Write-Host "Building Node 22 runner with Playwright $lockPw browsers" -ForegroundColor DarkGray
+  Invoke-Native "docker build --build-arg PLAYWRIGHT_VERSION=$lockPw -t $playwrightImage `"$repoRoot/infra/local-ci`""
+  Invoke-Native "docker run --rm $playwrightImage node -e 'if (process.versions.node.split(`".`")[0] !== `"22`") process.exit(1)'"
+  $script:PwReady = $true
 }
 
 function Invoke-DockerNode($innerCmd) {
@@ -130,35 +214,22 @@ function Invoke-DockerNode($innerCmd) {
     '-e', 'NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001',
     '-e', 'NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002'
   )
-  Write-Host "› docker run (node:22-bookworm) $innerCmd" -ForegroundColor DarkGray
-  & docker run --rm --network $UaNet -v "${UaVol}:/repo" -w /repo @envArgs $NodeImage bash -lc "corepack enable && corepack prepare pnpm@9.0.0 --activate && $innerCmd"
-  if ($LASTEXITCODE -ne 0) { throw "Command failed ($LASTEXITCODE): $innerCmd" }
+  $globalEnv = $envArgs -join ' '
+  $shellCommand = ("corepack enable && corepack prepare pnpm@9.0.0 --activate && $innerCmd").Replace("'", "''")
+  Invoke-Native "docker run --rm --network $UaNet -v ${UaVol}:/repo -w /repo $globalEnv $NodeImage bash -lc '$shellCommand'"
 }
 
 function Get-SocatPreamble {
-  # Host Supabase is on 127.0.0.1:54321/54322 of the Windows host; a bridge
-  # container reaches it via host.docker.internal, but test-support/
-  # local-supabase.ts refuses non-local Supabase hosts — so forward the
-  # loopback ports inside the container instead of rewriting the URL.
-  return "apt-get update -qq && apt-get install -y -qq socat >/dev/null 2>&1; (socat TCP-LISTEN:54321,fork,reuseaddr,bind=127.0.0.1 TCP:host.docker.internal:54321 & socat TCP-LISTEN:54322,fork,reuseaddr,bind=127.0.0.1 TCP:host.docker.internal:54322 &) ; sleep 1; "
+  # Forward only this run's isolated host ports. DB tests require loopback URLs.
+  return "set -e; command -v socat >/dev/null || (apt-get update -qq && apt-get install -y -qq socat >/dev/null 2>&1); socat TCP-LISTEN:54321,fork,reuseaddr,bind=127.0.0.1 TCP:host.docker.internal:$script:CiApiPort & socat TCP-LISTEN:54322,fork,reuseaddr,bind=127.0.0.1 TCP:host.docker.internal:$script:CiDbPort & sleep 1; "
 }
 
-function Ensure-ProviderAuth {
-  # e2e/.auth/provider.json is gitignored and OTP-capped (5/15min per phone).
-  if (-not (Test-Path "$repoRoot/e2e/.auth")) { New-Item -ItemType Directory -Path "$repoRoot/e2e/.auth" | Out-Null }
-  $authFile = "$repoRoot/e2e/.auth/provider.json"
-  if (-not (Test-Path $authFile)) {
-    Write-Host "provider.json missing — first login will cost 1 OTP send (5/15min budget shared across customer+provider specs); avoid parallel/retry storms" -ForegroundColor Yellow
-  } elseif ((New-TimeSpan -Start (Get-Item $authFile).LastWriteTime -End (Get-Date)).TotalMinutes -gt 10) {
-    Write-Host "provider.json is >10min old and will be re-created (1 OTP send against the 5/15min budget)" -ForegroundColor Yellow
-  }
-}
-
+try {
 Ensure-UaCiNet
 Sync-UaCiSrc
 
 # ── gitleaks ────────────────────────────────────────────────────────────────
-if ($Job -contains 'gitleaks') {
+Invoke-CiJob 'gitleaks' {
   Write-Step "gitleaks (secret-scan.yml) — zricethezav/gitleaks:v8.28.0"
   # History scan needs .git, which `git archive` does not carry — read-only
   # bind of the host repo is the one intentional exception to the volume model.
@@ -170,8 +241,22 @@ if ($Job -contains 'gitleaks') {
 }
 
 # ── static ────────────────────────────────────────────────────────────────
-if ($Job -contains 'static') {
-  Write-Step "static — typecheck / lint / design:lint / audit / security:lint"
+Invoke-CiJob 'static' {
+  Write-Step "static — route-surface / typecheck / lint / design:lint / audit / security:lint"
+  $baseCommit = & git rev-parse --verify --end-of-options "${BaseRef}^{commit}" 2>$null
+  if ($LASTEXITCODE -ne 0 -or $baseCommit -notmatch '^[a-f0-9]{40,64}$') {
+    throw 'Cannot resolve BaseRef for the route-surface gate; fetch the base or supply -BaseRef.'
+  }
+  $routeGate = @'
+set -eu
+routes=$(git diff --name-only --diff-filter=AD "$CI_BASE_COMMIT" "$CI_SOURCE_COMMIT" -- "apps/*/app/api/**/route.ts")
+if [ -z "$routes" ]; then exit 0; fi
+spec=$(git diff --name-only "$CI_BASE_COMMIT" "$CI_SOURCE_COMMIT" -- e2e/tests/security.e2e.spec.ts e2e/tests/route-surface.security.e2e.spec.ts)
+if [ -n "$spec" ]; then exit 0; fi
+echo "API routes added/deleted without a security-probe update"
+exit 1
+'@
+  Invoke-Native "docker run --rm -v `"${repoRoot}:/repo:ro`" -w /repo -e CI_BASE_COMMIT=$baseCommit -e CI_SOURCE_COMMIT=$sourceCommit $NodeImage bash -lc '$routeGate'"
   if ($UseDockerForStatic) {
     Write-Host "Running inside node:22-bookworm Docker (matches CI Node 22)..." -ForegroundColor DarkGray
     Invoke-DockerNode "pnpm install --frozen-lockfile && pnpm -r typecheck && pnpm -r lint && pnpm design:lint && pnpm audit --prod --audit-level=high && pnpm security:lint"
@@ -186,34 +271,76 @@ if ($Job -contains 'static') {
   Write-Host "✓ static passed" -ForegroundColor Green
 }
 
-function Ensure-SupabaseEnv {
-  $supaStatus = supabase status 2>&1 | Out-String
-  if ($supaStatus -match "Stopped services" -or $supaStatus -match "not running") {
-    Write-Host "Starting Supabase local stack..." -ForegroundColor DarkGray
-    supabase start | Out-Host
-  } else { Write-Host "Supabase already running." -ForegroundColor DarkGray }
+function Set-CiTomlValue([string]$text, [string]$section, [string]$key, [string]$value) {
+  $sectionPattern = '(?ms)^\[' + [regex]::Escape($section) + '\]\r?\n.*?(?=^\[|\z)'
+  $match = [regex]::Match($text, $sectionPattern)
+  if (-not $match.Success) { return $text + "`n[$section]`n$key = $value`n" }
+  $keyPattern = '(?m)^' + [regex]::Escape($key) + '\s*=.*$'
+  $block = $match.Value
+  if ([regex]::IsMatch($block, $keyPattern)) {
+    $block = [regex]::Replace($block, $keyPattern, "$key = $value")
+  } else { $block = $block.TrimEnd() + "`n$key = $value`n`n" }
+  return $text.Substring(0, $match.Index) + $block + $text.Substring($match.Index + $match.Length)
+}
 
-  $envOut = supabase status -o env 2>&1 | Out-String
-  $apiUrl = ($envOut | Select-String -Pattern 'API_URL="([^"]+)"').Matches[0].Groups[1].Value
-  $anonKey = ($envOut | Select-String -Pattern 'ANON_KEY="([^"]+)"').Matches[0].Groups[1].Value
-  $svcKey  = ($envOut | Select-String -Pattern 'SERVICE_ROLE_KEY="([^"]+)"').Matches[0].Groups[1].Value
-  $env:NEXT_PUBLIC_SUPABASE_URL = $apiUrl.Trim('"')
-  $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = $anonKey.Trim('"')
-  $env:SUPABASE_SERVICE_ROLE_KEY = $svcKey.Trim('"')
-  $env:NEXT_PUBLIC_SENTRY_DSN = "https://examplepublickey@o0.ingest.de.sentry.io/0"
-  Write-Host "API_URL=$env:NEXT_PUBLIC_SUPABASE_URL" -ForegroundColor DarkGray
+function Ensure-SupabaseEnv {
+  if ($script:CiDbStarted) {
+    # Each database-backed CI job gets the same fresh migrated/seeded state as GitHub.
+    Push-Location $CiDbRoot
+    try { Invoke-Native "supabase db reset --local --yes --network-id $UaNet" }
+    finally { Pop-Location }
+    return
+  }
+  Write-Host "Starting dedicated Supabase project $runId (existing stack untouched)."
+  $archive = Join-Path $CiDbRoot 'supabase.tar'
+  Invoke-Native "git archive --format=tar --output=`"$archive`" $sourceCommit supabase"
+  # Git Bash tar treats Windows drive letters as remote hosts. Extract in Linux.
+  Invoke-Native "docker run --rm -v `"${CiDbRoot}:/ci`" $NodeImage tar -xf /ci/supabase.tar -C /ci"
+  $configPath = Join-Path $CiDbRoot 'supabase/config.toml'
+  $config = [IO.File]::ReadAllText($configPath)
+  $config = [regex]::Replace($config, '(?m)^project_id\s*=.*$', "project_id = `"$runId`"")
+  $script:CiApiPort = Get-FreeCiPort
+  $script:CiDbPort = Get-FreeCiPort
+  $config = Set-CiTomlValue $config 'api' 'port' $script:CiApiPort
+  $config = Set-CiTomlValue $config 'db' 'port' $script:CiDbPort
+  $config = Set-CiTomlValue $config 'db' 'shadow_port' (Get-FreeCiPort)
+  $config = Set-CiTomlValue $config 'studio' 'port' (Get-FreeCiPort)
+  $config = Set-CiTomlValue $config 'inbucket' 'port' (Get-FreeCiPort)
+  $config = Set-CiTomlValue $config 'inbucket' 'smtp_port' (Get-FreeCiPort)
+  $config = Set-CiTomlValue $config 'inbucket' 'pop3_port' (Get-FreeCiPort)
+  $config = Set-CiTomlValue $config 'edge_runtime' 'inspector_port' (Get-FreeCiPort)
+  # Test OTPs are preserved; no real SMS-provider credentials enter this stack.
+  $config = Set-CiTomlValue $config 'auth.sms.twilio_verify' 'account_sid' ('"AC' + ('0' * 32) + '"')
+  $config = Set-CiTomlValue $config 'auth.sms.twilio_verify' 'message_service_sid' ('"VA' + ('0' * 32) + '"')
+  $config = Set-CiTomlValue $config 'auth.sms.twilio_verify' 'auth_token' '"local-ci-not-a-real-credential"'
+  [IO.File]::WriteAllText($configPath, $config)
+  Push-Location $CiDbRoot
+  try {
+    Invoke-Native "supabase start --network-id $UaNet"
+    # Credentials stay in process memory, then Docker inherits named variables.
+    $envOut = & supabase status -o env 2>$null | Out-String
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read isolated Supabase status.' }
+    foreach ($pair in @(@('ANON_KEY','NEXT_PUBLIC_SUPABASE_ANON_KEY'), @('SERVICE_ROLE_KEY','SUPABASE_SERVICE_ROLE_KEY'))) {
+      $match = [regex]::Match($envOut, '(?m)^' + $pair[0] + '="([^"\r\n]+)"')
+      if (-not $match.Success) { throw "Isolated Supabase status missing $($pair[0])." }
+      [Environment]::SetEnvironmentVariable($pair[1], $match.Groups[1].Value, 'Process')
+    }
+    $env:NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+    $env:NEXT_PUBLIC_SENTRY_DSN = 'https://examplepublickey@o0.ingest.de.sentry.io/0'
+    $script:CiDbStarted = $true
+  } finally { Pop-Location }
 }
 
 # ── test (vitest + supabase) ────────────────────────────────────────────
-if ($Job -contains 'test') {
+Invoke-CiJob 'test' {
   Write-Step "test — vitest with local Supabase (requires supabase CLI + Docker)"
   Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
-  $socaCmd = "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 -e SENTRY_AUTH_TOKEN= -e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY -e NEXT_PUBLIC_SENTRY_DSN=$env:NEXT_PUBLIC_SENTRY_DSN $NodeImage bash -lc `"$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm vitest run --reporter=default --reporter=json --outputFile=vitest-report.json`""
+  $socaCmd = "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 -e SENTRY_AUTH_TOKEN= -e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY -e NEXT_PUBLIC_SENTRY_DSN $NodeImage bash -lc `"$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm vitest run --reporter=default --reporter=json --outputFile=vitest-report.json`""
   Invoke-Native $socaCmd
   Export-UaArtifacts @('vitest-report.json')
   # Fail on skipped tests (mirrors ci.yml Fail if any test was skipped)
-  $report = Get-Content "$repoRoot/vitest-report.json" -Raw | ConvertFrom-Json
+  $report = Get-Content (Join-Path $ArtifactRoot 'test/vitest-report.json') -Raw | ConvertFrom-Json
   $skipped = @()
   if ($report.testResults) {
     foreach ($f in $report.testResults) {
@@ -237,7 +364,7 @@ if ($Job -contains 'test') {
 }
 
 # ── build (3 apps) ──────────────────────────────────────────────────────
-if ($Job -contains 'build') {
+Invoke-CiJob 'build' {
   Write-Step "build — matrix: customer, provider, admin + source-map guard"
   if ($UseDockerForStatic) {
     Invoke-DockerNode "pnpm install --frozen-lockfile"
@@ -246,7 +373,7 @@ if ($Job -contains 'build') {
     Write-Host "`n— building @urban-assist/$app" -ForegroundColor Yellow
     if ($UseDockerForStatic) {
       Invoke-DockerNode "pnpm --filter @urban-assist/$app build"
-      Invoke-DockerNode "found=`$(find apps/$app/.next/static -name '*.js.map' 2>/dev/null | wc -l); echo `"client source maps: `$found`"; test `$found` -eq 0"
+      Invoke-DockerNode "set -euo pipefail; test -d apps/$app/.next/static; found=`$(find apps/$app/.next/static -name '*.js.map' | wc -l); echo `"client source maps: `$found`"; test `$found` -eq 0"
     } else {
       Invoke-Native "pnpm --filter @urban-assist/$app build"
       $maps = (Get-ChildItem "apps/$app/.next/static" -Recurse -Filter "*.js.map" -ErrorAction SilentlyContinue | Measure-Object).Count
@@ -258,69 +385,85 @@ if ($Job -contains 'build') {
 }
 
 # ── a11y-perf (customer) — heavy, opt-in ───────────────────────────────
-if ($Job -contains 'a11y-perf') {
+Invoke-CiJob 'a11y-perf' {
   Write-Step "a11y-perf (customer) — Playwright + Lighthouse via Docker"
   Write-Host "This replicates ci.yml a11y-perf: seed catalogue → chromium → build → axe → LHCI (desktop+mobile)" -ForegroundColor DarkGray
   Assert-PlaywrightVersion
 
   # Stripe half-config breaks the Pay-now radio without producing a skip —
-  # fail fast on exactly-one-key. Both keys missing = documented skip (2 tests).
+  # Fail fast on exactly one key. Neither key: all three payment tests skip.
   $stripeSecret = $env:STRIPE_SECRET_KEY
   $stripePublishable = $env:NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   Write-Host "STRIPE_SECRET_KEY: $(if ($stripeSecret) {'set'} else {'unset'})  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: $(if ($stripePublishable) {'set'} else {'unset'})" -ForegroundColor DarkGray
   if ([bool]$stripeSecret -xor [bool]$stripePublishable) {
-    throw "Half-configured Stripe: set BOTH STRIPE_SECRET_KEY and NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, or neither (neither = 2 documented payment-element skips)."
+    throw "Half-configured Stripe: set BOTH STRIPE_SECRET_KEY and NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, or neither (neither = 3 documented payment-element skips)."
   }
   $stripeEnv = ''
   if ($stripeSecret) {
-    $stripeEnv = "-e STRIPE_SECRET_KEY=$stripeSecret -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$stripePublishable "
+    if (-not $stripeSecret.StartsWith('sk_test_') -or -not $stripePublishable.StartsWith('pk_test_')) {
+      throw 'Only Stripe test-mode credentials are allowed in local CI.'
+    }
+    $stripeEnv = '-e STRIPE_SECRET_KEY -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY '
   } else {
-    Write-Warning "payment-element C1 will skip (2 tests: mobile+desktop). All other quality assertions (axe, viewport, postcode, links, height) still run."
+    [void]$PartialJobs.Add('a11y-perf')
+    Write-Warning 'Stripe test credentials are absent: payment coverage will be partial, not green.'
   }
 
   Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
-  $supaEnv = "-e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY "
-  $globalOrigins = "-e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 "
+  $supaEnv = '-e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY '
+  $globalOrigins = '-e CI=1 -e SENTRY_AUTH_TOKEN= -e NODE_OPTIONS=--max-old-space-size=6144 -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 '
   # The quality spec expects NEXT_PUBLIC_COVERAGE_GATE=on + seeded catalogue + built customer
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e NEXT_PUBLIC_COVERAGE_GATE=on ${globalOrigins}${supaEnv}${stripeEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && node scripts/seed-service-skus.mjs && node scripts/seed-service-skus.mjs --check --allow-orphans && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm exec playwright test --config e2e/playwright.quality.config.ts'"
+  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e NEXT_PUBLIC_COVERAGE_GATE=on ${globalOrigins}${supaEnv}${stripeEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && node scripts/seed-service-skus.mjs && node scripts/seed-service-skus.mjs --check --allow-orphans && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm exec playwright test --config e2e/playwright.quality.config.ts'"
   # Lighthouse desktop+mobile (CHROME_PATH resolved inside the same container —
   # the old outer `docker run` probe ran without the repo's node_modules)
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && pnpm exec lhci autorun --config=lighthouserc.json && pnpm exec lhci autorun --config=lighthouserc.mobile.json'"
+  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && pnpm exec lhci autorun --config=lighthouserc.json && pnpm exec lhci autorun --config=lighthouserc.mobile.json'"
   Export-UaArtifacts @('playwright-report/', '.lighthouseci/')
-  Write-Host "✓ a11y-perf passed" -ForegroundColor Green
+  Write-Host 'Customer accessibility/Lighthouse commands finished; see final coverage status.'
 }
 
 # ── security-e2e / a11y-perf-provider — heavy, opt-in ────────────────────
-if ($Job -contains 'security-e2e') {
+Invoke-CiJob 'security-e2e' {
   Write-Step "security-e2e — attack harness (all 3 apps)"
   Write-Host "Replicates ci.yml security-e2e: build all 3 apps → pnpm attack (playwright.security.config.ts)" -ForegroundColor DarkGray
   Assert-PlaywrightVersion
   Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
-  $supaEnv = "-e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY "
-  $globalOrigins = "-e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 "
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm --filter @urban-assist/provider build && pnpm --filter @urban-assist/admin build && pnpm attack'"
+  $supaEnv = '-e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY '
+  $globalOrigins = '-e CI=1 -e SENTRY_AUTH_TOKEN= -e NODE_OPTIONS=--max-old-space-size=6144 -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 '
+  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e CI=1 ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm --filter @urban-assist/provider build && pnpm --filter @urban-assist/admin build && pnpm attack'"
   Export-UaArtifacts @('playwright-report/', 'test-results/')
 }
 
-if ($Job -contains 'a11y-perf-provider') {
+Invoke-CiJob 'a11y-perf-provider' {
   Write-Step "a11y-perf-provider — Playwright + Lighthouse for provider"
   Assert-PlaywrightVersion
-  Ensure-ProviderAuth
-  Sync-UaCiSrc  # re-sync so the just-refreshed auth cache is in the volume
   Ensure-SupabaseEnv
   $preamble = Get-SocatPreamble
-  $supaEnv = "-e NEXT_PUBLIC_SUPABASE_URL=$env:NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY=$env:SUPABASE_SERVICE_ROLE_KEY "
-  $globalOrigins = "-e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 "
-  Invoke-Native "docker run --rm --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/provider build && pnpm exec playwright test --config e2e/playwright.quality.provider.config.ts && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && pnpm exec lhci autorun --config=lighthouserc.provider.json && pnpm exec lhci autorun --config=lighthouserc.provider.mobile.json'"
+  $supaEnv = '-e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY '
+  $globalOrigins = '-e CI=1 -e SENTRY_AUTH_TOKEN= -e NODE_OPTIONS=--max-old-space-size=6144 -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 '
+  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/provider build && pnpm exec playwright test --config e2e/playwright.quality.provider.config.ts && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && UA_LHCI_FORM_FACTOR=desktop pnpm exec lhci autorun --config=scripts/local-ci-provider.lhci.cjs && UA_LHCI_FORM_FACTOR=mobile pnpm exec lhci autorun --config=scripts/local-ci-provider.lhci.cjs'"
   Export-UaArtifacts @('playwright-report-provider/', '.lighthouseci/')
 }
 
-Write-Host "`n✅ Local CI finished for jobs: $($Job -join ', ')" -ForegroundColor Green
-Write-Host @"
-Next:
-  • `act` replay (exact YAML): docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v `${repoRoot}:/repo` -w /repo catthehacker/ubuntu:act-latest -W .github/workflows/ci.yml --container-architecture linux/amd64 -P ubuntu-latest=catthehacker/ubuntu:full-latest
-  • Fast host-only (no Docker): pnpm install --frozen-lockfile; pnpm -r typecheck; pnpm -r lint; pnpm design:lint; pnpm security:lint
-  • Supabase: supabase status / supabase stop (leave running between test + a11y jobs)
-"@ -ForegroundColor DarkGray
+} finally {
+  $script:CurrentJob = 'cleanup'
+  # Only this invocation's project is eligible for cleanup, including partial starts.
+  if (Test-Path (Join-Path $CiDbRoot 'supabase/config.toml')) {
+    Push-Location $CiDbRoot
+    try { Invoke-Native "supabase stop --project-id $runId --no-backup" }
+    finally { Pop-Location }
+  }
+  $remainingVolume = docker volume ls --filter "name=^${UaVol}$" --format '{{.Name}}'
+  if ($remainingVolume -eq $UaVol) { Invoke-Native "docker volume rm $UaVol" }
+  $remainingNetwork = docker network ls --filter "name=^${UaNet}$" --format '{{.Name}}'
+  if ($remainingNetwork -eq $UaNet) { Invoke-Native "docker network rm $UaNet" }
+  Write-Host "Removed only $runId containers/volume/network and disposable database data. Private reports retained at $ArtifactRoot."
+}
+
+$CiResults | Format-Table job,status,seconds
+Write-Host "Private reports (may contain test credentials; do not upload): $ArtifactRoot"
+if ($CiResults.Count -ne $Job.Count -or @($CiResults | Where-Object status -ne 'passed').Count -gt 0) {
+  throw 'Local CI is incomplete or failed. See summary.json; no all-green claim is made.'
+}
+Write-Host 'All requested Docker CI jobs passed.' -ForegroundColor Green
