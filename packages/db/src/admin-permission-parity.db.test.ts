@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ROLE_OPTIONS, permissionsFromRoles } from '../../../apps/admin/lib/admin-policy';
-import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
+import { localSupabaseEnv, localSupabaseUrl, signInWithTestOtp } from '../../../test-support/local-supabase';
 
 // Third leg of the admin permission triangle. The two TS copies are pinned against
 // each other by apps/admin/lib/admin-policy-parity.test.ts; this suite pins the SQL
@@ -21,7 +21,6 @@ const SERVICE_KEY = localSupabaseEnv('SUPABASE_SERVICE_ROLE_KEY');
 // trust data anywhere shared.
 const TEST_USER = 'a0000000-0000-4000-8000-000000000004';
 const TEST_PHONE = '447700900004';
-const TEST_OTP = '123456';
 
 function sqlPermissionName(tsPerm: string): string {
   return tsPerm.replace('can_manage_', 'manage_').replace('can_view_audit_log', 'view_audit_log');
@@ -42,18 +41,6 @@ async function localSupabaseReachable(): Promise<boolean> {
 
 const reachable = await localSupabaseReachable();
 
-// GoTrue throttles repeat OTP requests for the same phone; retry only the throttle
-// and rethrow anything else (copied from rls.db.test.ts).
-async function requestOtpWithBackoff(client: SupabaseClient, phone: string, attempts = 4) {
-  for (let i = 0; i < attempts; i++) {
-    const { error } = await client.auth.signInWithOtp({ phone });
-    if (!error) return;
-    const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
-    if (!throttled || i === attempts - 1) throw error;
-    await new Promise((r) => setTimeout(r, 1_100 * (i + 1)));
-  }
-}
-
 describe.skipIf(!reachable)('admin_has_permission parity with the TS policy', () => {
   let service: SupabaseClient;
   let authed: SupabaseClient;
@@ -71,13 +58,7 @@ describe.skipIf(!reachable)('admin_has_permission parity with the TS policy', ()
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    await requestOtpWithBackoff(authed, TEST_PHONE);
-    const { error: verifyErr } = await authed.auth.verifyOtp({
-      phone: TEST_PHONE,
-      token: TEST_OTP,
-      type: 'sms',
-    });
-    if (verifyErr) throw verifyErr;
+    await signInWithTestOtp(authed, TEST_PHONE);
 
     const { data: roles, error: rolesErr } = await service.from('admin_roles').select('id, code');
     if (rolesErr) throw rolesErr;
@@ -93,7 +74,7 @@ describe.skipIf(!reachable)('admin_has_permission parity with the TS policy', ()
 
   afterAll(async () => {
     await stripRoles();
-    await authed?.auth.signOut();
+    await authed?.auth.signOut({ scope: 'local' });
   });
 
   it('agrees with permissionsFromRoles for every (role, permission) pair', async () => {

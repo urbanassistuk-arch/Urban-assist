@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
+import { localSupabaseEnv, localSupabaseUrl, signInWithTestOtp } from '../../../test-support/local-supabase';
 
 // Keys come from the gitignored .env.local that local setup creates, not from
 // literals in this file. The values are only the public supabase-demo tokens, but
@@ -12,7 +12,6 @@ const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
 const PROVIDER_APPROVED = 'a0000000-0000-4000-8000-000000000001';
 const PROVIDER_PENDING = 'a0000000-0000-4000-8000-000000000002';
 const PROVIDER_PHONE = '447700900001';
-const TEST_OTP = '123456';
 
 async function localSupabaseReachable(): Promise<boolean> {
   if (!ANON_KEY) return false; // no local env captured -> same skip path as stack-down
@@ -32,29 +31,6 @@ async function localSupabaseReachable(): Promise<boolean> {
 
 const reachable = await localSupabaseReachable();
 
-function throttleSleepMs(message: string, attempt: number): number {
-  const wait = /after (\d+) seconds/.exec(message);
-  return wait ? (Number(wait[1]) + 1) * 1_000 : 1_100 * (attempt + 1);
-}
-
-// Retries only the throttle, and rethrows anything else immediately — a genuine auth failure
-// must not be hidden behind a wait.
-async function requestOtpWithBackoff(
-  client: SupabaseClient,
-  phone: string,
-  attempts = 8,
-): Promise<void> {
-  for (let i = 0; i < attempts; i++) {
-    const { error } = await client.auth.signInWithOtp({ phone });
-    if (!error) return;
-    const throttled = /only request this after|rate limit|too many requests/i.test(error.message);
-    if (!throttled || i === attempts - 1) throw error;
-    // GoTrue's interval is short; a second is plenty and keeps the suite fast.
-    await new Promise((r) => setTimeout(r, throttleSleepMs(error.message, i)));
-  }
-}
-
-
 describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
   let anon: SupabaseClient;
   let authed: SupabaseClient;
@@ -67,24 +43,16 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // GoTrue enforces a minimum interval between OTP requests for the same phone and rejects
-    // anything sooner with "For security purposes, you can only request this after N seconds."
-    // That is the auth server behaving correctly, not a fault — but this suite requests an OTP
-    // on every run, so back-to-back runs and CI re-runs hit it. Left unhandled it made this
-    // file fail intermittently, and the error surfaced far from its cause: it aborts beforeAll,
-    // so every test in the file fails at once and it reads like an RLS regression.
-    await requestOtpWithBackoff(authed, PROVIDER_PHONE);
-
-    const { error: verifyErr } = await authed.auth.verifyOtp({
-      phone: PROVIDER_PHONE,
-      token: TEST_OTP,
-      type: 'sms',
-    });
-    if (verifyErr) throw verifyErr;
+    // GoTrue throttles repeat OTP requests for the same phone, and four suites sign this
+    // provider in concurrently; the shared helper waits out the throttle so a failure here
+    // is a real auth problem, not an RLS regression wearing a beforeAll error.
+    await signInWithTestOtp(authed, PROVIDER_PHONE);
   });
 
   afterAll(async () => {
-    await authed?.auth.signOut();
+    // Local scope only: the default (global) revokes every session this user holds,
+    // including the ones the other suites signed in concurrently.
+    await authed?.auth.signOut({ scope: 'local' });
   });
 
   it('provider CAN update own full_name and phone', async () => {
@@ -324,9 +292,7 @@ describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
       [customerA, CUSTOMER_A_PHONE],
       [customerB, CUSTOMER_B_PHONE],
     ] as const) {
-      await requestOtpWithBackoff(client, phone);
-      const { error } = await client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' });
-      if (error) throw error;
+      await signInWithTestOtp(client, phone);
     }
     const { data } = await customerA.auth.getUser();
     aId = data.user!.id;
@@ -335,8 +301,8 @@ describe.skipIf(!reachable)('chef_bookings RLS (local Supabase)', () => {
   afterAll(async () => {
     // Best-effort cleanup is impossible from here (delete is revoked for
     // authenticated on purpose); db reset clears test enquiries.
-    await customerA?.auth.signOut();
-    await customerB?.auth.signOut();
+    await customerA?.auth.signOut({ scope: 'local' });
+    await customerB?.auth.signOut({ scope: 'local' });
   });
 
   it('customer can insert a booking for themselves and read it back', async () => {
@@ -469,18 +435,16 @@ describe.skipIf(!reachable)('bookings isolation (local Supabase)', () => {
       [customerB, CUSTOMER_B_PHONE],
       [providerOther, PROVIDER_OTHER_PHONE],
     ] as const) {
-      await requestOtpWithBackoff(client, phone);
-      const { error } = await client.auth.verifyOtp({ phone, token: TEST_OTP, type: 'sms' });
-      if (error) throw error;
+      await signInWithTestOtp(client, phone);
     }
     const { data } = await customerA.auth.getUser();
     aId = data.user!.id;
   });
 
   afterAll(async () => {
-    await customerA?.auth.signOut();
-    await customerB?.auth.signOut();
-    await providerOther?.auth.signOut();
+    await customerA?.auth.signOut({ scope: 'local' });
+    await customerB?.auth.signOut({ scope: 'local' });
+    await providerOther?.auth.signOut({ scope: 'local' });
   });
 
   it('customer CANNOT insert a bookings row directly (42501, service-role only)', async () => {
