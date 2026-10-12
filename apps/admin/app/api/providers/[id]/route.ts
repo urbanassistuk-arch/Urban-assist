@@ -8,6 +8,7 @@ import { requireAdminRole } from '../../../../lib/admin-auth';
 import { setAuthBan } from '../../../../lib/admin-ban';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { MessageSchema, sendAdminNotification } from '../../../../lib/admin-notifications';
+import { removeUserDevice, revokeUserSessions, updateUserProfile } from '../../../../lib/admin-users';
 import { permissionsFromRoles } from '../../../../lib/admin-policy';
 import { getRequestContext } from '../../../../lib/request-context';
 
@@ -31,6 +32,10 @@ const MutationSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('note'), note: z.string().trim().min(1).max(4000) }),
   // Push + in-app message to this provider (PR4). Same roles as a note.
   MessageSchema.extend({ action: z.literal('message') }),
+  // PR11: profile edit, sign out everywhere, remove a push device (ops roles).
+  z.object({ action: z.literal('profile'), full_name: z.string().trim().min(1).max(120), phone: z.string().trim().max(32).optional() }),
+  z.object({ action: z.literal('revoke_sessions'), reason: z.string().trim().max(300).optional().default('') }),
+  z.object({ action: z.literal('remove_device'), token: z.string().min(8).max(4096) }),
   z.object({
     action: z.literal('configure'),
     categoryIds: z.array(z.string().uuid()).max(50),
@@ -56,6 +61,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     if (
       body.action !== 'note' &&
       body.action !== 'message' &&
+      body.action !== 'profile' &&
+      body.action !== 'revoke_sessions' &&
+      body.action !== 'remove_device' &&
       !permissionsFromRoles(preliminary.roles).can_manage_providers
     ) {
       throw new Error('forbidden');
@@ -84,6 +92,37 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         );
       }
       return NextResponse.json({ isBlocked: data });
+    }
+
+    if (body.action === 'profile') {
+      const r = await updateUserProfile(db, authorization.user, {
+        userId: params.id,
+        role: 'provider',
+        raw: { full_name: body.full_name, phone: body.phone ?? '' },
+        request: req,
+      });
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === 'revoke_sessions') {
+      const r = await revokeUserSessions(db, authorization.user, {
+        userId: params.id,
+        role: 'provider',
+        reason: body.reason || 'admin: provider page',
+        request: req,
+      });
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      return NextResponse.json({ ok: true, revoked: r.revoked });
+    }
+    if (body.action === 'remove_device') {
+      const r = await removeUserDevice(db, authorization.user, {
+        userId: params.id,
+        role: 'provider',
+        token: body.token,
+        request: req,
+      });
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      return NextResponse.json({ ok: true });
     }
 
     if (body.action === 'message') {

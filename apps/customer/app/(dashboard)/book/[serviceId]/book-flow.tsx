@@ -96,6 +96,19 @@ const STEPS: { id: WizardStep; label: string }[] = [
 
 type PreviousProvider = { id: string; full_name: string };
 
+// Why check_promo_code refused the code (PR11). Keys are the SQL reasons.
+const PROMO_REFUSALS: Record<string, string> = {
+  invalid: 'Invalid promo code',
+  inactive: 'This code is no longer active',
+  not_started: 'This code is not live yet',
+  expired: 'Promo code has expired',
+  exhausted: 'This code has been fully redeemed',
+  wrong_category: 'This code does not apply to this service',
+  below_minimum: 'Your order is below the minimum for this code',
+  per_user_limit: 'You have already used this code',
+  first_booking_only: 'This code is for first bookings only',
+};
+
 export function BookFlow({
   service,
   addresses: initialAddresses,
@@ -268,21 +281,28 @@ export function BookFlow({
       // as redeem_promo_code, so the wizard never shows a discount the server
       // then refuses. Signed-in users can no longer list promo_codes directly.
       // Not in the generated Database types yet (same cast every other rpc here uses).
+      // PR11: the preview runs the same rules as the redeem and names the refusal;
+      // discount_pence is already capped, so it is shown as a fixed amount.
       const { data, error } = (await (sb as any)
-        .rpc('check_promo_code', { p_code: promoCodeValue.toUpperCase() })
+        .rpc('check_promo_code', {
+          p_code: promoCodeValue.toUpperCase(),
+          p_subtotal_pence: netPence ?? listPricePence,
+        })
         .maybeSingle()) as {
-        data: { discount_type: string; discount_value: number } | null;
+        data: { valid: boolean; reason: string | null; discount_pence: number | null } | null;
         error: unknown;
       };
       if (error || !data) {
-        setPromoError('Invalid or expired promo code');
+        setPromoError('Invalid promo code');
         setPromoDiscount(null);
         return;
       }
-      setPromoDiscount({
-        type: data.discount_type as 'percent' | 'fixed',
-        value: data.discount_value,
-      });
+      if (!data.valid || data.discount_pence == null) {
+        setPromoError(PROMO_REFUSALS[data.reason ?? ''] ?? 'This code cannot be used on this booking');
+        setPromoDiscount(null);
+        return;
+      }
+      setPromoDiscount({ type: 'fixed', value: data.discount_pence });
     } catch {
       setPromoError('Error verifying promo code');
     } finally {

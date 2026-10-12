@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FileCheck2, GraduationCap } from 'lucide-react';
 
+import { createServiceRole } from '@urban-assist/db/server';
 import { getAdminProviderDetail } from '../../../../lib/admin-providers';
+import { describeUserAgent, listUserDevices, listUserSessions } from '../../../../lib/admin-users';
 import { ProviderOperations } from './provider-operations';
 import {
   PageHeader,
@@ -37,6 +39,14 @@ export default async function ProviderDetailPage(props: { params: Promise<{ prov
   const activeCategoryIds = services
     .filter((service: any) => service.is_active)
     .map((service: any) => service.category_id);
+
+  // PR11: sessions + push devices for the operations panel (service role;
+  // getAdminProviderDetail already enforced the permission).
+  const serviceDb = createServiceRole();
+  const [sessions, devices] = await Promise.all([
+    listUserSessions(serviceDb, profile.id),
+    listUserDevices(serviceDb, profile.id),
+  ]);
 
   return (
     <div>
@@ -119,6 +129,14 @@ export default async function ProviderDetailPage(props: { params: Promise<{ prov
           selectedCategoryIds={activeCategoryIds}
           initialServiceAreas={serviceAreas}
           canAddNotes={data.canAddNotes}
+          profile={{ full_name: profile.full_name ?? null, phone: profile.phone ?? null }}
+          sessions={sessions.map((s) => ({
+            id: s.id,
+            label: describeUserAgent(s.user_agent),
+            ip: s.ip,
+            at: new Date(s.updated_at ?? s.created_at).toLocaleString('en-GB'),
+          }))}
+          devices={devices.map((d) => ({ token: d.token, device: d.device }))}
         />
 
         <aside className="space-y-6">

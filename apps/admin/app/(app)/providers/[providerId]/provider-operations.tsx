@@ -7,6 +7,9 @@ import { Plus, Trash2 } from 'lucide-react';
 type Category = { id: string; name: string };
 type ServiceArea = { id?: string; category_id: string | null; postcode_pattern: string };
 
+type SessionRow = { id: string; label: string; ip: string | null; at: string };
+type DeviceRow = { token: string; device: string | null };
+
 export function ProviderOperations({
   providerId,
   isBlocked,
@@ -14,6 +17,9 @@ export function ProviderOperations({
   selectedCategoryIds,
   initialServiceAreas,
   canAddNotes,
+  profile,
+  sessions = [],
+  devices = [],
 }: {
   providerId: string;
   isBlocked: boolean;
@@ -21,7 +27,13 @@ export function ProviderOperations({
   selectedCategoryIds: string[];
   initialServiceAreas: ServiceArea[];
   canAddNotes: boolean;
+  /** PR11: editable identity fields. */
+  profile?: { full_name: string | null; phone: string | null };
+  sessions?: SessionRow[];
+  devices?: DeviceRow[];
 }) {
+  const [fullName, setFullName] = React.useState(profile?.full_name ?? '');
+  const [phone, setPhone] = React.useState(profile?.phone ?? '');
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -162,6 +174,58 @@ export function ProviderOperations({
             }}
           >
             {busy === 'note' ? 'Adding…' : 'Add note'}
+          </button>
+        </section>
+      )}
+
+      {profile && (
+        <section className="card space-y-3">
+          <div><h2 className="font-display text-base font-bold text-ink">Profile</h2><p className="text-xs text-muted">Name and mobile number. Email is the Stripe Connect key and stays as is.</p></div>
+          <input className="input w-full" value={fullName} maxLength={120} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" aria-label="Full name" />
+          <input className="input w-full" value={phone} maxLength={32} onChange={(event) => setPhone(event.target.value)} placeholder="Mobile (07… or +44…)" aria-label="Mobile number" />
+          <button
+            className="btn-secondary"
+            disabled={busy !== null || !fullName.trim()}
+            onClick={() => void mutate({ action: 'profile', full_name: fullName, phone }, 'profile')}
+          >
+            {busy === 'profile' ? 'Saving…' : 'Save profile'}
+          </button>
+        </section>
+      )}
+
+      {profile && (
+        <section className="card space-y-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-ink">Sessions &amp; devices</h2>
+            <p className="text-xs text-muted">{sessions.length} active {sessions.length === 1 ? 'session' : 'sessions'} · {devices.length} push {devices.length === 1 ? 'device' : 'devices'}</p>
+          </div>
+          {(sessions.length > 0 || devices.length > 0) && (
+            <ul className="divide-y divide-hairline text-xs">
+              {sessions.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-ink">{s.label}</span>
+                  <span className="font-mono text-muted">{s.ip ?? '—'} · {s.at}</span>
+                </li>
+              ))}
+              {devices.map((d) => (
+                <li key={d.token} className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-ink">Push device · {d.device ?? 'unknown'}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-muted">…{d.token.slice(-8)}</span>
+                    <button className="text-danger hover:underline" disabled={busy !== null} onClick={() => void mutate({ action: 'remove_device', token: d.token }, 'device')}>
+                      Remove
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            className="btn-secondary"
+            disabled={busy !== null || sessions.length === 0}
+            onClick={() => void mutate({ action: 'revoke_sessions' }, 'sessions')}
+          >
+            {busy === 'sessions' ? 'Signing out…' : 'Sign out everywhere'}
           </button>
         </section>
       )}

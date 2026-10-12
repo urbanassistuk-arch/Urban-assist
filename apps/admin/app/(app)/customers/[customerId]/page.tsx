@@ -16,6 +16,14 @@ import {
 import { setCustomerBlocked } from '../../../../lib/admin-customers';
 import { MESSAGE_LIMITS, MessageSchema, sendAdminNotification } from '../../../../lib/admin-notifications';
 import {
+  describeUserAgent,
+  listUserDevices,
+  listUserSessions,
+  removeUserDevice,
+  revokeUserSessions,
+  updateUserProfile,
+} from '../../../../lib/admin-users';
+import {
   PageHeader,
   BentoGrid,
   BentoTile,
@@ -118,6 +126,43 @@ async function sendMessage(formData: FormData) {
   redirect(`/customers/${customerId}?messageSent=1`);
 }
 
+// Profile edit + sessions/devices (PR11, modules 1 and 15).
+async function editProfile(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_users');
+  const customerId = String(formData.get('customer_id') ?? '');
+  if (!customerId) return;
+  const r = await updateUserProfile(db, user, {
+    userId: customerId,
+    role: 'customer',
+    raw: { full_name: formData.get('full_name'), phone: formData.get('phone') ?? '' },
+  });
+  if (!r.ok) redirect(`/customers/${customerId}?profileError=${encodeURIComponent(r.error)}`);
+  revalidatePath(`/customers/${customerId}`);
+  redirect(`/customers/${customerId}?profileSaved=1`);
+}
+
+async function signOutEverywhere(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_users');
+  const customerId = String(formData.get('customer_id') ?? '');
+  if (!customerId) return;
+  await revokeUserSessions(db, user, { userId: customerId, role: 'customer', reason: 'admin: sessions tile' });
+  revalidatePath(`/customers/${customerId}`);
+  redirect(`/customers/${customerId}?sessionsRevoked=1`);
+}
+
+async function removeDevice(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_users');
+  const customerId = String(formData.get('customer_id') ?? '');
+  const token = String(formData.get('token') ?? '');
+  if (!customerId || !token) return;
+  await removeUserDevice(db, user, { userId: customerId, role: 'customer', token });
+  revalidatePath(`/customers/${customerId}`);
+  redirect(`/customers/${customerId}`);
+}
+
 const ToggleSuspendSchema = z.object({
   customer_id: z.string().uuid(),
   blocked: z.enum(['0', '1']),
@@ -178,12 +223,18 @@ export default async function CustomerDetailPage(
 
   const { data: customer } = await (db as any)
     .from('profiles')
-    .select('id, full_name, email, is_blocked, created_at, last_seen_at')
+    .select('id, full_name, email, phone, is_blocked, created_at, last_seen_at')
     .eq('id', params.customerId)
     .eq('role', 'customer')
     .maybeSingle();
 
   if (!customer) notFound();
+
+  const profileErrorRaw = searchParams.profileError;
+  const profileError = Array.isArray(profileErrorRaw) ? profileErrorRaw[0] : profileErrorRaw;
+  const profileSaved = Boolean(searchParams.profileSaved);
+  const sessionsRevoked = Boolean(searchParams.sessionsRevoked);
+  const [sessions, devices] = await Promise.all([listUserSessions(db, customer.id), listUserDevices(db, customer.id)]);
 
   // PII read, not a mutation: who looked at which customer, and when (PR2).
   // Fire-and-forget; the page must not wait on the audit write.
@@ -328,6 +379,70 @@ export default async function CustomerDetailPage(
           className="col-span-1 md:col-span-2 lg:col-span-2"
         />
       </BentoGrid>
+
+      <BentoTile static className="mb-8 !justify-start">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-ink">Profile</p>
+            <p className="mt-1 text-xs text-muted">Name and mobile number. Email changes go through support (it is the Stripe customer key).</p>
+            {profileError ? (
+              <p className="mt-2 text-xs font-semibold text-danger" role="alert">{profileError}</p>
+            ) : null}
+            {profileSaved ? (
+              <p className="mt-2 text-xs font-semibold text-success-deep" role="status">Profile saved.</p>
+            ) : null}
+          </div>
+          <form action={editProfile} className="flex w-full max-w-md flex-col gap-2">
+            <input type="hidden" name="customer_id" value={customer.id} />
+            <Input name="full_name" required maxLength={120} defaultValue={customer.full_name ?? ''} placeholder="Full name" />
+            <Input name="phone" maxLength={32} defaultValue={customer.phone ?? ''} placeholder="Mobile (07… or +44…)" />
+            <Button type="submit" size="sm" variant="outline" className="self-end font-semibold">Save profile</Button>
+          </form>
+        </div>
+      </BentoTile>
+
+      <BentoTile static className="mb-8 !justify-start">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-ink">Sessions &amp; devices</p>
+            <p className="mt-1 text-xs text-muted">
+              {sessions.length} active {sessions.length === 1 ? 'session' : 'sessions'} · {devices.length} push {devices.length === 1 ? 'device' : 'devices'}
+            </p>
+            {sessionsRevoked ? (
+              <p className="mt-2 text-xs font-semibold text-success-deep" role="status">Signed out everywhere.</p>
+            ) : null}
+          </div>
+          <form action={signOutEverywhere}>
+            <input type="hidden" name="customer_id" value={customer.id} />
+            <Button type="submit" size="sm" variant="outline" className="font-semibold" disabled={sessions.length === 0}>
+              Sign out everywhere
+            </Button>
+          </form>
+        </div>
+        {(sessions.length > 0 || devices.length > 0) && (
+          <ul className="mt-3 divide-y divide-hairline text-xs">
+            {sessions.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+                <span className="text-ink">{describeUserAgent(s.user_agent)}</span>
+                <span className="font-mono text-muted">
+                  {s.ip ?? '—'} · {new Date(s.updated_at ?? s.created_at).toLocaleString('en-GB')}
+                </span>
+              </li>
+            ))}
+            {devices.map((d) => (
+              <li key={d.token} className="flex items-center justify-between gap-3 py-2">
+                <span className="text-ink">Push device · {d.device ?? 'unknown'}</span>
+                <form action={removeDevice} className="flex items-center gap-2">
+                  <input type="hidden" name="customer_id" value={customer.id} />
+                  <input type="hidden" name="token" value={d.token} />
+                  <span className="font-mono text-muted">…{d.token.slice(-8)}</span>
+                  <Button type="submit" size="sm" variant="ghost" className="text-danger hover:bg-danger/10">Remove</Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </BentoTile>
 
       <BentoTile static className="mb-8 !justify-start border-danger/15">
         <div className="flex flex-wrap items-start justify-between gap-4">

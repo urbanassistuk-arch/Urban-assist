@@ -336,12 +336,18 @@ async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
     // can't be enumerated from the browser. This runs server-side only and
     // reads just the banner fields.
     const db = createServiceRole();
-    const { data } = await db
+    // PR11: admin-curated (show_on_home), active, inside its window; newest wins.
+    const now = new Date().toISOString();
+    const { data } = await (db as any)
       .from('promo_codes')
       .select('code, discount_type, discount_value')
-      .gt('expires_at', new Date().toISOString())
+      .eq('is_active', true)
+      .eq('show_on_home', true)
+      .or(`starts_at.is.null,starts_at.lte.${now}`)
+      .or(`expires_at.is.null,expires_at.gt.${now}`)
+      .order('created_at', { ascending: false })
       .limit(1)
-      .single();
+      .maybeSingle();
 
     if (data) {
       return {

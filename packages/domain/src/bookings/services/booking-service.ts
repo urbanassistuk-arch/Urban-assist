@@ -259,22 +259,28 @@ export async function createBooking(
   const durationMins =
     items.length > 1 ? items.reduce((sum, i) => sum + i.duration_mins, 0) : undefined;
 
-  let promo: { id: string; discount_type: 'percent' | 'fixed'; discount_value: number } | null =
-    null;
+  // PR11: every eligibility rule (active window, caps, per-user limit,
+  // first-booking-only, minimum order, category) runs inside the RPC, which
+  // also writes the customer's redemption ledger row and returns the pence
+  // off already capped — so the quote treats it as a fixed discount.
+  let promo: { id: string; discount_pence: number; redemption_id: string } | null = null;
   if (input.promoCode) {
-    // Atomically reserves one redemption; returns nothing if expired/exhausted.
+    // Atomically reserves one redemption; returns nothing if refused.
     // The reservation has to happen before the insert because the discount feeds
     // the totals below, so the insert failure path releases it again.
-    const { data: redeemed } = await admin.rpc('redeem_promo_code', {
+    const { data: redeemed } = await (admin as any).rpc('redeem_promo_code', {
       p_code: input.promoCode,
+      p_customer_id: input.customerId,
+      p_subtotal_pence: netPence,
+      p_category_id: svc.category_id,
     });
     const p = Array.isArray(redeemed) ? redeemed[0] : redeemed;
     if (p) {
-      promo = { id: p.id, discount_type: p.discount_type as any, discount_value: p.discount_value };
+      promo = { id: p.id, discount_pence: Number(p.discount_pence ?? 0), redemption_id: p.redemption_id };
     }
   }
 
-  const q = quote(netPence, promo);
+  const q = quote(netPence, promo ? { discount_type: 'fixed', discount_value: promo.discount_pence } : null);
 
   // Service-role insert: the `booking customer insert` RLS policy is dropped
   // (bookings_insert_lock migration) so a session client can no longer POST
@@ -312,7 +318,7 @@ export async function createBooking(
     // hear about, so a failed release must not mask it.
     if (promo) {
       try {
-        await admin.rpc('release_promo_code', { p_promo_id: promo.id });
+        await (admin as any).rpc('release_promo_code', { p_redemption_id: promo.redemption_id });
       } catch {
         /* the insert error below is the one that matters */
       }
@@ -323,6 +329,15 @@ export async function createBooking(
       throw new Error('You already have an active booking for this service at that time.');
     }
     throw new Error(bErr?.message ?? 'insert_failed');
+  }
+
+  // Tie the ledger row to the booking it paid for (per-user limits and the
+  // account page's redeemed list read it). Best-effort: the booking exists.
+  if (promo) {
+    await (admin as any)
+      .from('promo_redemptions')
+      .update({ booking_id: booking.id })
+      .eq('id', promo.redemption_id);
   }
 
   // Line items are the receipt; the booking row keeps the sums. Service role: the
@@ -336,7 +351,7 @@ export async function createBooking(
       await admin.from('bookings').delete().eq('id', booking.id);
       if (promo) {
         try {
-          await admin.rpc('release_promo_code', { p_promo_id: promo.id });
+          await (admin as any).rpc('release_promo_code', { p_redemption_id: promo.redemption_id });
         } catch {
           /* the items error is the one that matters */
         }
@@ -442,7 +457,7 @@ export async function createBooking(
     // on the insert path left this leak open.
     if (promo) {
       try {
-        await admin.rpc('release_promo_code', { p_promo_id: promo.id });
+        await (admin as any).rpc('release_promo_code', { p_redemption_id: promo.redemption_id });
       } catch {
         /* the setup error below is the one that matters */
       }
