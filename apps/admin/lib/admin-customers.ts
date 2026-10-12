@@ -1,7 +1,9 @@
 import { requireAdminPermission } from './admin-auth';
+import { setAuthBan } from './admin-ban';
 
 /**
- * Suspend / restore customer access via shared RPC (admin_set_customer_blocked).
+ * Suspend / restore customer access via shared RPC (admin_set_customer_blocked),
+ * then ban/unban the auth user so sign-in and token refresh stop too (PR1).
  */
 export async function setCustomerBlocked(input: {
   customerId: string;
@@ -35,6 +37,19 @@ export async function setCustomerBlocked(input: {
     }
     if (msg.includes('forbidden')) return { ok: false, error: 'Forbidden.' };
     return { ok: false, error: msg };
+  }
+
+  // RPC first (it validates and audits), ban second: a failed ban leaves the
+  // flag set and sessions revoked, and tells the admin to retry rather than
+  // silently leaving a sign-in path open.
+  const ban = await setAuthBan(adminDb, input.customerId, input.blocked);
+  if (!ban.ok) {
+    return {
+      ok: false,
+      error: `${input.blocked ? 'Suspended' : 'Restored'}, but the sign-in ban could not be ${
+        input.blocked ? 'applied' : 'lifted'
+      } (${ban.error}). Retry.`,
+    };
   }
 
   return { ok: true };

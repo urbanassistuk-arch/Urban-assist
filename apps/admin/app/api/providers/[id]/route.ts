@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getAdminProviderDetail } from '../../../../lib/admin-providers';
 import { isUuid } from '@urban-assist/utils';
 import { requireAdminRole } from '../../../../lib/admin-auth';
+import { setAuthBan } from '../../../../lib/admin-ban';
 import { permissionsFromRoles } from '../../../../lib/admin-policy';
 import { getRequestContext } from '../../../../lib/request-context';
 
@@ -65,6 +66,15 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         p_user_agent: context.userAgent,
       });
       if (error) throw error;
+      // The RPC flips the flag and revokes sessions; the auth ban is what stops
+      // the next sign-in (PR1). Surface a ban failure instead of reporting success.
+      const ban = await setAuthBan(db, params.id, body.action === 'block');
+      if (!ban.ok) {
+        return NextResponse.json(
+          { error: 'auth_ban_failed', detail: ban.error, isBlocked: data },
+          { status: 502 },
+        );
+      }
       return NextResponse.json({ isBlocked: data });
     }
 

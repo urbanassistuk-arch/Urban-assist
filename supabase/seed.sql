@@ -133,7 +133,10 @@ declare
     'chef_social_proof','wallet_balance','booking_customer_name','st_estimatedextent',
     -- 20260831202812: policy helpers as well. Authenticated-only, but the loop must not
     -- take them if a future default ACL ever hands anon EXECUTE.
-    'user_has_offer_on_booking','user_serves_address'
+    'user_has_offer_on_booking','user_serves_address',
+    -- 20261012120000 (PR1): the typed-code check in the booking wizard runs as
+    -- the signed-in customer.
+    'check_promo_code'
   ];
 begin
   for r in
@@ -180,6 +183,9 @@ grant execute on function public.is_postcode_covered(text, uuid) to anon, authen
 -- calling role, so authenticated needs EXECUTE or every read of those tables 42501s.
 grant execute on function public.user_has_offer_on_booking(uuid) to authenticated;
 grant execute on function public.user_serves_address(uuid) to authenticated;
+-- 20261012120000 (PR1): authenticated may check a typed promo code; anon may not.
+grant execute on function public.check_promo_code(text) to authenticated, service_role;
+revoke execute on function public.check_promo_code(text) from anon;
 -- Fix default ACL for any objects created later in this same seed transaction
 alter default privileges in schema public revoke execute on functions from anon, authenticated;
 alter default privileges in schema public revoke execute on functions from public;

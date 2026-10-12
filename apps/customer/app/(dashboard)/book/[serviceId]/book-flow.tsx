@@ -264,18 +264,18 @@ export function BookFlow({
     setPromoBusy(true);
     try {
       const sb = supabase();
-      const { data, error } = await sb
-        .from('promo_codes')
-        .select('discount_type, discount_value, expires_at')
-        .eq('code', promoCodeValue.toUpperCase())
-        .single();
+      // check_promo_code (PR1) applies the same expiry + redemption-cap rules
+      // as redeem_promo_code, so the wizard never shows a discount the server
+      // then refuses. Signed-in users can no longer list promo_codes directly.
+      // Not in the generated Database types yet (same cast every other rpc here uses).
+      const { data, error } = (await (sb as any)
+        .rpc('check_promo_code', { p_code: promoCodeValue.toUpperCase() })
+        .maybeSingle()) as {
+        data: { discount_type: string; discount_value: number } | null;
+        error: unknown;
+      };
       if (error || !data) {
-        setPromoError('Invalid promo code');
-        setPromoDiscount(null);
-        return;
-      }
-      if (data.expires_at && new Date(data.expires_at) < new Date()) {
-        setPromoError('Promo code has expired');
+        setPromoError('Invalid or expired promo code');
         setPromoDiscount(null);
         return;
       }

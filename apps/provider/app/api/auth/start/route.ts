@@ -80,6 +80,10 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // Admin-blocked (PR1): GoTrue refuses the OTP for a banned user.
+  if (error?.code === 'user_banned') {
+    return NextResponse.json({ error: 'suspended' }, { status: 403 });
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true, phone });
 }
