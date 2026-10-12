@@ -96,6 +96,40 @@ export default function StaffRolesPage() {
       : [...current, role]);
   }
 
+  const [inviteLink, setInviteLink] = React.useState<string | null>(null);
+  const [resetLink, setResetLink] = React.useState<string | null>(null);
+  const [lifecycleBusy, setLifecycleBusy] = React.useState<'reset_link' | 'reset_mfa' | 'deactivate' | null>(null);
+  const [lifecycleError, setLifecycleError] = React.useState<string | null>(null);
+  const [lifecycleNotice, setLifecycleNotice] = React.useState<string | null>(null);
+  const [confirmDeactivate, setConfirmDeactivate] = React.useState(false);
+
+  // Account lifecycle actions (PR14) against /api/staff/[id].
+  async function lifecycle(member: StaffMember, action: 'reset_link' | 'reset_mfa' | 'deactivate') {
+    setLifecycleBusy(action);
+    setLifecycleError(null);
+    setLifecycleNotice(null);
+    try {
+      const response = await fetch(`/api/staff/${member.profile_id}`, {
+        method: action === 'deactivate' ? 'DELETE' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: action === 'deactivate' ? undefined : JSON.stringify({ action }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Action failed');
+      if (action === 'reset_link') setResetLink(payload.link as string);
+      if (action === 'reset_mfa') setLifecycleNotice(`Authenticator reset (${payload.removed ?? 0} factor${payload.removed === 1 ? '' : 's'} removed).`);
+      if (action === 'deactivate') {
+        setEditingStaff(null);
+        setConfirmDeactivate(false);
+        await loadData();
+      }
+    } catch (error) {
+      setLifecycleError(error instanceof Error ? error.message : 'Action failed');
+    } finally {
+      setLifecycleBusy(null);
+    }
+  }
+
   async function handleInviteSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (inviteRoles.length === 0) {
@@ -110,8 +144,8 @@ export default function StaffRolesPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email, password, full_name: fullName, roles: inviteRoles }),
       });
+      const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const payload = await response.json();
         throw new Error(payload.error || 'Invite failed');
       }
       setEmail('');
@@ -119,6 +153,8 @@ export default function StaffRolesPage() {
       setFullName('');
       setInviteRoles(['analyst']);
       setShowInviteModal(false);
+      // No password chosen → the API returns a one-time link to pass on.
+      if (payload.invite_link) setInviteLink(payload.invite_link as string);
       await loadData();
     } catch (error) {
       setInviteError(error instanceof Error ? error.message : 'Invite failed');
@@ -236,13 +272,27 @@ export default function StaffRolesPage() {
           <form onSubmit={handleInviteSubmit} className="space-y-4">
             <Field label="Full name" type="text" value={fullName} onChange={setFullName} />
             <Field label="Email" type="email" value={email} onChange={setEmail} />
-            <Field label="Initial password" type="password" value={password} onChange={setPassword} />
+            <FormField label="Initial password (optional)">
+              <Input
+                type="password"
+                minLength={12}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Leave blank to get a one-time set-password link"
+              />
+            </FormField>
             <RolePicker roles={inviteRoles} onToggle={toggleInviteRole} />
             {inviteError && <p className="text-xs text-danger">{inviteError}</p>}
             <Button type="submit" disabled={inviteBusy || inviteRoles.length === 0} size="block">
               {inviteBusy ? 'Inviting…' : 'Invite admin'}
             </Button>
           </form>
+        </Modal>
+      )}
+
+      {inviteLink && (
+        <Modal title="Invite link" subtitle="Send this to the new admin. It works once and expires." onClose={() => setInviteLink(null)}>
+          <LinkBox link={inviteLink} />
         </Modal>
       )}
 
@@ -258,6 +308,39 @@ export default function StaffRolesPage() {
             disabledRole={editingStaff.profile_id === currentUserId ? 'super_admin' : undefined}
           />
           <p className="mt-4 text-xs text-muted">Changes are applied immediately and written to the immutable audit log.</p>
+
+          {/* Account lifecycle (PR14). Deactivate is two clicks, no dialog. */}
+          <div className="mt-5 space-y-2 border-t border-hairline pt-4">
+            <p className="text-xs font-bold text-ink">Account</p>
+            {lifecycleError && <p className="text-xs text-danger" role="alert">{lifecycleError}</p>}
+            {lifecycleNotice && <p className="text-xs text-success-deep" role="status">{lifecycleNotice}</p>}
+            {resetLink && <LinkBox link={resetLink} />}
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" disabled={lifecycleBusy !== null} onClick={() => void lifecycle(editingStaff, 'reset_link')}>
+                {lifecycleBusy === 'reset_link' ? 'Generating…' : 'Password reset link'}
+              </Button>
+              <Button variant="outline" size="sm" disabled={lifecycleBusy !== null} onClick={() => void lifecycle(editingStaff, 'reset_mfa')}>
+                {lifecycleBusy === 'reset_mfa' ? 'Resetting…' : 'Reset authenticator'}
+              </Button>
+              {editingStaff.profile_id !== currentUserId && (
+                <Button
+                  variant={confirmDeactivate ? 'danger' : 'ghost'}
+                  size="sm"
+                  className={confirmDeactivate ? '' : 'text-danger hover:bg-danger/10'}
+                  disabled={lifecycleBusy !== null}
+                  onClick={() => {
+                    if (!confirmDeactivate) return setConfirmDeactivate(true);
+                    void lifecycle(editingStaff, 'deactivate');
+                  }}
+                >
+                  {lifecycleBusy === 'deactivate' ? 'Deactivating…' : confirmDeactivate ? 'Confirm deactivate' : 'Deactivate'}
+                </Button>
+              )}
+            </div>
+            <p className="text-[11px] text-muted">
+              Deactivating removes every role, ends their sessions and blocks sign-in. Reset authenticator makes them enrol again at next login.
+            </p>
+          </div>
         </Modal>
       )}
     </div>
@@ -279,6 +362,30 @@ function Modal({ title, subtitle, onClose, children }: {
         </header>
         {children}
       </div>
+    </div>
+  );
+}
+
+// A credential to copy, never auto-sent. Selecting the field selects all.
+function LinkBox({ link }: { link: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <div className="space-y-2">
+      <Input readOnly value={link} onFocus={(event) => event.currentTarget.select()} aria-label="One-time link" />
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(link);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        {copied ? 'Copied' : 'Copy link'}
+      </Button>
     </div>
   );
 }

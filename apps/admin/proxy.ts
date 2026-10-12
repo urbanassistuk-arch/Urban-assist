@@ -7,8 +7,11 @@ export function proxy(request: NextRequest) {
   // no auth or data involved.
   // /manifest.webmanifest is fetched unauthenticated on every navigation;
   // gating it 307s into login HTML which the browser fails to parse as JSON.
+  // /reset-password consumes the one-time invite/reset link (PR14): the
+  // visitor has no admin session until the page exchanges the link's code.
   const isPublicPath =
     request.nextUrl.pathname === '/login' ||
+    request.nextUrl.pathname === '/reset-password' ||
     request.nextUrl.pathname === '/robots.txt' ||
     request.nextUrl.pathname === '/manifest.webmanifest';
   return updateSupabaseSession(request, {

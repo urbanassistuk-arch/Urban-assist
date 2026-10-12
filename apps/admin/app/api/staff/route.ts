@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { logAdminAction } from '../../../lib/admin-audit';
 import { permissionsFromRoles } from '../../../lib/admin-policy';
+import { generateAdminResetLink, randomPassword } from '../../../lib/admin-staff';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,9 @@ const RoleSchema = z.enum([
 const PermissionsSchema = z.object({}).passthrough();
 const PostSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(12),
+  // Optional since PR14: without a password the account gets a throwaway one
+  // and the response carries a one-time set-password link to pass on.
+  password: z.string().min(12).optional(),
   full_name: z.string().min(1),
   roles: z.array(RoleSchema).optional(),
   permissions: PermissionsSchema.optional(),
@@ -170,7 +173,7 @@ export async function POST(req: Request) {
     // transactionally through set_admin_user_roles below.
     const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password,
+      password: password ?? randomPassword(),
       email_confirm: true,
       user_metadata: { role: 'admin', full_name },
     });
@@ -208,11 +211,23 @@ export async function POST(req: Request) {
       action: 'ADMIN_USER_CREATE',
       entityType: 'admin_user',
       entityId: authUser.user.id,
-      context: { roles: assignedRoles ?? roleCodes },
+      context: { roles: assignedRoles ?? roleCodes, via: password ? 'password' : 'invite_link' },
       request: req,
     });
 
-    return NextResponse.json({ profile_id: authUser.user.id, roles: assignedRoles });
+    // Invite flow (PR14): no password was chosen, so hand back a one-time
+    // link that lets the new admin set their own.
+    let invite_link: string | null = null;
+    if (!password) {
+      const link = await generateAdminResetLink(supabaseAdmin, user, {
+        targetId: authUser.user.id,
+        purpose: 'invite',
+        request: req,
+      });
+      if (link.ok) invite_link = link.link;
+    }
+
+    return NextResponse.json({ profile_id: authUser.user.id, roles: assignedRoles, invite_link });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 400 });
   }
