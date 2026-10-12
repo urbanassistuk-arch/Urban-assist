@@ -47,6 +47,15 @@ An ops admin can create, edit, deactivate, reorder and illustrate categories, su
 - `apps/admin/lib/admin-catalog-forms.test.ts`: the form → input mapping helpers you add (FormData → `CategoryInput` etc.).
 - Playwright `e2e/tests/admin.e2e.spec.ts`: "edit a subcategory name → the customer `/browse` shows it after `/api/revalidate`" and "deactivate a subcategory → gone from customer `/browse`". The admin fixture login is `signInWithTotp` in that spec; the customer app is `APP_URLS.customer`.
 
+## Execution (read first)
+
+- Work on branch `feat/admin-pr6-catalogue-ui` (already created from `feat/admin-pr14-roles`, the tip of the stacked admin PRs #182–#191; it contains PR5's data layer). Do not rebase or touch other branches.
+- Commit with `git commit --only <explicit paths>` — the index may hold unrelated staged files. End every commit message with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`. Never add session links.
+- Before finishing, run from `apps/admin`: `NODE_OPTIONS=--max-old-space-size=4096 npx tsc --noEmit -p tsconfig.json`, `npx eslint --ext .ts,.tsx app components lib`, and from the repo root `npx vitest run apps/admin`. All three must be clean (eslint: 0 errors; warnings about pre-existing `any` are fine).
+- No local Supabase stack and no Docker here: do not run `*.db.test.ts` or Playwright; CI is also billing-blocked, so local tsc/eslint/vitest is the evidence. Describe the manual acceptance steps you could not run.
+- Do not apply migrations, do not edit anything under `supabase/`, do not add dependencies.
+- Push the branch and open a PR with `gh pr create --base feat/admin-pr14-roles --head feat/admin-pr6-catalogue-ui`; the body ends with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+
 ## Acceptance
 1. From `/services`: create a category, a subcategory under it, and a SKU with an uploaded image; `/browse` and the header search on the customer app list them (within 300 s, or instantly when `REVALIDATE_SECRET` is set).
 2. Deactivate the subcategory: it disappears from the customer app; the admin page still lists it dimmed.
