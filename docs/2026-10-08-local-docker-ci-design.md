@@ -141,3 +141,75 @@ Evidence:
 - Lighthouse: all assertions processed on 5 customer URLs x 15 runs and the provider set; no threshold failures.
 
 Status: the full local gate is green with Stripe coverage. Remaining known issue is a fixture smell, not a runner or app bug: several DB suites sign in the same seeded provider via `signInWithOtp` in parallel, so under load they can race the auth rate limit. Fix belongs in the fixtures (one shared session or distinct seeded phones per suite), tracked separately.
+
+### Run — 2026-10-12 (main 891a32d)
+
+#### Baseline seven-job run
+
+Launch command:
+```powershell
+$customerEnv = Get-Content "apps/customer/.env" -Raw
+$sec = [regex]::Match($customerEnv, "(?m)^STRIPE_SECRET_KEY=(.*)$").Groups[1].Value.Trim()
+$pub = [regex]::Match($customerEnv, "(?m)^NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=(.*)$").Groups[1].Value.Trim()
+if (-not $sec.StartsWith("sk_test_") -or -not $pub.StartsWith("pk_test_")) { throw "Stripe prefix check failed" }
+$env:STRIPE_SECRET_KEY = $sec
+$env:NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = $pub
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job all *> $env:TEMP\ua-ci-891a32d.log
+```
+
+| job | status | seconds |
+|---|---|---|
+| gitleaks | passed | 55 |
+| static | failed | 91 |
+| test | failed | 69 |
+| build | failed | 1896 |
+| a11y-perf | failed | 57 |
+| security-e2e | failed | 249 |
+| a11y-perf-provider | failed | 544 |
+
+Evidence:
+- `gitleaks`: passed.
+- `static`: failed on `security:lint` (unguarded API routes in customer/provider `platform-status` and `revalidate`, and server actions reading `FormData` without Zod in admin notifications and services).
+- `test`: failed on isolated database suites (166 test files passed, 2 failed out of 168 files; 951 passed tests, 3 failed).
+  - `session-revoke.db.test.ts`: passed
+  - `refunds.db.test.ts`: passed
+  - `admin-deactivate.db.test.ts`: passed
+  - `promo-rules.db.test.ts`: failed (FK constraint violation on `promo_codes_category_id_fkey` and assertion error on RPC client release code)
+  - `daily-metrics.db.test.ts`: failed (`Cannot read properties of null (reading 'day_start')`)
+  - `review-hide.db.test.ts`, `ticket-messages.db.test.ts`, `booking-status-override.db.test.ts`: did not run (files do not exist in the repository at `891a32d`).
+  - 20 `*.db.test.ts` files under `packages/db/src`: acceptance-rate.db.test.ts (passed), admin-deactivate.db.test.ts (passed), admin-permission-parity.db.test.ts (passed), audit-entity-filter.db.test.ts (passed), broadcast.db.test.ts (passed), catalog-media.db.test.ts (passed), claim-payout.db.test.ts (passed), daily-metrics.db.test.ts (failed), moderation.db.test.ts (passed), offer-claim.db.test.ts (passed), payout-hold.db.test.ts (passed), platform-settings.db.test.ts (passed), postcode-coverage.db.test.ts (passed), promo-rules.db.test.ts (failed), provider-documents.db.test.ts (passed), provider-job-events.db.test.ts (passed), refunds.db.test.ts (passed), rls.db.test.ts (passed), session-revoke.db.test.ts (passed), storage.db.test.ts (passed).
+- `build`: failed during admin build under container memory pressure when Next.js spawned 15 workers without `--init` memory limits.
+- `a11y-perf`: failed because `scripts/seed-service-skus.mjs` was renamed to `scripts/catalog-import.mjs` in PR5 (`b08811c`), missing from the volume.
+- `security-e2e`: failed when isolated Supabase project was unavailable after WSL recovery.
+- `a11y-perf-provider`: failed in quality provider suite due to socket connection reset on isolated Supabase forwarder.
+
+#### Main Playwright suite (`e2e` job)
+
+Launch command:
+```powershell
+$customerEnv = Get-Content "apps/customer/.env" -Raw
+$sec = [regex]::Match($customerEnv, "(?m)^STRIPE_SECRET_KEY=(.*)$").Groups[1].Value.Trim()
+$pub = [regex]::Match($customerEnv, "(?m)^NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=(.*)$").Groups[1].Value.Trim()
+if (-not $sec.StartsWith("sk_test_") -or -not $pub.StartsWith("pk_test_")) { throw "Stripe prefix check failed" }
+$env:STRIPE_SECRET_KEY = $sec
+$env:NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = $pub
+
+$adminEnv = Get-Content "apps/admin/.env" -Raw
+$reval = [regex]::Match($adminEnv, "(?m)^REVALIDATE_SECRET=(.*)$").Groups[1].Value.Trim()
+if (-not $reval) { throw "Missing REVALIDATE_SECRET in apps/admin/.env" }
+$env:REVALIDATE_SECRET = $reval
+
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job e2e *> $env:TEMP\ua-ci-891a32d-e2e.log
+```
+
+| job | status | seconds |
+|---|---|---|
+| e2e | failed | 852 |
+
+Evidence:
+- Playwright summary: `138 passed, 8 failed, 3 flaky, 2 skipped, 2 did not run (9.1m)` across 153 tests.
+- Status of target tests in `e2e/tests/admin.e2e.spec.ts`:
+  - `assign booking → audit row lands`: failed (`TimeoutError: locator.fill: Timeout 15000ms exceeded waiting for getByLabel('Email').locator('input')` in `beforeAll` `signInWithTotp`).
+  - `edit a subcategory name → the customer /browse shows it after /api/revalidate`: did not run (skipped due to serial mode `beforeAll` failure).
+  - `deactivate a subcategory → gone from customer /browse`: did not run (skipped due to serial mode `beforeAll` failure).
+
