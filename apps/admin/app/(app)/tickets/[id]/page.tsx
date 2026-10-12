@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { requireAdminPermission } from '@/lib/admin-auth';
 import { permissionsFromRoles } from '@/lib/admin-policy';
+import { listTicketMessages } from '@/lib/admin-tickets';
 import { isUuid } from '@urban-assist/utils';
 import { ChevronLeft } from 'lucide-react';
 import { TicketClient } from './ticket-client';
@@ -118,6 +119,26 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
     });
   }
 
+  // Internal notes and customer replies (PR9) live in support_ticket_messages.
+  const messages = await listTicketMessages(db, params.id);
+  const messageAuthorIds = Array.from(new Set(messages.map((m) => m.author_id).filter(Boolean))) as string[];
+  const { data: messageAuthors } = messageAuthorIds.length
+    ? await (db as any).from('profiles').select('id, full_name').in('id', messageAuthorIds)
+    : { data: [] as { id: string; full_name: string | null }[] };
+  const messageAuthorName = new Map(
+    (messageAuthors ?? []).map((a: { id: string; full_name: string | null }) => [a.id, a.full_name]),
+  );
+  for (const m of messages) {
+    timeline.push({
+      id: `message-${m.id}`,
+      timestamp: m.created_at,
+      actor: (m.author_id && messageAuthorName.get(m.author_id)) || 'Admin',
+      action: m.kind === 'reply' ? 'ticket_reply' : 'ticket_note',
+      description: m.kind === 'reply' ? 'Reply sent to customer' : 'Internal Note Added',
+      metadata: { note: m.body, kind: m.kind },
+    });
+  }
+
   // Fetch from analytics_events
   // payload->>ticket_id catches admin-authored events (internal notes carry the
   // admin's profile_id, which the old profile-only filter silently excluded).
@@ -133,10 +154,12 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
     analyticsEvents.forEach((ev) => {
       // Filter client events relevant to this ticket/booking
       const payload = ev.payload || {};
-      const isRelevant = 
+      // ticket_note rows were migrated into support_ticket_messages (PR9) and
+      // render from there; skip them here so a note never shows twice.
+      if (ev.type === 'ticket_note') return;
+      const isRelevant =
         payload.ticket_id === params.id ||
-        (ticket.booking_id && payload.booking_id === ticket.booking_id) ||
-        ev.type === 'ticket_note';
+        (ticket.booking_id && payload.booking_id === ticket.booking_id);
 
       if (isRelevant) {
         timeline.push({
