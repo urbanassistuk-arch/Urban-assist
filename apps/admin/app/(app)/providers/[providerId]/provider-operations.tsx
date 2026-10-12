@@ -27,6 +27,8 @@ export function ProviderOperations({
   const [error, setError] = React.useState<string | null>(null);
   const [reason, setReason] = React.useState('');
   const [note, setNote] = React.useState('');
+  const [msgTitle, setMsgTitle] = React.useState('');
+  const [msgBody, setMsgBody] = React.useState('');
   const [categoryIds, setCategoryIds] = React.useState(selectedCategoryIds);
   const [serviceAreas, setServiceAreas] = React.useState<ServiceArea[]>(initialServiceAreas);
 
@@ -160,6 +162,26 @@ export function ProviderOperations({
             }}
           >
             {busy === 'note' ? 'Adding…' : 'Add note'}
+          </button>
+        </section>
+      )}
+
+      {canAddNotes && (
+        <section className="card space-y-3">
+          <div><h2 className="font-display text-base font-bold text-ink">Send a message</h2><p className="text-xs text-muted">Push notification plus an entry in their in-app notifications. Not email or SMS.</p></div>
+          <input className="input w-full" value={msgTitle} maxLength={120} onChange={(event) => setMsgTitle(event.target.value)} placeholder="Title" aria-label="Message title" />
+          <textarea className="input min-h-20 w-full" value={msgBody} maxLength={1000} onChange={(event) => setMsgBody(event.target.value)} placeholder="Message" aria-label="Message body" />
+          <button
+            className="btn-secondary"
+            disabled={busy !== null || !msgTitle.trim() || !msgBody.trim()}
+            onClick={async () => {
+              if (await mutate({ action: 'message', title: msgTitle, body: msgBody }, 'message')) {
+                setMsgTitle('');
+                setMsgBody('');
+              }
+            }}
+          >
+            {busy === 'message' ? 'Sending…' : 'Send message'}
           </button>
         </section>
       )}

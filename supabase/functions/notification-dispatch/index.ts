@@ -173,7 +173,12 @@ async function deliver(
         body: JSON.stringify({
           message: {
             token,
-            notification: { title: getTitle(type), body: getBody(type) },
+            // Admin-composed rows (type admin.message, PR4) carry their own
+            // text; every other type keeps the fixed copy below.
+            notification: {
+              title: typeof payload.title === 'string' && payload.title ? payload.title.slice(0, 120) : getTitle(type),
+              body: typeof payload.body === 'string' && payload.body ? payload.body.slice(0, 1000) : getBody(type),
+            },
             data: {
               type,
               payload: JSON.stringify(payload),

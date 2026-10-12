@@ -1,4 +1,5 @@
 import {
+  Bell,
   LayoutDashboard,
   Users,
   Briefcase,
@@ -69,7 +70,10 @@ export const navSections: NavSection[] = [
   },
   {
     label: 'Support',
-    items: [{ href: '/tickets', label: 'Tickets', icon: TicketCheck }],
+    items: [
+      { href: '/tickets', label: 'Tickets', icon: TicketCheck },
+      { href: '/notifications', label: 'Notifications', icon: Bell },
+    ],
   },
 ];
 

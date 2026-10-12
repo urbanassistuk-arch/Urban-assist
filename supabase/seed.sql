@@ -75,6 +75,10 @@ grant select (kyc_decided_at) on public.profiles to authenticated;
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
+-- 20261012150000 (PR4): admin broadcasts are service-role only; the fan-out
+-- lands in notifications, which keeps its owner-read policy.
+revoke all on public.admin_broadcasts from anon, authenticated;
+
 -- 20260909020000: provider_job_events is service-role only (offline replay dedupe).
 -- The blanket grants above would re-open it; mirror the migration.
 revoke all on public.provider_job_events from anon, authenticated;

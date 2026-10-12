@@ -14,6 +14,7 @@ import {
   isHighCancelRisk,
 } from '../../../../lib/admin-customer-metrics';
 import { setCustomerBlocked } from '../../../../lib/admin-customers';
+import { MESSAGE_LIMITS, MessageSchema, sendAdminNotification } from '../../../../lib/admin-notifications';
 import {
   PageHeader,
   BentoGrid,
@@ -83,6 +84,40 @@ async function grantCredit(formData: FormData) {
   revalidatePath(`/customers/${customerId}`);
 }
 
+const SendMessageSchema = MessageSchema.extend({ customer_id: z.string().uuid() });
+
+// Push + in-app message to one customer (PR4). Lands in notifications as
+// admin.message; the dispatcher and the customer's notification centre do the rest.
+async function sendMessage(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_users');
+  const rawCustomerId = String(formData.get('customer_id') ?? '');
+  const parsed = SendMessageSchema.safeParse({
+    customer_id: rawCustomerId,
+    title: String(formData.get('title') ?? ''),
+    body: String(formData.get('body') ?? ''),
+    link: String(formData.get('link') ?? ''),
+  });
+  if (!parsed.success) {
+    if (!rawCustomerId) return;
+    redirect(
+      `/customers/${rawCustomerId}?messageError=${encodeURIComponent(
+        `Title (max ${MESSAGE_LIMITS.title}) and message (max ${MESSAGE_LIMITS.body}) are required; links must be in-app paths.`,
+      )}`,
+    );
+  }
+  const { customer_id: customerId, ...message } = parsed.data;
+  const result = await sendAdminNotification(db, customerId, message);
+  if (!result.ok) redirect(`/customers/${customerId}?messageError=${encodeURIComponent(result.error)}`);
+  await logAdminAction(db, user, {
+    action: 'NOTIFICATION_SEND',
+    entityType: 'customer',
+    entityId: customerId,
+    context: { notification_id: result.id, title: message.title },
+  });
+  redirect(`/customers/${customerId}?messageSent=1`);
+}
+
 const ToggleSuspendSchema = z.object({
   customer_id: z.string().uuid(),
   blocked: z.enum(['0', '1']),
@@ -137,6 +172,9 @@ export default async function CustomerDetailPage(
     : suspendErrorRaw;
   const creditErrorRaw = searchParams.creditError;
   const creditError = Array.isArray(creditErrorRaw) ? creditErrorRaw[0] : creditErrorRaw;
+  const messageErrorRaw = searchParams.messageError;
+  const messageError = Array.isArray(messageErrorRaw) ? messageErrorRaw[0] : messageErrorRaw;
+  const messageSent = Boolean(searchParams.messageSent);
 
   const { data: customer } = await (db as any)
     .from('profiles')
@@ -324,6 +362,36 @@ export default async function CustomerDetailPage(
               className="font-semibold"
             >
               {customer.is_blocked ? 'Restore access' : 'Suspend customer'}
+            </Button>
+          </form>
+        </div>
+      </BentoTile>
+
+      <BentoTile static className="mb-8 !justify-start">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-ink">Send a message</p>
+            <p className="mt-1 text-xs text-muted">
+              Push notification plus an entry in their in-app notifications. Not email or SMS.
+            </p>
+            {messageError ? (
+              <p className="mt-2 text-xs font-semibold text-danger" role="alert">
+                {messageError}
+              </p>
+            ) : null}
+            {messageSent ? (
+              <p className="mt-2 text-xs font-semibold text-success-deep" role="status">
+                Message queued.
+              </p>
+            ) : null}
+          </div>
+          <form action={sendMessage} className="flex w-full max-w-md flex-col gap-2">
+            <input type="hidden" name="customer_id" value={customer.id} />
+            <Input name="title" required maxLength={MESSAGE_LIMITS.title} placeholder="Title" />
+            <Input name="body" required maxLength={MESSAGE_LIMITS.body} placeholder="Message" />
+            <Input name="link" maxLength={MESSAGE_LIMITS.link} placeholder="In-app link, e.g. /bookings (optional)" />
+            <Button type="submit" size="sm" variant="outline" className="self-end font-semibold">
+              Send message
             </Button>
           </form>
         </div>
