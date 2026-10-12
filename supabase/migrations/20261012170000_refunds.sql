@@ -25,7 +25,7 @@ create table if not exists public.refunds (
   actor_user_id uuid references public.profiles (id) on delete set null,
   source text not null default 'admin' check (source in ('admin', 'backfill')),
   -- Backfill idempotency: one refunds row per historical ticket_refund event.
-  analytics_event_id uuid unique,
+  analytics_event_id bigint unique,
   created_at timestamptz not null default now()
 );
 
