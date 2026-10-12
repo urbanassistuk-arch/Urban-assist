@@ -6,6 +6,8 @@ import { getAdminProviderDetail } from '../../../../lib/admin-providers';
 import { isUuid } from '@urban-assist/utils';
 import { requireAdminRole } from '../../../../lib/admin-auth';
 import { setAuthBan } from '../../../../lib/admin-ban';
+import { logAdminAction } from '../../../../lib/admin-audit';
+import { MessageSchema, sendAdminNotification } from '../../../../lib/admin-notifications';
 import { permissionsFromRoles } from '../../../../lib/admin-policy';
 import { getRequestContext } from '../../../../lib/request-context';
 
@@ -27,6 +29,8 @@ const MutationSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('block'), reason: z.string().trim().min(3).max(500) }),
   z.object({ action: z.literal('unblock'), reason: z.string().trim().max(500).optional().default('') }),
   z.object({ action: z.literal('note'), note: z.string().trim().min(1).max(4000) }),
+  // Push + in-app message to this provider (PR4). Same roles as a note.
+  MessageSchema.extend({ action: z.literal('message') }),
   z.object({
     action: z.literal('configure'),
     categoryIds: z.array(z.string().uuid()).max(50),
@@ -49,7 +53,11 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     }
 
     const body = parsed.data;
-    if (body.action !== 'note' && !permissionsFromRoles(preliminary.roles).can_manage_providers) {
+    if (
+      body.action !== 'note' &&
+      body.action !== 'message' &&
+      !permissionsFromRoles(preliminary.roles).can_manage_providers
+    ) {
       throw new Error('forbidden');
     }
     const authorization = preliminary;
@@ -76,6 +84,20 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         );
       }
       return NextResponse.json({ isBlocked: data });
+    }
+
+    if (body.action === 'message') {
+      const message = { title: body.title, body: body.body, link: body.link };
+      const result = await sendAdminNotification(db, params.id, message);
+      if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+      await logAdminAction(db, authorization.user, {
+        action: 'NOTIFICATION_SEND',
+        entityType: 'provider',
+        entityId: params.id,
+        context: { notification_id: result.id, title: message.title },
+        request: req,
+      });
+      return NextResponse.json({ notificationId: result.id });
     }
 
     if (body.action === 'note') {
