@@ -1,13 +1,11 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { refundPaymentIntent, stripe } from '@urban-assist/integrations/stripe';
-import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../../lib/admin-audit';
 import { permissionsFromRoles } from '../../../../../lib/admin-policy';
+import { issueRefund } from '../../../../../lib/admin-refunds';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
-import { isFullRefund, refundablePence } from '../../../../../lib/admin-ticket-macros';
 import { isUuid } from '@urban-assist/utils';
 
 export const dynamic = 'force-dynamic';
@@ -72,105 +70,40 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         return NextResponse.json({ error: 'no_booking_attached' }, { status: 400 });
       }
 
-      const { data: payment } = await admin
-        .from('payments')
-        .select('id, booking_id, method, status, amount_pence, stripe_payment_intent_id')
-        .eq('booking_id', booking.id)
-        .in('status', ['succeeded', 'authorized', 'refunded'])
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (
-        !payment ||
-        payment.method !== 'card' ||
-        !payment.stripe_payment_intent_id ||
-        !['succeeded', 'authorized', 'refunded'].includes(payment.status)
-      ) {
-        return NextResponse.json({ error: 'no_refundable_payment' }, { status: 400 });
-      }
-
-      // amount_refunded lives on the Charge, not the PaymentIntent.
-      const pi = await stripe().paymentIntents.retrieve(payment.stripe_payment_intent_id, {
-        expand: ['latest_charge'],
+      // One refund path for tickets and the booking page (PR7): Stripe truth
+      // for what is left, idempotency key, refunds ledger row,
+      // payments.refunded_pence, audited cancel through the status override.
+      const refund = await issueRefund(admin, user, {
+        bookingId: booking.id,
+        amountPence: body.amount_pence ?? null,
+        reason: body.reason,
+        ticketId: ticket.id,
+        cancelBooking: body.cancel_booking,
+        request: req,
       });
-      const charge = typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
-      const alreadyRefunded = charge?.amount_refunded ?? 0;
-      const remaining = refundablePence(pi.amount, alreadyRefunded);
-      if (remaining <= 0) {
-        return NextResponse.json({ error: 'nothing_left_to_refund' }, { status: 400 });
-      }
+      if (!refund.ok) return NextResponse.json({ error: refund.error }, { status: refund.status });
 
-      const refundAmount =
-        body.amount_pence == null ? remaining : Math.min(body.amount_pence, remaining);
-      if (refundAmount <= 0) {
-        return NextResponse.json({ error: 'invalid_refund_amount' }, { status: 400 });
-      }
-
-      const full = isFullRefund(remaining, refundAmount);
-      // Keyed on the already-refunded snapshot: a double-click issues one refund,
-      // while a genuine second partial (new snapshot) still goes through.
-      await refundPaymentIntent(
-        payment.stripe_payment_intent_id,
-        refundAmount,
-        `urban-assist:refund:${payment.stripe_payment_intent_id}:${alreadyRefunded + refundAmount}`,
-      );
-
-      if (full && alreadyRefunded + refundAmount >= payment.amount_pence) {
-        await admin.from('payments').update({ status: 'refunded' }).eq('id', payment.id);
-      }
-
-      const shouldCancel = body.cancel_booking ?? full;
-      if (shouldCancel && booking.status !== 'cancelled') {
-        const { data: cancelled, error: cancelError } = await admin
-          .from('bookings')
-          .update({ status: 'cancelled' })
-          .eq('id', booking.id)
-          .select('id, customer_id, provider_id')
-          .single();
-        if (cancelError || !cancelled) throw cancelError ?? new Error('booking_update_failed');
-
-        await appendBookingStatus({
-          booking_id: cancelled.id,
-          customer_id: cancelled.customer_id,
-          provider_id: cancelled.provider_id,
-          status: 'cancelled',
-          actor_id: user.id,
-          actor_role: 'admin',
-          source: 'support',
-        });
-      }
-
+      // Ticket timeline entry (the detail page merges analytics_events).
       await admin.from('analytics_events').insert({
         profile_id: ticket.raised_by,
         type: 'ticket_refund',
         payload: {
           ticket_id: ticket.id,
           booking_id: booking.id,
-          payment_id: payment.id,
-          amount_pence: refundAmount,
+          payment_id: refund.paymentId,
+          amount_pence: refund.amountPence,
           reason: body.reason,
-          full,
-          cancelled: shouldCancel,
+          full: refund.full,
+          cancelled: refund.cancelled,
         },
       });
 
-      await logAdminAction(admin, user, {
-        action: 'DISPUTE_REFUND',
-        entityType: 'booking',
-        entityId: booking.id,
-        context: {
-          ticket_id: ticket.id,
-          payment_id: payment.id,
-          amount_pence: refundAmount,
-          reason: body.reason,
-          full,
-          cancelled: shouldCancel,
-        },
-        request: req,
+      return NextResponse.json({
+        ok: true,
+        amount_pence: refund.amountPence,
+        full: refund.full,
+        cancelled: refund.cancelled,
       });
-
-      return NextResponse.json({ ok: true, amount_pence: refundAmount, full, cancelled: shouldCancel });
     }
 
     if (body.action === 'credit') {

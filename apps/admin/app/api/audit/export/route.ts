@@ -3,14 +3,9 @@ import { z } from 'zod';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { ROLES_BY_PERMISSION } from '../../../../lib/admin-policy';
+import { EXPORT_ROW_CAP, csvResponse } from '../../../../lib/csv-export';
 
 export const dynamic = 'force-dynamic';
-
-function csvCell(value: unknown) {
-  let text = value == null ? '' : String(value);
-  if (/^[=+@-]/.test(text)) text = "'" + text;
-  return '"' + text.replaceAll('"', '""') + '"';
-}
 
 const DateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const UuidSchema = z.string().uuid();
@@ -52,7 +47,7 @@ export async function GET(request: Request) {
       p_actor_filter: filters.actor,
       p_from: filters.from ? filters.from + 'T00:00:00' : null,
       p_to: filters.to ? filters.to + 'T23:59:59.999' : null,
-      p_limit: 10_000,
+      p_limit: EXPORT_ROW_CAP,
       p_offset: 0,
     });
     if (error) throw new Error(error.message);
@@ -69,8 +64,6 @@ export async function GET(request: Request) {
         JSON.stringify(r.context ?? {}),
       ]),
     ];
-    const csv = csvRows.map((row) => row.map(csvCell).join(',')).join('\r\n');
-
     await logAdminAction(db, user, {
       action: 'EXPORT_AUDIT_CSV',
       entityType: 'audit_log',
@@ -78,13 +71,7 @@ export async function GET(request: Request) {
       request,
     });
 
-    return new NextResponse(csv, {
-      headers: {
-        'content-type': 'text/csv; charset=utf-8',
-        'content-disposition': 'attachment; filename="audit-log.csv"',
-        'cache-control': 'no-store',
-      },
-    });
+    return csvResponse('audit-log.csv', csvRows);
   } catch (error: any) {
     const status = getAuthErrorStatus(error) ?? 403;
     return NextResponse.json({ error: error?.message ?? 'export_failed' }, { status });

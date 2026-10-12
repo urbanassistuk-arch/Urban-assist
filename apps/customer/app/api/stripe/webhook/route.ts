@@ -211,6 +211,15 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
     // be computed from the full bookings.price_pence — the platform funding the
     // difference. Hold the payout instead.
     const fullyRefunded = charge.amount_refunded >= charge.amount;
+    // refunded_pence (PR7) mirrors Stripe's running total whether the refund
+    // came from the admin app or the Stripe dashboard; status only flips on full.
+    {
+      const { error } = await db
+        .from('payments')
+        .update({ refunded_pence: charge.amount_refunded })
+        .eq('stripe_payment_intent_id', paymentIntentId);
+      if (error) throw error;
+    }
     if (fullyRefunded) {
       const { error } = await db
         .from('payments')

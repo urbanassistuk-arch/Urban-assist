@@ -75,6 +75,9 @@ grant select (kyc_decided_at) on public.profiles to authenticated;
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
 -- declined offers to 'accepted' and pin acceptance_rate at 1.0.
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
+-- 20261012170000 (PR7): the refunds ledger is service-role only.
+revoke all on public.refunds from anon, authenticated;
+
 -- 20261012150000 (PR4): admin broadcasts are service-role only; the fan-out
 -- lands in notifications, which keeps its owner-read policy.
 revoke all on public.admin_broadcasts from anon, authenticated;
