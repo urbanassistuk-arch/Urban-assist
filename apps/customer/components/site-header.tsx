@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MapPin, ChevronDown } from 'lucide-react';
 import { PostcodeGate } from './postcode-gate';
-import { ServiceSearch } from './services/service-search';
+import { ServiceSearch, type ServiceSearchItem } from './services/service-search';
 import { Logo, cn } from '@urban-assist/ui';
 
 // Mirrors the `nav` array in app/(dashboard)/layout.tsx, which drives the
@@ -28,7 +28,14 @@ const NAV_LINKS = [
   { href: '/account', label: 'Account' },
 ];
 
-export function SiteHeader({ right }: { right?: React.ReactNode }) {
+export function SiteHeader({
+  right,
+  services,
+}: {
+  right?: React.ReactNode;
+  /** Searchable catalogue from the server (DB-backed tree, PR5). */
+  services: ServiceSearchItem[];
+}) {
   const pathname = usePathname();
 
   // Live service area: PostcodeGate stores `ua_location`; the chip shows the
@@ -132,7 +139,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
 
         {/* Search inline from sm up; the mobile instance is the sticky band below */}
         <div className="hidden flex-1 sm:block" style={{ minWidth: 0 }}>
-          <ServiceSearch inputClassName="bg-bg" />
+          <ServiceSearch services={services} inputClassName="bg-bg" />
         </div>
 
         {/* Nav links — desktop only; mobile has the bottom tab bar */}
@@ -179,7 +186,7 @@ export function SiteHeader({ right }: { right?: React.ReactNode }) {
         role="search"
         className="sticky top-0 z-header border-b border-hairline bg-white px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] sm:hidden"
       >
-        <ServiceSearch inputClassName="bg-bg" />
+        <ServiceSearch services={services} inputClassName="bg-bg" />
       </div>
     )}
     </>

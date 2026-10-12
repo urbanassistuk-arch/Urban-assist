@@ -3,14 +3,17 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, ArrowRight } from 'lucide-react';
-import { getAllServicesFlat } from '../../lib/services-data';
+import type { FlatService } from '../../lib/catalog';
 
-// Flat list is static taxonomy data — build it once at module load.
-// (Known gap: every page reads the DB-backed tree, so a SKU added only in the
-// DB is not searchable here until services-data.ts catches up. Wiring the
-// search box to the live tree is a separate change.)
-const ALL_SERVICES = getAllServicesFlat();
-type FlatServiceItem = (typeof ALL_SERVICES)[number];
+// The list comes from the server (getAllServices() on the DB-backed, cached
+// tree) via the layout → SiteHeader → here. Since PR5 the DB is the catalogue's
+// source of truth, so a SKU added in the admin app is searchable as soon as
+// the tree cache turns over; the static taxonomy is no longer read here.
+export type ServiceSearchItem = Pick<
+  FlatService,
+  'id' | 'slug' | 'name' | 'categorySlug' | 'categoryName' | 'subcategorySlug' | 'subcategoryName'
+>;
+type FlatServiceItem = ServiceSearchItem;
 
 // UC-style rotating hint. Real taxonomy names only, so every hint is bookable.
 const HINTS = [
@@ -23,7 +26,13 @@ const HINTS = [
 const hrefFor = (s: FlatServiceItem) =>
   `/services/${s.categorySlug}/${s.subcategorySlug}/${s.slug}`;
 
-export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?: string }) {
+export function ServiceSearch({
+  services,
+  inputClassName = 'bg-white',
+}: {
+  services: FlatServiceItem[];
+  inputClassName?: string;
+}) {
   const router = useRouter();
   const [q, setQ] = useState('');
   const [hint, setHint] = useState(0);
@@ -47,13 +56,13 @@ export function ServiceSearch({ inputClassName = 'bg-white' }: { inputClassName?
   const results = useMemo(() => {
     const needle = term.toLowerCase();
     if (needle.length < 2) return [];
-    return ALL_SERVICES.filter(
+    return services.filter(
       (s) =>
         s.name.toLowerCase().includes(needle) ||
         s.categoryName.toLowerCase().includes(needle) ||
         s.subcategoryName.toLowerCase().includes(needle),
     ).slice(0, 8);
-  }, [term]);
+  }, [term, services]);
 
   // Close on outside click — the popup used to stay open over whatever the
   // customer tapped next until the query changed.

@@ -59,7 +59,7 @@ export default async function ServicesPage() {
   const { db } = await requireAdminPermission('can_manage_bookings');
   const [{ data: categories }, { data: subs }, { data: skus }, { data: gatingRows }] =
     await Promise.all([
-      (db as any).from('service_categories').select('id, name, slug').order('sort_order').order('name'),
+      (db as any).from('service_categories').select('id, name, slug, image_url').order('sort_order').order('name'),
       (db as any)
         .from('service_subcategories')
         .select('id, category_id, name, slug')
@@ -106,7 +106,7 @@ export default async function ServicesPage() {
                 trailing={
                   <span className="flex items-center gap-2">
                     <span className="relative block h-7 w-7 overflow-hidden rounded-md border border-hairline">
-                      <ServiceImage slug={cat.slug ?? ''} caption="" />
+                      <ServiceImage slug={cat.slug ?? ''} imageUrl={cat.image_url} caption="" />
                     </span>
                     {isGated ? (
                       <Link href={`/training?category=${encodeURIComponent(cat.id)}`}>

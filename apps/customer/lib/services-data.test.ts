@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { SERVICE_CATEGORIES, getAllServicesFlat } from './services-data';
 
-// services-data.ts is the SOURCE OF TRUTH for the catalogue: the header search
-// reads this array directly, and scripts/seed-service-skus.mjs pushes it into
-// service_skus. Drift against the DB is checked by that script's --check mode
-// (the local test stack seeds one placeholder SKU, not the real catalogue, so it
-// cannot be asserted here). What this suite pins is the shape the rest of the
-// code assumes — the mistakes a hand-edited 146-entry taxonomy invites, each of
-// which would be pushed to the DB without complaint.
+// Since PR5 the DATABASE is the catalogue's source of truth and this file is
+// the one-time import fixture (scripts/catalog-import.mjs) plus the static
+// fallback when the DB is unreachable. What this suite pins is the shape the
+// importer and the fallback path assume — the mistakes a hand-edited
+// 146-entry taxonomy invites, each of which would be imported without complaint.
 
 const flat = getAllServicesFlat();
 

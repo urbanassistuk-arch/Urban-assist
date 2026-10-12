@@ -247,14 +247,11 @@ jobs:
       # seed.sql carries ONE placeholder SKU (for provider_services). Without the
       # real catalogue every catalogue route renders empty or 404 and Lighthouse
       # scores the not-found page — the first run measured the EmptyState card as
-      # the LCP element of the service detail route. Push the TS taxonomy (the
-      # source of truth) into the local stack, then prove it landed.
-      - name: Seed the service catalogue into the local stack
-        run: |
-          node scripts/seed-service-skus.mjs
-          # --allow-orphans: seed.sql's placeholder SKU (standard-clean/2bed-flat)
-          # is expected here and is not catalogue drift.
-          node scripts/seed-service-skus.mjs --check --allow-orphans
+      # the LCP element of the service detail route. Import the TS fixture into
+      # the local stack. --force: the DB is the source of truth now (PR5) and the
+      # script refuses to overwrite a populated catalogue; this stack is disposable.
+      - name: Import the service catalogue fixture into the local stack
+        run: node scripts/catalog-import.mjs --force
 
       - name: Install Playwright chromium
         run: pnpm exec playwright install --with-deps chromium

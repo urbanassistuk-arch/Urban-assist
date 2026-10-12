@@ -24,33 +24,42 @@ const STRIPES: Record<'A' | 'B', string> = {
 type Variant = 'icon' | 'card' | 'banner';
 
 interface Candidate {
-  file: string;
+  /** Absolute URL or a file under /images/services/. */
+  src: string;
   /** Icon art standing in for missing card/banner art gets the tinted-tile treatment. */
   asIconOnTile: boolean;
 }
 
-function candidatesFor(slug: string, variant: Variant): Candidate[] {
+const local = (file: string) => `/images/services/${file}`;
+
+function candidatesFor(slug: string, variant: Variant, imageUrl?: string | null): Candidate[] {
   const sources: Candidate[] = [];
+  // Admin-uploaded art (service-media bucket, PR5) wins; the slug-named files
+  // below stay the fallback chain, so a bad upload degrades to today's art.
+  if (imageUrl) sources.push({ src: imageUrl, asIconOnTile: false });
   if (variant === 'banner' && hasServiceBanner(slug)) {
-    sources.push({ file: `${slug}-banner.webp`, asIconOnTile: false });
+    sources.push({ src: local(`${slug}-banner.webp`), asIconOnTile: false });
   }
   if (variant !== 'icon' && hasServiceCard(slug)) {
-    sources.push({ file: `${slug}-card.webp`, asIconOnTile: false });
+    sources.push({ src: local(`${slug}-card.webp`), asIconOnTile: false });
   }
   if (hasServiceIcon(slug)) {
-    sources.push({ file: `${slug}.webp`, asIconOnTile: variant !== 'icon' });
+    sources.push({ src: local(`${slug}.webp`), asIconOnTile: variant !== 'icon' });
   }
   return sources;
 }
 
 export function ServiceImage({
   slug,
+  imageUrl,
   caption,
   stripeType = 'A',
   variant = 'icon',
   priority = false,
 }: {
   slug: string;
+  /** Admin-uploaded image URL; tried before the slug-named local art. */
+  imageUrl?: string | null;
   /** Alt text and fallback label. Pass '' for small decorative thumbnails. */
   caption: string;
   stripeType?: 'A' | 'B';
@@ -58,12 +67,12 @@ export function ServiceImage({
   /** The one above-the-fold hero per page: eager + high fetch priority. */
   priority?: boolean;
 }) {
-  const sources = slug ? candidatesFor(slug, variant) : [];
+  const sources = slug || imageUrl ? candidatesFor(slug, variant, imageUrl) : [];
 
   // Render-time reset on prop change (NOT an effect: an effect runs after the
   // mount probe and would stomp an already-advanced index back onto a 404'd
   // source, freezing the fallback chain).
-  const propKey = `${variant}:${slug}`;
+  const propKey = `${variant}:${slug}:${imageUrl ?? ''}`;
   const [state, setState] = React.useState({ propKey, idx: 0 });
   if (state.propKey !== propKey) setState({ propKey, idx: 0 });
   const idx = state.idx;
@@ -94,9 +103,9 @@ export function ServiceImage({
     // next/image, and it would break the drop-a-file convention.
     // key remounts the img per source so the probe re-runs after a fallback.
     <img
-      key={src.file}
+      key={src.src}
       ref={probe}
-      src={`/images/services/${src.file}`}
+      src={src.src}
       alt={caption}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}

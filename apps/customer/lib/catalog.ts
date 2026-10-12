@@ -73,7 +73,10 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
     }
 
     return categories.map((c: any) => {
-      const dbSubs = subsByCatId.get(c.id) ?? [];
+      // is_active landed with 20261012160000 (PR5): filtered here rather than in
+      // the query so an app deployed ahead of the migration still gets a tree
+      // (a `.eq` on a missing column would 42703 → empty categories).
+      const dbSubs = (subsByCatId.get(c.id) ?? []).filter((s: any) => s.is_active !== false);
       const mappedSubs: Subcategory[] = dbSubs.map((s: any) => {
         const dbSkus = skusBySubcatId.get(s.id) ?? [];
         const mappedSkus: ServiceItem[] = dbSkus.map((k: any) => ({
@@ -87,6 +90,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
           isPopular: Boolean(k.is_popular),
           inclusions: Array.isArray(k.inclusions) ? k.inclusions.filter(Boolean) : [],
           exclusions: Array.isArray(k.exclusions) ? k.exclusions.filter(Boolean) : [],
+          imageUrl: k.image_url ?? undefined,
         }));
 
         return {
@@ -97,6 +101,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
           icon: s.icon ?? c.icon ?? 'sparkles',
           sortOrder: s.sort_order ?? 0,
           services: mappedSkus,
+          imageUrl: s.image_url ?? undefined,
         };
       });
 
@@ -111,6 +116,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
         sortOrder: c.sort_order ?? 0,
         color: c.color ?? DEFAULT_CATEGORY_COLOR,
         subcategories: mappedSubs,
+        imageUrl: c.image_url ?? undefined,
       };
     });
   } catch (err) {
