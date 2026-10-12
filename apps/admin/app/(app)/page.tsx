@@ -11,6 +11,8 @@ import {
 import Link from 'next/link';
 import { redis } from '@urban-assist/integrations/redis';
 import { SyncButton } from './sync-button';
+import { LiveRefresh } from '@/components/live-refresh';
+import { todayLondonIso } from '@/lib/admin-bookings';
 import {
   BentoGrid,
   BentoTile,
@@ -80,6 +82,7 @@ export default async function AdminDashboardPage() {
     todayStatusRes,
     trainingIncompleteCount,
     trainingAlerts,
+    todayMetricsRes,
   ] = await Promise.all([
     adminDb.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending_match'),
     adminDb.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'provider').eq('is_online', true),
@@ -130,6 +133,13 @@ export default async function AdminDashboardPage() {
       .limit(500),
     countTrainingIncompleteProviders(adminDb),
     listTrainingQualityAlertsForDashboard(adminDb),
+    // PR12: today's UK-day row (signups, commission). Null until the first
+    // aggregate run after the migration; the tiles then show "—".
+    adminDb
+      .from('daily_metrics')
+      .select('signups_customer, signups_provider, commission_pence')
+      .eq('day', todayLondonIso())
+      .maybeSingle(),
   ]);
 
   for (const r of [bookingsRes, providersRes, kycRes, ticketsRes, urgentRes, activeJobsRes, exceptionsRes, recentStatusRes]) {
@@ -196,12 +206,31 @@ export default async function AdminDashboardPage() {
   const exceptions = (exceptionsRes.data ?? []) as any[];
   const activity = (recentStatusRes.data ?? []) as any[];
 
+  const todayMetrics = (todayMetricsRes?.data ?? null) as
+    | { signups_customer: number; signups_provider: number; commission_pence: number | string }
+    | null;
+  const signupsToday: number | undefined = trustedCache && typeof cachedStats.signupsToday === 'number'
+    ? cachedStats.signupsToday
+    : todayMetrics
+      ? Number(todayMetrics.signups_customer) + Number(todayMetrics.signups_provider)
+      : undefined;
+  const commissionTodayPence: number | undefined = trustedCache && typeof cachedStats.commissionTodayPence === 'number'
+    ? cachedStats.commissionTodayPence
+    : todayMetrics
+      ? Number(todayMetrics.commission_pence)
+      : undefined;
+
   return (
     <div>
       <PageHeader
         title="Dashboard"
         subtitle="Platform overview — operational metrics."
-        action={<SyncButton />}
+        action={
+          <div className="flex items-center gap-3">
+            <LiveRefresh />
+            <SyncButton />
+          </div>
+        }
       />
 
       <BentoGrid className="mb-6">
@@ -241,6 +270,20 @@ export default async function AdminDashboardPage() {
           </div>
         </BentoTile>
 
+        <StatTile
+          label="Signups today"
+          value={signupsToday === undefined ? '—' : signupsToday}
+          icon={Users}
+          sub={signupsToday === undefined ? 'After the next sync' : 'Customers + providers · UK day'}
+          className="col-span-1 md:col-span-3 lg:col-span-3"
+        />
+        <StatTile
+          label="Commission today"
+          value={commissionTodayPence === undefined ? '—' : `£${(commissionTodayPence / 100).toFixed(2)}`}
+          icon={Briefcase}
+          sub={commissionTodayPence === undefined ? 'After the next sync' : 'Completed card jobs · UK day'}
+          className="col-span-1 md:col-span-3 lg:col-span-3"
+        />
         <StatTile
           label="Active jobs"
           value={activeJobs}

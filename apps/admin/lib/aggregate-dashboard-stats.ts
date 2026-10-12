@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { redis } from '@urban-assist/integrations/redis';
 import { buildLiquidityData, percentageChange } from '@/lib/dashboard-metrics';
+import { todayLondonIso } from '@/lib/admin-bookings';
 
 // Extracted from app/api/cron/aggregate/route.ts so the scheduled route and the
 // admin-triggered Sync button run the same aggregation. They authenticate
@@ -67,6 +68,18 @@ export async function aggregateDashboardStats(db: SupabaseClient) {
     onlineProvidersResult.count ?? 0,
   );
 
+  // PR12: keep history. Yesterday is final; today is "so far" and gets
+  // recomputed on every run (the cron at 03:00 and every Sync click).
+  const todayLondon = todayLondonIso(now);
+  const yesterdayLondon = todayLondonIso(new Date(now.getTime() - 24 * 3600 * 1000));
+  const [, todayMetrics] = await Promise.all([
+    (db as any).rpc('compute_daily_metrics', { p_day: yesterdayLondon }),
+    (db as any).rpc('compute_daily_metrics', { p_day: todayLondon }),
+  ]);
+  const today = (todayMetrics?.data ?? null) as
+    | { signups_customer: number; signups_provider: number; commission_pence: number | string }
+    | null;
+
   const stats = {
     grossVolumePence,
     ...(grossVolumeChange === undefined ? {} : { grossVolumeChange }),
@@ -74,6 +87,9 @@ export async function aggregateDashboardStats(db: SupabaseClient) {
     openTicketsCount: openTicketsResult.count ?? 0,
     pendingKycCount: pendingKycResult.count ?? 0,
     liquidityData,
+    // From daily_metrics (UK day), not the server-local midnight above.
+    signupsToday: today ? Number(today.signups_customer) + Number(today.signups_provider) : undefined,
+    commissionTodayPence: today ? Number(today.commission_pence) : undefined,
     comparisonWindow: 'today_vs_yesterday',
     updatedAt: new Date().toISOString(),
   };
