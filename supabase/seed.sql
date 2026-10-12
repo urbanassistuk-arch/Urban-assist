@@ -201,9 +201,13 @@ grant execute on function public.is_postcode_covered(text, uuid) to anon, authen
 -- calling role, so authenticated needs EXECUTE or every read of those tables 42501s.
 grant execute on function public.user_has_offer_on_booking(uuid) to authenticated;
 grant execute on function public.user_serves_address(uuid) to authenticated;
--- 20261012120000 (PR1): authenticated may check a typed promo code; anon may not.
-grant execute on function public.check_promo_code(text) to authenticated, service_role;
-revoke execute on function public.check_promo_code(text) from anon;
+-- 20261012120000 (PR1) / 20261012190000 (PR11): authenticated may check a typed
+-- promo code (preview with reason); anon may not.
+grant execute on function public.check_promo_code(text, integer, uuid) to authenticated, service_role;
+revoke execute on function public.check_promo_code(text, integer, uuid) from anon;
+-- 20261012190000 (PR11): customers read their own redemptions only.
+revoke all on public.promo_redemptions from anon;
+revoke insert, update, delete, truncate on public.promo_redemptions from authenticated;
 -- Fix default ACL for any objects created later in this same seed transaction
 alter default privileges in schema public revoke execute on functions from anon, authenticated;
 alter default privileges in schema public revoke execute on functions from public;

@@ -1,10 +1,13 @@
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { Percent, PoundSterling, Tag, Ticket } from 'lucide-react';
 import { Button, Input, Select } from '@urban-assist/ui';
 import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
 import { logAdminAction } from '../../../lib/admin-audit';
+import { revalidateCustomer } from '../../../lib/customer-revalidate';
+import { PromoCreateInput, promoLifecycle, promoRowFromInput } from '../../../lib/admin-promos';
 import {
   buildPromoCampaignStats,
   redemptionUtilization,
@@ -34,111 +37,169 @@ type Promo = {
   max_redemptions: number | null;
   redemption_count: number;
   expires_at: string | null;
+  name: string | null;
+  is_active: boolean;
+  starts_at: string | null;
+  per_user_limit: number | null;
+  first_booking_only: boolean;
+  min_order_pence: number | null;
+  max_discount_pence: number | null;
+  category_id: string | null;
+  show_on_home: boolean;
 };
 
-const CreatePromoSchema = z.object({
-  code: z.string().trim().min(1).max(32).transform((s) => s.toUpperCase()),
-  discount_type: z.enum(['percent', 'fixed']),
-  discount_value: z.coerce.number(),
-  max_redemptions: z.preprocess(
-    (v) => (v == null || String(v).trim() === '' ? null : v),
-    z.nullable(z.coerce.number().int().min(1).max(1000000)),
-  ),
-  expires_at: z.preprocess(
-    (v) => (v == null || String(v).trim() === '' ? null : String(v)),
-    z.nullable(z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Invalid expires_at')),
-  ),
-});
+const PromoIdSchema = z.object({ id: z.string().uuid() });
 
-const DeactivatePromoSchema = z.object({
-  id: z.string().uuid(),
-});
+const PROMO_SELECT =
+  'id, code, discount_type, discount_value, max_redemptions, redemption_count, expires_at, name, is_active, starts_at, per_user_limit, first_booking_only, min_order_pence, max_discount_pence, category_id, show_on_home';
+
+function fail(reason: string) {
+  redirect(`/promotions?error=${encodeURIComponent(reason)}`);
+}
 
 async function createPromo(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_promo_codes');
-  const parsed = CreatePromoSchema.safeParse({
+  const parsed = PromoCreateInput.safeParse({
     code: formData.get('code'),
+    name: formData.get('name') ?? '',
     discount_type: formData.get('discount_type'),
     discount_value: formData.get('discount_value'),
     max_redemptions: formData.get('max_redemptions'),
+    per_user_limit: formData.get('per_user_limit'),
+    starts_at: formData.get('starts_at'),
     expires_at: formData.get('expires_at'),
+    min_order_pounds: formData.get('min_order_pounds'),
+    max_discount_pounds: formData.get('max_discount_pounds'),
+    category_id: formData.get('category_id'),
+    first_booking_only: formData.get('first_booking_only'),
+    show_on_home: formData.get('show_on_home'),
   });
-  if (!parsed.success) {
-    return;
-  }
-  const { code, discount_type, max_redemptions, expires_at } = parsed.data;
-  let discount_value: number;
-  if (discount_type === 'percent') {
-    if (parsed.data.discount_value <= 0 || parsed.data.discount_value > 100) return;
-    discount_value = parsed.data.discount_value;
-  } else {
-    const pounds = parsed.data.discount_value;
-    if (pounds <= 0 || pounds > 100000) return;
-    if (Math.abs(Math.round(pounds * 100) - pounds * 100) > 0.001) return;
-    discount_value = Math.round(pounds * 100);
-  }
+  if (!parsed.success) fail(parsed.error.issues[0]?.message ?? 'Check the form');
+  const row = promoRowFromInput(parsed.data!, user.id);
 
-  const { data: inserted } = await (db as any)
-    .from('promo_codes')
-    .insert({
-      code,
-      discount_type,
-      discount_value,
-      max_redemptions,
-      expires_at: expires_at ? new Date(expires_at).toISOString() : null,
-    })
-    .select('id')
-    .single();
+  const { data: inserted, error } = await (db as any).from('promo_codes').insert(row).select('id').single();
+  if (error) fail(error.code === '23505' ? 'That code already exists' : error.message);
 
-  if (inserted) {
-    await logAdminAction(db, user, {
-      action: 'PROMO_CREATE',
-      entityType: 'promo_code',
-      entityId: inserted.id,
-      context: { code, discount_type, discount_value },
-    });
-  }
+  await logAdminAction(db, user, {
+    action: 'PROMO_CREATE',
+    entityType: 'promo_code',
+    entityId: inserted.id,
+    context: row,
+  });
+  void revalidateCustomer(['homepage-data']);
+  revalidatePath('/promotions');
+  redirect('/promotions?saved=1');
+}
+
+// Lifecycle (PR11): archive/reactivate flip is_active; extend moves the expiry;
+// the home flag picks the banner code. Expiry is no longer overloaded as "off".
+async function setPromoActive(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_promo_codes');
+  const parsed = PromoIdSchema.extend({ active: z.enum(['0', '1']) }).safeParse({
+    id: formData.get('id'),
+    active: formData.get('active'),
+  });
+  if (!parsed.success) return;
+  const active = parsed.data.active === '1';
+  await (db as any).from('promo_codes').update({ is_active: active }).eq('id', parsed.data.id);
+  await logAdminAction(db, user, {
+    action: active ? 'PROMO_REACTIVATE' : 'PROMO_ARCHIVE',
+    entityType: 'promo_code',
+    entityId: parsed.data.id,
+  });
+  void revalidateCustomer(['homepage-data']);
   revalidatePath('/promotions');
 }
 
-async function deactivatePromo(formData: FormData) {
+async function extendPromo(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_promo_codes');
-  const parsed = DeactivatePromoSchema.safeParse({ id: formData.get('id') });
-  if (!parsed.success) return;
-  const { id } = parsed.data;
-  await (db as any).from('promo_codes').update({ expires_at: new Date().toISOString() }).eq('id', id);
-  await logAdminAction(db, user, {
-    action: 'PROMO_DEACTIVATE',
-    entityType: 'promo_code',
-    entityId: id,
+  const parsed = PromoIdSchema.extend({
+    expires_at: z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'Invalid date'),
+    max_redemptions: z.preprocess(
+      (v) => (v == null || String(v).trim() === '' ? null : v),
+      z.nullable(z.coerce.number().int().min(1).max(1_000_000)),
+    ),
+  }).safeParse({
+    id: formData.get('id'),
+    expires_at: formData.get('expires_at'),
+    max_redemptions: formData.get('max_redemptions'),
   });
+  if (!parsed.success) fail('Check the new expiry');
+  const patch = {
+    expires_at: new Date(parsed.data!.expires_at).toISOString(),
+    max_redemptions: parsed.data!.max_redemptions,
+  };
+  await (db as any).from('promo_codes').update(patch).eq('id', parsed.data!.id);
+  await logAdminAction(db, user, {
+    action: 'PROMO_UPDATE',
+    entityType: 'promo_code',
+    entityId: parsed.data!.id,
+    context: patch,
+  });
+  void revalidateCustomer(['homepage-data']);
+  revalidatePath('/promotions');
+}
+
+async function setPromoHome(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_promo_codes');
+  const parsed = PromoIdSchema.extend({ show: z.enum(['0', '1']) }).safeParse({
+    id: formData.get('id'),
+    show: formData.get('show'),
+  });
+  if (!parsed.success) return;
+  const show_on_home = parsed.data.show === '1';
+  await (db as any).from('promo_codes').update({ show_on_home }).eq('id', parsed.data.id);
+  await logAdminAction(db, user, {
+    action: 'PROMO_UPDATE',
+    entityType: 'promo_code',
+    entityId: parsed.data.id,
+    context: { show_on_home },
+  });
+  void revalidateCustomer(['homepage-data']);
   revalidatePath('/promotions');
 }
 
 function isActive(p: Promo) {
-  const notExpired = !p.expires_at || new Date(p.expires_at) > new Date();
-  const underCap = p.max_redemptions == null || p.redemption_count < p.max_redemptions;
-  return notExpired && underCap;
+  return promoLifecycle(p) === 'active';
 }
 
-export default async function PromotionsPage() {
+const LIFECYCLE_TONE = {
+  active: 'success',
+  scheduled: 'accent',
+  expired: 'pending',
+  exhausted: 'pending',
+  archived: 'danger',
+} as const;
+
+export default async function PromotionsPage(props: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const searchParams = await props.searchParams;
   const { db } = await requireAdminPermission('can_manage_promo_codes');
   const adminDb = db as any;
+  const first = (k: string) => {
+    const v = searchParams[k];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const pageError = first('error');
+  const saved = first('saved');
 
-  const [{ data }, { data: promoBookings }] = await Promise.all([
-    adminDb
-      .from('promo_codes')
-      .select('id, code, discount_type, discount_value, max_redemptions, redemption_count, expires_at')
-      .order('code'),
+  const [{ data }, { data: promoBookings }, { data: categoryRows }] = await Promise.all([
+    adminDb.from('promo_codes').select(PROMO_SELECT).order('code'),
     adminDb
       .from('bookings')
       .select('promo_code_id, status, total_pence, price_pence, created_at')
       .not('promo_code_id', 'is', null)
       .order('created_at', { ascending: false })
       .limit(5000),
+    adminDb.from('service_categories').select('id, name').order('sort_order'),
   ]);
+  const categories = (categoryRows ?? []) as { id: string; name: string }[];
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
   const promos = (data ?? []) as Promo[];
   const campaignStats = buildPromoCampaignStats(promos, promoBookings ?? []);
@@ -180,12 +241,27 @@ export default async function PromotionsPage() {
         />
       </BentoGrid>
 
+      {pageError && (
+        <p role="alert" className="mb-4 rounded-xl border border-danger/30 bg-danger/5 px-4 py-2 text-sm font-semibold text-danger">
+          {pageError}
+        </p>
+      )}
+      {saved && (
+        <p role="status" className="mb-4 rounded-xl border border-hairline bg-white px-4 py-2 text-sm text-ink">
+          Code created.
+        </p>
+      )}
+
       <BentoTile static className="mb-8 !justify-start">
         <SectionHeader title="Create promo code" />
-        <form action={createPromo} className="grid grid-cols-2 sm:grid-cols-6 gap-3 items-end">
-          <label className="col-span-2 sm:col-span-2 text-xs text-muted">
+        <form action={createPromo} className="grid grid-cols-2 gap-3 items-end sm:grid-cols-6">
+          <label className="col-span-2 text-xs text-muted">
             Code
-            <Input name="code" required placeholder="WELCOME10" className="mt-1 uppercase" />
+            <Input name="code" required placeholder="WELCOME10" className="mt-1 uppercase" maxLength={32} />
+          </label>
+          <label className="col-span-2 text-xs text-muted">
+            Name (internal)
+            <Input name="name" placeholder="Autumn launch" className="mt-1" maxLength={80} />
           </label>
           <label className="text-xs text-muted">
             Type
@@ -196,29 +272,48 @@ export default async function PromotionsPage() {
           </label>
           <label className="text-xs text-muted">
             Value (£ or %)
-            <Input
-              name="discount_value"
-              type="number"
-              min="0.01"
-              step="any"
-              required
-              placeholder="e.g. £10 or 15%"
-              className="mt-1"
-            />
+            <Input name="discount_value" type="number" min="0.01" step="any" required placeholder="10" className="mt-1" />
           </label>
           <label className="text-xs text-muted">
-            Max uses
-            <Input
-              name="max_redemptions"
-              type="number"
-              min="1"
-              placeholder="∞"
-              className="mt-1"
-            />
+            Starts
+            <Input name="starts_at" type="date" className="mt-1" />
           </label>
           <label className="text-xs text-muted">
             Expires
             <Input name="expires_at" type="date" className="mt-1" />
+          </label>
+          <label className="text-xs text-muted">
+            Max uses
+            <Input name="max_redemptions" type="number" min="1" placeholder="∞" className="mt-1" />
+          </label>
+          <label className="text-xs text-muted">
+            Per customer
+            <Input name="per_user_limit" type="number" min="1" placeholder="∞" className="mt-1" />
+          </label>
+          <label className="text-xs text-muted">
+            Min order (£)
+            <Input name="min_order_pounds" type="number" min="0" step="any" placeholder="none" className="mt-1" />
+          </label>
+          <label className="text-xs text-muted">
+            Max discount (£, % codes)
+            <Input name="max_discount_pounds" type="number" min="0.01" step="any" placeholder="none" className="mt-1" />
+          </label>
+          <label className="col-span-2 text-xs text-muted">
+            Category
+            <Select name="category_id" className="mt-1">
+              <option value="">Any category</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </Select>
+          </label>
+          <label className="col-span-2 flex items-center gap-2 text-xs font-semibold text-ink">
+            <input type="checkbox" name="first_booking_only" className="h-4 w-4 rounded border-hairline accent-accent" />
+            First booking only
+          </label>
+          <label className="col-span-2 flex items-center gap-2 text-xs font-semibold text-ink">
+            <input type="checkbox" name="show_on_home" className="h-4 w-4 rounded border-hairline accent-accent" />
+            Show on home banner
           </label>
           <Button type="submit" className="col-span-2 font-semibold sm:col-span-6">
             Create code
@@ -242,7 +337,6 @@ export default async function PromotionsPage() {
             <span className="sm:col-span-1 text-right">Status</span>
           </div>
           {promos.map((p) => {
-            const active = isActive(p);
             const stats = statsById.get(p.id);
             const util = redemptionUtilization(p.redemption_count, p.max_redemptions);
             return (
@@ -261,8 +355,22 @@ export default async function PromotionsPage() {
                   </p>
                   <p className="text-[11px] text-muted mt-0.5">
                     {stats ? `${stats.last14dBookings} bookings · last 14d` : 'No attributed bookings'}
+                    {p.starts_at && ` · from ${new Date(p.starts_at).toLocaleDateString('en-GB')}`}
                     {p.expires_at &&
                       ` · expires ${new Date(p.expires_at).toLocaleDateString('en-GB')}`}
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    {[
+                      p.name,
+                      p.per_user_limit != null && `${p.per_user_limit}/customer`,
+                      p.first_booking_only && 'first booking only',
+                      p.min_order_pence != null && `min £${(p.min_order_pence / 100).toFixed(0)}`,
+                      p.max_discount_pence != null && `cap £${(p.max_discount_pence / 100).toFixed(0)}`,
+                      p.category_id && (categoryName.get(p.category_id) ?? 'one category'),
+                      p.show_on_home && 'on home banner',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'No rules'}
                   </p>
                 </div>
                 <div className="sm:col-span-2 sm:text-right">
@@ -286,18 +394,41 @@ export default async function PromotionsPage() {
                 <div className="sm:col-span-2 sm:text-right font-mono text-sm text-ink">
                   {gbp(stats?.estimatedDiscountPence ?? 0)}
                 </div>
-                <div className="flex items-center justify-between gap-2 sm:col-span-1 sm:justify-end">
-                  <StatusChip tone={active ? 'success' : 'pending'}>
-                    {active ? 'Active' : 'Inactive'}
-                  </StatusChip>
-                  {active && (
-                    <form action={deactivatePromo}>
-                      <input type="hidden" name="id" value={p.id} />
-                      <Button type="submit" variant="ghost" size="sm" className="text-danger hover:bg-danger/10">
-                        Off
-                      </Button>
-                    </form>
-                  )}
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-1 sm:justify-end">
+                  <StatusChip tone={LIFECYCLE_TONE[promoLifecycle(p)]}>{promoLifecycle(p)}</StatusChip>
+                  <details className="relative">
+                    <summary className="tap cursor-pointer list-none rounded-lg px-2 py-1 text-xs font-semibold text-ink hover:bg-bg">
+                      Manage
+                    </summary>
+                    <div className="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-hairline bg-white p-3 shadow-card">
+                      <form action={extendPromo} className="space-y-2">
+                        <input type="hidden" name="id" value={p.id} />
+                        <label className="block text-[11px] text-muted">
+                          New expiry
+                          <Input name="expires_at" type="date" required className="mt-1" />
+                        </label>
+                        <label className="block text-[11px] text-muted">
+                          Max uses
+                          <Input name="max_redemptions" type="number" min="1" defaultValue={p.max_redemptions ?? ''} placeholder="∞" className="mt-1" />
+                        </label>
+                        <Button type="submit" variant="outline" size="sm" className="w-full">Extend</Button>
+                      </form>
+                      <form action={setPromoHome}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="show" value={p.show_on_home ? '0' : '1'} />
+                        <Button type="submit" variant="ghost" size="sm" className="w-full">
+                          {p.show_on_home ? 'Remove from home banner' : 'Show on home banner'}
+                        </Button>
+                      </form>
+                      <form action={setPromoActive}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="active" value={p.is_active ? '0' : '1'} />
+                        <Button type="submit" variant="ghost" size="sm" className={p.is_active ? 'w-full text-danger hover:bg-danger/10' : 'w-full'}>
+                          {p.is_active ? 'Archive' : 'Reactivate'}
+                        </Button>
+                      </form>
+                    </div>
+                  </details>
                 </div>
               </div>
             );

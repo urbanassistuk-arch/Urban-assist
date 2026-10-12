@@ -239,7 +239,8 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
   it('check_promo_code answers only for the typed code, signed in only (PR1)', async () => {
     const { data, error } = await authed.rpc('check_promo_code', { p_code: 'welcome10' });
     expect(error).toBeNull();
-    expect(data).toEqual([{ discount_type: 'percent', discount_value: 10 }]);
+    // PR11: the preview names the refusal and prices the discount when a subtotal is given.
+    expect(data).toMatchObject([{ valid: true, reason: null, discount_type: 'percent', discount_value: 10 }]);
 
     const miss = await authed.rpc('check_promo_code', { p_code: 'NOPE-NOT-A-CODE' });
     expect(miss.error).toBeNull();

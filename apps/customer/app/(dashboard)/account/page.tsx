@@ -22,9 +22,10 @@ export default async function AccountPage() {
     createServiceRole().from('profiles').select(`${OWN_PROFILE_COLUMNS}, email`).eq('id', user.id).single(),
     // Service role: authenticated can no longer enumerate promo_codes (PR1 —
     // it only sees codes it has redeemed). Explicit columns, same as above.
-    createServiceRole()
+    (createServiceRole() as any)
       .from('promo_codes')
-      .select('id,code,discount_type,discount_value,expires_at,max_redemptions,redemption_count'),
+      .select('id,code,discount_type,discount_value,expires_at,max_redemptions,redemption_count,is_active,starts_at')
+      .eq('is_active', true),
     db
       .from('bookings')
       .select('promo_code_id,promo:promo_codes(id,code,discount_type,discount_value,expires_at)')
@@ -39,14 +40,15 @@ export default async function AccountPage() {
     if (!promo) continue;
     redeemed.set(promo.id, { ...promo, status: 'redeemed' });
   }
-  const available: AccountPromo[] = (promoResult.data ?? [])
+  const available: AccountPromo[] = ((promoResult.data ?? []) as any[])
     .filter(
       (promo) =>
         !redeemed.has(promo.id) &&
+        (!promo.starts_at || promo.starts_at <= now) &&
         (!promo.expires_at || promo.expires_at > now) &&
         (promo.max_redemptions == null || promo.redemption_count < promo.max_redemptions),
     )
-    .map(({ max_redemptions: _max, redemption_count: _count, ...promo }) => ({
+    .map(({ max_redemptions: _max, redemption_count: _count, is_active: _active, starts_at: _starts, ...promo }) => ({
       ...promo,
       status: 'available' as const,
     }));
