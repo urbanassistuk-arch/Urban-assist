@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const signOut = vi.fn();
 
 vi.mock('@urban-assist/db/server', () => ({
-  getSupabaseServer: vi.fn(async () => ({ auth: { signOut } })),
+  getSupabaseServer: vi.fn(async () => ({
+    auth: { getUser: vi.fn(async () => ({ data: { user: null } })), signOut },
+  })),
 }));
 
 const { POST } = await import('./route');

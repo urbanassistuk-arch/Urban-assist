@@ -1,173 +1,149 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Plus } from 'lucide-react';
-import { Button, Input, Textarea } from '@urban-assist/ui';
-import { z } from 'zod';
+import { Button, Input, Textarea, ServiceImage } from '@urban-assist/ui';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
-import { logAdminAction } from '../../../../lib/admin-audit';
-import { linesToList, listToLines } from '../../../../lib/admin-service-sku-copy';
-import { PageHeader, StatusChip, BentoTile } from '@/components/bento';
+import { reorderCatalog, saveCatalogRow, setCatalogActive } from '../../../../lib/admin-catalog';
+import { skuInputFromFormData } from '../../../../lib/admin-catalog-forms';
+import { CatalogImageUploader } from '@/components/catalog-image-uploader';
+import { listToLines } from '../../../../lib/admin-service-sku-copy';
+import { BentoTile, PageHeader, StatusChip } from '@/components/bento';
 
 export const dynamic = 'force-dynamic';
 
-const slugify = (s: string) =>
-  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const toPence = (v: FormDataEntryValue | number | null) => Math.round(Number(v ?? 0) * 100);
-
-// Deliberate: no .int() — pound-float inputs (£10.50 valid) round via toPence.
-const SkuMoneySchema = z.coerce.number().min(0).max(100000);
-const SkuCopySchema = z.object({
-  min: SkuMoneySchema,
-  max: SkuMoneySchema,
-  duration: z.string().nullable(),
-  description: z.string().max(10000),
-  inclusions: z.string().max(10000),
-  exclusions: z.string().max(10000),
-});
-
-const CreateSkuSchema = SkuCopySchema.extend({
-  subcategory_id: z.string().uuid(),
-  name: z.string().trim().min(1).max(200),
-});
-
-const UpdateSkuSchema = SkuCopySchema.extend({
-  id: z.string().uuid(),
-  subcategory_id: z.string().uuid(),
-  // Unchecked boxes are absent (null) — nullable enum preserves the exact
-  // === 'on' truthiness; any other value fails closed (no write).
-  is_popular: z.enum(['on']).nullable(),
-  is_active: z.enum(['on']).nullable(),
-});
-
-async function audit(db: any, userId: string, action: string, id: string | null, ctx: any) {
-  await logAdminAction(db, { id: userId }, {
-    action,
-    entityType: 'service_sku',
-    entityId: id,
-    context: ctx,
-  });
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-// A duration of 0 (or negative) makes a booking's tstzrange empty, and an empty range
-// overlaps nothing, which silently switched off the whole provider double-booking guard.
-// "0" is a truthy string, so the previous `formData.get(...) ? Number(...) : null` let it
-// straight through. The database now rejects it too (bookings_duration_positive), but
-// coercing to null here avoids surfacing a raw constraint error in the admin UI.
-function toDurationMins(raw: FormDataEntryValue | null): number | null {
-  const n = Number(String(raw ?? '').trim());
-  if (!Number.isFinite(n) || n < 1) return null;
-  return Math.round(n);
+function failure(path: string, error: string): never {
+  redirect(`${path}?error=${encodeURIComponent(error)}`);
 }
 
 async function createSku(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const parsed = CreateSkuSchema.safeParse({
-    subcategory_id: formData.get('subcategory_id'),
-    name: formData.get('name'),
-    min: formData.get('min'),
-    max: formData.get('max'),
-    duration: formData.get('duration'),
-    description: formData.get('description') ?? '',
-    inclusions: formData.get('inclusions') ?? '',
-    exclusions: formData.get('exclusions') ?? '',
-  });
-  if (!parsed.success) return;
-  const {
-    subcategory_id,
-    name,
-    min,
-    max,
-    duration,
-    description,
-    inclusions,
-    exclusions,
-  } = parsed.data;
-  const { data: inserted } = await (db as any)
-    .from('service_skus')
-    .insert({
-      subcategory_id,
-      slug: slugify(name),
-      name,
-      description: description.trim() || null,
-      min_price_pence: toPence(min),
-      max_price_pence: toPence(max),
-      duration_mins: toDurationMins(duration),
-      inclusions: linesToList(inclusions),
-      exclusions: linesToList(exclusions),
-    })
-    .select('id')
-    .single();
-  if (inserted) await audit(db, user.id, 'SKU_CREATE', inserted.id, { subcategory_id, name });
-  revalidatePath(`/services/${subcategory_id}`);
+  const input = skuInputFromFormData(formData);
+  const result = await saveCatalogRow(db, user, 'sku', null, input);
+  const path = `/services/${encodeURIComponent(input.subcategory_id)}`;
+  if (!result.ok) failure(path, result.error);
+  revalidatePath(path);
+  redirect(`${path}?saved=sku`);
 }
 
 async function updateSku(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const parsed = UpdateSkuSchema.safeParse({
-    id: formData.get('id'),
-    subcategory_id: formData.get('subcategory_id'),
-    min: formData.get('min'),
-    max: formData.get('max'),
-    duration: formData.get('duration'),
-    description: formData.get('description') ?? '',
-    inclusions: formData.get('inclusions') ?? '',
-    exclusions: formData.get('exclusions') ?? '',
-    is_popular: formData.get('is_popular'),
-    is_active: formData.get('is_active'),
-  });
-  if (!parsed.success) return;
-  const {
-    id,
-    subcategory_id,
-    min,
-    max,
-    duration,
-    description,
-    inclusions,
-    exclusions,
-  } = parsed.data;
-  const patch = {
-    description: description.trim() || null,
-    min_price_pence: toPence(min),
-    max_price_pence: toPence(max),
-    duration_mins: toDurationMins(duration),
-    is_popular: parsed.data.is_popular === 'on',
-    is_active: parsed.data.is_active === 'on',
-    inclusions: linesToList(inclusions),
-    exclusions: linesToList(exclusions),
-  };
-  await (db as any).from('service_skus').update(patch).eq('id', id);
-  await audit(db, user.id, 'SKU_UPDATE', id, patch);
-  revalidatePath(`/services/${subcategory_id}`);
+  const id = String(formData.get('id') ?? '');
+  const input = skuInputFromFormData(formData);
+  const path = `/services/${encodeURIComponent(input.subcategory_id)}`;
+  if (!id) failure(path, 'SKU id is required.');
+  const result = await saveCatalogRow(db, user, 'sku', id, input);
+  if (!result.ok) failure(path, result.error);
+  revalidatePath(path);
+  redirect(`${path}?saved=sku`);
 }
 
-export default async function SubcategoryDetailPage(
-  props: {
-    params: Promise<{ subcategoryId: string }>;
-  }
-) {
+async function toggleSku(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_bookings');
+  const id = String(formData.get('id') ?? '');
+  const subcategoryId = String(formData.get('subcategory_id') ?? '');
+  const path = `/services/${encodeURIComponent(subcategoryId)}`;
+  if (!id || !subcategoryId) failure(path, 'SKU details are incomplete.');
+  const result = await setCatalogActive(db, user, 'sku', id, formData.get('active') === '1');
+  if (!result.ok) failure(path, result.error);
+  revalidatePath(path);
+  redirect(`${path}?saved=sku`);
+}
+
+async function reorderSkus(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_bookings');
+  const subcategoryId = String(formData.get('subcategory_id') ?? '');
+  const path = `/services/${encodeURIComponent(subcategoryId)}`;
+  const ids = formData.getAll('ids').map(String);
+  if (!subcategoryId || ids.length === 0) failure(path, 'No SKUs to reorder.');
+  const result = await reorderCatalog(db, user, 'sku', ids);
+  if (!result.ok) failure(path, result.error);
+  revalidatePath(path);
+  redirect(`${path}?saved=reorder`);
+}
+
+function moveIds(ids: string[], index: number, offset: -1 | 1): string[] {
+  const target = index + offset;
+  if (target < 0 || target >= ids.length) return ids;
+  const next = [...ids];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
+}
+
+function MoneyInput({ name, label, value }: { name: string; label: string; value: number }) {
+  return (
+    <label className="text-xs text-muted">
+      {label} £
+      <Input
+        name={name}
+        type="number"
+        required
+        min="0.01"
+        step="0.01"
+        defaultValue={value ? (value / 100).toFixed(2) : ''}
+        className="mt-1"
+      />
+    </label>
+  );
+}
+
+function ReorderForm({
+  subcategoryId,
+  ids,
+  label,
+  name,
+}: {
+  subcategoryId: string;
+  ids: string[];
+  label: string;
+  name: string;
+}) {
+  return (
+    <form action={reorderSkus}>
+      <input type="hidden" name="subcategory_id" value={subcategoryId} />
+      {ids.map((id) => (
+        <input key={id} type="hidden" name="ids" value={id} />
+      ))}
+      <Button type="submit" variant="ghost" size="sm" aria-label={label} className="px-2">
+        {name}
+      </Button>
+    </form>
+  );
+}
+
+export default async function SubcategoryDetailPage(props: {
+  params: Promise<{ subcategoryId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const { db } = await requireAdminPermission('can_manage_bookings');
 
   const { data: sub } = await (db as any)
     .from('service_subcategories')
-    .select('id, name, slug, category_id, category:service_categories(id, name)')
+    .select(
+      'id, name, slug, description, icon, category_id, is_active, image_url, category:service_categories(id, name)',
+    )
     .eq('id', params.subcategoryId)
     .maybeSingle();
   if (!sub) notFound();
 
   const category = Array.isArray(sub.category) ? sub.category[0] : sub.category;
   const categoryId = category?.id ?? sub.category_id;
-
   const [{ data: skuRows }, { count: gatingCount }] = await Promise.all([
     (db as any)
       .from('service_skus')
       .select(
-        'id, name, slug, description, min_price_pence, max_price_pence, duration_mins, is_popular, is_active, inclusions, exclusions',
+        'id, name, slug, description, min_price_pence, max_price_pence, duration_mins, is_popular, is_active, sort_order, inclusions, exclusions, image_url',
       )
       .eq('subcategory_id', params.subcategoryId)
       .order('sort_order')
@@ -183,11 +159,14 @@ export default async function SubcategoryDetailPage(
   ]);
 
   const skus = skuRows ?? [];
-  const gbp = (p: number) => (p / 100).toFixed(2);
   const trainingGated = (gatingCount ?? 0) > 0;
+  const skuIds = skus.map((sku: any) => sku.id);
+  const error = firstParam(searchParams.error);
+  const saved = firstParam(searchParams.saved);
+  const categoryLabel = category?.name ?? 'Category';
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-4xl">
       <Link
         href="/services"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
@@ -197,7 +176,7 @@ export default async function SubcategoryDetailPage(
 
       <PageHeader
         title={sub.name}
-        subtitle={`${category?.name ?? 'Category'} · ${sub.slug} · ${skus.length} services`}
+        subtitle={`${categoryLabel} · ${sub.slug} · ${skus.length} services`}
         action={
           trainingGated ? (
             <Link href={`/training?category=${encodeURIComponent(categoryId)}`}>
@@ -209,144 +188,196 @@ export default async function SubcategoryDetailPage(
         }
       />
 
+      {!sub.is_active ? (
+        <div
+          role="alert"
+          className="mb-5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger"
+        >
+          Hidden from customers. Activate this subcategory from the catalogue page when it is ready
+          to publish.
+        </div>
+      ) : null}
+      {error ? (
+        <p
+          role="alert"
+          className="mb-5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger"
+        >
+          Could not save: {error}
+        </p>
+      ) : null}
+      {saved ? (
+        <p
+          role="status"
+          className="mb-5 rounded-xl border border-hairline bg-white px-4 py-3 text-sm text-ink"
+        >
+          {saved === 'reorder' ? 'Service order saved.' : 'Service saved.'}
+        </p>
+      ) : null}
+
       <div className="mb-6 flex flex-col gap-4">
-        {skus.map((s: any) => (
-          <form
-            key={s.id}
-            action={updateSku}
-            className={`rounded-2xl border border-hairline bg-white p-4 ${s.is_active ? '' : 'opacity-60'}`}
-          >
-            <input type="hidden" name="id" value={s.id} />
-            <input type="hidden" name="subcategory_id" value={params.subcategoryId} />
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-ink">{s.name}</p>
-              <p className="font-mono text-[11px] text-muted">{s.slug}</p>
+        {skus.map((sku: any, index: number) => {
+          const movedUp = moveIds(skuIds, index, -1);
+          const movedDown = moveIds(skuIds, index, 1);
+          return (
+            <div
+              key={sku.id}
+              className={`rounded-2xl border border-hairline bg-white p-4 shadow-card ${sku.is_active ? '' : 'opacity-60'}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-hairline bg-surface-sunk">
+                    <ServiceImage slug={sku.slug ?? ''} imageUrl={sku.image_url} caption="" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{sku.name}</p>
+                    <p className="font-mono text-[11px] text-muted">{sku.slug}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  {index > 0 ? (
+                    <ReorderForm
+                      subcategoryId={params.subcategoryId}
+                      ids={movedUp}
+                      label={`Move ${sku.name} up`}
+                      name="↑"
+                    />
+                  ) : null}
+                  {index < skus.length - 1 ? (
+                    <ReorderForm
+                      subcategoryId={params.subcategoryId}
+                      ids={movedDown}
+                      label={`Move ${sku.name} down`}
+                      name="↓"
+                    />
+                  ) : null}
+                  <form action={toggleSku}>
+                    <input type="hidden" name="id" value={sku.id} />
+                    <input type="hidden" name="subcategory_id" value={params.subcategoryId} />
+                    <input type="hidden" name="active" value={sku.is_active ? '0' : '1'} />
+                    <Button type="submit" variant={sku.is_active ? 'outline' : 'primary'} size="sm">
+                      {sku.is_active ? 'Deactivate' : 'Activate'}
+                    </Button>
+                  </form>
+                </div>
+              </div>
+
+              <form action={updateSku} className="mt-4">
+                <input type="hidden" name="id" value={sku.id} />
+                <input type="hidden" name="subcategory_id" value={params.subcategoryId} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs text-muted">
+                    Name
+                    <Input name="name" required defaultValue={sku.name} className="mt-1" />
+                  </label>
+                  <label className="text-xs text-muted">
+                    Slug
+                    <Input name="slug" defaultValue={sku.slug} className="mt-1 font-mono text-sm" />
+                  </label>
+                </div>
+                <label className="mt-3 block text-xs text-muted">
+                  Description
+                  <Textarea
+                    name="description"
+                    rows={2}
+                    defaultValue={sku.description ?? ''}
+                    className="mt-1"
+                    placeholder="Short customer-facing summary"
+                  />
+                </label>
+                <div className="mt-3 grid gap-3 sm:grid-cols-4">
+                  <MoneyInput name="min" label="Min" value={sku.min_price_pence} />
+                  <MoneyInput name="max" label="Max" value={sku.max_price_pence} />
+                  <label className="text-xs text-muted">
+                    Mins
+                    <Input
+                      name="duration"
+                      type="number"
+                      min="1"
+                      defaultValue={sku.duration_mins ?? ''}
+                      className="mt-1"
+                    />
+                  </label>
+                  <label className="text-xs text-muted">
+                    Sort order
+                    <Input
+                      name="sort_order"
+                      type="number"
+                      min="0"
+                      defaultValue={sku.sort_order}
+                      className="mt-1"
+                    />
+                  </label>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block text-xs text-muted">
+                    Inclusions (one per line)
+                    <Textarea
+                      name="inclusions"
+                      rows={4}
+                      defaultValue={listToLines(sku.inclusions)}
+                      className="mt-1"
+                      placeholder="Dust surfaces&#10;Vacuum floors"
+                    />
+                  </label>
+                  <label className="block text-xs text-muted">
+                    Exclusions (one per line)
+                    <Textarea
+                      name="exclusions"
+                      rows={4}
+                      defaultValue={listToLines(sku.exclusions)}
+                      className="mt-1"
+                      placeholder="Exterior windows&#10;Laundry"
+                    />
+                  </label>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <input type="hidden" name="is_popular" value="off" />
+                    <input
+                      type="checkbox"
+                      name="is_popular"
+                      defaultChecked={sku.is_popular}
+                      className="h-4 w-4 rounded border-hairline accent-accent"
+                    />
+                    Popular
+                  </label>
+                  <Button type="submit" variant="outline" size="sm" className="font-semibold">
+                    Save service
+                  </Button>
+                </div>
+              </form>
+              <div className="mt-3 border-t border-hairline pt-3">
+                <CatalogImageUploader kind="sku" id={sku.id} />
+              </div>
             </div>
-            <label className="block text-xs text-muted">
-              Description
-              <Textarea
-                name="description"
-                rows={2}
-                defaultValue={s.description ?? ''}
-                className="mt-1"
-                placeholder="Short customer-facing summary"
-              />
-            </label>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs text-muted">
-                Inclusions (one per line)
-                <Textarea
-                  name="inclusions"
-                  rows={4}
-                  defaultValue={listToLines(s.inclusions)}
-                  className="mt-1"
-                  placeholder="Dust surfaces&#10;Vacuum floors"
-                />
-              </label>
-              <label className="block text-xs text-muted">
-                Exclusions (one per line)
-                <Textarea
-                  name="exclusions"
-                  rows={4}
-                  defaultValue={listToLines(s.exclusions)}
-                  className="mt-1"
-                  placeholder="Exterior windows&#10;Laundry"
-                />
-              </label>
-            </div>
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <label className="text-xs text-muted">
-                Min £
-                <Input
-                  name="min"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue={gbp(s.min_price_pence)}
-                  className="mt-1 w-24"
-                />
-              </label>
-              <label className="text-xs text-muted">
-                Max £
-                <Input
-                  name="max"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue={gbp(s.max_price_pence)}
-                  className="mt-1 w-24"
-                />
-              </label>
-              <label className="text-xs text-muted">
-                Mins
-                <Input
-                  name="duration"
-                  type="number"
-                  min="1"
-                  defaultValue={s.duration_mins ?? ''}
-                  className="mt-1 w-20"
-                />
-              </label>
-              <label className="flex items-center gap-1.5 text-xs text-ink">
-                <input
-                  name="is_popular"
-                  type="checkbox"
-                  defaultChecked={s.is_popular}
-                  className="h-4 w-4 rounded border-hairline"
-                />{' '}
-                Popular
-              </label>
-              <label className="flex items-center gap-1.5 text-xs text-ink">
-                <input
-                  name="is_active"
-                  type="checkbox"
-                  defaultChecked={s.is_active}
-                  className="h-4 w-4 rounded border-hairline"
-                />{' '}
-                Active
-              </label>
-              <Button type="submit" variant="outline" size="sm" className="ml-auto">
-                Save
-              </Button>
-            </div>
-          </form>
-        ))}
+          );
+        })}
       </div>
 
       <BentoTile static className="!justify-start">
         <h2 className="mb-3 font-display text-sm font-bold text-ink">Add service</h2>
         <form action={createSku} className="flex flex-col gap-3">
           <input type="hidden" name="subcategory_id" value={params.subcategoryId} />
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="min-w-[160px] flex-1 text-xs text-muted">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="text-xs text-muted">
               Name
               <Input name="name" required placeholder="e.g. Oven Cleaning" className="mt-1" />
             </label>
             <label className="text-xs text-muted">
-              Min £
-              <Input
-                name="min"
-                type="number"
-                min="0"
-                step="0.01"
-                defaultValue="0"
-                className="mt-1 w-24"
-              />
+              Slug (optional)
+              <Input name="slug" placeholder="oven-cleaning" className="mt-1 font-mono text-sm" />
             </label>
             <label className="text-xs text-muted">
-              Max £
-              <Input
-                name="max"
-                type="number"
-                min="0"
-                step="0.01"
-                defaultValue="0"
-                className="mt-1 w-24"
-              />
+              Sort order
+              <Input name="sort_order" type="number" min="0" className="mt-1" />
             </label>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <MoneyInput name="min" label="Min" value={0} />
+            <MoneyInput name="max" label="Max" value={0} />
             <label className="text-xs text-muted">
               Mins
-              <Input name="duration" type="number" min="1" className="mt-1 w-20" />
+              <Input name="duration" type="number" min="1" className="mt-1 w-24" />
             </label>
           </div>
           <label className="block text-xs text-muted">
@@ -364,7 +395,7 @@ export default async function SubcategoryDetailPage(
             </label>
           </div>
           <Button type="submit" size="sm" className="w-fit font-semibold">
-            <Plus className="h-3.5 w-3.5" /> Add
+            <Plus className="h-3.5 w-3.5" /> Add service
           </Button>
         </form>
       </BentoTile>

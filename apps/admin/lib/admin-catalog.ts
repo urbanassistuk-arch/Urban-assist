@@ -34,7 +34,7 @@ export const CategoryInput = z
     name: z.string().trim().min(1).max(120),
     slug: Slug.optional(),
     description: z.string().trim().max(2000).optional(),
-    icon: z.string().trim().max(40).optional(),
+    icon: z.string().trim().max(40).nullable().optional(),
     color: Hex6.optional(),
     min_price_pence: Pence.optional(),
     max_price_pence: Pence.optional(),
@@ -51,7 +51,7 @@ export const SubcategoryInput = z.object({
   name: z.string().trim().min(1).max(120),
   slug: Slug.optional(),
   description: z.string().trim().max(2000).optional(),
-  icon: z.string().trim().max(40).optional(),
+  icon: z.string().trim().max(40).nullable().optional(),
   sort_order: z.coerce.number().int().min(0).max(10_000).optional(),
 });
 
@@ -61,8 +61,9 @@ export const SkuInput = z
     name: z.string().trim().min(1).max(200),
     slug: Slug.optional(),
     description: z.string().trim().max(10_000).optional(),
-    min_price_pence: Pence,
-    max_price_pence: Pence,
+    // Live SKUs are all priced; £0 only ever came from a blank admin form.
+    min_price_pence: Pence.min(1, 'price must be above £0'),
+    max_price_pence: Pence.min(1, 'price must be above £0'),
     // 0/negative made a booking's tstzrange empty and switched off the
     // double-booking guard (see services/[subcategoryId]/page.tsx); null = unset.
     duration_mins: z.coerce.number().int().min(1).max(1440).nullable().optional(),
@@ -75,6 +76,10 @@ export const SkuInput = z
     message: 'max price must be at least the min price',
     path: ['max_price_pence'],
   });
+
+export type CategoryCatalogInput = z.infer<typeof CategoryInput>;
+export type SubcategoryCatalogInput = z.infer<typeof SubcategoryInput>;
+export type SkuCatalogInput = z.infer<typeof SkuInput>;
 
 type Db = any;
 type Actor = { id: string };

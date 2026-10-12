@@ -27,7 +27,7 @@ create table if not exists public.support_ticket_messages (
   kind text not null check (kind in ('note', 'reply')),
   body text not null check (length(body) between 1 and 4000),
   -- Backfill idempotency for the migrated analytics_events rows.
-  analytics_event_id uuid unique,
+  analytics_event_id bigint unique,
   created_at timestamptz not null default now()
 );
 
