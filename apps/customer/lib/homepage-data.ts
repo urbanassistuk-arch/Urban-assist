@@ -144,6 +144,10 @@ async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolea
       .from('reviews')
       .select('id, rating, comment, author_id, target_id, created_at')
       .eq('direction', 'customer_to_provider')
+      // Explicit here: this read may run through the service role, which
+      // bypasses the public policy that hides moderated reviews (PR9). The
+      // strip and its JSON-LD must never carry a hidden review.
+      .is('hidden_at', null)
       .order('created_at', { ascending: false })
       .limit(8);
 

@@ -5,6 +5,7 @@ import { requireAdminPermission } from '../../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../../lib/admin-audit';
 import { permissionsFromRoles } from '../../../../../lib/admin-policy';
 import { issueRefund } from '../../../../../lib/admin-refunds';
+import { addTicketMessage } from '../../../../../lib/admin-tickets';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
 import { isUuid } from '@urban-assist/utils';
 
@@ -30,7 +31,13 @@ const ActionSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('note'),
-    content: z.string().min(1),
+    content: z.string().trim().min(1).max(4000),
+  }),
+  // Customer-visible reply (PR9): stored as a ticket message, pushed as an
+  // in-app notification, stamps first_response_at.
+  z.object({
+    action: z.literal('reply'),
+    content: z.string().trim().min(1).max(4000),
   }),
 ]);
 
@@ -187,26 +194,17 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
       return NextResponse.json({ ok: true });
     }
 
-    if (body.action === 'note') {
-      await admin.from('analytics_events').insert({
-        profile_id: user.id,
-        type: 'ticket_note',
-        payload: {
-          ticket_id: ticket.id,
-          booking_id: booking?.id || null,
-          note: body.content,
-        },
-      });
-
-      await logAdminAction(admin, user, {
-        action: 'ADD_DISPUTE_NOTE',
-        entityType: 'support_ticket',
-        entityId: ticket.id,
-        context: { note: body.content },
+    if (body.action === 'note' || body.action === 'reply') {
+      // Notes used to be analytics_events rows; both kinds now live in
+      // support_ticket_messages (PR9), which the timeline reads.
+      const r = await addTicketMessage(admin, user, {
+        ticketId: ticket.id,
+        kind: body.action,
+        body: body.content,
         request: req,
       });
-
-      return NextResponse.json({ ok: true });
+      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      return NextResponse.json({ ok: true, messageId: r.id });
     }
 
     return NextResponse.json({ error: 'invalid_action' }, { status: 400 });

@@ -78,6 +78,13 @@ revoke insert, update, delete, truncate on public.booking_offers from anon, auth
 -- 20261012170000 (PR7): the refunds ledger is service-role only.
 revoke all on public.refunds from anon, authenticated;
 
+-- 20261012180000 (PR9): customers read replies on their own tickets (RLS) but
+-- never write messages; reports are insert + own-read only.
+revoke all on public.support_ticket_messages from anon;
+revoke insert, update, delete, truncate on public.support_ticket_messages from authenticated;
+revoke all on public.user_reports from anon;
+revoke update, delete, truncate on public.user_reports from authenticated;
+
 -- 20261012150000 (PR4): admin broadcasts are service-role only; the fan-out
 -- lands in notifications, which keeps its owner-read policy.
 revoke all on public.admin_broadcasts from anon, authenticated;
