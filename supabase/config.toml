@@ -9,9 +9,6 @@ verify_jwt = false
 [functions.payment-release]
 verify_jwt = false
 
-[functions.support-ticket-webhook]
-verify_jwt = false
-
 [auth]
 site_url = "http://localhost:3000"
 additional_redirect_urls = [

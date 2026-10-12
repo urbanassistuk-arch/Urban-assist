@@ -228,9 +228,25 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
     else expect(data).toEqual([]);
   });
 
-  it('promo_codes ARE readable when signed in (account/saved pages)', async () => {
-    const { error } = await authed.from('promo_codes').select('code').limit(1);
+  it('promo_codes are NOT enumerable when signed in — own redemptions only (PR1)', async () => {
+    // The seeded provider has redeemed nothing, so the policy yields zero rows
+    // while the table grant stays (the bookings→promo embed on /account needs it).
+    const { data, error } = await authed.from('promo_codes').select('code');
     expect(error).toBeNull();
+    expect(data).toEqual([]);
+  });
+
+  it('check_promo_code answers only for the typed code, signed in only (PR1)', async () => {
+    const { data, error } = await authed.rpc('check_promo_code', { p_code: 'welcome10' });
+    expect(error).toBeNull();
+    expect(data).toEqual([{ discount_type: 'percent', discount_value: 10 }]);
+
+    const miss = await authed.rpc('check_promo_code', { p_code: 'NOPE-NOT-A-CODE' });
+    expect(miss.error).toBeNull();
+    expect(miss.data).toEqual([]);
+
+    const { error: anonErr } = await anon.rpc('check_promo_code', { p_code: 'welcome10' });
+    expect(anonErr?.code).toBe('42501');
   });
 
   it('payments UPDATE via anon key affects 0 rows', async () => {

@@ -95,6 +95,7 @@ export async function updateSupabaseSession(
 
   const {
     data: { user },
+    error: userError,
   } = await db.auth.getUser();
 
   if (!user && options.isProtectedRoute) {
@@ -105,6 +106,13 @@ export async function updateSupabaseSession(
     );
     loginUrl.pathname = options.loginPath ?? '/login';
     loginUrl.search = '';
+    // A banned user (admin block, PR1) is told why instead of being offered a
+    // sign-in that GoTrue will refuse. Any other getUser failure is a plain
+    // signed-out redirect.
+    if (userError?.code === 'user_banned') {
+      loginUrl.searchParams.set('error', 'suspended');
+      return markPrivate(copySessionCookies(response, NextResponse.redirect(loginUrl)));
+    }
     loginUrl.searchParams.set('redirect', requestedPath);
     if (flightMarker) loginUrl.searchParams.set('_rsc', flightMarker);
     return markPrivate(copySessionCookies(response, NextResponse.redirect(loginUrl)));

@@ -73,11 +73,9 @@ export async function POST(req: NextRequest) {
   // Ops notification. Best-effort and after the insert: the ticket is already
   // saved, so a mail failure must not report the ticket as lost.
   //
-  // This is intended to replace the pg_net webhook in 0014_support_tickets.sql,
-  // which appears to be dead for two independent reasons (both read from source,
-  // neither observed in production): SUPPORT_NOTIFICATION_WEBHOOK is unset, so
-  // the edge function no-ops; and net.http_post sends no Authorization header,
-  // which that function rejects with 401. The trigger is still in place.
+  // This replaced the pg_net webhook from 0014_support_tickets.sql, which was
+  // dead (no Vault secret → the trigger no-op'd, and the edge function was never
+  // wired). Trigger, function and edge function were removed in 20261012120000.
   try {
     await emailSupportTicket(createServiceRole(), data, user.id);
   } catch (emailErr) {

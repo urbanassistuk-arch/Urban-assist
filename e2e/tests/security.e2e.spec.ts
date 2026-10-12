@@ -251,4 +251,63 @@ test.describe('security probes', () => {
     }
     expect(res.error?.message ?? '').toMatch(/mime/i);
   });
+
+  test('8 — a blocked provider loses their session and cannot sign back in (PR1)', async ({ page }) => {
+    test.skip(!admin, 'no local Supabase keys — local stack only');
+    const svc = admin!;
+
+    // The e2e super admin (global-setup) is the actor; profiles.email is
+    // service-role readable.
+    const { data: actor } = await svc
+      .from('profiles')
+      .select('id')
+      .eq('email', String(process.env.E2E_ADMIN_EMAIL).toLowerCase())
+      .single();
+    expect(actor?.id).toBeTruthy();
+
+    await signInProvider(page);
+
+    const setBlocked = async (blocked: boolean) => {
+      const { error } = await svc.rpc('admin_set_provider_blocked', {
+        p_provider_id: SEED.provider.id,
+        p_is_blocked: blocked,
+        p_reason: 'security probe 8',
+        p_actor_user_id: actor!.id,
+      });
+      if (error) throw error;
+      // Same two-step the admin app performs (lib/admin-ban.ts).
+      const ban = await svc.auth.admin.updateUserById(SEED.provider.id, {
+        ban_duration: blocked ? '876000h' : 'none',
+      });
+      if (ban.error) throw ban.error;
+    };
+
+    try {
+      await setBlocked(true);
+
+      // Page: the existing cookie no longer yields a user (session deleted +
+      // banned), so a protected route bounces to login.
+      await page.goto(`${APP_URLS.provider}/jobs`);
+      await expect(page).toHaveURL(new RegExp(`^${APP_URLS.provider}/login`));
+
+      // API: /api/* is outside the proxy; the handler's own getUser fails.
+      const res = await page.request.patch(
+        `${APP_URLS.provider}/api/jobs/b0000000-0000-4000-8000-000000000001/status`,
+        { data: { status: 'arrived' } },
+      );
+      expect([401, 403]).toContain(res.status());
+
+      // Sign-in: GoTrue refuses the OTP for a banned user and the form says why.
+      await page.goto(`${APP_URLS.provider}/login`);
+      await page.waitForFunction(() => {
+        const el = document.getElementById('phone');
+        return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
+      });
+      await page.locator('#phone').fill(SEED.provider.phoneNational);
+      await page.getByRole('button', { name: /send code/i }).click();
+      await expect(page.getByText(/suspended/i)).toBeVisible();
+    } finally {
+      await setBlocked(false);
+    }
+  });
 });

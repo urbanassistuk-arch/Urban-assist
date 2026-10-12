@@ -5,6 +5,11 @@ import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@urban-assist/ui';
 
+// Admin block (PR1): GoTrue bans the account, so the OTP is refused and the
+// middleware sends an already-signed-in user here with ?error=suspended.
+const SUSPENDED_MESSAGE =
+  'This account has been suspended. Contact support if you think this is a mistake.';
+
 /**
  * /api/auth/start already normalises and accepts both UK and India numbers, but this
  * form hardcoded 🇬🇧 +44 with maxLength=10, so the +91 branch was unreachable.
@@ -87,7 +92,9 @@ export function LoginForm() {
         throw new Error(
           res.status === 429
             ? 'Too many attempts. Wait a minute and try again.'
-            : j.error ?? 'Could not send code',
+            : j.error === 'suspended'
+              ? SUSPENDED_MESSAGE
+              : j.error ?? 'Could not send code',
         );
       }
       setE164(j.phone ?? `${country.dial}${local}`);
@@ -154,6 +161,14 @@ export function LoginForm() {
         <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-xs font-semibold text-danger">
           You&apos;re signed in with a customer account. Use the customer app, or sign in with your
           provider number.
+        </div>
+      )}
+      {entryError === 'suspended' && (
+        <div
+          role="alert"
+          className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-xs font-semibold text-danger"
+        >
+          {SUSPENDED_MESSAGE}
         </div>
       )}
       <Skeleton name="provider-login-form" loading={busy}>

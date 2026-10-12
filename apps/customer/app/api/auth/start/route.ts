@@ -104,6 +104,11 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // A banned (admin-blocked, PR1) account gets a named reason; everything else
+  // stays opaque so the response cannot be used to probe numbers.
+  if (error?.code === 'user_banned') {
+    return NextResponse.json({ error: 'suspended' }, { status: 403 });
+  }
   if (error) return NextResponse.json({ error: 'otp_send_failed' }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

@@ -20,7 +20,9 @@ export default async function AccountPage() {
     // above; the query is pinned to user.id. Explicit columns — select('*')
     // would bypass the profiles column grant via service role.
     createServiceRole().from('profiles').select(`${OWN_PROFILE_COLUMNS}, email`).eq('id', user.id).single(),
-    db
+    // Service role: authenticated can no longer enumerate promo_codes (PR1 —
+    // it only sees codes it has redeemed). Explicit columns, same as above.
+    createServiceRole()
       .from('promo_codes')
       .select('id,code,discount_type,discount_value,expires_at,max_redemptions,redemption_count'),
     db

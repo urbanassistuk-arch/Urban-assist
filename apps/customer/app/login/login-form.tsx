@@ -7,6 +7,7 @@ import { normaliseMobile, providerAppUrl } from '@urban-assist/utils';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   PROFESSIONAL_ACCOUNT_MESSAGE,
+  SUSPENDED_ACCOUNT_MESSAGE,
   getCustomerSignInError,
 } from '../../lib/auth-login';
 
@@ -61,6 +62,8 @@ export function LoginForm() {
   const redirectTo =
     rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
   const wrongApp = searchParams.get('error') === 'wrong_app';
+  // Middleware lands a banned user here (PR1); the field shows why up front.
+  const suspended = searchParams.get('error') === 'suspended';
 
   React.useEffect(() => {
     if (cooldown <= 0) return;
@@ -151,7 +154,8 @@ export function LoginForm() {
 
   // The wrong-app banner and the inline error say the same thing when the
   // server rejects a professional's number — show it once, in the field.
-  const phoneError = error ?? (wrongApp ? PROFESSIONAL_ACCOUNT_MESSAGE : null);
+  const phoneError =
+    error ?? (wrongApp ? PROFESSIONAL_ACCOUNT_MESSAGE : suspended ? SUSPENDED_ACCOUNT_MESSAGE : null);
 
   return (
     <div className="space-y-6">
