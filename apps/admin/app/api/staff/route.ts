@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { logAdminAction } from '../../../lib/admin-audit';
 import { permissionsFromRoles } from '../../../lib/admin-policy';
 
 export const dynamic = 'force-dynamic';
@@ -110,6 +111,8 @@ export async function GET() {
     }
 
     // Workload: live assigned tickets + how active they've been this week.
+    // actions_7d now counts audit.admin_action_logs (PR2) — the legacy
+    // public.audit_log never saw service-role actions, so it under-counted.
     const ids = Array.from(staff.keys());
     const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
     const [assigned, actions] = await Promise.all([
@@ -118,15 +121,16 @@ export async function GET() {
         .select('assigned_to')
         .in('assigned_to', ids)
         .in('status', ['open', 'in_review']),
-      db.from('audit_log').select('actor_id').in('actor_id', ids).gte('created_at', since),
+      // ponytail: one call capped at 10k rows/7d; a per-actor count RPC if the team outgrows it.
+      (db as any).rpc('get_admin_action_logs', { p_actor_user_id: user.id, p_from: since, p_limit: 10_000 }),
     ]);
     const openTickets = new Map<string, number>();
     for (const row of assigned.data ?? []) {
       if (row.assigned_to) openTickets.set(row.assigned_to, (openTickets.get(row.assigned_to) ?? 0) + 1);
     }
     const recentActions = new Map<string, number>();
-    for (const row of actions.data ?? []) {
-      if (row.actor_id) recentActions.set(row.actor_id, (recentActions.get(row.actor_id) ?? 0) + 1);
+    for (const row of (actions.data ?? []) as { actor_user_id: string }[]) {
+      recentActions.set(row.actor_user_id, (recentActions.get(row.actor_user_id) ?? 0) + 1);
     }
 
     return NextResponse.json(
@@ -197,6 +201,16 @@ export async function POST(req: Request) {
       await supabaseAdmin.auth.admin.deleteUser(authUser.user.id);
       throw permUpdateError;
     }
+
+    // set_admin_user_roles logs SET_ADMIN_ROLES; the account creation itself
+    // was unrecorded (PR2).
+    await logAdminAction(supabaseAdmin, user, {
+      action: 'ADMIN_USER_CREATE',
+      entityType: 'admin_user',
+      entityId: authUser.user.id,
+      context: { roles: assignedRoles ?? roleCodes },
+      request: req,
+    });
 
     return NextResponse.json({ profile_id: authUser.user.id, roles: assignedRoles });
   } catch (e: any) {

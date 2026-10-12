@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { getProviderKyc } from '@urban-assist/domain/admin';
 import { ChevronLeft } from 'lucide-react';
+import { logAdminAction } from '@/lib/admin-audit';
 import { ReviewActions } from './review-actions';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +50,21 @@ export default async function KYCReviewDetail(props: { params: Promise<{ provide
       signedUrl: signData?.signedUrl || null,
     };
   }));
+
+  // Identity-document reads are audited (PR2): which admin minted URLs for
+  // which documents. getProviderKyc already enforced the permission.
+  const signedIds = documentsWithUrls.filter((d: any) => d.signedUrl).map((d: any) => d.id);
+  if (signedIds.length) {
+    const { data: { user } } = await sessionDb.auth.getUser();
+    if (user) {
+      void logAdminAction(db, user, {
+        action: 'KYC_DOCUMENT_VIEW',
+        entityType: 'provider',
+        entityId: params.providerId,
+        context: { document_ids: signedIds, via: 'page' },
+      });
+    }
+  }
 
   return (
     <div className="h-full flex flex-col -mx-4 lg:-mx-8 -my-6">

@@ -4,6 +4,7 @@ import { Button, Input, Select } from '@urban-assist/ui';
 import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
+import { logAdminAction } from '../../../lib/admin-audit';
 import { normalizePostcodePrefix } from '@urban-assist/domain/pricing';
 import { PageHeader, SectionHeader, TableTile, BentoTile, StatusChip } from '@/components/bento';
 
@@ -39,13 +40,11 @@ async function setCommission(formData: FormData) {
         { onConflict: 'category_id' },
       );
   }
-  await (db as any).rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: null,
-    p_action_type: 'COMMISSION_SET',
-    p_entity_type: 'commission',
-    p_entity_id: categoryId === 'default' ? null : categoryId,
-    p_context: { category_id: categoryId, rate_bps },
+  await logAdminAction(db, user, {
+    action: 'COMMISSION_SET',
+    entityType: 'commission',
+    entityId: categoryId === 'default' ? null : categoryId,
+    context: { category_id: categoryId, rate_bps },
   });
   revalidatePath('/pricing');
 }
@@ -109,13 +108,11 @@ async function createModifier(formData: FormData) {
     .single();
 
   if (inserted) {
-    await (db as any).rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: null,
-      p_action_type: 'PRICING_MODIFIER_CREATE',
-      p_entity_type: 'pricing_modifier',
-      p_entity_id: inserted.id,
-      p_context: { label, postcode_prefix, start_hour, end_hour, category_id, adjustment },
+    await logAdminAction(db, user, {
+      action: 'PRICING_MODIFIER_CREATE',
+      entityType: 'pricing_modifier',
+      entityId: inserted.id,
+      context: { label, postcode_prefix, start_hour, end_hour, category_id, adjustment },
     });
   }
   revalidatePath('/pricing');
@@ -145,13 +142,11 @@ async function toggleModifier(formData: FormData) {
     .from('pricing_modifiers')
     .update({ is_active: next, updated_at: new Date().toISOString() })
     .eq('id', id);
-  await (db as any).rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: null,
-    p_action_type: 'PRICING_MODIFIER_TOGGLE',
-    p_entity_type: 'pricing_modifier',
-    p_entity_id: id,
-    p_context: { is_active: next },
+  await logAdminAction(db, user, {
+    action: 'PRICING_MODIFIER_TOGGLE',
+    entityType: 'pricing_modifier',
+    entityId: id,
+    context: { is_active: next },
   });
   revalidatePath('/pricing');
 }
@@ -163,13 +158,10 @@ async function deleteModifier(formData: FormData) {
   if (!parsed.success) return;
   const id = parsed.data.id;
   await (db as any).from('pricing_modifiers').delete().eq('id', id);
-  await (db as any).rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: null,
-    p_action_type: 'PRICING_MODIFIER_DELETE',
-    p_entity_type: 'pricing_modifier',
-    p_entity_id: id,
-    p_context: {},
+  await logAdminAction(db, user, {
+    action: 'PRICING_MODIFIER_DELETE',
+    entityType: 'pricing_modifier',
+    entityId: id,
   });
   revalidatePath('/pricing');
 }

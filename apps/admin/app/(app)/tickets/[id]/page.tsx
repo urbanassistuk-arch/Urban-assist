@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function SupportTicketDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) notFound();
-  const { db, roles } = await requireAdminPermission('can_manage_tickets');
+  const { db, user, roles } = await requireAdminPermission('can_manage_tickets');
 
   // 1. Fetch support ticket details
   const { data: ticket, error } = await (db as any)
@@ -84,24 +84,37 @@ export default async function SupportTicketDetailPage(props: { params: Promise<{
   // 4. Fetch consolidated system audit timeline & analytics events
   const timeline: any[] = [];
 
-  // This legacy table is intentionally the separate DB-level audit stream
-  // (trigger-generated row changes), not the immutable admin-action table.
-  const { data: auditEvents } = await db
-    .from('audit_log')
-    .select('*, actor:profiles!audit_log_actor_id_fkey(full_name)')
-    .or(`entity_id.eq.${params.id}${ticket.booking_id ? `,entity_id.eq.${ticket.booking_id}` : ''}`)
-    .order('created_at', { ascending: true });
-
-  if (auditEvents) {
-    auditEvents.forEach((ev) => {
-      timeline.push({
-        id: `audit-${ev.id}`,
-        timestamp: ev.created_at,
-        actor: ev.actor?.full_name || 'System',
-        action: ev.action,
-        description: `${ev.action.replace(/_/g, ' ').replace(/\./g, ' ')}`,
-        metadata: ev.new_data || ev.old_data || {},
-      });
+  // Admin actions on this ticket and on its booking, from the immutable
+  // audit.admin_action_logs (PR2). The legacy trigger table public.audit_log
+  // recorded actor=null for everything the admin app does via service role,
+  // so it is no longer read here.
+  const entityIds = [params.id, ticket.booking_id].filter(Boolean) as string[];
+  const auditRows = (
+    await Promise.all(
+      entityIds.map((entityId) =>
+        (db as any).rpc('get_admin_action_logs', {
+          p_actor_user_id: user.id,
+          p_entity_id: entityId,
+          p_limit: 200,
+        }),
+      ),
+    )
+  ).flatMap((res) => (res.data ?? []) as any[]);
+  const auditActorIds = Array.from(new Set(auditRows.map((r) => r.actor_user_id as string)));
+  const { data: auditActors } = auditActorIds.length
+    ? await (db as any).from('profiles').select('id, full_name').in('id', auditActorIds)
+    : { data: [] as { id: string; full_name: string | null }[] };
+  const auditActorName = new Map(
+    (auditActors ?? []).map((a: { id: string; full_name: string | null }) => [a.id, a.full_name]),
+  );
+  for (const ev of auditRows) {
+    timeline.push({
+      id: `audit-${ev.id}`,
+      timestamp: ev.created_at,
+      actor: auditActorName.get(ev.actor_user_id) || 'Admin',
+      action: ev.action_type,
+      description: String(ev.action_type).toLowerCase().replace(/_/g, ' '),
+      metadata: ev.context ?? {},
     });
   }
 

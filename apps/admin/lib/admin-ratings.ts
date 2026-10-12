@@ -1,4 +1,5 @@
 import { requireAdminPermission } from './admin-auth';
+import { logAdminAction } from './admin-audit';
 
 export type QualityAction =
   | 'warn'
@@ -55,13 +56,11 @@ export async function runQualityAction(input: {
     });
     if (error) return { ok: false, error: error.message };
 
-    await adminDb.rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: null,
-      p_action_type: 'QUALITY_WARN',
-      p_entity_type: 'provider',
-      p_entity_id: providerId,
-      p_context: { review_id: review.id, booking_id: review.booking_id, rating: stars },
+    await logAdminAction(db, user, {
+      action: 'QUALITY_WARN',
+      entityType: 'provider',
+      entityId: providerId,
+      context: { review_id: review.id, booking_id: review.booking_id, rating: stars },
     });
     return { ok: true };
   }
@@ -89,13 +88,11 @@ export async function runQualityAction(input: {
 
     if (error) return { ok: false, error: error.message };
 
-    await adminDb.rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: null,
-      p_action_type: 'QUALITY_OPEN_TICKET',
-      p_entity_type: 'support_ticket',
-      p_entity_id: ticket.id,
-      p_context: { review_id: review.id, provider_id: providerId },
+    await logAdminAction(db, user, {
+      action: 'QUALITY_OPEN_TICKET',
+      entityType: 'support_ticket',
+      entityId: ticket.id,
+      context: { review_id: review.id, provider_id: providerId },
     });
     return { ok: true, ticketId: ticket.id as string };
   }
@@ -114,13 +111,11 @@ export async function runQualityAction(input: {
 
   if (deactivateError) return { ok: false, error: deactivateError.message };
 
-  await adminDb.rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: null,
-    p_action_type: 'QUALITY_RESTRICT_CATEGORY',
-    p_entity_type: 'provider',
-    p_entity_id: providerId,
-    p_context: {
+  await logAdminAction(db, user, {
+    action: 'QUALITY_RESTRICT_CATEGORY',
+    entityType: 'provider',
+    entityId: providerId,
+    context: {
       review_id: review.id,
       category_id: booking.category_id,
       booking_id: review.booking_id,

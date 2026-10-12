@@ -4,11 +4,11 @@ import { z } from 'zod';
 import { refundPaymentIntent, stripe } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
+import { logAdminAction } from '../../../../../lib/admin-audit';
 import { permissionsFromRoles } from '../../../../../lib/admin-policy';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
 import { isFullRefund, refundablePence } from '../../../../../lib/admin-ticket-macros';
 import { isUuid } from '@urban-assist/utils';
-import { getRequestContext } from '../../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +41,6 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
   try {
     const { db: admin, user, roles } = await requireAdminPermission('can_manage_tickets');
-    const { ipAddress, userAgent } = getRequestContext(req);
 
     const parsed = ActionSchema.safeParse(await req.json());
     if (!parsed.success) {
@@ -156,13 +155,11 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         },
       });
 
-      await (admin as any).rpc('append_admin_action_log', {
-        p_actor_user_id: user.id,
-        p_actor_role_code: roles[0] ?? null,
-        p_action_type: 'DISPUTE_REFUND',
-        p_entity_type: 'booking',
-        p_entity_id: booking.id,
-        p_context: {
+      await logAdminAction(admin, user, {
+        action: 'DISPUTE_REFUND',
+        entityType: 'booking',
+        entityId: booking.id,
+        context: {
           ticket_id: ticket.id,
           payment_id: payment.id,
           amount_pence: refundAmount,
@@ -170,8 +167,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
           full,
           cancelled: shouldCancel,
         },
-        p_ip_address: ipAddress,
-        p_user_agent: userAgent,
+        request: req,
       });
 
       return NextResponse.json({ ok: true, amount_pence: refundAmount, full, cancelled: shouldCancel });
@@ -207,19 +203,16 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         },
       });
 
-      await (admin as any).rpc('append_admin_action_log', {
-        p_actor_user_id: user.id,
-        p_actor_role_code: roles[0] ?? null,
-        p_action_type: 'WALLET_GRANT',
-        p_entity_type: 'customer',
-        p_entity_id: ticket.raised_by,
-        p_context: {
+      await logAdminAction(admin, user, {
+        action: 'WALLET_GRANT',
+        entityType: 'customer',
+        entityId: ticket.raised_by,
+        context: {
           ticket_id: ticket.id,
           amount_pence: body.amount_pence,
           reason: body.reason,
         },
-        p_ip_address: ipAddress,
-        p_user_agent: userAgent,
+        request: req,
       });
 
       return NextResponse.json({ ok: true });
@@ -250,15 +243,12 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         },
       });
 
-      await (admin as any).rpc('append_admin_action_log', {
-        p_actor_user_id: user.id,
-        p_actor_role_code: roles[0] ?? null,
-        p_action_type: 'PENALIZE_PROVIDER',
-        p_entity_type: 'provider',
-        p_entity_id: booking.provider_id,
-        p_context: { ticket_id: ticket.id, reason: body.reason },
-        p_ip_address: ipAddress,
-        p_user_agent: userAgent,
+      await logAdminAction(admin, user, {
+        action: 'PENALIZE_PROVIDER',
+        entityType: 'provider',
+        entityId: booking.provider_id,
+        context: { ticket_id: ticket.id, reason: body.reason },
+        request: req,
       });
 
       return NextResponse.json({ ok: true });
@@ -275,15 +265,12 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         },
       });
 
-      await (admin as any).rpc('append_admin_action_log', {
-        p_actor_user_id: user.id,
-        p_actor_role_code: roles[0] ?? null,
-        p_action_type: 'ADD_DISPUTE_NOTE',
-        p_entity_type: 'support_ticket',
-        p_entity_id: ticket.id,
-        p_context: { note: body.content },
-        p_ip_address: ipAddress,
-        p_user_agent: userAgent,
+      await logAdminAction(admin, user, {
+        action: 'ADD_DISPUTE_NOTE',
+        entityType: 'support_ticket',
+        entityId: ticket.id,
+        context: { note: body.content },
+        request: req,
       });
 
       return NextResponse.json({ ok: true });

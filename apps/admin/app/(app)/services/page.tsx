@@ -5,6 +5,7 @@ import { Button, Input, ServiceImage } from '@urban-assist/ui';
 import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
+import { logAdminAction } from '../../../lib/admin-audit';
 import {
   PageHeader,
   TableTile,
@@ -44,13 +45,11 @@ async function createSubcategory(formData: FormData) {
     .select('id')
     .single();
   if (inserted) {
-    await (db as any).rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: null,
-      p_action_type: 'SUBCATEGORY_CREATE',
-      p_entity_type: 'service_subcategory',
-      p_entity_id: inserted.id,
-      p_context: { category_id, name, slug },
+    await logAdminAction(db, user, {
+      action: 'SUBCATEGORY_CREATE',
+      entityType: 'service_subcategory',
+      entityId: inserted.id,
+      context: { category_id, name, slug },
     });
   }
   revalidatePath('/services');

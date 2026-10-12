@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { adminMfaRateLimit } from '@urban-assist/integrations/redis';
-import { auditAdminLogin, getAdminMembership } from '../../../../../lib/admin-login';
+import {
+  auditAdminLogin,
+  auditAdminSessionEvent,
+  getAdminMembership,
+} from '../../../../../lib/admin-login';
 
 const Schema = z.object({
   factor_id: z.string().min(1),
@@ -55,6 +59,9 @@ export async function POST(request: Request) {
     // Keep the generic message for a genuinely wrong code, but never hide a server-side
     // failure behind it again: anything that is not a rejected code is reported as such.
     const wrongCode = /invalid|incorrect/i.test(error.message);
+    // A wrong TOTP against a known admin account is worth a row (PR2): the
+    // limiter stops guessing, the audit shows it happened.
+    if (wrongCode) await auditAdminSessionEvent(user.id, 'ADMIN_MFA_FAILED', request);
     return NextResponse.json(
       {
         error: wrongCode
