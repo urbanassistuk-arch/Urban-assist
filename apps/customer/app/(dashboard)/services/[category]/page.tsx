@@ -88,10 +88,10 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                   on the other, so lazy-loading fetches only the visible one. */}
               <div className="relative aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:h-[360px]">
                 <div className="absolute inset-0 sm:hidden">
-                  <ServiceImage slug={category.slug} caption="" variant="card" priority stripeType="B" />
+                  <ServiceImage slug={category.slug} imageUrl={category.imageUrl} caption="" variant="card" priority stripeType="B" />
                 </div>
                 <div className="absolute inset-0 hidden sm:block">
-                  <ServiceImage slug={category.slug} caption="" variant="banner" priority stripeType="B" />
+                  <ServiceImage slug={category.slug} imageUrl={category.imageUrl} caption="" variant="banner" priority stripeType="B" />
                 </div>
                 {/* sm+: soft white wash over the banner's quiet left third, so
                     the ink title laid over it stays AA on any wall tone. Wash

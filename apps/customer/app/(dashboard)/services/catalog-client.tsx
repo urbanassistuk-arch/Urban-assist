@@ -313,10 +313,11 @@ export function CatalogClient({ categories, mostBooked, trending }: CatalogClien
                   {/* Compact text-only tile when no card art is registered
                       (same border/radius/padding, no image slot) so the row
                       reads as a set instead of photos beside white boxes. */}
-                  {hasServiceCard(category.slug) && (
+                  {(category.imageUrl || hasServiceCard(category.slug)) && (
                     <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunk">
                       <ServiceImage
                         slug={category.slug}
+                        imageUrl={category.imageUrl}
                         caption=""
                         variant="card"
                       />

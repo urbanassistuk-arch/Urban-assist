@@ -82,6 +82,8 @@ export interface Subcategory {
   icon: string;
   services: ServiceItem[];
   sortOrder: number;
+  /** Admin-uploaded art (service-media bucket); slug-named files stay the fallback. */
+  imageUrl?: string;
 }
 
 export interface Category {

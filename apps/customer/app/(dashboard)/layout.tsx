@@ -10,6 +10,7 @@ import { PushRegistrar } from './push-registrar';
 import { CartLink } from '../../components/cart-link';
 import { LoginCard } from '../../components/login-card';
 import { SiteHeader } from '../../components/site-header';
+import { getAllServices } from '../../lib/catalog';
 
 const nav: NavItem[] = [
   { href: '/', label: 'Home', icon: <Home className="h-5 w-5" /> },
@@ -52,6 +53,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const pathname = headersList.get('x-next-pathname') || headersList.get('x-invoke-path') || '/';
   const isChefRoute = pathname.startsWith('/services/chef-on-demand');
 
+  // Header search reads the DB-backed catalogue (PR5). Same cached tree the
+  // catalogue pages use (300 s data cache + per-request cache()), so this
+  // costs no extra query; the search box no longer carries a static copy.
+  const searchServices = (await getAllServices()).map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    name: s.name,
+    categorySlug: s.categorySlug,
+    categoryName: s.categoryName,
+    subcategorySlug: s.subcategorySlug,
+    subcategoryName: s.subcategoryName,
+  }));
+
   if (!user) {
     if (isGuestPath(pathname)) {
       return (
@@ -63,6 +77,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           hideBottomNav={isChefRoute}
           topNav={
             <SiteHeader
+              services={searchServices}
               right={
                 <>
                   <CartLink />
@@ -109,6 +124,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       hideBottomNav={isChefRoute}
       topNav={
         <SiteHeader
+          services={searchServices}
           right={
             <>
               <CartLink />
