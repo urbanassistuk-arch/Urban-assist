@@ -34,7 +34,7 @@ export const CategoryInput = z
     name: z.string().trim().min(1).max(120),
     slug: Slug.optional(),
     description: z.string().trim().max(2000).optional(),
-    icon: z.string().trim().max(40).optional(),
+    icon: z.string().trim().max(40).nullable().optional(),
     color: Hex6.optional(),
     min_price_pence: Pence.optional(),
     max_price_pence: Pence.optional(),
@@ -51,7 +51,7 @@ export const SubcategoryInput = z.object({
   name: z.string().trim().min(1).max(120),
   slug: Slug.optional(),
   description: z.string().trim().max(2000).optional(),
-  icon: z.string().trim().max(40).optional(),
+  icon: z.string().trim().max(40).nullable().optional(),
   sort_order: z.coerce.number().int().min(0).max(10_000).optional(),
 });
 
@@ -75,6 +75,10 @@ export const SkuInput = z
     message: 'max price must be at least the min price',
     path: ['max_price_pence'],
   });
+
+export type CategoryCatalogInput = z.infer<typeof CategoryInput>;
+export type SubcategoryCatalogInput = z.infer<typeof SubcategoryInput>;
+export type SkuCatalogInput = z.infer<typeof SkuInput>;
 
 type Db = any;
 type Actor = { id: string };
