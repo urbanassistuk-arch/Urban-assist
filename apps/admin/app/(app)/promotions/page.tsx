@@ -4,6 +4,7 @@ import { Button, Input, Select } from '@urban-assist/ui';
 import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
+import { logAdminAction } from '../../../lib/admin-audit';
 import {
   buildPromoCampaignStats,
   redemptionUtilization,
@@ -91,13 +92,11 @@ async function createPromo(formData: FormData) {
     .single();
 
   if (inserted) {
-    await (db as any).rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: null,
-      p_action_type: 'PROMO_CREATE',
-      p_entity_type: 'promo_code',
-      p_entity_id: inserted.id,
-      p_context: { code, discount_type, discount_value },
+    await logAdminAction(db, user, {
+      action: 'PROMO_CREATE',
+      entityType: 'promo_code',
+      entityId: inserted.id,
+      context: { code, discount_type, discount_value },
     });
   }
   revalidatePath('/promotions');
@@ -110,13 +109,10 @@ async function deactivatePromo(formData: FormData) {
   if (!parsed.success) return;
   const { id } = parsed.data;
   await (db as any).from('promo_codes').update({ expires_at: new Date().toISOString() }).eq('id', id);
-  await (db as any).rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: null,
-    p_action_type: 'PROMO_DEACTIVATE',
-    p_entity_type: 'promo_code',
-    p_entity_id: id,
-    p_context: {},
+  await logAdminAction(db, user, {
+    action: 'PROMO_DEACTIVATE',
+    entityType: 'promo_code',
+    entityId: id,
   });
   revalidatePath('/promotions');
 }

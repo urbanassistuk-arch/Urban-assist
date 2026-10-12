@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
+import { logAdminAction } from '../../../../lib/admin-audit';
 import { listAdminBookings, readBookingFilters } from '../../../../lib/admin-bookings';
-import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,7 @@ function csvCell(value: unknown) {
 
 export async function GET(request: Request) {
   try {
-    const { db, user, roles } = await requireAdminRole([
+    const { db, user } = await requireAdminRole([
       'super_admin',
       'ops_admin',
       'finance_admin',
@@ -22,7 +22,6 @@ export async function GET(request: Request) {
     const values = Object.fromEntries(new URL(request.url).searchParams.entries());
     const filters = readBookingFilters(values);
     const { bookings } = await listAdminBookings(db as any, filters, 10_000);
-    const requestContext = getRequestContext(request);
     const rows = [
       [
         'booking_id',
@@ -51,14 +50,11 @@ export async function GET(request: Request) {
     ];
     const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 
-    await (db as any).rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: roles[0] ?? null,
-      p_action_type: 'EXPORT_BOOKINGS_CSV',
-      p_entity_type: 'booking',
-      p_context: { filters, row_count: bookings.length },
-      p_ip_address: requestContext.ipAddress,
-      p_user_agent: requestContext.userAgent,
+    await logAdminAction(db, user, {
+      action: 'EXPORT_BOOKINGS_CSV',
+      entityType: 'booking',
+      context: { filters, row_count: bookings.length },
+      request,
     });
 
     return new NextResponse(csv, {

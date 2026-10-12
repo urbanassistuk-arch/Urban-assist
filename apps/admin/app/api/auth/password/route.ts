@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { requireAdminRole } from '../../../../lib/admin-auth';
+import { logAdminAction } from '../../../../lib/admin-audit';
 import { ROLE_OPTIONS } from '../../../../lib/admin-policy';
 
 export const dynamic = 'force-dynamic';
@@ -75,21 +76,15 @@ export async function POST(request: Request) {
     );
   }
 
-  // Best-effort audit — password change is a trust-boundary event.
-  try {
-    const adminDb = createServiceRole() as any;
-    await adminDb.rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: null,
-      p_action_type: 'PASSWORD_CHANGE',
-      p_entity_type: 'admin_user',
-      p_entity_id: user.id,
-      p_context: { via: 'self_serve' },
-    });
-  } catch (err) {
-    // ponytail: audit failure must not roll back a successful password change
-    console.error('[password] audit log failed', err instanceof Error ? err.message : err);
-  }
+  // Best-effort audit (logAdminAction never throws) — a password change is a
+  // trust-boundary event, but a failed audit must not roll it back.
+  await logAdminAction(createServiceRole(), user, {
+    action: 'PASSWORD_CHANGE',
+    entityType: 'admin_user',
+    entityId: user.id,
+    context: { via: 'self_serve' },
+    request,
+  });
 
   return NextResponse.json({ ok: true });
 }

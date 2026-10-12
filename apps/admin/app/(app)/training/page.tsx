@@ -4,6 +4,7 @@ import { AlertTriangle, GraduationCap, ChevronRight } from 'lucide-react';
 import { Button, Input, Select } from '@urban-assist/ui';
 import { z } from 'zod';
 import { requireAdminPermission } from '../../../lib/admin-auth';
+import { logAdminAction } from '../../../lib/admin-audit';
 import {
   listAdminTrainingCompliance,
   readTrainingFilters,
@@ -44,7 +45,7 @@ function formatUpdated(iso: string | null) {
 
 async function toggleGating(formData: FormData) {
   'use server';
-  const { db, user, roles } = await requireAdminPermission('can_manage_providers');
+  const { db, user } = await requireAdminPermission('can_manage_providers');
   const parsed = ToggleGatingSchema.safeParse({
     item_id: formData.get('item_id'),
     gates_category: formData.get('gates_category'),
@@ -59,13 +60,11 @@ async function toggleGating(formData: FormData) {
     .eq('id', itemId);
   if (error) return;
 
-  await adminDb.rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: roles[0] ?? null,
-    p_action_type: 'TRAINING_GATING_TOGGLE',
-    p_entity_type: 'training_item',
-    p_entity_id: itemId,
-    p_context: { gates_category: next },
+  await logAdminAction(db, user, {
+    action: 'TRAINING_GATING_TOGGLE',
+    entityType: 'training_item',
+    entityId: itemId,
+    context: { gates_category: next },
   });
   revalidatePath('/training');
 }

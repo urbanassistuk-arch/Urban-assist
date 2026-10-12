@@ -3,6 +3,7 @@
 import * as Sentry from '@sentry/nextjs';
 import { createServiceRole } from '@urban-assist/db/server';
 import { requireAdminPermission } from '@/lib/admin-auth';
+import { logAdminAction } from '@/lib/admin-audit';
 import { aggregateDashboardStats } from '@/lib/aggregate-dashboard-stats';
 
 // Dashboard Sync button. Previously the button fetched /api/cron/aggregate with no
@@ -14,13 +15,16 @@ import { aggregateDashboardStats } from '@/lib/aggregate-dashboard-stats';
 // 'mfa_required' and always showed a generic failure.
 // PR6 check 6 exempt: zero-arg action, no form fields or args — nothing to parse.
 export async function syncDashboardStats(): Promise<{ ok: true } | { ok: false; reason: string }> {
+  let user: { id: string };
   try {
-    await requireAdminPermission('can_manage_bookings');
+    ({ user } = await requireAdminPermission('can_manage_bookings'));
   } catch (e: any) {
     return { ok: false, reason: e?.message === 'mfa_required' ? 'mfa_required' : 'forbidden' };
   }
   try {
-    await aggregateDashboardStats(createServiceRole());
+    const db = createServiceRole();
+    await aggregateDashboardStats(db);
+    await logAdminAction(db, user, { action: 'DASHBOARD_SYNC', entityType: 'dashboard' });
   } catch (e: any) {
     // Server Action bodies are not wrapped by withSentryConfig's instrumentation and
     // Next 14 has no onRequestError, so an unreported throw here would be invisible.

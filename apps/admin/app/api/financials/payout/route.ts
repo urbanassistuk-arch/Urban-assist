@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
 import { requireAdminPermission } from '../../../../lib/admin-auth';
-import { getRequestContext } from '../../../../lib/request-context';
+import { logAdminAction } from '../../../../lib/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,25 +17,20 @@ const Schema = z
 
 export async function POST(req: Request) {
   try {
-    const { db, user, roles } = await requireAdminPermission('can_manage_payments');
+    const { db, user } = await requireAdminPermission('can_manage_payments');
     const parsed = Schema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { ipAddress, userAgent } = getRequestContext(req);
-
     if (parsed.data.providerId) {
       const result = await releaseProviderEarnings(db, parsed.data.providerId);
-      await (db as any).rpc('append_admin_action_log', {
-        p_actor_user_id: user.id,
-        p_actor_role_code: roles[0] ?? null,
-        p_action_type: 'PAYOUT_TRIGGER',
-        p_entity_type: 'provider',
-        p_entity_id: parsed.data.providerId,
-        p_context: result,
-        p_ip_address: ipAddress,
-        p_user_agent: userAgent,
+      await logAdminAction(db, user, {
+        action: 'PAYOUT_TRIGGER',
+        entityType: 'provider',
+        entityId: parsed.data.providerId,
+        context: result,
+        request: req,
       });
       return NextResponse.json({ success: true, ...result });
     }
@@ -73,15 +68,12 @@ export async function POST(req: Request) {
       }
     }
 
-    await (db as any).rpc('append_admin_action_log', {
-      p_actor_user_id: user.id,
-      p_actor_role_code: roles[0] ?? null,
-      p_action_type: 'PAYOUT_BATCH_TRIGGER',
-      p_entity_type: 'payout',
-      p_entity_id: user.id,
-      p_context: { provider_count: providerIds.length, processed },
-      p_ip_address: ipAddress,
-      p_user_agent: userAgent,
+    await logAdminAction(db, user, {
+      action: 'PAYOUT_BATCH_TRIGGER',
+      entityType: 'payout',
+      entityId: user.id,
+      context: { provider_count: providerIds.length, processed },
+      request: req,
     });
     return NextResponse.json({ success: true, processed });
   } catch (error: unknown) {

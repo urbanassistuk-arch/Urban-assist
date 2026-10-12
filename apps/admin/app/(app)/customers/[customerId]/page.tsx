@@ -7,6 +7,7 @@ import { Button, Input } from '@urban-assist/ui';
 import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { logAdminAction } from '../../../../lib/admin-audit';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../lib/admin-wallet';
 import {
   computeCustomerValueMetrics,
@@ -73,13 +74,11 @@ async function grantCredit(formData: FormData) {
     amount_pence,
     reason: 'admin_goodwill',
   });
-  await (db as any).rpc('append_admin_action_log', {
-    p_actor_user_id: user.id,
-    p_actor_role_code: null,
-    p_action_type: 'WALLET_GRANT',
-    p_entity_type: 'customer',
-    p_entity_id: customerId,
-    p_context: { amount_pence, reason },
+  await logAdminAction(db, user, {
+    action: 'WALLET_GRANT',
+    entityType: 'customer',
+    entityId: customerId,
+    context: { amount_pence, reason },
   });
   revalidatePath(`/customers/${customerId}`);
 }
@@ -131,7 +130,7 @@ export default async function CustomerDetailPage(
 ) {
   const searchParams = await props.searchParams;
   const params = await props.params;
-  const { db } = await requireAdminPermission('can_manage_users');
+  const { db, user } = await requireAdminPermission('can_manage_users');
   const suspendErrorRaw = searchParams.suspendError;
   const suspendError = Array.isArray(suspendErrorRaw)
     ? suspendErrorRaw[0]
@@ -147,6 +146,14 @@ export default async function CustomerDetailPage(
     .maybeSingle();
 
   if (!customer) notFound();
+
+  // PII read, not a mutation: who looked at which customer, and when (PR2).
+  // Fire-and-forget; the page must not wait on the audit write.
+  void logAdminAction(db, user, {
+    action: 'PII_VIEW_CUSTOMER',
+    entityType: 'customer',
+    entityId: customer.id,
+  });
 
   const [{ data: bookingRows }, walletRes, { data: ledgerRows }, { data: ticketRows }, { data: paymentRows }] =
     await Promise.all([

@@ -6,6 +6,7 @@ import { Button, Input, Textarea } from '@urban-assist/ui';
 import { z } from 'zod';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
+import { logAdminAction } from '../../../../lib/admin-audit';
 import { linesToList, listToLines } from '../../../../lib/admin-service-sku-copy';
 import { PageHeader, StatusChip, BentoTile } from '@/components/bento';
 
@@ -41,13 +42,11 @@ const UpdateSkuSchema = SkuCopySchema.extend({
 });
 
 async function audit(db: any, userId: string, action: string, id: string | null, ctx: any) {
-  await db.rpc('append_admin_action_log', {
-    p_actor_user_id: userId,
-    p_actor_role_code: null,
-    p_action_type: action,
-    p_entity_type: 'service_sku',
-    p_entity_id: id,
-    p_context: ctx,
+  await logAdminAction(db, { id: userId }, {
+    action,
+    entityType: 'service_sku',
+    entityId: id,
+    context: ctx,
   });
 }
 

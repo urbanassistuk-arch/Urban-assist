@@ -1,6 +1,7 @@
 import { ScrollText } from 'lucide-react';
 import Link from 'next/link';
 import { Button, Input } from '@urban-assist/ui';
+import { isUuid } from '@urban-assist/utils';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
 import { PageHeader, BentoTile, TableTile, BentoEmpty } from '@/components/bento';
@@ -20,11 +21,18 @@ export default async function AuditLogPage(
   };
   const page = Math.max(1, Number(value('page') ?? 1) || 1);
   const limit = 50;
+  // UUID filters are passed straight to the RPC; a non-UUID would surface as a
+  // Postgres cast error page, so drop it rather than throw.
+  const uuidOrNull = (key: string) => {
+    const v = value(key)?.trim();
+    return v && isUuid(v) ? v : null;
+  };
   const { data: rows, error } = await (db as any).rpc('get_admin_action_logs', {
     p_actor_user_id: user.id,
     p_action_type: value('action_type') || null,
     p_entity_type: value('entity_type') || null,
-    p_actor_filter: value('actor') || null,
+    p_entity_id: uuidOrNull('entity_id'),
+    p_actor_filter: uuidOrNull('actor'),
     p_from: value('from') ? value('from') + 'T00:00:00' : null,
     p_to: value('to') ? value('to') + 'T23:59:59.999' : null,
     p_limit: limit,
@@ -56,10 +64,11 @@ export default async function AuditLogPage(
       />
 
       <BentoTile static className="mb-6 !justify-start">
-        <form className="grid gap-3 md:grid-cols-3 xl:grid-cols-6 items-end" method="GET">
+        <form className="grid gap-3 md:grid-cols-3 xl:grid-cols-7 items-end" method="GET">
           <Input name="actor" defaultValue={value('actor')} placeholder="Actor UUID" />
           <Input name="action_type" defaultValue={value('action_type')} placeholder="Action type" />
           <Input name="entity_type" defaultValue={value('entity_type')} placeholder="Entity type" />
+          <Input name="entity_id" defaultValue={value('entity_id')} placeholder="Entity UUID" />
           <Input type="date" name="from" defaultValue={value('from')} />
           <Input type="date" name="to" defaultValue={value('to')} />
           <Button type="submit" className="font-semibold">
@@ -99,15 +108,29 @@ export default async function AuditLogPage(
                     {new Date(r.created_at).toLocaleString('en-GB')}
                   </td>
                   <td className="px-5 py-3 text-xs">
-                    <span className="font-medium text-ink">
+                    {/* Click an actor or entity to pivot the list onto it. */}
+                    <Link
+                      href={`/audit?actor=${r.actor_user_id}`}
+                      className="font-medium text-ink underline-offset-2 hover:underline"
+                    >
                       {actorNames.get(r.actor_user_id) ?? r.actor_user_id.slice(0, 8)}
-                    </span>
+                    </Link>
                     <span className="ml-2 text-[11px] text-muted font-mono">{r.actor_role_code}</span>
                   </td>
                   <td className="px-5 py-3 font-mono text-xs font-semibold text-ink">{r.action_type}</td>
                   <td className="px-5 py-3 text-xs text-muted">{r.entity_type}</td>
                   <td className="px-5 py-3 font-mono text-xs text-muted">
-                    {String(r.entity_id).slice(0, 8)}
+                    {r.entity_id ? (
+                      <Link
+                        href={`/audit?entity_id=${r.entity_id}`}
+                        title={r.entity_id}
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {String(r.entity_id).slice(0, 8)}
+                      </Link>
+                    ) : (
+                      '—'
+                    )}
                   </td>
                 </tr>
               ))}

@@ -66,12 +66,22 @@ describe('GET /api/audit/export', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  // A non-UUID actor/entity filter would reach the RPC as a cast error page;
+  // it is rejected up front and reads nothing (PR2).
+  it('rejects a non-UUID actor or entity filter before reading', async () => {
+    allowed();
+    expect((await get('?actor=someone-else')).status).toBe(400);
+    allowed();
+    expect((await get('?entity_id=not-a-uuid')).status).toBe(400);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   // The reader is scoped server-side to the caller, not to a client-supplied id.
   it('scopes the log read to the session user', async () => {
     allowed();
     rpc.mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ error: null });
 
-    await get('?actor=someone-else');
+    await get('?actor=00000000-0000-4000-8000-000000000099');
 
     expect(rpc).toHaveBeenNthCalledWith(
       1,

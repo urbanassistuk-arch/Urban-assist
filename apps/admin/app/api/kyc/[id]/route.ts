@@ -6,6 +6,7 @@ import { isUuid } from '@urban-assist/utils';
 import { getProviderKyc } from '@urban-assist/domain/admin';
 
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../lib/admin-auth';
+import { logAdminAction } from '../../../../lib/admin-audit';
 import { getRequestContext } from '../../../../lib/request-context';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
   try {
     const db = await getSupabaseServer();
     const data = await getProviderKyc(db, params.id, createServiceRole());
-    
+
     // Generate signed URLs for private files in provider_documents bucket
     const documentsWithUrls = await Promise.all((data.documents || []).map(async (doc: any) => {
       // Purged DBS scans have no storage_path left to sign.
@@ -29,6 +30,22 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
         signedUrl: signData?.signedUrl || null,
       };
     }));
+
+    // Identity documents are the most sensitive read in the panel: record who
+    // minted URLs for which documents (PR2). getProviderKyc already enforced
+    // the permission, so the user is a verified admin here.
+    const signed = documentsWithUrls.filter((d: any) => d.signedUrl).map((d: any) => d.id);
+    if (signed.length) {
+      const { data: { user } } = await db.auth.getUser();
+      if (user) {
+        await logAdminAction(createServiceRole(), user, {
+          action: 'KYC_DOCUMENT_VIEW',
+          entityType: 'provider',
+          entityId: params.id,
+          context: { document_ids: signed, via: 'api' },
+        });
+      }
+    }
 
     return NextResponse.json({
       profile: data.profile,

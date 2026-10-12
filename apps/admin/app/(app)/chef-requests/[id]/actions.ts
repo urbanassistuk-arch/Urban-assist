@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { createServiceRole } from '@urban-assist/db/server';
 import { emailChefQuote } from '@urban-assist/domain/notifications';
 import { requireAdminPermission } from '@/lib/admin-auth';
+import { logAdminAction } from '@/lib/admin-audit';
 import { TRANSITIONS } from '@/lib/chef-transitions';
 import { customerAppUrl } from '@/lib/customer-app-url';
 
@@ -40,7 +41,7 @@ const UpdateChefRequestSchema = z.object({
 // every button writes its intent into the hidden `intent` input on click
 // (setFormIntent in quote-client.tsx) and this single action reads it.
 export async function updateChefRequest(formData: FormData) {
-  await requireAdminPermission('can_manage_bookings');
+  const { user } = await requireAdminPermission('can_manage_bookings');
 
   const raw = {
     id: String(formData.get('id') ?? ''),
@@ -105,6 +106,19 @@ export async function updateChefRequest(formData: FormData) {
   if (!updated?.length) {
     redirect(`/chef-requests/${id}?error=${intent === 'save' ? 'save_failed' : 'bad_transition'}`);
   }
+
+  // Every chef transition and quote edit was unaudited (PR2). Money fields
+  // are recorded so a changed price has an author.
+  await logAdminAction(createServiceRole(), user, {
+    action: 'CHEF_REQUEST_TRANSITION',
+    entityType: 'chef_booking',
+    entityId: id,
+    context: {
+      intent,
+      to_status: transition?.to ?? null,
+      ...(statusOnly ? {} : { quoted_price_pence: quoted, chef_payout_pence: payout }),
+    },
+  });
 
   // Post-response: the composer escapes, reads the persisted row, and logs
   // (never throws) on a Resend failure. Both quote intents notify; the
