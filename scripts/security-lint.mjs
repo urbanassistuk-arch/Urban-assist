@@ -52,7 +52,7 @@ const SELECT_STAR_THRESHOLDS = {
 
 // Evidence of a per-route boundary. Case-insensitive on purpose: the limiter
 // factories are PascalCase-suffixed (writeRateLimit, bookingCreateRateLimit).
-const GUARD_RE = /getUser\(|requireAdmin|constructEvent|verifyTwilioSignature|CRON_SECRET|ratelimit/i;
+const GUARD_RE = /getUser\(|requireAdmin|constructEvent|verifyTwilioSignature|CRON_SECRET|REVALIDATE_SECRET|ratelimit/i;
 
 // Intentionally public or out-of-band-authenticated routes. Each entry names
 // its compensating control — add here only with a reason, never to make CI pass.
@@ -73,6 +73,11 @@ const GUARD_ALLOWLIST = [
   'apps/customer/app/api/auth/start/route.ts',
   'apps/provider/app/api/auth/start/route.ts',
   'apps/customer/app/api/auth/wrong-app/route.ts',
+  // 20261012140000 (PR3): public platform status (maintenance flag, min build
+  // time) polled by every client on load. Serves only the is_public rows of
+  // platform_settings through the anon key, cached 30 s, no PII, no writes.
+  'apps/customer/app/api/platform-status/route.ts',
+  'apps/provider/app/api/platform-status/route.ts',
   'apps/provider/app/api/auth/wrong-app/route.ts',
   // Public postcode lookup: rate-limited via lookupRateLimit (PR1). No session
   // by design — the funnel gate runs pre-auth.
@@ -260,7 +265,9 @@ import { existsSync as _existsSync } from 'node:fs';
 // 'use server' + FormData module without zod evidence fails the gate; fix by
 // adding a local z.object, never by raising the threshold.
 const SERVER_ACTION_UNVALIDATED_THRESHOLD = 0;
-const ZOD_EVIDENCE_RE = /from\s+['"]zod['"]|z\.object\(|z\.discriminatedUnion\(/;
+// `.safeParse(` counts too: admin pages apply schemas exported from lib/ (one
+// schema, one place) rather than redeclaring a local z.object.
+const ZOD_EVIDENCE_RE = /from\s+['"]zod['"]|z\.object\(|z\.discriminatedUnion\(|\.safeParse\(/;
 const unvalidatedActions = [];
 for (const root of ['apps/customer', 'apps/provider', 'apps/admin']) {
   for (const f of walk(join(root, 'app'))) {
