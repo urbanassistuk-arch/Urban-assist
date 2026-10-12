@@ -86,9 +86,10 @@ function MoneyInput({ name, label, value }: { name: string; label: string; value
       <Input
         name={name}
         type="number"
-        min="0"
+        required
+        min="0.01"
         step="0.01"
-        defaultValue={(value / 100).toFixed(2)}
+        defaultValue={value ? (value / 100).toFixed(2) : ''}
         className="mt-1"
       />
     </label>

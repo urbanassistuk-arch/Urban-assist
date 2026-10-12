@@ -211,7 +211,7 @@ test.describe('admin login + assignment + catalogue', () => {
       await page.goto(`${APP_URLS.admin}/services`);
       const row = page.locator(`a[href="/services/${subcategoryId}"]`).locator('xpath=../..');
       await row.getByRole('button', { name: 'Deactivate' }).click();
-      await expect(page.getByText('Hidden', { exact: true })).toBeVisible();
+      await expect(row.getByText('Hidden', { exact: true })).toBeVisible();
 
       await revalidateCustomer(page);
       const customerContext = await browser.newContext();

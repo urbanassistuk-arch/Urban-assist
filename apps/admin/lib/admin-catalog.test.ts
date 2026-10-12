@@ -28,6 +28,7 @@ describe('catalogue inputs', () => {
     expect(SkuInput.safeParse({ ...base, min_price_pence: 3000, max_price_pence: 2000 }).success).toBe(false);
     expect(SkuInput.safeParse({ ...base, min_price_pence: 1, max_price_pence: 2, duration_mins: 0 }).success).toBe(false);
     expect(SkuInput.safeParse({ ...base, min_price_pence: 1, max_price_pence: 2, duration_mins: null }).success).toBe(true);
+    expect(SkuInput.safeParse({ ...base, min_price_pence: 0, max_price_pence: 0 }).success).toBe(false);
   });
 
   it('rejects slugs with uppercase or spaces', () => {

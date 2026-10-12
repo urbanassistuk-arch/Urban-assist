@@ -61,8 +61,9 @@ export const SkuInput = z
     name: z.string().trim().min(1).max(200),
     slug: Slug.optional(),
     description: z.string().trim().max(10_000).optional(),
-    min_price_pence: Pence,
-    max_price_pence: Pence,
+    // Live SKUs are all priced; £0 only ever came from a blank admin form.
+    min_price_pence: Pence.min(1, 'price must be above £0'),
+    max_price_pence: Pence.min(1, 'price must be above £0'),
     // 0/negative made a booking's tstzrange empty and switched off the
     // double-booking guard (see services/[subcategoryId]/page.tsx); null = unset.
     duration_mins: z.coerce.number().int().min(1).max(1440).nullable().optional(),
