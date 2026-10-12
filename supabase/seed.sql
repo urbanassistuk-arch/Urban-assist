@@ -78,6 +78,9 @@ revoke insert, update, delete, truncate on public.booking_offers from anon, auth
 -- 20261012170000 (PR7): the refunds ledger is service-role only.
 revoke all on public.refunds from anon, authenticated;
 
+-- 20261012200000 (PR12): metrics history is service-role only.
+revoke all on public.daily_metrics from anon, authenticated;
+
 -- 20261012180000 (PR9): customers read replies on their own tickets (RLS) but
 -- never write messages; reports are insert + own-read only.
 revoke all on public.support_ticket_messages from anon;

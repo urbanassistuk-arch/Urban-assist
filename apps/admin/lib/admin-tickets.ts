@@ -164,6 +164,20 @@ export async function listAdminTickets(
   return { tickets: mapRows(data), count: total, page: requestedPage, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
+/** Export path: the same filters, newest first, capped (PR12). */
+export async function exportTicketRows(
+  db: SupabaseClient,
+  actorId: string,
+  filters: TicketFilters,
+  cap: number,
+): Promise<AdminTicketRow[]> {
+  const { data, error } = await applyFilters(db.from('support_tickets').select(TICKET_LIST_SELECT), filters, actorId)
+    .order('created_at', { ascending: false })
+    .limit(Math.min(Math.max(cap, 1), 10_000));
+  if (error) throw error;
+  return mapRows(data);
+}
+
 type Db = any;
 type Actor = { id: string };
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string; status: number };
