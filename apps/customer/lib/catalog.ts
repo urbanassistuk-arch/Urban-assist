@@ -117,7 +117,8 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
     console.error('Failed to fetch catalog tree from DB, falling back to static taxonomy:', err);
     return SERVICE_CATEGORIES;
   }
-}, ['catalog-tree'], { revalidate: 300 });
+  // Tagged so the admin app can flush it on a catalogue write via /api/revalidate (PR3).
+}, ['catalog-tree'], { revalidate: 300, tags: ['catalog-tree'] });
 
 export const getCatalogTree = cache(fetchCatalogTree);
 

@@ -381,5 +381,6 @@ export const getHomepageData = unstable_cache(
     };
   },
   ['homepage-data'],
-  { revalidate: 300 },
+  // Tagged so the admin app can flush it after a promo/catalogue write (PR3).
+  { revalidate: 300, tags: ['homepage-data'] },
 );

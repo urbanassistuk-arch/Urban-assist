@@ -10,7 +10,8 @@
     "./types": "./src/types.ts",
     "./server": "./src/server.ts",
     "./middleware": "./src/middleware.ts",
-    "./browser": "./src/browser.ts"
+    "./browser": "./src/browser.ts",
+    "./platform-settings": "./src/platform-settings.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
