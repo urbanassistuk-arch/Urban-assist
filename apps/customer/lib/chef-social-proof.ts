@@ -34,5 +34,5 @@ export const getChefSocialProof = unstable_cache(
     }
   },
   ['chef-social-proof'],
-  { revalidate: 60 },
+  { revalidate: 60, tags: ['chef-social-proof'] },
 );

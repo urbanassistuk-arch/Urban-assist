@@ -10,6 +10,10 @@ const nextConfig = {
   // Dev gets its own dir so the two can never mix. NODE_ENV is set by the CLI
   // before this file loads: dev => 'development', build/start => 'production'.
   distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
+  // Stamped once per build and inlined into the client bundle. <AppStatus />
+  // compares it with platform_settings.min_build_time to show the reload bar
+  // (PR3). Epoch ms, not a commit SHA: it has to be orderable.
+  env: { NEXT_PUBLIC_BUILD_TIME: String(Date.now()) },
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders() },

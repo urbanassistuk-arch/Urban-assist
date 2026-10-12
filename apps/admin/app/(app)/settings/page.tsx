@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Settings, Tag } from 'lucide-react';
+import { Settings, Settings2, Tag } from 'lucide-react';
 import {
   AdminHoldingKeyIcon,
   AdminBadgeIcon,
@@ -35,6 +35,12 @@ const SECTIONS = [
     icon: Tag,
     title: 'Pricing modifiers',
     description: 'Region and time-of-day percent adjustments on platform prices.',
+  },
+  {
+    href: '/settings/platform',
+    icon: Settings2,
+    title: 'Platform',
+    description: 'Maintenance mode per app and forced reloads of stale bundles. Super admin only.',
   },
   {
     href: '/settings/integrations',

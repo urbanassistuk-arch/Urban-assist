@@ -19,6 +19,10 @@ grant select on public.service_categories,
                 public.provider_services,
                 public.reviews
   to anon;
+-- 20261012140000 (PR3): platform_settings public rows (maintenance, min build
+-- time) are polled unauthenticated by both apps; RLS hides non-public rows.
+grant select on public.platform_settings to anon, authenticated;
+revoke insert, update, delete, truncate on public.platform_settings from anon, authenticated;
 
 -- service_role is affected by the same local default. Hosted grants it full DML on
 -- every public table; locally it was left with only Truncate/References/Trigger, so
