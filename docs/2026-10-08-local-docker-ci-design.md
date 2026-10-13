@@ -213,3 +213,50 @@ Evidence:
   - `edit a subcategory name → the customer /browse shows it after /api/revalidate`: did not run (skipped due to serial mode `beforeAll` failure).
   - `deactivate a subcategory → gone from customer /browse`: did not run (skipped due to serial mode `beforeAll` failure).
 
+### Run — 2026-10-13 (fix/local-ci-reds-2026-10-13 c35ac97) — BLOCKED, no jobs launched
+
+Scope: replay `fix/local-ci-reds-2026-10-13` at `c35ac97` (merge of `20c55fd` harness fix + `ecaa8e3` reds fix on top of `e00f5dc` e2e-job). No ruflo/swarm/memory_store/agent_spawn tools exist in this environment (tool search empty); coordinator worked directly.
+
+Phase 0 — prep (done):
+- script-fixed: `scripts/local-ci-docker.ps1` line 418 `node scripts/seed-service-skus.mjs && node scripts/seed-service-skus.mjs --check --allow-orphans` → `node scripts/catalog-import.mjs --force` (matches ci.yml). Committed as `20c55fd` on `chore/local-ci-e2e-job`, merged as `c35ac97` into `fix/local-ci-reds-2026-10-13`, both pushed. Runner regressions: 15 pass / 2 fail before and after (pre-existing EPERM temp-cleanup + CRLF-privacy assertion, no new regression). `seed-service-skus.mjs` confirmed absent, `catalog-import.mjs --force` confirmed present.
+- env-ok: FAIL, so the runner was not started.
+
+Env re-check numbers:
+- Docker Desktop 29.8.2, cpus=16, mem=10426675200 after `.wslconfig` raised from `memory=4GB swap=2GB` to `memory=10GB swap=8GB` (backup `~\.wslconfig.bak-2026-10-13`; 10GB not 12GB because physical is 16,069 MB < 16 GiB). Docker ≥ 10 GB: PASS (within overhead).
+- Ports 3000/3001/3002: free. Disk free 87.5 GB (> 20 GB): PASS. No non-supabase containers running.
+- `supabase stop` OK; `supabase start` EXIT 0 after pulling mailpit v1.31.3, postgres-meta v0.100.0, studio 2026.10.05, edge-runtime v1.77.4. 10 containers Up (edge_runtime recovered from Exited 255). `supabase status` still lists 4 stopped: imgproxy, analytics, vector, pooler — all `enabled = false` in `supabase/config.toml`, so expected-disabled, not a failure.
+- Free host RAM after Docker up: 1.9 GB vs required 6 GB: FAIL. Docker ≥ 10 GB + free ≥ 6 GB needs > 16 GB on this 16,069 MB host — physically impossible simultaneously.
+
+Tiers: Tier 1 (`-Job gitleaks,static,test`), Tier 2 (`-Job build`), Tier 3 (`a11y-perf`, `security-e2e`, `a11y-perf-provider`, `e2e`) were NOT launched. No `db reset` was run. No logs, no summary.json, no vitest/playwright reports exist for `c35ac97`.
+
+Intended launch commands (not run):
+```powershell
+$customerEnv = Get-Content "apps/customer/.env" -Raw
+$sec = [regex]::Match($customerEnv, "(?m)^STRIPE_SECRET_KEY=(.*)$").Groups[1].Value.Trim()
+$pub = [regex]::Match($customerEnv, "(?m)^NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=(.*)$").Groups[1].Value.Trim()
+if (-not $sec.StartsWith("sk_test_") -or -not $pub.StartsWith("pk_test_")) { throw "Stripe prefix check failed" }
+$env:STRIPE_SECRET_KEY = $sec
+$env:NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = $pub
+$adminEnv = Get-Content "apps/admin/.env" -Raw
+$env:REVALIDATE_SECRET = [regex]::Match($adminEnv, "(?m)^REVALIDATE_SECRET=(.*)$").Groups[1].Value.Trim()
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job gitleaks,static,test *> $env:TEMP\ua-ci-c35ac97-tier1.log
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job build *> $env:TEMP\ua-ci-c35ac97-build.log
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job a11y-perf *> $env:TEMP\ua-ci-c35ac97-a11y.log
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job security-e2e *> $env:TEMP\ua-ci-c35ac97-sece2e.log
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job a11y-perf-provider *> $env:TEMP\ua-ci-c35ac97-prov.log
+pwsh -NoProfile -File scripts/local-ci-docker.ps1 -Job e2e *> $env:TEMP\ua-ci-c35ac97-e2e.log
+```
+
+| job | status | seconds |
+|---|---|---|
+| gitleaks | not run (blocked) | — |
+| static | not run (blocked) | — |
+| test | not run (blocked) | — |
+| build | not run (blocked) | — |
+| a11y-perf | not run (blocked) | — |
+| security-e2e | not run (blocked) | — |
+| a11y-perf-provider | not run (blocked) | — |
+| e2e | not run (blocked) | — |
+
+Next: free ≥ 6 GB with Docker ≥ 10 GB on this host requires closing memory hogs or accepting a lower Docker limit and recording it as an environment deviation; or run on a larger machine. Do not claim any gate green for `c35ac97`.
+
