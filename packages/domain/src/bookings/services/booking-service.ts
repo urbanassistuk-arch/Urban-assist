@@ -256,7 +256,15 @@ export async function computeNetServicePrice(
     netPence = basePence;
   }
 
-  return { svc, basePence, netPence, items };
+  // Every line carries both L4 keys. postgrest-js bulk inserts send a key missing from
+  // SOME rows as NULL (defaultToNull), not the column default, and addons is NOT NULL:
+  // a picked primary + plain extra would fail the booking_items insert.
+  return {
+    svc,
+    basePence,
+    netPence,
+    items: items.map((i) => ({ ...i, variant_id: i.variant_id ?? null, addons: i.addons ?? [] })),
+  };
 }
 
 export async function createBooking(

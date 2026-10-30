@@ -97,6 +97,16 @@ describe('computeNetServicePrice add-ons', () => {
       computeNetServicePrice(admin([]), { ...input, selections: { 'sku-not-booked': { variantId: 'v-1' } } }),
     ).rejects.toThrow('variant_not_found');
   });
+
+  it('gives every line both L4 keys so a mixed bulk insert never sends NULL addons', async () => {
+    const row = { slug: 's', sort_order: 0, is_active: true, sku_id: SKU.id };
+    const r = await computeNetServicePrice(
+      admin([OVEN], { variants: [{ ...row, id: 'v-1', name: 'Large home', price_pence: 7000, duration_mins: 180 }] }),
+      { ...input, addonSkuIds: [OVEN.id], selections: { [SKU.id]: { variantId: 'v-1' } } },
+    );
+    expect(r.items[1]).toMatchObject({ service_sku_id: OVEN.id, variant_id: null, addons: [] });
+    for (const i of r.items) expect(Object.keys(i)).toEqual(expect.arrayContaining(['variant_id', 'addons']));
+  });
 });
 
 function makeOffersClient() {

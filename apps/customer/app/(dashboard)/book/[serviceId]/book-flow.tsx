@@ -156,25 +156,30 @@ export function BookFlow({
     const variant = service.variants?.find((v) => v.id === primarySelection?.variantId);
     const picked = (primarySelection?.addOns ?? []).flatMap((a) => {
       const addOn = service.addOns?.find((r) => r.id === a.addOnId);
-      return addOn ? [{ addOn, quantity: a.quantity }] : [];
+      // Clamped: the seed comes from localStorage and max_quantity can drop since,
+      // and linePrice throws on an out-of-range quantity (whole wizard → error boundary).
+      const quantity = Math.max(0, Math.min(Math.trunc(a.quantity) || 0, addOn?.max_quantity ?? 0));
+      return addOn && quantity ? [{ addOn, quantity }] : [];
     });
-    return linePrice({ basePence: service.price_pence, baseDurationMins: service.duration_mins, variant, addOns: picked });
+    const line = linePrice({ basePence: service.price_pence, baseDurationMins: service.duration_mins, variant, addOns: picked });
+    return { ...line, variant, picked };
   }, [service, primarySelection]);
-  // IDs only; the server re-prices every line.
+  // IDs only; the server re-prices every line. Built from the clamped picks above so
+  // what is sent is exactly what was priced on screen.
   const selections = React.useMemo(() => {
     const extras = cartSelectionsPayload(null, addons) ?? {};
     const own =
-      service.bookingMode === 'service_sku' && primarySelection
+      service.bookingMode === 'service_sku' && (primaryLine.variant || primaryLine.picked.length)
         ? {
             [service.id]: {
-              variant_id: primarySelection.variantId ?? null,
-              addons: (primarySelection.addOns ?? []).map((a) => ({ addon_id: a.addOnId, quantity: a.quantity })),
+              variant_id: primaryLine.variant?.id ?? null,
+              addons: primaryLine.picked.map(({ addOn, quantity }) => ({ addon_id: addOn.id, quantity })),
             },
           }
         : {};
     const all = { ...extras, ...own };
     return Object.keys(all).length ? all : undefined;
-  }, [addons, primarySelection, service.bookingMode, service.id]);
+  }, [addons, primaryLine, service.bookingMode, service.id]);
   const selectionsKey = JSON.stringify(selections ?? null);
   // The just-booked item must not stay in the cart with a live Checkout button —
   // that's one tap from an accidental duplicate booking.
