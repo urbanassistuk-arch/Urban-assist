@@ -9,13 +9,21 @@ import { revalidateCustomer } from './customer-revalidate';
 // pages (PR6) call these from server actions; no SQL RPC layer — the service
 // role already bypasses RLS and logAdminAction is the project's audit path.
 
+// CATALOG_KINDS are the kinds with art (the media route validates against it).
+// SKU options (catalogue L4, 20261030120000) share save/toggle/reorder but have
+// no image column, so they stay out of that list.
 export const CATALOG_KINDS = ['category', 'subcategory', 'sku'] as const;
 export type CatalogKind = (typeof CATALOG_KINDS)[number];
+export const OPTION_KINDS = ['variant', 'addon'] as const;
+export type OptionKind = (typeof OPTION_KINDS)[number];
+type RowKind = CatalogKind | OptionKind;
 
-export const CATALOG_TABLE: Record<CatalogKind, string> = {
+export const CATALOG_TABLE: Record<RowKind, string> = {
   category: 'service_categories',
   subcategory: 'service_subcategories',
   sku: 'service_skus',
+  variant: 'service_sku_variants',
+  addon: 'service_sku_addons',
 };
 
 export const slugify = (s: string) =>
@@ -77,17 +85,42 @@ export const SkuInput = z
     path: ['max_price_pence'],
   });
 
+// A variant replaces the SKU price (pick one); an add-on stacks 0..max_quantity times.
+// Bounds mirror the table CHECKs so a bad form fails here with a readable message.
+export const VariantInput = z.object({
+  sku_id: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
+  slug: Slug.optional(),
+  price_pence: Pence.min(1, 'price must be above £0'),
+  duration_mins: z.coerce.number().int().min(1).max(1440),
+  sort_order: z.coerce.number().int().min(0).max(10_000).optional(),
+});
+
+export const AddonInput = z.object({
+  sku_id: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
+  slug: Slug.optional(),
+  price_pence: Pence.min(1, 'price must be above £0'),
+  duration_mins: z.coerce.number().int().min(0).max(1440),
+  max_quantity: z.coerce.number().int().min(1).max(20),
+  sort_order: z.coerce.number().int().min(0).max(10_000).optional(),
+});
+
 export type CategoryCatalogInput = z.infer<typeof CategoryInput>;
 export type SubcategoryCatalogInput = z.infer<typeof SubcategoryInput>;
 export type SkuCatalogInput = z.infer<typeof SkuInput>;
+export type VariantCatalogInput = z.infer<typeof VariantInput>;
+export type AddonCatalogInput = z.infer<typeof AddonInput>;
 
 type Db = any;
 type Actor = { id: string };
 
-const INPUT: Record<CatalogKind, z.ZodTypeAny> = {
+const INPUT: Record<RowKind, z.ZodTypeAny> = {
   category: CategoryInput,
   subcategory: SubcategoryInput,
   sku: SkuInput,
+  variant: VariantInput,
+  addon: AddonInput,
 };
 
 const CACHE_TAGS = ['catalog-tree', 'homepage-data'] as const;
@@ -96,7 +129,7 @@ const CACHE_TAGS = ['catalog-tree', 'homepage-data'] as const;
 export async function saveCatalogRow(
   db: Db,
   actor: Actor,
-  kind: CatalogKind,
+  kind: RowKind,
   id: string | null,
   raw: unknown,
 ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
@@ -112,7 +145,7 @@ export async function saveCatalogRow(
     : db.from(table).insert(row).select('id').single();
   const { data, error } = await query;
   if (error) {
-    // 23505 = unique (category_id|subcategory_id, slug) or categories.slug.
+    // 23505 = unique (category_id|subcategory_id|sku_id, slug) or categories.slug.
     if (error.code === '23505') return { ok: false, error: 'That slug is already used here.' };
     return { ok: false, error: error.message };
   }
@@ -131,7 +164,7 @@ export async function saveCatalogRow(
 export async function setCatalogActive(
   db: Db,
   actor: Actor,
-  kind: CatalogKind,
+  kind: RowKind,
   id: string,
   active: boolean,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -156,7 +189,7 @@ export function reorderUpdates(ids: string[]): { id: string; sort_order: number 
 export async function reorderCatalog(
   db: Db,
   actor: Actor,
-  kind: CatalogKind,
+  kind: RowKind,
   ids: string[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const updates = reorderUpdates(ids);
