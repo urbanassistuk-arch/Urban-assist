@@ -149,7 +149,7 @@ export default async function SubcategoryDetailPage(props: {
     (db as any)
       .from('service_skus')
       .select(
-        'id, name, slug, description, min_price_pence, max_price_pence, duration_mins, is_popular, is_active, sort_order, inclusions, exclusions, image_url',
+        'id, name, slug, description, min_price_pence, max_price_pence, duration_mins, is_popular, is_active, sort_order, inclusions, exclusions, image_url, variants:service_sku_variants(count), addons:service_sku_addons(count)',
       )
       .eq('subcategory_id', params.subcategoryId)
       .order('sort_order')
@@ -256,6 +256,12 @@ export default async function SubcategoryDetailPage(props: {
                       name="↓"
                     />
                   ) : null}
+                  <Link
+                    href={`/services/${encodeURIComponent(params.subcategoryId)}/${encodeURIComponent(sku.id)}`}
+                    className="inline-flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold text-accent-deep hover:underline"
+                  >
+                    Options ({sku.variants?.[0]?.count ?? 0} variants · {sku.addons?.[0]?.count ?? 0} extras)
+                  </Link>
                   <form action={toggleSku}>
                     <input type="hidden" name="id" value={sku.id} />
                     <input type="hidden" name="subcategory_id" value={params.subcategoryId} />

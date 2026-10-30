@@ -1,13 +1,17 @@
 import type {
+  AddonCatalogInput,
   CategoryCatalogInput,
   SkuCatalogInput,
   SubcategoryCatalogInput,
+  VariantCatalogInput,
 } from './admin-catalog';
 import { linesToList } from './admin-service-sku-copy';
 
 export type CategoryFormInput = CategoryCatalogInput;
 export type SubcategoryFormInput = SubcategoryCatalogInput;
 export type SkuFormInput = SkuCatalogInput;
+export type VariantFormInput = VariantCatalogInput;
+export type AddonFormInput = AddonCatalogInput;
 
 function text(formData: FormData, name: string): string {
   return String(formData.get(name) ?? '').trim();
@@ -78,6 +82,42 @@ export function skuInputFromFormData(formData: FormData): SkuFormInput {
     sort_order: optionalNumber(formData, 'sort_order'),
     inclusions: linesToList(text(formData, 'inclusions')),
     exclusions: linesToList(text(formData, 'exclusions')),
+  };
+}
+
+// Blank required numbers become NaN, not 0, so the zod schema rejects them by name
+// instead of silently saving a £0 option or a zero-minute variant.
+function requiredPence(formData: FormData, name: string): number {
+  const value = text(formData, name);
+  return value ? Math.round(Number(value) * 100) : Number.NaN;
+}
+
+function requiredNumber(formData: FormData, name: string): number {
+  const value = text(formData, name);
+  return value ? Number(value) : Number.NaN;
+}
+
+export function variantInputFromFormData(formData: FormData): VariantFormInput {
+  return {
+    sku_id: text(formData, 'sku_id'),
+    name: text(formData, 'name'),
+    slug: optionalSlug(formData),
+    price_pence: requiredPence(formData, 'price'),
+    duration_mins: requiredNumber(formData, 'duration'),
+    sort_order: optionalNumber(formData, 'sort_order'),
+  };
+}
+
+export function addonInputFromFormData(formData: FormData): AddonFormInput {
+  return {
+    sku_id: text(formData, 'sku_id'),
+    name: text(formData, 'name'),
+    slug: optionalSlug(formData),
+    price_pence: requiredPence(formData, 'price'),
+    // Extras may add no time (e.g. a product upgrade); blank = 0.
+    duration_mins: optionalNumber(formData, 'duration') ?? 0,
+    max_quantity: requiredNumber(formData, 'max_quantity'),
+    sort_order: optionalNumber(formData, 'sort_order'),
   };
 }
 

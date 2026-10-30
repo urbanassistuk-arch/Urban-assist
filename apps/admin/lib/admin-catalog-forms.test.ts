@@ -97,3 +97,26 @@ describe('catalogue form mappings', () => {
     });
   });
 });
+
+describe('SKU option forms (catalogue L4)', () => {
+  const SKU_ID = '00000000-0000-4000-8000-000000000003';
+
+  it('maps a variant and an extra, pounds to pence, blank extra minutes to 0', async () => {
+    const { VariantInput, AddonInput } = await import('./admin-catalog');
+    const { variantInputFromFormData, addonInputFromFormData } = await import('./admin-catalog-forms');
+    const variant = variantInputFromFormData(form({ sku_id: SKU_ID, name: 'Double oven', price: '45', duration: '120' }));
+    expect(VariantInput.parse(variant)).toEqual({ sku_id: SKU_ID, name: 'Double oven', price_pence: 4500, duration_mins: 120 });
+    const extra = addonInputFromFormData(form({ sku_id: SKU_ID, name: 'Hob clean', price: '9.99', duration: '', max_quantity: '2' }));
+    expect(AddonInput.parse(extra)).toMatchObject({ price_pence: 999, duration_mins: 0, max_quantity: 2 });
+  });
+
+  it('rejects blank prices, zero-minute variants and out-of-range quantities instead of saving £0 rows', async () => {
+    const { VariantInput, AddonInput } = await import('./admin-catalog');
+    const { variantInputFromFormData, addonInputFromFormData } = await import('./admin-catalog-forms');
+    expect(VariantInput.safeParse(variantInputFromFormData(form({ sku_id: SKU_ID, name: 'X', price: '', duration: '60' }))).success).toBe(false);
+    expect(VariantInput.safeParse(variantInputFromFormData(form({ sku_id: SKU_ID, name: 'X', price: '10', duration: '0' }))).success).toBe(false);
+    for (const max_quantity of ['0', '21', '']) {
+      expect(AddonInput.safeParse(addonInputFromFormData(form({ sku_id: SKU_ID, name: 'X', price: '10', max_quantity }))).success).toBe(false);
+    }
+  });
+});
