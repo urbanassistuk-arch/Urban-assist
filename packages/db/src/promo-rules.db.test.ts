@@ -17,7 +17,8 @@ const SPARE = [
   'a0000000-0000-4000-8000-000000000007',
   'a0000000-0000-4000-8000-000000000008',
 ];
-const CLEANING = 'e1000000-0000-4000-8000-000000000001';
+// Resolved from the seeded catalogue at run time: category ids are not fixed uuids.
+let CLEANING = '';
 
 async function localSupabaseReachable(): Promise<boolean> {
   if (!ANON_KEY || !SERVICE_KEY) return false;
@@ -84,6 +85,7 @@ describe.skipIf(!reachable)('promo rules + ledger (PR11)', () => {
     expect((await redeem(minimum.code, SPARE[0], 5000)).data).toEqual([]);
     expect((await redeem(minimum.code, SPARE[0], 10_000)).data?.length).toBe(1);
 
+    CLEANING = (await service.from('service_categories').select('id').eq('slug', 'cleaning').single()).data!.id;
     const scoped = await makeCode({ category_id: CLEANING });
     expect((await redeem(scoped.code, SPARE[1], 5000, '00000000-0000-4000-8000-000000000000')).data).toEqual([]);
     expect((await redeem(scoped.code, SPARE[1], 5000, CLEANING)).data?.length).toBe(1);
