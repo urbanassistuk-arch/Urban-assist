@@ -70,6 +70,7 @@ function payErrorMessage(code: unknown): string {
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
 import { PriceSummary } from '@urban-assist/ui';
 import { priceBreakdown } from '@urban-assist/domain/pricing';
+import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 
 export function BookingDetail({
   booking: initialBooking,
@@ -558,15 +559,22 @@ export function BookingDetail({
     booking.payment_method === 'cash' &&
     booking.status === 'completed' &&
     payment?.status !== 'succeeded';
+  // Spelled out when the category name alone would hide what was booked: several
+  // lines, a variant, or extras.
+  const items: { name: string; variant_id?: string | null; addons?: unknown[] }[] = booking.items ?? [];
+  const itemsLabel =
+    items.length > 1 || items.some((i) => i.variant_id || i.addons?.length)
+      ? items.map(bookingItemLabel).join(' + ')
+      : null;
 
   return (
     <div className="space-y-4 py-2 pb-28 lg:pb-2">
       <header className="flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">{booking.category?.name ?? 'Booking'}</h1>
-          {booking.items?.length > 1 && (
+          {itemsLabel && (
             <p className="mt-1 text-sm text-ink">
-              {booking.items.map((i: any) => i.name).join(' + ')}
+              {itemsLabel}
             </p>
           )}
           <p className="font-mono-utility text-muted">#{booking.short_code}</p>
@@ -760,8 +768,8 @@ export function BookingDetail({
             money taken off. PriceSummary is the one breakdown; reuse it. */}
         <PriceSummary
           itemLabel={
-            booking.items?.length > 1
-              ? booking.items.map((i: any) => i.name).join(' + ')
+            itemsLabel
+              ? itemsLabel
               : booking.category?.name ?? 'Service'
           }
           netPence={receipt.netPence}

@@ -37,8 +37,10 @@ describe('computeNetServicePrice add-ons', () => {
     return c;
   }
 
-  function admin(addonRows: unknown[]) {
+  function admin(addonRows: unknown[], l4: { variants?: unknown[]; addOns?: unknown[] } = {}) {
     const tables: Record<string, any> = {
+      service_sku_variants: table({ list: { data: l4.variants ?? [], error: null } }),
+      service_sku_addons: table({ list: { data: l4.addOns ?? [], error: null } }),
       service_skus: table({
         single: { data: SKU, error: null },
         maybeSingle: { data: { min_price_pence: SKU.min_price_pence }, error: null },
@@ -72,6 +74,38 @@ describe('computeNetServicePrice add-ons', () => {
     const r = await computeNetServicePrice(admin([]), { ...input, addonSkuIds: [SKU.id] });
     expect(r.basePence).toBe(5000);
     expect(r.items).toHaveLength(1);
+  });
+
+  it('re-prices a line from its variant and add-on rows, never the client', async () => {
+    const row = { slug: 's', sort_order: 0, is_active: true, sku_id: SKU.id };
+    const r = await computeNetServicePrice(
+      admin([], {
+        variants: [{ ...row, id: 'v-1', name: 'Large home', price_pence: 7000, duration_mins: 180 }],
+        addOns: [{ ...row, id: 'a-1', name: 'Fridge', price_pence: 1500, duration_mins: 30, max_quantity: 2 }],
+      }),
+      { ...input, selections: { [SKU.id]: { variantId: 'v-1', addOns: [{ addOnId: 'a-1', quantity: 2 }] } } },
+    );
+    expect(r.basePence).toBe(10_000);
+    expect(r.items[0]).toMatchObject({
+      name: 'Deep clean (Large home)',
+      price_pence: 10_000,
+      duration_mins: 240,
+      variant_id: 'v-1',
+      addons: [{ addon_id: 'a-1', quantity: 2, price_pence: 1500 }],
+    });
+    await expect(
+      computeNetServicePrice(admin([]), { ...input, selections: { 'sku-not-booked': { variantId: 'v-1' } } }),
+    ).rejects.toThrow('variant_not_found');
+  });
+
+  it('gives every line both L4 keys so a mixed bulk insert never sends NULL addons', async () => {
+    const row = { slug: 's', sort_order: 0, is_active: true, sku_id: SKU.id };
+    const r = await computeNetServicePrice(
+      admin([OVEN], { variants: [{ ...row, id: 'v-1', name: 'Large home', price_pence: 7000, duration_mins: 180 }] }),
+      { ...input, addonSkuIds: [OVEN.id], selections: { [SKU.id]: { variantId: 'v-1' } } },
+    );
+    expect(r.items[1]).toMatchObject({ service_sku_id: OVEN.id, variant_id: null, addons: [] });
+    for (const i of r.items) expect(Object.keys(i)).toEqual(expect.arrayContaining(['variant_id', 'addons']));
   });
 });
 

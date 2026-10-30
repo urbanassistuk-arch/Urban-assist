@@ -72,6 +72,9 @@ export interface ServiceItem {
   /** Customer-facing bullets; empty when unset. */
   inclusions?: string[];
   exclusions?: string[];
+  /** Catalogue L4 (DB only): pick one variant (replaces the price), stack add-ons. */
+  variants?: { id: string; name: string; pricePence: number; durationMins: number }[];
+  addOns?: { id: string; name: string; pricePence: number; durationMins: number; maxQuantity: number }[];
 }
 
 export interface Subcategory {

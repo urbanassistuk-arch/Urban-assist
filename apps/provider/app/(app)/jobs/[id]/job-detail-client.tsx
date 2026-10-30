@@ -42,6 +42,7 @@ import { DirectionsLink } from '../../../../components/directions-link';
 import { CrisisCard } from '../../../../components/crisis-card';
 import { compressImage } from '../../../../lib/compress-image';
 import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_REJECTED } from '../../../../lib/outbox';
+import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 
 /** Columns the job screen re-reads after an outbox replay resolves. */
 const BOOKING_SYNC_COLUMNS =
@@ -740,7 +741,7 @@ export function JobDetailClient({
               <h1 className="font-display text-2xl font-bold text-ink">{booking.category?.name}</h1>
               {booking.items?.length ? (
                 <p className="mt-1 text-sm text-ink">
-                  {booking.items.map((i: { name: string }) => i.name).join(' + ')}
+                  {booking.items.map(bookingItemLabel).join(' + ')}
                 </p>
               ) : null}
               <p className="font-mono-utility text-xs text-muted">#{booking.short_code}</p>

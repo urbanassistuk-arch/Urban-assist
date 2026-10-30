@@ -505,7 +505,7 @@ export async function loadJobDetail(db: SupabaseClient, bookingId: string, provi
   const { data: booking } = await db
     .from('bookings')
     .select(
-      '*, category:service_categories(name,slug), address:addresses(*), customer:profiles!bookings_customer_id_fkey(id,full_name,avatar_url), items:booking_items(name, price_pence, duration_mins)',
+      '*, category:service_categories(name,slug), address:addresses(*), customer:profiles!bookings_customer_id_fkey(id,full_name,avatar_url), items:booking_items(name, price_pence, duration_mins, variant_id, addons)',
     )
     .eq('id', bookingId)
     .eq('provider_id', providerId)

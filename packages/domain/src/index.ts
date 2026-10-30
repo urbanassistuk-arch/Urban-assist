@@ -89,3 +89,17 @@ export {
 
 export { emailBookingAssigned, emailSupportTicket } from './notifications';
 export type { SupportTicketEmail } from './notifications';
+
+export { linePrice, resolveSelection, bookingItemLabel } from './catalogue';
+export type {
+  CatalogueCategory,
+  CatalogueSubcategory,
+  CatalogueSku,
+  SkuQuestionRow,
+  SkuQuestionInputType,
+  SkuVariant,
+  SkuAddOn,
+  LineSelection,
+  SkuSelection,
+  AddOnReceipt,
+} from './catalogue';

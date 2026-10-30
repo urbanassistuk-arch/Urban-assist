@@ -6,7 +6,7 @@ import { ArrowRight, Clock, Trash2 } from 'lucide-react';
 import { BottomSheet } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
 import { CANCELLATION_POLICY, formatDuration } from '@urban-assist/utils';
-import { cartDurationMins, cartSubtotalPence, useCart } from '../cart-context';
+import { cartDurationMins, cartSubtotalPence, useCart, cartItemLabel } from '../cart-context';
 import { StickyActionBar } from '../sticky-action-bar';
 import { RecommendedAddons } from './recommended-addons';
 
@@ -77,7 +77,7 @@ export function MobileBookingSummary() {
         <div className="rounded-2xl bg-surface-sunk p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-body font-extrabold text-ink">{cart.title}</p>
+              <p className="truncate text-body font-extrabold text-ink">{cartItemLabel(cart)}</p>
               <p className="mt-1 text-meta text-muted">
                 We&apos;ll match a vetted professional for your slot
               </p>
@@ -98,7 +98,7 @@ export function MobileBookingSummary() {
             <ul className="mt-3 space-y-1.5 border-t border-hairline pt-3 text-meta">
               {addons.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate text-ink">+ {a.title}</span>
+                  <span className="min-w-0 truncate text-ink">+ {cartItemLabel(a)}</span>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="font-mono-utility text-ink">{pence(a.pricePence)}</span>
                     <button

@@ -28,7 +28,7 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
     // walk and the provider profile "services offered" list (which intersects
     // provider services with getAllServices()). A row left in here leaks into
     // all four. Customers reach chef via the bespoke /services/chef-on-demand.
-    const [categoriesRes, { data: subcategories }, { data: skus }] = await Promise.all([
+    const [categoriesRes, { data: subcategories }, { data: skus }, { data: variants }, { data: addOns }] = await Promise.all([
       db
         .from('service_categories')
         .select('*')
@@ -36,6 +36,9 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
         .order('sort_order'),
       db.from('service_subcategories').select('*').order('sort_order'),
       db.from('service_skus').select('*').eq('is_active', true).order('sort_order'),
+      // Catalogue L4 (20261030120000). A query error just means no options shown.
+      db.from('service_sku_variants').select('id, sku_id, name, price_pence, duration_mins').eq('is_active', true).order('sort_order'),
+      db.from('service_sku_addons').select('id, sku_id, name, price_pence, duration_mins, max_quantity').eq('is_active', true).order('sort_order'),
     ]);
 
     // Deploy-order guard. Ship the app ahead of 20260922205310 and the filter
@@ -65,6 +68,14 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
       subsByCatId.set(sub.category_id, list);
     }
 
+    const bySku = <T extends { sku_id: string }>(rows: T[] | null) => {
+      const m = new Map<string, T[]>();
+      for (const r of rows ?? []) m.set(r.sku_id, [...(m.get(r.sku_id) ?? []), r]);
+      return m;
+    };
+    const variantsBySku = bySku(variants);
+    const addOnsBySku = bySku(addOns);
+
     const skusBySubcatId = new Map<string, any[]>();
     for (const sku of skus ?? []) {
       const list = skusBySubcatId.get(sku.subcategory_id) ?? [];
@@ -91,6 +102,8 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
           inclusions: Array.isArray(k.inclusions) ? k.inclusions.filter(Boolean) : [],
           exclusions: Array.isArray(k.exclusions) ? k.exclusions.filter(Boolean) : [],
           imageUrl: k.image_url ?? undefined,
+          variants: (variantsBySku.get(k.id) ?? []).map((v) => ({ id: v.id, name: v.name, pricePence: v.price_pence, durationMins: v.duration_mins })),
+          addOns: (addOnsBySku.get(k.id) ?? []).map((a) => ({ id: a.id, name: a.name, pricePence: a.price_pence, durationMins: a.duration_mins, maxQuantity: a.max_quantity })),
         }));
 
         return {

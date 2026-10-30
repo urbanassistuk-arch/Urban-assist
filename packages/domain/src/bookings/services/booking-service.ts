@@ -6,6 +6,7 @@ import {
   resolveServicePrice,
   type PricingModifierRule,
 } from '@urban-assist/domain/pricing';
+import { resolveSelection, type AddOnReceipt, type SkuSelection } from '@urban-assist/domain/catalogue';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { track } from '@urban-assist/domain/analytics';
 import { createBookingIntent, refundPaymentIntent, stripeConfigured } from '@urban-assist/integrations/stripe';
@@ -28,6 +29,8 @@ export interface CreateBookingInput {
   preferredProviderId?: string | null;
   /** Extra SKUs from the same category, booked in the same visit. */
   addonSkuIds?: string[] | null;
+  /** Variant / add-on picks keyed by SKU id (primary or extra). IDs only; priced here. */
+  selections?: Record<string, SkuSelection> | null;
 }
 
 export interface BookingLineItem {
@@ -35,6 +38,8 @@ export interface BookingLineItem {
   name: string;
   price_pence: number;
   duration_mins: number;
+  variant_id?: string | null;
+  addons?: AddOnReceipt[];
 }
 
 export interface CreateBookingResult {
@@ -60,6 +65,7 @@ export async function computeNetServicePrice(
     scheduledAt: string;
     ownerId: string;
     addonSkuIds?: string[] | null;
+    selections?: Record<string, SkuSelection> | null;
   },
 ): Promise<{
   svc: { id: string | null; provider_id: string | null; category_id: string | null; sku_id: string | null; price_pence: number };
@@ -156,6 +162,41 @@ export async function computeNetServicePrice(
     }
   }
 
+  // Variants / add-ons (catalogue L4): each pick re-prices its SKU line from DB rows.
+  // A variant replaces the line's SKU rate, add-ons stack on it; the delta flows into
+  // basePence so modifiers below see the real subtotal. Keys must name a booked SKU.
+  const selections = Object.entries(input.selections ?? {});
+  if (selections.length) {
+    if (selections.some(([skuId]) => !items.some((i) => i.service_sku_id === skuId))) {
+      throw new Error('variant_not_found');
+    }
+    const variantIds = selections.map(([, s]) => s.variantId).filter((id): id is string => !!id);
+    const addOnIds = selections.flatMap(([, s]) => (s.addOns ?? []).map((a) => a.addOnId));
+    const [{ data: variants }, { data: addOnRows }] = await Promise.all([
+      variantIds.length
+        ? admin.from('service_sku_variants').select('*').in('id', variantIds)
+        : Promise.resolve({ data: [] }),
+      addOnIds.length
+        ? admin.from('service_sku_addons').select('*').in('id', addOnIds)
+        : Promise.resolve({ data: [] }),
+    ]);
+    for (const [skuId, selection] of selections) {
+      const item = items.find((i) => i.service_sku_id === skuId)!;
+      const line = resolveSelection(
+        { skuId, pricePence: item.price_pence, durationMins: item.duration_mins },
+        selection,
+        (variants ?? []) as any[],
+        (addOnRows ?? []) as any[],
+      );
+      basePence += line.pence - item.price_pence;
+      item.price_pence = line.pence;
+      item.duration_mins = line.durationMins;
+      item.variant_id = line.variant?.id ?? null;
+      item.addons = line.receipt;
+      if (line.variant) item.name = `${item.name} (${line.variant.name})`;
+    }
+  }
+
   // Resolved outside the fail-open block below on purpose. This is an authorization
   // check, not a pricing input: if it were folded into that try/catch, a foreign
   // address_id would quietly fall through to base price and createBooking would then
@@ -215,7 +256,15 @@ export async function computeNetServicePrice(
     netPence = basePence;
   }
 
-  return { svc, basePence, netPence, items };
+  // Every line carries both L4 keys. postgrest-js bulk inserts send a key missing from
+  // SOME rows as NULL (defaultToNull), not the column default, and addons is NOT NULL:
+  // a picked primary + plain extra would fail the booking_items insert.
+  return {
+    svc,
+    basePence,
+    netPence,
+    items: items.map((i) => ({ ...i, variant_id: i.variant_id ?? null, addons: i.addons ?? [] })),
+  };
 }
 
 export async function createBooking(
@@ -251,13 +300,16 @@ export async function createBooking(
     scheduledAt: input.scheduledAt,
     ownerId: input.customerId,
     addonSkuIds: input.addonSkuIds,
+    selections: input.selections,
   });
-  // Multi-item visits run back to back: the slot is the sum of the item durations.
-  // Single-item bookings leave it to the trigger (202608080003) as before.
+  // Multi-item visits (or a variant/add-on pick) run back to back: the slot is the sum
+  // of the line durations. Plain single-item bookings leave it to the trigger
+  // (202608080003) as before.
   // ponytail: if the sum happens to be exactly 60 the trigger re-derives it from the
-  // primary SKU; only wrong when a <60-min primary plus add-ons total 60. Acceptable.
+  // primary SKU; only wrong when the lines total exactly 60 but the SKU says otherwise.
+  const customised = items.some((i) => i.variant_id || i.addons?.length);
   const durationMins =
-    items.length > 1 ? items.reduce((sum, i) => sum + i.duration_mins, 0) : undefined;
+    items.length > 1 || customised ? items.reduce((sum, i) => sum + i.duration_mins, 0) : undefined;
 
   // PR11: every eligibility rule (active window, caps, per-user limit,
   // first-booking-only, minimum order, category) runs inside the RPC, which

@@ -16,6 +16,8 @@ grant select on public.service_categories,
                 public.service_subcategories,
                 public.service_skus,
                 public.service_attributes,
+                public.service_sku_variants,
+                public.service_sku_addons,
                 public.provider_services,
                 public.reviews
   to anon;
@@ -113,6 +115,10 @@ revoke insert, update, delete, truncate on public.service_categories from anon, 
 revoke insert, update, delete, truncate on public.service_subcategories from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_skus from anon, authenticated;
 revoke insert, update, delete, truncate on public.service_attributes from anon, authenticated;
+-- 20261030120000: L4 catalogue is service-role write-only. booking_items
+-- (20260904080112) was never mirrored here; createBooking writes it via service_role.
+revoke insert, update, delete, truncate on public.service_sku_variants, public.service_sku_addons from anon, authenticated;
+revoke insert, update, delete, truncate on public.booking_items from anon, authenticated;
 
 -- 20260829145921: chef bookings use column-level privileges — chef_payout_pence
 -- and admin_notes are never customer-readable, and customers can only write the

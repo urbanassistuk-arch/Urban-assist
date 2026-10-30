@@ -6,6 +6,7 @@ import { createServiceRole } from '@urban-assist/db/server';
 import { createBooking } from '@urban-assist/domain';
 import { bookingCreateRateLimit } from '@urban-assist/integrations/redis';
 import { userFacingError } from '@urban-assist/utils';
+import { SelectionsSchema, toSkuSelections } from '../../../lib/booking-selections';
 
 /**
  * The booking service throws snake_case codes (`address_not_found`) and, on a
@@ -20,6 +21,9 @@ const KNOWN_CODES: Record<string, { status: number; message: string }> = {
   addon_not_found: { status: 400, message: 'One of the add-ons is no longer available. Remove it and try again.' },
   addon_category_mismatch: { status: 400, message: 'Add-ons must be from the same category as the main service. Remove the mismatched one and try again.' },
   addons_require_sku_booking: { status: 400, message: 'Add-ons cannot be attached to this booking. Remove them and try again.' },
+  variant_not_found: { status: 400, message: 'That option is no longer available. Pick it again and retry.' },
+  addon_option_not_found: { status: 400, message: 'One of the extras is no longer available. Remove it and try again.' },
+  addon_option_invalid: { status: 400, message: 'One of the extras has an invalid quantity. Adjust it and try again.' },
   customer_not_found: { status: 400, message: 'We could not find your account. Sign out and sign in again.' },
   account_suspended: { status: 403, message: 'This account cannot make bookings right now. Contact support for help.' },
   postcode_not_covered: { status: 400, message: "We don't cover that postcode yet — email info@urbanassist.co.uk and we'll tell you when we do." },
@@ -50,6 +54,7 @@ const Schema = z.object({
   notes: z.string().max(500).optional().nullable(),
   preferred_provider_id: z.string().uuid().optional().nullable(),
   addon_sku_ids: z.array(z.string().uuid()).max(10).optional(),
+  selections: SelectionsSchema,
 });
 
 export async function POST(req: NextRequest) {
@@ -80,6 +85,7 @@ export async function POST(req: NextRequest) {
       notes: body.notes,
       preferredProviderId: body.preferred_provider_id,
       addonSkuIds: body.addon_sku_ids,
+      selections: toSkuSelections(body.selections),
     });
     return NextResponse.json(result);
   } catch (e: unknown) {

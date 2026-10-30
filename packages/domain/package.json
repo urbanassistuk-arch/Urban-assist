@@ -21,7 +21,8 @@
     "./analytics": "./src/analytics/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./job-status": "./src/bookings/job-status.ts",
-    "./training": "./src/training/index.ts"
+    "./training": "./src/training/index.ts",
+    "./catalogue": "./src/catalogue.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
