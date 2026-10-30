@@ -116,11 +116,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [cart, addons],
   );
 
+  // Rapid stepper clicks overlap their re-price round trips; only the newest may land,
+  // or an older pick resolving late overwrites the newer one.
+  const selectionSeq = React.useRef(0);
   const setSelection = React.useCallback(
     async (id: string, selection: CartSelection | undefined) => {
       const target = cart?.id === id ? cart : addons.find((a) => a.id === id);
       if (!target) return;
+      const seq = ++selectionSeq.current;
       const priced = await withLivePrice({ ...target, selection });
+      if (seq !== selectionSeq.current) return;
       if (cart?.id === id) {
         setCart(priced);
         persist(priced, addons);
