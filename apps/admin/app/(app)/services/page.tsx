@@ -5,7 +5,13 @@ import { LayoutGrid, Plus } from 'lucide-react';
 import { Button, Input, Textarea, ServiceImage } from '@urban-assist/ui';
 
 import { requireAdminPermission } from '../../../lib/admin-auth';
-import { reorderCatalog, saveCatalogRow, setCatalogActive } from '../../../lib/admin-catalog';
+import {
+  CategoryInput,
+  SubcategoryInput,
+  reorderCatalog,
+  saveCatalogRow,
+  setCatalogActive,
+} from '../../../lib/admin-catalog';
 import {
   categoryInputFromFormData,
   subcategoryInputFromFormData,
@@ -26,13 +32,11 @@ function failure(path: string, error: string): never {
 async function createCategory(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const result = await saveCatalogRow(
-    db,
-    user,
-    'category',
-    null,
-    categoryInputFromFormData(formData),
-  );
+  // Boundary check here as well as inside saveCatalogRow: the security lint
+  // wants zod evidence in every FormData action.
+  const parsed = CategoryInput.safeParse(categoryInputFromFormData(formData));
+  if (!parsed.success) failure('/services', parsed.error.issues[0]?.message ?? 'invalid');
+  const result = await saveCatalogRow(db, user, 'category', null, parsed.data);
   if (!result.ok) failure('/services', result.error);
   revalidatePath('/services');
   redirect('/services?saved=category');
@@ -43,13 +47,9 @@ async function updateCategory(formData: FormData) {
   const { db, user } = await requireAdminPermission('can_manage_bookings');
   const id = String(formData.get('id') ?? '');
   if (!id) failure('/services', 'Category id is required.');
-  const result = await saveCatalogRow(
-    db,
-    user,
-    'category',
-    id,
-    categoryInputFromFormData(formData),
-  );
+  const parsed = CategoryInput.safeParse(categoryInputFromFormData(formData));
+  if (!parsed.success) failure('/services', parsed.error.issues[0]?.message ?? 'invalid');
+  const result = await saveCatalogRow(db, user, 'category', id, parsed.data);
   if (!result.ok) failure('/services', result.error);
   revalidatePath('/services');
   redirect('/services?saved=category');
@@ -58,8 +58,9 @@ async function updateCategory(formData: FormData) {
 async function createSubcategory(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
-  const input = subcategoryInputFromFormData(formData);
-  const result = await saveCatalogRow(db, user, 'subcategory', null, input);
+  const parsed = SubcategoryInput.safeParse(subcategoryInputFromFormData(formData));
+  if (!parsed.success) failure('/services', parsed.error.issues[0]?.message ?? 'invalid');
+  const result = await saveCatalogRow(db, user, 'subcategory', null, parsed.data);
   if (!result.ok) failure('/services', result.error);
   revalidatePath('/services');
   redirect('/services?saved=subcategory');
@@ -71,13 +72,9 @@ async function updateSubcategory(formData: FormData) {
   const id = String(formData.get('id') ?? '');
   const categoryId = String(formData.get('category_id') ?? '');
   if (!id || !categoryId) failure('/services', 'Subcategory details are incomplete.');
-  const result = await saveCatalogRow(
-    db,
-    user,
-    'subcategory',
-    id,
-    subcategoryInputFromFormData(formData),
-  );
+  const parsed = SubcategoryInput.safeParse(subcategoryInputFromFormData(formData));
+  if (!parsed.success) failure('/services', parsed.error.issues[0]?.message ?? 'invalid');
+  const result = await saveCatalogRow(db, user, 'subcategory', id, parsed.data);
   if (!result.ok) failure('/services', result.error);
   revalidatePath('/services');
   redirect('/services?saved=subcategory');

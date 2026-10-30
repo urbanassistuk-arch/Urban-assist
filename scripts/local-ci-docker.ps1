@@ -33,7 +33,7 @@
   ./scripts/local-ci-docker.ps1 -Job a11y-perf     # needs build + playwright
 
 .PARAMETER Job
-  Comma-separated list: static,test,build,gitleaks,a11y-perf,security-e2e,a11y-perf-provider,all
+  Comma-separated list: static,test,build,gitleaks,a11y-perf,security-e2e,a11y-perf-provider,e2e,all
 
 .PARAMETER BaseRef
   Git ref for the API-route security-probe tripwire (default: origin/main).
@@ -50,7 +50,7 @@
   A partial run exits nonzero and does not count as passing GitHub CI.
 #>
 param(
-  [ValidateSet('static','test','build','gitleaks','a11y-perf','security-e2e','a11y-perf-provider','all')]
+  [ValidateSet('static','test','build','gitleaks','a11y-perf','security-e2e','a11y-perf-provider','e2e','all')]
   [string[]]$Job = @('all'),
   [string]$BaseRef = 'origin/main',
   [bool]$UseDockerForStatic = $true,
@@ -134,6 +134,7 @@ function Invoke-CiJob([string]$name, [scriptblock]$body) {
       'a11y-perf' { @('playwright-report/', '.lighthouseci/') }
       'a11y-perf-provider' { @('playwright-report-provider/', '.lighthouseci/') }
       'security-e2e' { @('playwright-report/', 'test-results/') }
+      'e2e' { @('playwright-report/', 'test-results/') }
       default { @() }
     }
     try { if ($reports.Count) { Export-UaArtifacts $reports } }
@@ -414,7 +415,7 @@ Invoke-CiJob 'a11y-perf' {
   $supaEnv = '-e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY '
   $globalOrigins = '-e CI=1 -e SENTRY_AUTH_TOKEN= -e NODE_OPTIONS=--max-old-space-size=6144 -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 '
   # The quality spec expects NEXT_PUBLIC_COVERAGE_GATE=on + seeded catalogue + built customer
-  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e NEXT_PUBLIC_COVERAGE_GATE=on ${globalOrigins}${supaEnv}${stripeEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && node scripts/seed-service-skus.mjs && node scripts/seed-service-skus.mjs --check --allow-orphans && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm exec playwright test --config e2e/playwright.quality.config.ts'"
+  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo -e NEXT_PUBLIC_COVERAGE_GATE=on ${globalOrigins}${supaEnv}${stripeEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && node scripts/catalog-import.mjs --force && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm exec playwright test --config e2e/playwright.quality.config.ts'"
   # Lighthouse desktop+mobile (CHROME_PATH resolved inside the same container —
   # the old outer `docker run` probe ran without the repo's node_modules)
   Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && pnpm exec lhci autorun --config=lighthouserc.json && pnpm exec lhci autorun --config=lighthouserc.mobile.json'"
@@ -444,6 +445,39 @@ Invoke-CiJob 'a11y-perf-provider' {
   $globalOrigins = '-e CI=1 -e SENTRY_AUTH_TOKEN= -e NODE_OPTIONS=--max-old-space-size=6144 -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 '
   Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway --shm-size=2g -v ${UaVol}:/repo -w /repo ${globalOrigins}${supaEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/provider build && pnpm exec playwright test --config e2e/playwright.quality.provider.config.ts && export CHROME_PATH=`$(find /ms-playwright -name chrome -type f | head -1) && UA_LHCI_FORM_FACTOR=desktop pnpm exec lhci autorun --config=scripts/local-ci-provider.lhci.cjs && UA_LHCI_FORM_FACTOR=mobile pnpm exec lhci autorun --config=scripts/local-ci-provider.lhci.cjs'"
   Export-UaArtifacts @('playwright-report-provider/', '.lighthouseci/')
+}
+
+Invoke-CiJob 'e2e' {
+  Write-Step "e2e — main Playwright suite (all 3 apps)"
+  Write-Host "Replicates full e2e: build all 3 apps → pnpm e2e (playwright.config.ts)" -ForegroundColor DarkGray
+  Assert-PlaywrightVersion
+
+  $stripeSecret = $env:STRIPE_SECRET_KEY
+  $stripePublishable = $env:NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  $stripeEnv = ''
+  if ($stripeSecret) {
+    if (-not $stripeSecret.StartsWith('sk_test_') -or -not $stripePublishable.StartsWith('pk_test_')) {
+      throw 'Only Stripe test-mode credentials are allowed in local CI.'
+    }
+    $stripeEnv = '-e STRIPE_SECRET_KEY -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY '
+  }
+
+  if (-not $env:REVALIDATE_SECRET -and (Test-Path "$repoRoot/apps/admin/.env")) {
+    $adminEnv = Get-Content "$repoRoot/apps/admin/.env" -Raw
+    $revalMatch = [regex]::Match($adminEnv, '(?m)^REVALIDATE_SECRET=(.*)$')
+    if ($revalMatch.Success) {
+      $env:REVALIDATE_SECRET = $revalMatch.Groups[1].Value.Trim()
+    }
+  }
+  $revalidateEnv = if ($env:REVALIDATE_SECRET) { '-e REVALIDATE_SECRET ' } else { '' }
+
+  Ensure-SupabaseEnv
+  $preamble = Get-SocatPreamble
+  $supaEnv = '-e NEXT_PUBLIC_SUPABASE_URL -e NEXT_PUBLIC_SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY '
+  $globalOrigins = '-e CI=1 -e SENTRY_AUTH_TOKEN= -e NODE_OPTIONS=--max-old-space-size=6144 -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e NEXT_PUBLIC_PROVIDER_APP_URL=http://localhost:3001 -e NEXT_PUBLIC_ADMIN_APP_URL=http://localhost:3002 '
+  $shmArg = '--shm-size=2g'
+  Invoke-Native "docker run --rm --init --network $UaNet --add-host=host.docker.internal:host-gateway $shmArg -v ${UaVol}:/repo -w /repo -e CI=1 ${globalOrigins}${supaEnv}${stripeEnv}${revalidateEnv}$playwrightImage bash -lc '$preamble corepack enable && corepack prepare pnpm@9.0.0 --activate && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm --filter @urban-assist/customer build && pnpm --filter @urban-assist/provider build && pnpm --filter @urban-assist/admin build && pnpm e2e'"
+  Export-UaArtifacts @('playwright-report/', 'test-results/')
 }
 
 } finally {

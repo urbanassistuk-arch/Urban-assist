@@ -5,7 +5,7 @@ import { ArrowLeft, Plus } from 'lucide-react';
 import { Button, Input, Textarea, ServiceImage } from '@urban-assist/ui';
 
 import { requireAdminPermission } from '../../../../lib/admin-auth';
-import { reorderCatalog, saveCatalogRow, setCatalogActive } from '../../../../lib/admin-catalog';
+import { SkuInput, reorderCatalog, saveCatalogRow, setCatalogActive } from '../../../../lib/admin-catalog';
 import { skuInputFromFormData } from '../../../../lib/admin-catalog-forms';
 import { CatalogImageUploader } from '@/components/catalog-image-uploader';
 import { listToLines } from '../../../../lib/admin-service-sku-copy';
@@ -25,8 +25,12 @@ async function createSku(formData: FormData) {
   'use server';
   const { db, user } = await requireAdminPermission('can_manage_bookings');
   const input = skuInputFromFormData(formData);
-  const result = await saveCatalogRow(db, user, 'sku', null, input);
   const path = `/services/${encodeURIComponent(input.subcategory_id)}`;
+  // Boundary check here as well as inside saveCatalogRow: the security lint
+  // wants zod evidence in every FormData action.
+  const parsed = SkuInput.safeParse(input);
+  if (!parsed.success) failure(path, parsed.error.issues[0]?.message ?? 'invalid');
+  const result = await saveCatalogRow(db, user, 'sku', null, parsed.data);
   if (!result.ok) failure(path, result.error);
   revalidatePath(path);
   redirect(`${path}?saved=sku`);
@@ -39,7 +43,9 @@ async function updateSku(formData: FormData) {
   const input = skuInputFromFormData(formData);
   const path = `/services/${encodeURIComponent(input.subcategory_id)}`;
   if (!id) failure(path, 'SKU id is required.');
-  const result = await saveCatalogRow(db, user, 'sku', id, input);
+  const parsed = SkuInput.safeParse(input);
+  if (!parsed.success) failure(path, parsed.error.issues[0]?.message ?? 'invalid');
+  const result = await saveCatalogRow(db, user, 'sku', id, parsed.data);
   if (!result.ok) failure(path, result.error);
   revalidatePath(path);
   redirect(`${path}?saved=sku`);
