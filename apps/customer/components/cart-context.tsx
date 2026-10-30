@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { getSupabaseBrowser } from '@urban-assist/db/browser';
+import { linePrice } from '@urban-assist/domain/catalogue';
 
 export interface CartItem {
   id: string; // service_sku_id for the standard customer flow
@@ -13,6 +14,14 @@ export interface CartItem {
   /** Add-ons must share the primary item's category; recommendations read the subcategory. */
   categoryId?: string;
   subcategoryId?: string;
+  /** Variant / add-on picks (catalogue L4). pricePence/durationMins above are the line totals. */
+  selection?: CartSelection;
+}
+
+export interface CartSelection {
+  variantId?: string;
+  variantName?: string;
+  addOns?: { addOnId: string; name: string; quantity: number }[];
 }
 
 interface CartContextType {
@@ -26,6 +35,8 @@ interface CartContextType {
   /** No-op (returns false) when there is no primary or the category differs. */
   addAddon: (item: CartItem) => boolean;
   removeAddon: (id: string) => void;
+  /** Replace the variant/add-on picks of the primary or an extra; re-prices from the DB. */
+  setSelection: (id: string, selection: CartSelection | undefined) => Promise<void>;
 }
 
 // v5: the blob is now { cart, addons }. Older keys held a bare item; drop them once.
@@ -64,15 +75,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addToCart = React.useCallback(async (item: CartItem) => {
-    const db = getSupabaseBrowser();
-    const pricePence = item.selectionType !== 'provider_service'
-      ? (
-          await db.from('service_skus').select('min_price_pence').eq('id', item.id).single()
-        ).data?.min_price_pence ?? item.pricePence
-      : (
-          await db.from('provider_services').select('price_pence').eq('id', item.id).single()
-        ).data?.price_pence ?? item.pricePence;
-    const canonicalItem = { ...item, pricePence };
+    const canonicalItem = await withLivePrice(item);
     setCart((prev) => {
       // Same primary (price refresh) keeps its add-ons; a new primary starts clean.
       const keep = prev?.id === canonicalItem.id;
@@ -113,9 +116,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [cart, addons],
   );
 
+  const setSelection = React.useCallback(
+    async (id: string, selection: CartSelection | undefined) => {
+      const target = cart?.id === id ? cart : addons.find((a) => a.id === id);
+      if (!target) return;
+      const priced = await withLivePrice({ ...target, selection });
+      if (cart?.id === id) {
+        setCart(priced);
+        persist(priced, addons);
+      } else {
+        const next = addons.map((a) => (a.id === id ? priced : a));
+        setAddons(next);
+        persist(cart, next);
+      }
+    },
+    [cart, addons],
+  );
+
   return (
     <CartContext.Provider
-      value={{ cart, addons, hydrated, addToCart, removeFromCart, addAddon, removeAddon }}
+      value={{ cart, addons, hydrated, addToCart, removeFromCart, addAddon, removeAddon, setSelection }}
     >
       {children}
     </CartContext.Provider>
@@ -135,4 +155,91 @@ export function cartSubtotalPence(cart: CartItem | null, addons: CartItem[]): nu
 
 export function cartDurationMins(cart: CartItem | null, addons: CartItem[]): number {
   return (cart?.durationMins ?? 0) + addons.reduce((sum, a) => sum + a.durationMins, 0);
+}
+
+/** "Deep clean · Large home · Fridge ×2": what the line's price actually covers. */
+export function cartItemLabel(item: CartItem): string {
+  const s = item.selection;
+  return [
+    item.title,
+    s?.variantName,
+    ...(s?.addOns ?? []).map((a) => `${a.name}${a.quantity > 1 ? ` ×${a.quantity}` : ''}`),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * Live catalogue price of one cart line. Display only: /api/quote and createBooking
+ * re-price from the DB. Option rows that went missing or inactive drop out.
+ */
+export async function withLivePrice(item: CartItem): Promise<CartItem> {
+  const db = getSupabaseBrowser();
+  if (item.selectionType === 'provider_service') {
+    const { data } = await db.from('provider_services').select('price_pence').eq('id', item.id).single();
+    return { ...item, pricePence: data?.price_pence ?? item.pricePence };
+  }
+  const { data: sku } = await db
+    .from('service_skus')
+    .select('min_price_pence, duration_mins')
+    .eq('id', item.id)
+    .single();
+  const basePence = sku?.min_price_pence ?? item.pricePence;
+  const baseDurationMins = sku?.duration_mins ?? item.durationMins;
+  const sel = item.selection;
+  if (!sel?.variantId && !sel?.addOns?.length) {
+    return { ...item, pricePence: basePence, durationMins: baseDurationMins, selection: undefined };
+  }
+  const addOnIds = (sel.addOns ?? []).map((a) => a.addOnId);
+  const [{ data: variant }, { data: addOnRows }] = await Promise.all([
+    sel.variantId
+      ? db
+          .from('service_sku_variants')
+          .select('id, name, price_pence, duration_mins')
+          .eq('id', sel.variantId)
+          .eq('sku_id', item.id)
+          .eq('is_active', true)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    addOnIds.length
+      ? db
+          .from('service_sku_addons')
+          .select('id, name, price_pence, duration_mins, max_quantity')
+          .in('id', addOnIds)
+          .eq('sku_id', item.id)
+          .eq('is_active', true)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const picked = (sel.addOns ?? []).flatMap((a) => {
+    const row = (addOnRows ?? []).find((r) => r.id === a.addOnId);
+    return row && a.quantity > 0 ? [{ addOn: row, quantity: Math.min(a.quantity, row.max_quantity) }] : [];
+  });
+  const line = linePrice({ basePence, baseDurationMins, variant: variant ?? undefined, addOns: picked });
+  const selection: CartSelection | undefined =
+    variant || picked.length
+      ? {
+          variantId: variant?.id,
+          variantName: variant?.name,
+          addOns: picked.map(({ addOn, quantity }) => ({ addOnId: addOn.id, name: addOn.name, quantity })),
+        }
+      : undefined;
+  return { ...item, pricePence: line.pence, durationMins: line.durationMins, selection };
+}
+
+/** `selections` for /api/quote and /api/bookings: IDs and quantities only, keyed by SKU. */
+export function cartSelectionsPayload(cart: CartItem | null, addons: CartItem[]) {
+  const entries = [cart, ...addons].flatMap((i) =>
+    i?.selection && i.selectionType !== 'provider_service'
+      ? [
+          [
+            i.id,
+            {
+              variant_id: i.selection.variantId ?? null,
+              addons: (i.selection.addOns ?? []).map((a) => ({ addon_id: a.addOnId, quantity: a.quantity })),
+            },
+          ] as const,
+        ]
+      : [],
+  );
+  return entries.length ? Object.fromEntries(entries) : undefined;
 }

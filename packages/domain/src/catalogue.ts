@@ -52,3 +52,62 @@ export function linePrice({ basePence, baseDurationMins, variant, addOns = [] }:
   }
   return { pence, durationMins };
 }
+
+/** What the client sends per SKU: IDs and quantities only, never pence. */
+export interface SkuSelection {
+  variantId?: string | null;
+  addOns?: { addOnId: string; quantity: number }[];
+}
+
+/** booking_items.addons element: a receipt that survives catalogue edits. */
+export interface AddOnReceipt {
+  addon_id: string;
+  name: string;
+  price_pence: number;
+  duration_mins: number;
+  quantity: number;
+}
+
+/**
+ * Prices one SKU line from DB rows. Throws the booking-service error codes when the
+ * client names a variant/add-on that is missing, inactive or belongs to another SKU.
+ */
+export function resolveSelection(
+  base: { skuId: string; pricePence: number; durationMins: number },
+  selection: SkuSelection | undefined,
+  variants: SkuVariant[],
+  addOns: SkuAddOn[],
+) {
+  let variant: SkuVariant | undefined;
+  if (selection?.variantId) {
+    variant = variants.find((v) => v.id === selection.variantId);
+    if (!variant || variant.sku_id !== base.skuId || !variant.is_active) throw new Error('variant_not_found');
+  }
+  const picked = (selection?.addOns ?? []).filter((a) => a.quantity !== 0);
+  if (new Set(picked.map((a) => a.addOnId)).size !== picked.length) throw new Error('addon_option_invalid');
+  const rows = picked.map(({ addOnId, quantity }) => {
+    const addOn = addOns.find((a) => a.id === addOnId);
+    if (!addOn || addOn.sku_id !== base.skuId || !addOn.is_active) throw new Error('addon_option_not_found');
+    return { addOn, quantity };
+  });
+  let line: { pence: number; durationMins: number };
+  try {
+    line = linePrice({ basePence: base.pricePence, baseDurationMins: base.durationMins, variant, addOns: rows });
+  } catch {
+    throw new Error('addon_option_invalid');
+  }
+  const receipt: AddOnReceipt[] = rows.map(({ addOn, quantity }) => ({
+    addon_id: addOn.id,
+    name: addOn.name,
+    price_pence: addOn.price_pence,
+    duration_mins: addOn.duration_mins,
+    quantity,
+  }));
+  return { ...line, variant: variant ?? null, receipt };
+}
+
+/** "Deep clean (Large home) + Fridge ×2": a booking_items row as one readable line. */
+export function bookingItemLabel(item: { name: string; addons?: unknown }): string {
+  const addOns = Array.isArray(item.addons) ? (item.addons as Partial<AddOnReceipt>[]) : [];
+  return [item.name, ...addOns.map((a) => `${a.name}${(a.quantity ?? 1) > 1 ? ` ×${a.quantity}` : ''}`)].join(' + ');
+}

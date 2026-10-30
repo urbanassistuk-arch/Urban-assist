@@ -35,7 +35,9 @@ import {
   type StripePaymentHandle,
 } from '../../../../lib/stripe-payment-ui';
 import { AddressForm } from '../../../../components/address-form';
-import { useCart } from '../../../../components/cart-context';
+import { cartSelectionsPayload, useCart, type CartSelection, cartItemLabel } from '../../../../components/cart-context';
+import { SkuOptions } from '../../../../components/services/sku-options';
+import { linePrice } from '@urban-assist/domain/catalogue';
 import { StickyActionBar, StickyActionMeta } from '../../../../components/sticky-action-bar';
 import {
   defaultFutureSlot,
@@ -69,6 +71,8 @@ interface Service {
   bookingMode: 'provider_service' | 'service_sku';
   provider?: { id: string; full_name: string; avatar_url: string | null; rating_avg: number; kyc_status: string } | null;
   category: { name: string; slug: string };
+  variants?: { id: string; name: string; price_pence: number; duration_mins: number }[];
+  addOns?: { id: string; name: string; price_pence: number; duration_mins: number; max_quantity: number }[];
 }
 
 const CheckoutSchema = z.object({
@@ -130,12 +134,48 @@ export function BookFlow({
   urlStep?: WizardStep | null;
 }) {
   const router = useRouter();
-  const { cart, addons: cartAddons, removeFromCart } = useCart();
+  const { cart, addons: cartAddons, removeFromCart, setSelection } = useCart();
   // Add-ons ride along only when this page is the cart's primary item; a deep link
   // to another SKU books that SKU alone.
   const addons = cart?.id === service.id ? cartAddons : [];
   const addonIds = React.useMemo(() => addons.map((a) => a.id), [addons]);
   const addonKey = addonIds.join(',');
+  // Variant / extras for THIS service: local state so deep links (no cart) can pick
+  // too, seeded from and written back to the cart when this is its primary.
+  const primary = cart?.id === service.id ? cart : null;
+  const [primarySelection, setPrimarySelection] = React.useState<CartSelection | undefined>();
+  React.useEffect(() => {
+    setPrimarySelection(primary?.selection);
+    // Seed once per primary; later edits flow the other way.
+  }, [primary?.id]);
+  const changePrimarySelection = (next: CartSelection | undefined) => {
+    setPrimarySelection(next);
+    if (primary) void setSelection(service.id, next);
+  };
+  const primaryLine = React.useMemo(() => {
+    const variant = service.variants?.find((v) => v.id === primarySelection?.variantId);
+    const picked = (primarySelection?.addOns ?? []).flatMap((a) => {
+      const addOn = service.addOns?.find((r) => r.id === a.addOnId);
+      return addOn ? [{ addOn, quantity: a.quantity }] : [];
+    });
+    return linePrice({ basePence: service.price_pence, baseDurationMins: service.duration_mins, variant, addOns: picked });
+  }, [service, primarySelection]);
+  // IDs only; the server re-prices every line.
+  const selections = React.useMemo(() => {
+    const extras = cartSelectionsPayload(null, addons) ?? {};
+    const own =
+      service.bookingMode === 'service_sku' && primarySelection
+        ? {
+            [service.id]: {
+              variant_id: primarySelection.variantId ?? null,
+              addons: (primarySelection.addOns ?? []).map((a) => ({ addon_id: a.addOnId, quantity: a.quantity })),
+            },
+          }
+        : {};
+    const all = { ...extras, ...own };
+    return Object.keys(all).length ? all : undefined;
+  }, [addons, primarySelection, service.bookingMode, service.id]);
+  const selectionsKey = JSON.stringify(selections ?? null);
   // The just-booked item must not stay in the cart with a live Checkout button —
   // that's one tap from an accidental duplicate booking.
   const clearBookedItemFromCart = React.useCallback(() => {
@@ -336,6 +376,7 @@ export function BookFlow({
         address_id: selectedAddressId,
         scheduled_at: scheduledIso,
         addon_sku_ids: addonIds,
+        selections,
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -356,11 +397,11 @@ export function BookFlow({
     };
     // addonKey stands in for addonIds so a re-persisted cart with the same ids
     // does not refetch.
-  }, [service.id, selectedAddressId, selectedDate, addonKey]);
+  }, [service.id, selectedAddressId, selectedDate, addonKey, selectionsKey]);
 
   // Catalogue sum while the server quote is in flight.
-  const listPricePence = service.price_pence + addons.reduce((s, a) => s + a.pricePence, 0);
-  const totalDurationMins = service.duration_mins + addons.reduce((s, a) => s + a.durationMins, 0);
+  const listPricePence = primaryLine.pence + addons.reduce((s, a) => s + a.pricePence, 0);
+  const totalDurationMins = primaryLine.durationMins + addons.reduce((s, a) => s + a.durationMins, 0);
 
   const q = React.useMemo(() => {
     const promoObj = promoDiscount
@@ -556,6 +597,7 @@ export function BookFlow({
           notes: values.notes || null,
           preferred_provider_id: preferredProviderId,
           addon_sku_ids: addonIds,
+          selections,
         }),
       });
       if (res.status === 401) {
@@ -798,10 +840,20 @@ export function BookFlow({
                 <span className="text-sm font-bold text-ink">{service.title}</span>
                 <Badge tone="success">Vetted pro matched after booking</Badge>
               </div>
+              {primarySelection && (
+                <p className="mt-1 text-xs text-ink">
+                  {[
+                    primarySelection.variantName,
+                    ...(primarySelection.addOns ?? []).map((a) => `${a.name}${a.quantity > 1 ? ` ×${a.quantity}` : ''}`),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
               {addons.length > 0 && (
                 <ul className="mt-1 text-xs text-ink">
                   {addons.map((a) => (
-                    <li key={a.id}>+ {a.title} · {pence(a.pricePence)}</li>
+                    <li key={a.id}>+ {cartItemLabel(a)} · {pence(a.pricePence)}</li>
                   ))}
                 </ul>
               )}
@@ -813,6 +865,16 @@ export function BookFlow({
               <div className="font-mono-utility text-sm font-extrabold tabular-nums text-ink">{pence(listPricePence)}</div>
             </div>
           </Card>
+
+          {step === 'address' && service.bookingMode === 'service_sku' && (
+            <SkuOptions
+              variants={service.variants}
+              addOns={service.addOns}
+              basePence={service.price_pence}
+              value={primarySelection}
+              onChange={changePrimarySelection}
+            />
+          )}
 
           <form onSubmit={handleSubmit(onCheckoutSubmit)} className="space-y-4">
             {step === 'address' && (

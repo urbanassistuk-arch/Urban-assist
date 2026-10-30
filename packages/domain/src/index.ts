@@ -90,7 +90,7 @@ export {
 export { emailBookingAssigned, emailSupportTicket } from './notifications';
 export type { SupportTicketEmail } from './notifications';
 
-export { linePrice } from './catalogue';
+export { linePrice, resolveSelection, bookingItemLabel } from './catalogue';
 export type {
   CatalogueCategory,
   CatalogueSubcategory,
@@ -100,4 +100,6 @@ export type {
   SkuVariant,
   SkuAddOn,
   LineSelection,
+  SkuSelection,
+  AddOnReceipt,
 } from './catalogue';

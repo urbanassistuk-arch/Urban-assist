@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { computeNetServicePrice } from '@urban-assist/domain';
+import { SelectionsSchema, toSkuSelections } from '../../../lib/booking-selections';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ const Schema = z.object({
   address_id: z.string().uuid(),
   scheduled_at: z.string().datetime(),
   addon_sku_ids: z.array(z.string().uuid()).max(10).optional(),
+  selections: SelectionsSchema,
 });
 
 /**
@@ -40,6 +42,7 @@ export async function POST(req: Request) {
       scheduledAt: parsed.data.scheduled_at,
       ownerId: user.id,
       addonSkuIds: parsed.data.addon_sku_ids,
+      selections: toSkuSelections(parsed.data.selections),
     });
     return NextResponse.json({ base_pence: basePence, net_pence: netPence });
   } catch (e: any) {

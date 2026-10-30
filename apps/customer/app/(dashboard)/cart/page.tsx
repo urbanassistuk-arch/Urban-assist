@@ -1,12 +1,11 @@
 'use client';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { cartDurationMins, cartSubtotalPence, useCart } from '../../../components/cart-context';
+import { cartDurationMins, cartSubtotalPence, useCart, withLivePrice, cartItemLabel } from '../../../components/cart-context';
 import { RecommendedAddons } from '../../../components/services/recommended-addons';
 import { Card, Button, EmptyState, LinkButton, Skeleton } from '@urban-assist/ui';
 import { pence, quote } from '@urban-assist/lib';
 import { formatDuration } from '@urban-assist/utils';
-import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { Clock, Trash2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { vatLabel } from '@urban-assist/ui';
 
@@ -24,18 +23,10 @@ export default function CartPage() {
     if (!hydrated || !cart) return;
     let cancelled = false;
     (async () => {
-      const db = supabase();
-      const currentPricePence = cart.selectionType !== 'provider_service'
-        ? (
-            await db.from('service_skus').select('min_price_pence').eq('id', cart.id).single()
-          ).data?.min_price_pence
-        : (
-            await db.from('provider_services').select('price_pence').eq('id', cart.id).single()
-          ).data?.price_pence;
-      if (cancelled || typeof currentPricePence !== 'number') return;
-      if (currentPricePence === cart.pricePence) return;
+      const live = await withLivePrice(cart);
+      if (cancelled || live.pricePence === cart.pricePence) return;
       setPriceUpdatedFrom(cart.pricePence);
-      await addToCart({ ...cart, pricePence: currentPricePence });
+      await addToCart(live);
     })();
     return () => {
       cancelled = true;
@@ -98,12 +89,12 @@ export default function CartPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <span className="font-mono-utility text-xs text-muted">Service Selection</span>
-            <h2 className="mt-1 font-display text-lg font-bold text-ink">{cart.title}</h2>
+            <h2 className="mt-1 font-display text-lg font-bold text-ink">{cartItemLabel(cart)}</h2>
             {addons.length > 0 && (
               <ul className="mt-2 space-y-1 text-sm text-ink">
                 {addons.map((a) => (
                   <li key={a.id} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate">+ {a.title}</span>
+                    <span className="min-w-0 flex-1 truncate">+ {cartItemLabel(a)}</span>
                     <span className="font-mono-utility text-xs">{pence(a.pricePence)}</span>
                     <button
                       type="button"

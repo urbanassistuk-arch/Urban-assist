@@ -12,6 +12,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 
 // A named tab for the funnel (UA-54). One cheap lookup on the SKU name; the
 // legacy provider_services path falls back to the generic title.
+function activeSorted<T extends { is_active: boolean; sort_order: number }>(rows: T[] | null | undefined): T[] {
+  return (rows ?? []).filter((r) => r.is_active).sort((a, b) => a.sort_order - b.sort_order);
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ serviceId: string }>;
 }): Promise<Metadata> {
@@ -52,7 +56,7 @@ export default async function BookPage(props: {
   if (!service && UUID_RE.test(params.serviceId)) {
     const { data: sku } = await db
       .from('service_skus')
-      .select('id, name, description, min_price_pence, duration_mins, subcategory:service_subcategories!inner(category:service_categories!inner(name, slug))')
+      .select('id, name, description, min_price_pence, duration_mins, subcategory:service_subcategories!inner(category:service_categories!inner(name, slug)), variants:service_sku_variants(id, name, price_pence, duration_mins, is_active, sort_order), addons:service_sku_addons(id, name, price_pence, duration_mins, max_quantity, is_active, sort_order)')
       .eq('id', params.serviceId)
       .eq('is_active', true)
       .single();
@@ -69,6 +73,9 @@ export default async function BookPage(props: {
         category_id: null,
         provider: null,
         category,
+        // Catalogue L4; the server re-prices whatever is picked.
+        variants: activeSorted((sku as any).variants),
+        addOns: activeSorted((sku as any).addons),
       };
     }
   }

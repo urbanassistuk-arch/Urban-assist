@@ -1,3 +1,4 @@
+import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 import { bookingStatusLabel } from '@urban-assist/domain/job-status';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -56,11 +57,11 @@ export default async function BookingDetailPage(
         .order('created_at', { ascending: false }),
       db
         .from('booking_items')
-        .select('name, price_pence, duration_mins')
+        .select('name, price_pence, duration_mins, addons')
         .eq('booking_id', booking.id)
         .order('created_at'),
     ]);
-  const items = (itemsRes.data ?? []) as { name: string; price_pence: number; duration_mins: number }[];
+  const items = (itemsRes.data ?? []) as { name: string; price_pence: number; duration_mins: number; addons: unknown }[];
 
   const canAssign = !['completed', 'in_progress'].includes(booking.status);
   const payment = paymentsRes.data?.[0] as any;
@@ -123,7 +124,7 @@ export default async function BookingDetailPage(
               <ul className="text-xs text-ink">
                 {items.map((i, idx) => (
                   <li key={idx} className="flex justify-between gap-3">
-                    <span>{i.name}</span>
+                    <span>{bookingItemLabel(i)}</span>
                     <span className="font-mono text-muted">
                       {i.duration_mins} min · £{(i.price_pence / 100).toFixed(2)}
                     </span>
