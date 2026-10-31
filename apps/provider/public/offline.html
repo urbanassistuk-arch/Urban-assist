@@ -152,11 +152,13 @@
   </div>
   <script>
     function getTargetUrl() {
-      if (window.location.hostname === 'localhost' && window.location.port !== '') {
-        return 'http://10.0.2.2:3001';
-      }
       if (document.referrer && (document.referrer.indexOf('urbanassist.co.uk') !== -1 || document.referrer.indexOf('10.0.2.2') !== -1)) {
         return document.referrer;
+      }
+      // Capacitor serves this page at https://localhost/offline.html (no port),
+      // so detect debug builds via the bridge's DEBUG flag (APK debuggable).
+      if (window.Capacitor && window.Capacitor.DEBUG) {
+        return 'http://10.0.2.2:3001';
       }
       return 'https://provider.urbanassist.co.uk';
     }

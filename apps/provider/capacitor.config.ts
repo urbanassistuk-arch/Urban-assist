@@ -1,6 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const isProduction = process.env.NODE_ENV === 'production' || process.env.CAPACITOR_ENV === 'production';
+// Origin is chosen only by CAPACITOR_ENV; NODE_ENV leaks in from unrelated tooling.
+const isProduction = process.env.CAPACITOR_ENV === 'production';
 const localDevUrl = process.env.CAPACITOR_DEV_URL || 'http://10.0.2.2:3001';
 const productionUrl = 'https://provider.urbanassist.co.uk';
 
@@ -39,7 +40,7 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchShowDuration: 2500,
-      launchAutoHide: false,
+      launchAutoHide: true, // nothing calls SplashScreen.hide(); false would pin the splash forever
       backgroundColor: '#092634',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
