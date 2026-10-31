@@ -166,7 +166,25 @@ const PRICE_RE = /₹|£|\b\d{4,5}\b/;
 // ===========================================================================
 // Suite
 // ===========================================================================
-describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
+async function supabaseReachable(): Promise<boolean> {
+  if (!SUPABASE_URL || !ANON_KEY) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+      headers: { apikey: ANON_KEY },
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+const reachable = await supabaseReachable();
+if (!reachable) {
+  console.warn(`[chef-e2e] SKIPPED: Supabase unreachable at ${SUPABASE_URL}`);
+}
+
+describe.skipIf(!reachable)('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
   beforeAll(async () => {
     admin = serviceClient();
     // 0. Pre-flight: table exists, row count, env
@@ -189,6 +207,7 @@ describe('Chef on Demand E2E T1→T12 (remote Supabase)', () => {
   });
 
   afterAll(async () => {
+    if (!reachable) return;
     // 7. Cleanup
     try {
       if (createdBookingIds.length) {

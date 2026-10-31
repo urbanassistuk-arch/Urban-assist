@@ -44,7 +44,7 @@ export function SkuOptions({
           {[{ id: undefined, name: 'Standard', price_pence: basePence }, ...variants].map((v) => (
             <label
               key={v.id ?? 'standard'}
-              className="tap flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-hairline px-3 py-2 transition-colors hover:bg-bg/25 has-[:checked]:border-accent has-[:checked]:bg-accent/5"
+              className="tap flex cursor-pointer items-center gap-3 rounded-xl border border-hairline px-3 py-2 transition-colors hover:bg-bg/25 has-[:checked]:border-accent has-[:checked]:bg-accent/5"
             >
               <input
                 type="radio"
