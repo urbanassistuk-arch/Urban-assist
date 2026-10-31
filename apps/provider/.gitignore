@@ -1,2 +1,12 @@
 .vercel
 .env*
+
+# Android / Capacitor shell (android/.gitignore covers build/, .gradle/, local.properties, assets/public)
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+.idea/
+# Firebase client config: a fake offline stub lives here locally, never commit it
+android/app/google-services.json

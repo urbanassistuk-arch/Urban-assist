@@ -1,0 +1,119 @@
+apply plugin: 'com.android.application'
+
+// Defensive check: Apply Google Services plugin only when google-services.json is present.
+if (file("google-services.json").exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Credential Resolution Helper (UA_* precedence -> generic -> project properties)
+// ─────────────────────────────────────────────────────────────────────────────
+def getCredential(List<String> envNames, String propName, String defaultValue = null) {
+    for (String envName : envNames) {
+        def val = System.getenv(envName)
+        if (val != null && !val.trim().isEmpty()) {
+            return val.trim()
+        }
+    }
+    if (project.hasProperty(propName)) {
+        def val = project.property(propName)
+        if (val != null && !val.toString().trim().isEmpty()) {
+            return val.toString().trim()
+        }
+    }
+    return defaultValue
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Keystore Path Multi-Location Resolver (Absolute -> App Module -> Root Project)
+// ─────────────────────────────────────────────────────────────────────────────
+File resolveKeystoreFile(String path) {
+    if (path == null || path.trim().isEmpty()) {
+        return null
+    }
+    File candidate = new File(path)
+    if (candidate.isAbsolute() && candidate.exists()) {
+        return candidate
+    }
+    File appFile = file(path)
+    if (appFile.exists()) {
+        return appFile
+    }
+    File rootFile = rootProject.file(path)
+    if (rootFile.exists()) {
+        return rootFile
+    }
+    return null
+}
+
+def rawKsPath = getCredential(["UA_KEYSTORE_PATH", "KEYSTORE_PATH"], "RELEASE_STORE_FILE", "urbanassist-provider-release.keystore")
+def ksPass    = getCredential(["UA_KEYSTORE_PASSWORD", "KEYSTORE_PASSWORD"], "RELEASE_STORE_PASSWORD")
+def kAlias    = getCredential(["UA_KEY_ALIAS", "KEY_ALIAS"], "RELEASE_KEY_ALIAS", "urbanassist-provider")
+def kPass     = getCredential(["UA_KEY_PASSWORD", "KEY_PASSWORD"], "RELEASE_KEY_PASSWORD", ksPass)
+File ksFile   = resolveKeystoreFile(rawKsPath)
+
+android {
+    namespace "uk.co.urbanassist.provider"
+    compileSdkVersion rootProject.ext.compileSdkVersion ?: 34
+
+    defaultConfig {
+        applicationId "uk.co.urbanassist.provider"
+        minSdkVersion rootProject.ext.minSdkVersion ?: 24
+        targetSdkVersion rootProject.ext.targetSdkVersion ?: 34
+        versionCode 10001
+        versionName "1.0.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        aaptOptions {
+            // Do not compress audio alert tones for high-priority incoming dispatch
+            noCompress "wav", "mp3"
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile != null && ksPass != null && kAlias != null && kPass != null) {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias kAlias
+                keyPassword kPass
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            manifestPlaceholders = [cleartextTrafficPermitted: "true"]
+            applicationIdSuffix ".debug"
+            debuggable true
+            signingConfig signingConfigs.debug
+        }
+        release {
+            manifestPlaceholders = [cleartextTrafficPermitted: "false"]
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Graceful fallback: signs release APK if keystore exists, otherwise generates unsigned APK
+            if (signingConfigs.release.storeFile != null && signingConfigs.release.storeFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.coordinatorlayout:coordinatorlayout:1.2.0'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'com.google.firebase:firebase-messaging:23.4.1'
+}
+
+apply from: 'capacitor.build.gradle'

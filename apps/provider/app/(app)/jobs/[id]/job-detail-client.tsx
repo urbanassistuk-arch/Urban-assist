@@ -37,12 +37,20 @@ import {
   isContactOpen,
 } from '@urban-assist/domain/job-status';
 import { postCurrentLocation } from '../../../../lib/post-location';
-import { buzz } from '../../../../lib/haptics';
+import { buzz, triggerHapticFeedback } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
 import { CrisisCard } from '../../../../components/crisis-card';
 import { compressImage } from '../../../../lib/compress-image';
 import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_REJECTED } from '../../../../lib/outbox';
 import { bookingItemLabel } from '@urban-assist/domain/catalogue';
+import { captureNativeImage } from '../../../../lib/native/camera';
+import {
+  getNativeCurrentPosition,
+  calculateHaversineDistance,
+  calculateArrivalThreshold,
+  isArrivalPermitted,
+  isNativePlatform,
+} from '../../../../lib/native/geolocation';
 
 /** Columns the job screen re-reads after an outbox replay resolves. */
 const BOOKING_SYNC_COLUMNS =
@@ -485,6 +493,11 @@ export function JobDetailClient({
       setBooking((cur: any) => ({ ...cur, ...data }));
       setCancelling(false);
       setCancelReason('');
+      if (nextStatus === 'arrived' || nextStatus === 'in_progress') {
+        void triggerHapticFeedback('success');
+      } else if (nextStatus === 'cancelled') {
+        void triggerHapticFeedback('error');
+      }
       // Drives the customer's live tracking map, which subscribes to
       // provider_location changes. Never fired before, so the pin never moved.
       if (nextStatus === 'on_the_way' || nextStatus === 'arrived') {
@@ -508,6 +521,11 @@ export function JobDetailClient({
         setCancelling(false);
         setCancelReason('');
         setActionError(null);
+        if (nextStatus === 'arrived' || nextStatus === 'in_progress') {
+          void triggerHapticFeedback('success');
+        } else if (nextStatus === 'cancelled') {
+          void triggerHapticFeedback('error');
+        }
       } else if (nextStatus === 'in_progress') {
           setOtpError(
           e.message === 'too_many_attempts'
@@ -584,6 +602,7 @@ export function JobDetailClient({
       if (!response.ok) throw new Error(completed.error ?? 'Completion failed');
       setBooking(completed);
       setUploadProgress(null);
+      void triggerHapticFeedback('success');
     } catch (err: any) {
       setUploadProgress(null);
       if (isNetworkError(err)) {
@@ -607,11 +626,73 @@ export function JobDetailClient({
           completion_report: JSON.stringify({ notes: notes.trim(), storage_path: null }),
         }));
         setActionError(null);
+        void triggerHapticFeedback('success');
       } else {
         setActionError(err.message);
       }
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleDoorstepArrival() {
+    // Advisory geofence is APK-only; plain web marks arrived exactly as before.
+    if (!isNativePlatform()) return updateStatus('arrived');
+    setBusy(true);
+    setActionError(null);
+
+    const customerLat = booking?.address?.lat;
+    const customerLng = booking?.address?.lng;
+
+    // If customer address coordinates are defined, validate geofence
+    if (customerLat != null && customerLng != null) {
+      const devicePos = await getNativeCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 10000,
+      });
+
+      if (devicePos) {
+        setProviderLoc({ lat: devicePos.latitude, lng: devicePos.longitude });
+        const distance = calculateHaversineDistance(
+          devicePos.latitude,
+          devicePos.longitude,
+          customerLat,
+          customerLng
+        );
+        const permitted = isArrivalPermitted(distance, devicePos.accuracy ?? 10);
+
+        if (!permitted) {
+          setBusy(false);
+          const threshold = calculateArrivalThreshold(devicePos.accuracy ?? 10);
+          buzz(150); // tactile warning
+          setActionError(
+            `Doorstep geofence check: You are ${Math.round(distance)}m from the customer address. You must be within ${Math.round(threshold)}m to mark arrived.`
+          );
+          return;
+        }
+      }
+    }
+
+    // Geofence verified (or GPS fail-open with override)
+    buzz(10); // tactile confirmation
+    await updateStatus('arrived');
+  }
+
+  async function handleCaptureProofPhoto() {
+    try {
+      const captured = await captureNativeImage({
+        source: 'camera',
+        allowGalleryForProofOfWork: false,
+        maxEdge: 1600,
+        quality: 80,
+        prefix: `pow_${booking.id}_`,
+      });
+      if (captured) {
+        setFile(captured);
+      }
+    } catch (err: any) {
+      setActionError(err.message || 'Camera capture failed');
     }
   }
 
@@ -833,11 +914,26 @@ export function JobDetailClient({
               )}
 
               {booking.status === 'on_the_way' && (
-                <SwipeToConfirm
-                  disabled={busy}
-                  label={busy ? 'Arriving…' : 'Swipe to mark arrived'}
-                  onConfirm={() => updateStatus('arrived')}
-                />
+                <div className="space-y-2">
+                  <SwipeToConfirm
+                    disabled={busy}
+                    label={busy ? 'Arriving…' : 'Swipe to mark arrived'}
+                    onConfirm={handleDoorstepArrival}
+                  />
+                  {actionError && actionError.includes('geofence') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionError(null);
+                        buzz(10);
+                        void updateStatus('arrived');
+                      }}
+                      className="text-xs text-muted hover:text-ink underline text-center w-full py-1 focus:outline-none"
+                    >
+                      GPS signal attenuated inside building? Tap for manual arrival override
+                    </button>
+                  )}
+                </div>
               )}
 
               {booking.status === 'arrived' && (
@@ -899,6 +995,12 @@ export function JobDetailClient({
                       />
                       <label
                         htmlFor="completion-file"
+                        onClick={(e) => {
+                          // APK: live camera shutter instead of the WebView file chooser.
+                          if (!isNativePlatform()) return;
+                          e.preventDefault();
+                          void handleCaptureProofPhoto();
+                        }}
                         className="tap cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 py-2 text-xs font-medium hover:bg-bg transition"
                       >
                         <AnimatedIcon icon={Camera01Icon} size={16} variant="pop" className="text-muted" />{' '}

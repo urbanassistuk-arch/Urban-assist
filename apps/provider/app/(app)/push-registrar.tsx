@@ -1,24 +1,41 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { isNativePlatform, registerNativePushNotifications } from '@/lib/native/push';
+
+// Capacitor listeners are app-global and never removed here, so register once per
+// page load: a remount (or StrictMode's double effect) would stack duplicates.
+let nativePushStarted = false;
 
 /**
- * Re-registers this browser for web push — only when permission was already
- * granted on a previous, deliberate opt-in.
+ * Re-registers this browser or native APK for push notifications.
  *
- * It used to call registerForPush() on mount, which fires the browser's
- * permission prompt with no user gesture: Safari and Firefox refuse it outright,
- * and Chrome shows a modal the provider never asked for, the most reliable way
- * to get "Block" clicked forever. The opt-in now lives on an explicit control in
- * settings; this component only keeps an existing subscription alive (tokens
- * rotate, and a stale token means missed job offers).
+ * In native Capacitor APK (Android): initializes high-priority 'job_offers' channel,
+ * attaches listeners for FCM tokens and notification taps, and registers.
+ * Foreground pushes only buzz; they never navigate, so a provider mid-job
+ * doesn't lose an unsaved form to an incoming offer.
+ *
+ * In web browser: only re-registers when permission was already granted on a previous,
+ * deliberate opt-in in settings.
  */
 export function PushRegistrar() {
+  const router = useRouter();
+
   useEffect(() => {
+    if (isNativePlatform()) {
+      if (nativePushStarted) return;
+      nativePushStarted = true;
+      void registerNativePushNotifications(router);
+      return;
+    }
+
+    // Web Fallback: Existing service worker push subscription
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     import('@urban-assist/integrations/firebase/push-client')
       .then((m) => m.registerForPush())
       .catch(() => {});
-  }, []);
+  }, [router]);
+
   return null;
 }
