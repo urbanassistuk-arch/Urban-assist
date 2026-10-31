@@ -1,6 +1,18 @@
 import type { Stripe, StripeElements } from '@stripe/stripe-js';
 import { getStripe } from './stripe-client';
 import { stripeElementColors } from './stripe-appearance';
+import { isNativePlatform } from '@urban-assist/native';
+
+/**
+ * Payment Element options. Native shell (plan §4, option A): card only. Apple
+ * Pay is blocked in WKWebView, Google Pay is unverified in Android WebView, and
+ * Link is unsupported in in-app WebViews. Web keeps `{ layout: 'tabs' }` exactly.
+ */
+export function paymentElementOptions(native: boolean): Record<string, unknown> {
+  return native
+    ? { layout: 'tabs', wallets: { applePay: 'never', googlePay: 'never', link: 'never' } }
+    : { layout: 'tabs' };
+}
 
 /**
  * Shared Stripe Payment + Express Checkout Element wrapper (vanilla Stripe.js).
@@ -152,7 +164,8 @@ export async function mountStripePaymentUI(
   let expressAvailable = false;
   let destroyed = false;
 
-  const paymentElement = elements.create('payment', { layout: 'tabs' } as never);
+  const native = isNativePlatform();
+  const paymentElement = elements.create('payment', paymentElementOptions(native) as never);
   paymentElement.mount(`#${paymentElementId}`);
   const onReady = () => {
     if (!destroyed) options.onPaymentReady?.();
@@ -176,7 +189,10 @@ export async function mountStripePaymentUI(
   }
 
   let expressElement: { mount: (sel: string) => void } | null = null;
-  if (expressElementId && typeof document !== 'undefined' && document.getElementById(expressElementId)) {
+  if (native && expressElementId) {
+    // No Express Checkout in the native shell; the container stays hidden.
+    options.onExpressAvailable?.(false);
+  } else if (expressElementId && typeof document !== 'undefined' && document.getElementById(expressElementId)) {
     try {
       expressElement = elements.create('expressCheckout') as unknown as {
         mount: (sel: string) => void;

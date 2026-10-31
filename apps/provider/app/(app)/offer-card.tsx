@@ -12,7 +12,7 @@ import { pence, ukDateTime, plausibleMiles, haversineKm } from '@urban-assist/li
 import { Clock01Icon, SecurityWarningIcon } from '@hugeicons/core-free-icons';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { commissionNote, offerEarnings, offerWindowSeconds } from '../../lib/provider-data';
-import { buzz, triggerHapticFeedback, isNativePlatform } from '../../lib/native/haptics';
+import { buzz, triggerHapticFeedback, isNativePlatform } from '@urban-assist/native';
 import { DirectionsLink } from '../../components/directions-link';
 
 function formatTimer(seconds: number) {

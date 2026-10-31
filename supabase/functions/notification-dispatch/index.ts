@@ -28,7 +28,16 @@ interface PendingNotification {
   payload: Record<string, unknown>;
   delivery_status: 'pending' | 'processing' | 'failed';
   delivery_attempts: number;
+  profile?: { role?: string | null } | null;
 }
+
+// Android channels the native shells create before register(): provider
+// 'job_offers' (packages/native), customer 'booking_updates'
+// (apps/customer/lib/native-shell.ts). Unknown role → FCM default channel.
+const ANDROID_CHANNEL_BY_ROLE: Record<string, string> = {
+  provider: 'job_offers',
+  customer: 'booking_updates',
+};
 
 serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
@@ -47,7 +56,7 @@ serve(async (req: Request) => {
   const staleClaim = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   const { data, error } = await db
     .from('notifications')
-    .select('id, profile_id, type, payload, delivery_status, delivery_attempts')
+    .select('id, profile_id, type, payload, delivery_status, delivery_attempts, profile:profiles(role)')
     .or(
       `delivery_status.in.(pending,failed),and(delivery_status.eq.processing,last_delivery_attempt_at.lt.${staleClaim})`,
     )
@@ -88,7 +97,14 @@ serve(async (req: Request) => {
 
     const outcomes = await Promise.all(
       tokens.map((token) =>
-        deliver(sa.project_id, accessToken, token, candidate.type, candidate.payload),
+        deliver(
+          sa.project_id,
+          accessToken,
+          token,
+          candidate.type,
+          candidate.payload,
+          ANDROID_CHANNEL_BY_ROLE[candidate.profile?.role ?? ''],
+        ),
       ),
     );
     const delivered = outcomes.filter((outcome) => outcome.ok).length;
@@ -160,6 +176,7 @@ async function deliver(
   token: string,
   type: string,
   payload: Record<string, unknown>,
+  androidChannelId?: string,
 ): Promise<{ token: string; ok: boolean; invalidToken: boolean; error?: string }> {
   try {
     const response = await fetch(
@@ -186,6 +203,11 @@ async function deliver(
                 ? { booking_id: payload.booking_id }
                 : {}),
             },
+            // Ignored for web tokens; on Android a channel the app never created
+            // falls back to the default channel.
+            ...(androidChannelId
+              ? { android: { notification: { channel_id: androidChannelId } } }
+              : {}),
           },
         }),
       },

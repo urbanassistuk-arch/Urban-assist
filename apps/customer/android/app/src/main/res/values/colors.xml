@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Customer palette (packages/ui/src/globals.css): Ink, Ember, bg. No gold. -->
+    <color name="colorPrimary">#092634</color>
+    <color name="colorPrimaryDark">#092634</color>
+    <color name="colorAccent">#FF6E42</color>
+    <color name="ua_ink">#092634</color>
+    <color name="ua_bg">#F9F9F9</color>
+</resources>

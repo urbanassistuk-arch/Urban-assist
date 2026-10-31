@@ -2,8 +2,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('./stripe-client', () => ({ getStripe: vi.fn() }));
+vi.mock('@urban-assist/native', () => ({ isNativePlatform: vi.fn(() => false) }));
 
 import { getStripe } from './stripe-client';
+import { isNativePlatform } from '@urban-assist/native';
 import {
   availableExpressMethods,
   buildBookingReturnUrl,
@@ -126,6 +128,36 @@ describe('mountStripePaymentUI', () => {
       redirect: 'if_required',
     });
     handle!.destroy();
+  });
+
+  it('web passes exactly { layout: tabs } to the Payment Element', async () => {
+    containers();
+    const { stripe, elements } = fakeStripe();
+    mockedGetStripe.mockResolvedValue(stripe as never);
+    await mountStripePaymentUI({ clientSecret: 'cs', paymentElementId: 'pay-el', returnUrl: 'https://x.test' });
+    expect(elements.create).toHaveBeenCalledWith('payment', { layout: 'tabs' });
+  });
+
+  it('native shell: card only, wallets + Link off, no Express Checkout mount', async () => {
+    containers();
+    (isNativePlatform as unknown as ReturnType<typeof vi.fn>).mockReturnValue(true);
+    const { stripe, elements, expressEl } = fakeStripe();
+    mockedGetStripe.mockResolvedValue(stripe as never);
+    const onExpressAvailable = vi.fn();
+    await mountStripePaymentUI({
+      clientSecret: 'cs',
+      paymentElementId: 'pay-el',
+      expressElementId: 'express-el',
+      returnUrl: 'https://x.test',
+      onExpressAvailable,
+    });
+    expect(elements.create).toHaveBeenCalledWith('payment', {
+      layout: 'tabs',
+      wallets: { applePay: 'never', googlePay: 'never', link: 'never' },
+    });
+    expect(elements.create).not.toHaveBeenCalledWith('expressCheckout');
+    expect(expressEl.mount).not.toHaveBeenCalled();
+    expect(onExpressAvailable).toHaveBeenCalledWith(false);
   });
 
   it('hides the express section when no wallet is available', async () => {

@@ -21,6 +21,24 @@ import {
   Briefcase
 } from 'lucide-react';
 import { AddressForm } from '../../../components/address-form';
+import { clearSessionVault, isNativePlatform, unregisterNativePushNotifications } from '@urban-assist/native';
+import { nativePushEnabled } from '../../../lib/native-shell';
+
+/**
+ * Native shell only: drop the vaulted refresh token (or the next cold boot
+ * restores the session) and the FCM registration, while the session is still
+ * valid. unregister() crashes without google-services.json, so it follows the
+ * same flag as registration. Never blocks signOut.
+ */
+async function teardownNativeSession(): Promise<void> {
+  if (!isNativePlatform()) return;
+  try {
+    await clearSessionVault();
+    if (nativePushEnabled()) await unregisterNativePushNotifications();
+  } catch {
+    /* best effort */
+  }
+}
 
 interface Address {
   id: string;
@@ -325,6 +343,7 @@ export function AccountClient({
     try {
       const res = await fetch('/api/account/delete', { method: 'POST' });
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Could not delete account');
+      await teardownNativeSession();
       await supabase().auth.signOut();
       window.location.href = '/login';
     } catch (err: any) {
@@ -334,6 +353,7 @@ export function AccountClient({
   }
 
   async function handleLogout() {
+    await teardownNativeSession();
     await supabase().auth.signOut();
     window.location.href = '/login';
   }

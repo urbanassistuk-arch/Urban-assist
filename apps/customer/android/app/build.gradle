@@ -1,0 +1,101 @@
+apply plugin: 'com.android.application'
+
+// Apply Google Services only when the real google-services.json is present.
+// Never commit or stub this file: without it the app builds but native push is off.
+if (file("google-services.json").exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Release signing: environment variables ONLY. No defaults, no password
+// fallbacks, no keystore inside the repo. If any value is missing the release
+// build is produced unsigned (sign it later with apksigner).
+//   UA_CUSTOMER_KEYSTORE_PATH      absolute path to the upload keystore
+//   UA_CUSTOMER_KEYSTORE_PASSWORD
+//   UA_CUSTOMER_KEY_ALIAS
+//   UA_CUSTOMER_KEY_PASSWORD
+// ─────────────────────────────────────────────────────────────────────────────
+def envOrNull(String name) {
+    def val = System.getenv(name)
+    return (val != null && !val.trim().isEmpty()) ? val.trim() : null
+}
+
+def ksPath  = envOrNull("UA_CUSTOMER_KEYSTORE_PATH")
+def ksPass  = envOrNull("UA_CUSTOMER_KEYSTORE_PASSWORD")
+def kAlias  = envOrNull("UA_CUSTOMER_KEY_ALIAS")
+def kPass   = envOrNull("UA_CUSTOMER_KEY_PASSWORD")
+File ksFile = ksPath != null ? new File(ksPath) : null
+def canSignRelease = ksFile != null && ksFile.exists() && ksPass != null && kAlias != null && kPass != null
+
+android {
+    namespace "uk.co.urbanassist.customer"
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "uk.co.urbanassist.customer"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 10000
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (canSignRelease) {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias kAlias
+                keyPassword kPass
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Dev shell loads http://10.0.2.2:3000, so cleartext is allowed in debug only.
+            manifestPlaceholders = [cleartextTrafficPermitted: "true"]
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+        release {
+            manifestPlaceholders = [cleartextTrafficPermitted: "false"]
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (canSignRelease) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

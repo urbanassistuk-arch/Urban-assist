@@ -1,0 +1,14 @@
+# Android / Capacitor shell
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+local.properties
+.idea/
+.gradle
+# Firebase client config: supply the real file locally, never commit it (no stubs)
+android/app/google-services.json
+android/app/src/main/assets/public
+android/app/build
+android/build
