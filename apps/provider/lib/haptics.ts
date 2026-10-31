@@ -1,6 +1,5 @@
-/** Short confirmation buzz. Progressive — silently absent where unsupported. */
-export function buzz(ms = 10) {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    navigator.vibrate(ms);
-  }
-}
+/**
+ * Short confirmation buzz. Progressive — uses native Capacitor haptics in APK
+ * and silently falls back to navigator.vibrate where available.
+ */
+export { buzz, triggerHapticFeedback, type HapticFeedbackType } from './native/haptics';

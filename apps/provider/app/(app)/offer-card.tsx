@@ -12,7 +12,7 @@ import { pence, ukDateTime, plausibleMiles, haversineKm } from '@urban-assist/li
 import { Clock01Icon, SecurityWarningIcon } from '@hugeicons/core-free-icons';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { commissionNote, offerEarnings, offerWindowSeconds } from '../../lib/provider-data';
-import { buzz } from '../../lib/haptics';
+import { buzz, triggerHapticFeedback, isNativePlatform } from '../../lib/native/haptics';
 import { DirectionsLink } from '../../components/directions-link';
 
 function formatTimer(seconds: number) {
@@ -29,6 +29,11 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
   const [providerLoc, setProviderLoc] = React.useState<{ lat: number; lng: number } | null>(null);
 
   React.useEffect(() => {
+    // Feature F11: High-urgency tactile alert on incoming lead offer presentation
+    if (isNativePlatform()) {
+      void triggerHapticFeedback('heavy');
+    }
+
     // Fetch provider's own location to display map directions / compute distance
     const sb = supabase();
     sb.auth.getUser().then(({ data }) => {
@@ -87,6 +92,9 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
         setErr('This offer is no longer available.');
         setTimeout(onResolved, 2500);
         return;
+      }
+      if (accept && isNativePlatform()) {
+        await triggerHapticFeedback('medium');
       }
       buzz();
       onResolved();

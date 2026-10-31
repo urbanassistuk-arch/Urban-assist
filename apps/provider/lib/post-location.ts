@@ -1,40 +1,30 @@
 /**
+ * apps/provider/lib/post-location.ts
+ *
  * Push the device's current position to /api/location.
  *
- * Two things depend on this and neither worked, because nothing called the route:
- *  - matching: findCandidates() scores candidates by distance, reading
- *    provider_location (and its Redis mirror). Without updates it only ever saw the
- *    home postcode geocoded once at registration.
- *  - customer live tracking: apps/customer .../booking-detail.tsx subscribes to
- *    provider_location changes to move the map pin while a provider is on the way.
+ * Refactored to leverage the native geolocation bridge with high-accuracy fixes
+ * and automatic fallback across native and web platforms.
  *
- * ponytail: fire-and-forget with silent failure. Location is an enhancement, never a
+ * Fire-and-forget with silent failure. Location is an enhancement, never a
  * gate — a denied permission or a provider on a desktop must not block going online
  * or advancing a job status. Returns whether it landed, for callers that care.
  */
+
+import { getNativeCurrentPosition, postLocationTelemetry } from './native/geolocation';
+
 export async function postCurrentLocation(): Promise<boolean> {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) return false;
-
   try {
-    const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: true,
-        timeout: 10_000,
-        maximumAge: 60_000,
-      });
+    const pos = await getNativeCurrentPosition({
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 30000,
     });
 
-    const res = await fetch('/api/location', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-      }),
-    });
-    return res.ok;
+    if (!pos) return false;
+    return await postLocationTelemetry(pos);
   } catch {
-    // Permission denied, timeout, or offline. Not actionable for the provider.
+    // Fire-and-forget: location is an enhancement, never a hard blocker
     return false;
   }
 }

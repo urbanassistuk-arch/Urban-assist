@@ -38,8 +38,8 @@ export default defineConfig({
   test: {
     include: [
       'packages/**/*.test.ts',
-      'apps/**/lib/*.test.ts',
-      'apps/**/lib/*.test.tsx',
+      'apps/**/lib/**/*.test.ts',
+      'apps/**/lib/**/*.test.tsx',
       'apps/**/app/api/**/*.test.ts',
       'apps/**/app/api/**/*.test.tsx',
       'apps/customer/__tests__/**/*.ts',

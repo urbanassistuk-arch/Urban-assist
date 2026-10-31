@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#092634">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Offline — Urban Assist Pro</title>
+  <style>
+    :root {
+      --bg: #F9F9F9;
+      --ink: #092634;
+      --accent: #FF6E42;
+      --muted: #627D98;
+      --surface: #FFFFFF;
+      --border: #E4E9EC;
+      --accent-tint: #FFF0EB;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 24px 28px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(9, 38, 52, 0.06);
+    }
+    .brand-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      background: var(--accent-tint);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: #F1F5F7;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    button {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      min-height: 48px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .sub-hint {
+      margin-top: 16px;
+      margin-bottom: 0;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand-tag">Urban Assist Pro</div>
+    <div class="icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+    <h1>No Connection</h1>
+    <p>Urban Assist Pro cannot reach the platform servers. Any pending status updates or completion photos remain stored in your offline queue.</p>
+    <div class="status-badge">
+      <span class="dot"></span>
+      <span id="status-text">Operating in Offline Mode</span>
+    </div>
+    <button id="retry-btn" onclick="retryConnection()">Retry Connection</button>
+    <p class="sub-hint">The app automatically reconnects once network access is detected.</p>
+  </div>
+  <script>
+    function getTargetUrl() {
+      if (window.location.hostname === 'localhost' && window.location.port !== '') {
+        return 'http://10.0.2.2:3001';
+      }
+      if (document.referrer && (document.referrer.indexOf('urbanassist.co.uk') !== -1 || document.referrer.indexOf('10.0.2.2') !== -1)) {
+        return document.referrer;
+      }
+      return 'https://provider.urbanassist.co.uk';
+    }
+
+    function retryConnection() {
+      var btn = document.getElementById('retry-btn');
+      var statusText = document.getElementById('status-text');
+      if (btn) {
+        btn.innerText = 'Connecting...';
+        btn.disabled = true;
+      }
+      if (statusText) {
+        statusText.innerText = 'Checking connectivity...';
+      }
+
+      var targetUrl = getTargetUrl();
+
+      if (navigator.onLine !== false) {
+        window.location.href = targetUrl;
+      } else {
+        setTimeout(function() {
+          if (btn) {
+            btn.innerText = 'Retry Connection';
+            btn.disabled = false;
+          }
+          if (statusText) {
+            statusText.innerText = 'Network still unavailable';
+          }
+        }, 1200);
+      }
+    }
+
+    // Auto-reconnect as soon as device regains network connectivity
+    window.addEventListener('online', function() {
+      var btn = document.getElementById('retry-btn');
+      var statusText = document.getElementById('status-text');
+      if (btn) {
+        btn.innerText = 'Reconnecting...';
+        btn.disabled = true;
+      }
+      if (statusText) {
+        statusText.innerText = 'Connection detected, reloading...';
+      }
+      window.location.href = getTargetUrl();
+    });
+  </script>
+</body>
+</html>
