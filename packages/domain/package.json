@@ -36,7 +36,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "2.117.2",
+    "@supabase/supabase-js": "2.118.0",
     "typescript": "^5.4.5"
   }
 }

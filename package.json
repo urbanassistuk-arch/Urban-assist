@@ -33,7 +33,7 @@
     "images:convert": "python scripts/convert-to-webp.py"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.117.2"
+    "@supabase/supabase-js": "2.118.0"
   },
   "pnpm": {
     "overrides": {
@@ -56,29 +56,29 @@
       "body-parser@<1.20.9": "1.20.9",
       "re2js@<2.8.7": "2.8.7",
       "zod@<4.6.6": "4.6.6",
-      "vite": "8.2.4"
+      "vite": "8.3.5"
     },
     "//": "Security floors for transitive deps (js-yaml !!omap CPU, brace-expansion expansion DoS, postcss sourceMappingURL file-read/traversal 2026-08 batch, sharp libvips CVE-2026-33327/8+35590 incl. libheif GHSA-rgj7-g3m4-5g8c fixed in 0.35.4). postcss/sharp are re-pinned because next@15.5.23 carries vulnerable versions again; drop these two floors when a Next release catches up. uuid@9 (via firebase-admin's google-cloud internals) is deliberately NOT forced to the patched 11.1.1: the vulnerable path needs a caller-supplied buf, which gaxios/teeny-request never pass, and a double-major override there is likelier to break than the bug. qs <6.16.0 (GHSA-x5fp-wj9c-mxmx arrayLimit bypass, GHSA-4mjr-xmp4-gh2g isBuffer TypeError) and tmp <0.2.6 (GHSA-ph9p-34f9-6g65 prefix/dir traversal, GHSA-52f5-9888-hmc6 symlink dir) are floored 2026-09-15; both reach us only through @lhci/cli (express, inquirer/external-editor) on the CI runner. js-yaml floor raised 4.3.1→4.3.2 for GHSA-2883-xcg3-v3hh (empty-merge CPU). 2026-10-01: brace-expansion@2 floor 2.1.4→2.1.6 (recursion DoS) and @grpc/grpc-js floored (GHSA-m9gg-hp2v-232j getAuthContext + the 1.14.x follow-up; reaches us via firebase-admin → google-gax) — both surfaced when CI ran for the Next 16 PR. 2026-10-08: sharp floor 0.35.4→0.35.5 (GHSA-wq5f-xc86-pv6w librsvg) and source-map-js floored 1.2.2 (GHSA-68fv-2mgg-jv7q), both via @sentry/nextjs > next. 2026-10-08 wave 5 (all dev-scope, via @lhci/cli 0.15.1 and @typescript-eslint 7): proxy-addr 2.0.8 (GHSA-jqcg-44mw-7w3h IPv4-mapped-IPv6 trust bypass), compression 1.8.2 (GHSA-vc2v-76pw-4v95), ip-address 10.7.1 (GHSA-h3mg-xc3c-68pw, GHSA-j6r3-76f7-8jcv), brace-expansion floors 1.1.21/2.1.7 (GHSA-q2hr-2g5m-vwhr and the two recursion DoS ids), basic-ftp 6.2.1 across a major because get-uri's ftp handler is never exercised (LHCI only fetches http://localhost). braces 3.0.3 and sprintf-js 1.0.3 have no patched release and are dismissed on the Dependabot board as tolerable risk with the reason recorded there. 2026-10-31 wave 6: Next 16.4.1 (GHSA-673q-mjm6-r5xr, GHSA-2464-fhr4-w9xw, GHSA-p3m5-59mp-jv5r); undici 8.12.2 (GHSA-4w7w-5xrc-9h26, GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm, GHSA-9fm3-97px-rjf6, GHSA-55wc-3pg8-jfw6, GHSA-f72v-6w45-q472); fast-uri 3.1.9 (GHSA-w74x-v6f9-j3xg, GHSA-xhq7-xmqj-769h, GHSA-wjr9-j795-jxcr, GHSA-333x-w4r6-6crp); body-parser 1.20.9 (GHSA-27r3-jxmh-p828); zod 4.6.6 (GHSA-mrhx-c7xc-m3w5); re2js 2.8.7 (GHSA-gg6h-894w-4m9c); qs raised 6.16.0->6.16.1 (GHSA-6pq8-jhm2-2vcw); ip-address raised 10.7.1->10.7.4 (GHSA-rxp7-6hxx-x8q5); vite 8.2.4 (GHSA-9jrq-w75r-8gcw)."
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.0",
     "@lhci/cli": "^0.15.1",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.64.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "26.6.4",
+    "@types/node": "26.6.5",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.11",
     "autocannon": "^8.0.0",
     "eslint": "^8.57.0",
-    "jsdom": "30.1.2",
-    "prettier": "3.9.9",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "jsdom": "30.1.3",
+    "prettier": "3.9.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.4.5",
     "vitest": "^4.1.11",
-    "vite": "8.2.4"
+    "vite": "8.3.5"
   }
 }
