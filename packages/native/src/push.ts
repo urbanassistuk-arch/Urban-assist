@@ -1,5 +1,5 @@
 /**
- * apps/provider/lib/native/push.ts
+ * packages/native/src/push.ts (@urban-assist/native)
  *
  * Feature F10: Native Push Notifications Lead Dispatch Bridge
  * High-priority FCM lead broadcasts, Android notification channels,
@@ -17,6 +17,13 @@ import { Capacitor } from '@capacitor/core';
 import { triggerHapticFeedback } from './haptics';
 
 export const JOB_OFFERS_CHANNEL_ID = 'job_offers';
+
+/** An Android notification channel the app creates before register(). */
+export interface NotificationChannelSpec {
+  id: string;
+  name: string;
+  description?: string;
+}
 
 /**
  * notification-dispatch sends data = { type, payload: JSON string, booking_id? };
@@ -69,6 +76,27 @@ export async function createJobOffersChannel(): Promise<void> {
 }
 
 /**
+ * Creates a plain high-importance channel (default system sound, no custom
+ * resource) for apps other than the provider, e.g. customer 'booking_updates'.
+ */
+export async function createNotificationChannel(channel: NotificationChannelSpec): Promise<void> {
+  if (!isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
+
+  try {
+    await PushNotifications.createChannel({
+      id: channel.id,
+      name: channel.name,
+      description: channel.description,
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+    });
+  } catch (err) {
+    console.warn(`[NativePush] Failed to create notification channel "${channel.id}":`, err);
+  }
+}
+
+/**
  * Checks and requests notification permissions.
  */
 export async function checkAndRequestPushPermissions(): Promise<boolean> {
@@ -117,16 +145,45 @@ export async function registerDeviceToken(tokenValue: string): Promise<boolean> 
   }
 }
 
+/** Flattened push data: top-level FCM data keys merged over the parsed `payload` JSON. */
+export type PushData = Record<string, any>;
+
+/** Maps a tapped notification's data to an in-app path; null means "don't navigate". */
+export type PushRouteResolver = (data: PushData) => string | null;
+
+/**
+ * Default tap routing (the provider app's routes): offer_id -> /offers/[id],
+ * booking_id / job_id -> /jobs/[id], else a literal `url`. Other apps pass their
+ * own resolver, e.g. customer maps booking_id -> /bookings/[id].
+ */
+export const defaultPushRoute: PushRouteResolver = (data) => {
+  if (data.offer_id) return `/offers/${data.offer_id}`;
+  if (data.booking_id) return `/jobs/${data.booking_id}`;
+  if (data.job_id) return `/jobs/${data.job_id}`;
+  if (data.url) return data.url;
+  return null;
+};
+
+export interface NativePushOptions {
+  /** Tap routing. Defaults to defaultPushRoute. */
+  resolveRoute?: PushRouteResolver;
+  /** Android channel to create. Defaults to the provider 'job_offers' channel. */
+  channel?: NotificationChannelSpec;
+}
+
 /**
  * Registers native push notifications with listeners pre-attached before register().
  *
  * @param router Next.js App Router instance ({ push: (url: string) => void })
  * @param onLeadReceived Optional callback when foreground lead broadcast is received
+ * @param options resolveRoute maps a tapped notification to an in-app path
  */
 export async function registerNativePushNotifications(
   router: { push: (url: string) => void },
-  onLeadReceived?: (offerId: string) => void
+  onLeadReceived?: (offerId: string) => void,
+  options: NativePushOptions = {}
 ): Promise<void> {
+  const resolveRoute = options.resolveRoute ?? defaultPushRoute;
   if (!isNativePlatform()) return;
 
   try {
@@ -136,8 +193,9 @@ export async function registerNativePushNotifications(
       return;
     }
 
-    // 1. Initialize Android high-priority channel
-    await createJobOffersChannel();
+    // 1. Initialize the Android channel (provider default: high-priority job_offers)
+    if (options.channel) await createNotificationChannel(options.channel);
+    else await createJobOffersChannel();
 
     // 2. Attach ALL listeners BEFORE calling PushNotifications.register()
     // Guarantees no tokens or payloads dropped on cold launches
@@ -172,15 +230,8 @@ export async function registerNativePushNotifications(
       console.log('[NativePush] Notification action performed:', action);
       const data = pushData(action?.notification?.data);
 
-      if (data.offer_id) {
-        router.push(`/offers/${data.offer_id}`);
-      } else if (data.booking_id) {
-        router.push(`/jobs/${data.booking_id}`);
-      } else if (data.job_id) {
-        router.push(`/jobs/${data.job_id}`);
-      } else if (data.url) {
-        router.push(data.url);
-      }
+      const route = resolveRoute(data);
+      if (route) router.push(route);
     });
 
     // 3. Register with native platform FCM

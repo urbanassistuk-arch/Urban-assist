@@ -185,6 +185,36 @@ importers:
 
   apps/customer:
     dependencies:
+      '@capacitor/android':
+        specifier: ^6.1.2
+        version: 6.2.3(@capacitor/core@6.2.3)
+      '@capacitor/app':
+        specifier: ^6.0.1
+        version: 6.0.3(@capacitor/core@6.2.3)
+      '@capacitor/browser':
+        specifier: ^6.0.2
+        version: 6.0.6(@capacitor/core@6.2.3)
+      '@capacitor/core':
+        specifier: ^6.1.2
+        version: 6.2.3
+      '@capacitor/keyboard':
+        specifier: ^6.0.2
+        version: 6.0.4(@capacitor/core@6.2.3)
+      '@capacitor/network':
+        specifier: ^6.0.2
+        version: 6.0.4(@capacitor/core@6.2.3)
+      '@capacitor/preferences':
+        specifier: ^6.0.2
+        version: 6.0.4(@capacitor/core@6.2.3)
+      '@capacitor/push-notifications':
+        specifier: ^6.0.2
+        version: 6.0.5(@capacitor/core@6.2.3)
+      '@capacitor/splash-screen':
+        specifier: ^6.0.2
+        version: 6.0.4(@capacitor/core@6.2.3)
+      '@capacitor/status-bar':
+        specifier: ^6.0.1
+        version: 6.0.3(@capacitor/core@6.2.3)
       '@hookform/resolvers':
         specifier: ^5.9.1
         version: 5.9.1(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.89.0(@types/react@19.3.0)(react@19.3.0))(zod@4.6.7)
@@ -215,6 +245,9 @@ importers:
       '@urban-assist/lib':
         specifier: workspace:*
         version: link:../../packages/lib
+      '@urban-assist/native':
+        specifier: workspace:*
+        version: link:../../packages/native
       '@urban-assist/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -261,6 +294,9 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
     devDependencies:
+      '@capacitor/cli':
+        specifier: ^6.1.2
+        version: 6.2.3
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -363,6 +399,9 @@ importers:
       '@urban-assist/lib':
         specifier: workspace:*
         version: link:../../packages/lib
+      '@urban-assist/native':
+        specifier: workspace:*
+        version: link:../../packages/native
       '@urban-assist/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -542,6 +581,31 @@ importers:
         specifier: workspace:*
         version: link:../utils
     devDependencies:
+      typescript:
+        specifier: ^5.4.5
+        version: 5.9.3
+
+  packages/native:
+    dependencies:
+      '@capacitor/app':
+        specifier: ^6.0.1
+        version: 6.0.3(@capacitor/core@6.2.3)
+      '@capacitor/core':
+        specifier: ^6.1.2
+        version: 6.2.3
+      '@capacitor/haptics':
+        specifier: ^6.0.1
+        version: 6.0.3(@capacitor/core@6.2.3)
+      '@capacitor/preferences':
+        specifier: ^6.0.2
+        version: 6.0.4(@capacitor/core@6.2.3)
+      '@capacitor/push-notifications':
+        specifier: ^6.0.2
+        version: 6.0.5(@capacitor/core@6.2.3)
+    devDependencies:
+      '@supabase/supabase-js':
+        specifier: 2.117.2
+        version: 2.117.2(@opentelemetry/api@1.9.1)
       typescript:
         specifier: ^5.4.5
         version: 5.9.3

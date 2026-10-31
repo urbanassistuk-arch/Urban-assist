@@ -28,7 +28,7 @@ const nextConfig = {
       { source: '/private-chef/:path*', destination: '/services/chef-on-demand', permanent: true },
     ];
   },
-  transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib'],
+  transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib', '@urban-assist/native'],
   // All remote imagery was eliminated: the four "Why Urban Assist" tiles are
   // self-hosted (public/images/why-us), avatars stay raw sized <img> on
   // purpose (unbounded distinct URLs would bill per-transform). So no

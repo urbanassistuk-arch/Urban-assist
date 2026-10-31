@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * apps/provider/lib/native/push-lifecycle.adversarial.test.ts
+ * packages/native/src/push-lifecycle.adversarial.test.ts (@urban-assist/native)
  *
  * Milestone 3 Adversarial Challenge Suite: Push, Lifecycle & Haptics
  * Empirical verification of:

@@ -1,5 +1,5 @@
 /**
- * apps/provider/lib/native/app-lifecycle.ts
+ * packages/native/src/app-lifecycle.ts (@urban-assist/native)
  *
  * Feature F12: Android Hardware Back Button Lifecycle Bridge
  * Intercepts physical back button on Android devices:

@@ -36,7 +36,7 @@ import {
   mirrorSessionToNative,
   rehydrateSessionFromNative,
   type ProviderSessionTokens,
-} from './native/session-vault';
+} from './session-vault';
 
 describe('Feature F07: Native Session Token Vault', () => {
   const validSession: ProviderSessionTokens = {

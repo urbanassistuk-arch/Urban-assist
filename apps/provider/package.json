@@ -43,6 +43,7 @@
     "@urban-assist/domain": "workspace:*",
     "@urban-assist/integrations": "workspace:*",
     "@urban-assist/lib": "workspace:*",
+    "@urban-assist/native": "workspace:*",
     "@urban-assist/types": "workspace:*",
     "@urban-assist/ui": "workspace:*",
     "@urban-assist/utils": "workspace:*",

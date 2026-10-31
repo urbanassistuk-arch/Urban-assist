@@ -11,8 +11,8 @@ import {
   rehydrateSessionFromVault,
   clearSessionVault,
   isNativePlatform,
-} from '@/lib/native/session-vault';
-import { setupHardwareBackButton } from '@/lib/native/app-lifecycle';
+  setupHardwareBackButton,
+} from '@urban-assist/native';
 
 // Inlined at build by next.config.js; 0 in dev/tests, which AppStatus treats as "never nag".
 const BUILD_TIME = Number(process.env.NEXT_PUBLIC_BUILD_TIME ?? 0);

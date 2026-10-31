@@ -21,7 +21,7 @@ const nextConfig = {
       { source: '/api/(.*)', headers: noStoreHeaders() },
     ];
   },
-  transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib'],
+  transpilePackages: ['@urban-assist/ui', '@urban-assist/db', '@urban-assist/lib', '@urban-assist/native'],
   // Stable top-level since Next 15 (was experimental.outputFileTracingRoot).
   outputFileTracingRoot: path.join(__dirname, '../..'),
   // instrumentation.ts loads by default on Next 15 — the old

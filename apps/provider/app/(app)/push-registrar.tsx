@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { isNativePlatform, registerNativePushNotifications } from '@/lib/native/push';
+import { isNativePlatform, registerNativePushNotifications } from '@urban-assist/native';
 
 // Capacitor listeners are app-global and never removed here, so register once per
 // page load: a remount (or StrictMode's double effect) would stack duplicates.

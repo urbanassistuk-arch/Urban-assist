@@ -1,13 +1,12 @@
 /**
  * apps/provider/lib/native/index.ts
  *
- * Master barrel export for all native Capacitor hardware bridges.
+ * Master barrel export for all native Capacitor hardware bridges: the shared
+ * ones from @urban-assist/native plus the provider-only camera and geolocation.
  */
 
-export { isNativePlatform } from './session-vault';
-export * from './session-vault';
+// geolocation also defines isNativePlatform(); name one so the stars aren't ambiguous.
+export { isNativePlatform } from '@urban-assist/native';
+export * from '@urban-assist/native';
 export * from './camera';
 export * from './geolocation';
-export * from './push';
-export * from './haptics';
-export * from './app-lifecycle';

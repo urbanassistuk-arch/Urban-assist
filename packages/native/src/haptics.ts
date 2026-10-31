@@ -1,5 +1,5 @@
 /**
- * apps/provider/lib/native/haptics.ts
+ * packages/native/src/haptics.ts (@urban-assist/native)
  *
  * Feature F11: Native Haptic Feedback Bridge
  * Provides tactical feedback mapped to the Urban Company 6-stage booking lifecycle:

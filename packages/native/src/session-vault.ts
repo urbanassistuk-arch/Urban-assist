@@ -1,5 +1,5 @@
 /**
- * apps/provider/lib/native/session-vault.ts
+ * packages/native/src/session-vault.ts (@urban-assist/native)
  *
  * Feature F07: Native Session Token Vault & Mirroring Engine
  *

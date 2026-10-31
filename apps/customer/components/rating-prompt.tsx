@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Button, Field, RatingInput } from '@urban-assist/ui';
 import { getStripe } from '../lib/stripe-client';
 import { stripeElementColors } from '../lib/stripe-appearance';
+import { isNativePlatform } from '@urban-assist/native';
 import { useRouter } from 'next/navigation';
 import { StickyActionBar } from './sticky-action-bar';
 import { userFacingError } from '@urban-assist/utils';
@@ -64,6 +65,8 @@ export function RatingPrompt({
             '::placeholder': { color: muted },
           },
         },
+        // Native shell (plan §4 option A): Link is unsupported in in-app WebViews.
+        ...(isNativePlatform() ? { disableLink: true } : {}),
       });
       card.mount('#rate-tip-card-element');
       setCardElement(card);

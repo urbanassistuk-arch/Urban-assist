@@ -5,7 +5,7 @@ import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { ukDate } from '@urban-assist/lib';
 import { downscaleImage, extensionForMime, normaliseMobile, SUPPORT_EMAIL } from '@urban-assist/utils';
 import Link from 'next/link';
-import { clearSessionVault } from '@/lib/native/session-vault';
+import { clearSessionVault } from '@urban-assist/native';
 import {
   StarIcon,
   Alert02Icon,
