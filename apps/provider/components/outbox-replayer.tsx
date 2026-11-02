@@ -18,7 +18,33 @@ import { netFetch, calculateUploadTimeoutMs, parseRetryAfter } from '../lib/net'
 const WRITE_TIMEOUT_MS = 15_000;
 
 function targetStatusOf(entry: OutboxEntry): string {
-  return entry.kind === 'complete' ? 'completed' : entry.status;
+  return entry.kind === 'status' ? entry.status : 'completed';
+}
+
+/**
+ * Cash confirmation is idempotent server-side (the first confirmation wins), so
+ * a replay of one that already landed is simply ok. Its 400s (not_cash,
+ * payment_not_found, forbidden) are definite, so they go to needs-attention.
+ */
+async function sendCashEntry(entry: Extract<OutboxEntry, { kind: 'cash' }>): Promise<SendResult> {
+  const res = await netFetch('/api/cash-confirm', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      booking_id: entry.booking_id,
+      occurred_at: entry.occurred_at,
+      client_event_id: entry.id,
+    }),
+    timeoutMs: WRITE_TIMEOUT_MS,
+    idempotent: true,
+    maxRetries: 0,
+  });
+  if (res.kind === 'offline' || res.kind === 'timeout') {
+    return { kind: 'retry', error: res.kind === 'timeout' ? 'timeout' : 'network' };
+  }
+  if (res.kind === 'auth') return res.status === 401 ? { kind: 'auth' } : { kind: 'needs_attention', error: res.error };
+  if (res.kind === 'ok') return 'applied';
+  return classifyReply({ status: res.status, ok: false, body: res.body });
 }
 
 /**
@@ -48,6 +74,7 @@ async function readBookingStatus(bookingId: string): Promise<string | null> {
  * 4xx moves the entry to needs-attention. Nothing is ever dropped here.
  */
 export async function sendOutboxEntry(entry: OutboxEntry): Promise<SendResult> {
+  if (entry.kind === 'cash') return sendCashEntry(entry);
   let status: number;
   let ok: boolean;
   let body: unknown = {};
