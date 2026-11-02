@@ -40,7 +40,7 @@ import { postCurrentLocation } from '../../../../lib/post-location';
 import { buzz, triggerHapticFeedback } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
 import { CrisisCard } from '../../../../components/crisis-card';
-import { compressImage } from '../../../../lib/compress-image';
+import { compressFieldPhoto } from '../../../../lib/compress-image';
 import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_CHANGED, OUTBOX_DEAD, OUTBOX_RETRY, isAtOrPastStatus, type OutboxMeta } from '../../../../lib/outbox';
 import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 import { netFetch } from '../../../../lib/net';
@@ -334,6 +334,8 @@ export function JobDetailClient({
   // "arrived" to "on the way" while the arrival is still queued.
   const pendingTargetRef = React.useRef<string | null>(null);
   const [dead, setDead] = React.useState<OutboxMeta[]>([]);
+  // A completion photo still waiting in the outbox (sent after the report).
+  const [photoQueued, setPhotoQueued] = React.useState(false);
   const [deadCode, setDeadCode] = React.useState('');
   const [online, setOnline] = React.useState(true);
 
@@ -388,7 +390,8 @@ export function JobDetailClient({
       if (all.some((meta) => meta.kind === 'cash')) {
         setPayment((cur: any) => ({ ...cur, status: 'succeeded', queued: true }));
       }
-      const entries = all.filter((meta) => meta.kind !== 'cash');
+      // Cash and photo entries are not job-status transitions.
+      const entries = all.filter((meta) => meta.kind !== 'cash' && meta.kind !== 'photo');
       if (entries.length === 0) return;
       const target = targetOfMeta(entries[entries.length - 1]);
       pendingTargetRef.current = target;
@@ -420,6 +423,9 @@ export function JobDetailClient({
     const refresh = () => {
       void outbox.listDead(initialBooking.id).then((rows) => {
         if (alive) setDead(rows);
+      });
+      void outbox.listForBooking(initialBooking.id).then((rows) => {
+        if (alive) setPhotoQueued(rows.some((meta) => meta.kind === 'photo'));
       });
     };
     refresh();
@@ -687,8 +693,10 @@ export function JobDetailClient({
   /** True when earlier updates for this booking are queued or stopped. */
   async function mustQueueBehind(): Promise<boolean> {
     try {
-      if (await outbox.hasPending(booking.id)) return true;
-      return (await outbox.listDead(booking.id)).length > 0;
+      // Photos never block the chain (see outbox replay), so they do not count.
+      const blocking = (rows: OutboxMeta[]) => rows.some((meta) => meta.kind !== 'photo');
+      if (blocking(await outbox.listForBooking(booking.id))) return true;
+      return blocking(await outbox.listDead(booking.id));
     } catch {
       return false;
     }
@@ -866,21 +874,14 @@ export function JobDetailClient({
     }
   }
 
-  /** Queue a completion that could not be confirmed, photo blob included. */
-  async function queueCompletion(
-    eventId: string,
-    occurredAt: string,
-    completionNotes: string,
-    photo: File | undefined,
-  ) {
+  /** Queue a completion report that could not be confirmed (no photo: see queuePhoto). */
+  async function queueCompletion(eventId: string, occurredAt: string, completionNotes: string) {
     try {
       await outbox.enqueue({
         id: eventId,
         kind: 'complete',
         booking_id: booking.id,
         notes: completionNotes,
-        photo,
-        photo_name: photo?.name,
         occurred_at: occurredAt,
         created_at: occurredAt,
       });
@@ -901,6 +902,30 @@ export function JobDetailClient({
     void triggerHapticFeedback('success');
   }
 
+  /**
+   * The proof-of-work photo always travels as its own outbox entry, queued
+   * behind the completion (FIFO per booking). Online, the replayer sends it at
+   * once; offline, it waits. Either way the job never waits on the photo.
+   */
+  async function queuePhoto(photo: File, occurredAt: string) {
+    try {
+      await outbox.enqueue({
+        id: newEventId(),
+        kind: 'photo',
+        booking_id: booking.id,
+        photo,
+        photo_name: photo.name,
+        occurred_at: occurredAt,
+        created_at: occurredAt,
+      });
+      window.dispatchEvent(new CustomEvent(OUTBOX_RETRY));
+    } catch {
+      setActionError(
+        "The job is complete, but the photo couldn't be saved on this device. Add it again when you're back online.",
+      );
+    }
+  }
+
   async function uploadCompletion(e?: React.FormEvent) {
     if (e) e.preventDefault();
     setBusy(true);
@@ -915,12 +940,12 @@ export function JobDetailClient({
       form.set('notes', completionNotes);
       if (file) {
         setUploadProgress('Compressing photo…');
-        photo = await compressImage(file);
-        form.set('photo', photo, photo.name);
+        photo = await compressFieldPhoto(file);
       }
       // FIFO per booking (see updateStatus): never jump queued updates.
       if (await mustQueueBehind()) {
-        await queueCompletion(eventId, occurredAt, completionNotes, photo);
+        await queueCompletion(eventId, occurredAt, completionNotes);
+        if (photo) await queuePhoto(photo, occurredAt);
         window.dispatchEvent(new CustomEvent(OUTBOX_RETRY));
         return;
       }
@@ -929,7 +954,7 @@ export function JobDetailClient({
       form.set('client_event_id', eventId);
       form.set('occurred_at', occurredAt);
 
-      setUploadProgress('Uploading completion report…');
+      setUploadProgress('Sending completion report…');
       const response = await fetch(`/api/jobs/${booking.id}/complete`, {
         method: 'POST',
         body: form,
@@ -941,13 +966,17 @@ export function JobDetailClient({
         const error = typeof body.error === 'string' ? body.error : 'completion_failed';
 
         if (isRetryableStatus(response.status)) {
-          await queueCompletion(eventId, occurredAt, completionNotes, photo);
+          await queueCompletion(eventId, occurredAt, completionNotes);
+          if (photo) await queuePhoto(photo, occurredAt);
           return;
         }
 
         if (response.status === 400 && error === 'invalid_status_transition') {
           const serverStatus = await syncBooking();
-          if (serverStatus === 'completed') return;
+          if (serverStatus === 'completed') {
+            if (photo) await queuePhoto(photo, occurredAt);
+            return;
+          }
           setActionError('This job has already moved on and cannot be completed from here.');
           return;
         }
@@ -971,9 +1000,11 @@ export function JobDetailClient({
       applyServerBooking(completed);
       setBooking((cur: any) => ({ ...cur, queued: false }));
       void triggerHapticFeedback('success');
+      if (photo) await queuePhoto(photo, occurredAt);
     } catch (err: any) {
       if (isNetworkError(err)) {
-        await queueCompletion(eventId, occurredAt, completionNotes, photo);
+        await queueCompletion(eventId, occurredAt, completionNotes);
+        if (photo) await queuePhoto(photo, occurredAt);
       } else {
         setActionError(err?.message ?? 'Completion failed');
       }
@@ -1599,6 +1630,9 @@ export function JobDetailClient({
               <p className="text-xs text-ink leading-relaxed">
                 {completionReport.notes}
               </p>
+              {photoQueued && (
+                <Badge tone="warning">Photo saved — uploads when you have signal</Badge>
+              )}
               {completionReport.storage_path && completionPhotoUrl && (
                 <div className="mt-2 rounded-xl overflow-hidden border border-hairline">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

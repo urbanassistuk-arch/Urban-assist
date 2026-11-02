@@ -66,3 +66,24 @@ export async function compressImage(
     return file;
   }
 }
+
+/** Upload budget for a proof-of-work photo on a weak mobile link. */
+export const FIELD_PHOTO_TARGET_BYTES = 400_000;
+
+/**
+ * Completion-photo compression for poor signal: always re-encode (no size
+ * floor), 1280px q0.7 — 1024px when the device asks to save data — and one
+ * harder pass if the result is still over ~400KB. Never returns a file larger
+ * than the input. KYC documents keep compressImage's legibility defaults.
+ */
+export async function compressFieldPhoto(
+  file: File,
+  saveData: boolean = typeof navigator !== 'undefined' &&
+    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData),
+): Promise<File> {
+  let out = await compressImage(file, { maxEdge: saveData ? 1024 : 1280, quality: 0.7, minBytes: 0 });
+  if (out.size > FIELD_PHOTO_TARGET_BYTES) {
+    out = await compressImage(out, { maxEdge: 1024, quality: 0.5, minBytes: 0 });
+  }
+  return out.size < file.size ? out : file;
+}
