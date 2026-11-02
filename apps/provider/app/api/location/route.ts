@@ -34,6 +34,16 @@ export async function POST(req: NextRequest) {
   const recordedAt = clampOccurredAt(
     parsed.data.timestamp ? new Date(parsed.data.timestamp).toISOString() : null,
   );
+  // En-route tracking re-sends the latest fix after a failure; never let an
+  // older fix replace a newer one (pre-migration the select errors -> no guard).
+  const { data: current } = await db
+    .from('provider_location')
+    .select('recorded_at')
+    .eq('provider_id', user.id)
+    .maybeSingle();
+  if (current?.recorded_at && Date.parse(current.recorded_at) > Date.parse(recordedAt)) {
+    return NextResponse.json({ ok: true, stale: true });
+  }
   let { error } = await db.from('provider_location').upsert(
     {
       ...base,
