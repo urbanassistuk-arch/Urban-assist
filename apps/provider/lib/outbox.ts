@@ -57,10 +57,34 @@ export type CashEntry = {
   created_at: string;
 };
 
-export type OutboxEntry = StatusEntry | CompleteEntry | CashEntry;
+/**
+ * Proof-of-work photo sent after its completion (P4): the completion report is
+ * tiny JSON and goes first, the photo follows when the link allows.
+ */
+export type PhotoEntry = {
+  id: string; // = client_event_id; also names the stored object
+  kind: 'photo';
+  booking_id: string;
+  photo?: Blob;
+  photo_name?: string;
+  occurred_at: string;
+  created_at: string;
+};
+
+export type OutboxEntry = StatusEntry | CompleteEntry | CashEntry | PhotoEntry;
+
+/** Entries whose blob lives under its own key. */
+type BlobEntry = CompleteEntry | PhotoEntry;
+function carriesBlob(entry: { kind: string }): entry is BlobEntry {
+  return entry.kind === 'complete' || entry.kind === 'photo';
+}
 
 /** The JSON half of an entry; a completion photo is stored separately. */
-export type StoredEntry = StatusEntry | Omit<CompleteEntry, 'photo'> | CashEntry;
+export type StoredEntry =
+  | StatusEntry
+  | Omit<CompleteEntry, 'photo'>
+  | CashEntry
+  | Omit<PhotoEntry, 'photo'>;
 
 /**
  * The small index row the banner and the job screen read. It deliberately
@@ -69,7 +93,7 @@ export type StoredEntry = StatusEntry | Omit<CompleteEntry, 'photo'> | CashEntry
 export type OutboxMeta = {
   id: string;
   booking_id: string;
-  kind: 'status' | 'complete' | 'cash';
+  kind: 'status' | 'complete' | 'cash' | 'photo';
   /** Target status (`completed` for a completion report or cash entry). */
   status: string;
   created_at: string;
@@ -186,15 +210,15 @@ function metaFor(
 }
 
 function stripPhoto(entry: OutboxEntry): StoredEntry {
-  if (entry.kind !== 'complete') return { ...entry };
+  if (!carriesBlob(entry)) return { ...entry };
   const rest = { ...entry };
   delete rest.photo;
   return rest;
 }
 
 function attachPhoto(entry: StoredEntry, photo: Blob | undefined): OutboxEntry {
-  if (entry.kind !== 'complete' || !photo) return entry;
-  return { ...entry, photo };
+  if (!carriesBlob(entry) || !photo) return entry as OutboxEntry;
+  return { ...entry, photo } as OutboxEntry;
 }
 
 /** In-memory store for unit/component tests. */
@@ -203,7 +227,7 @@ export function memoryStore(initial: OutboxEntry[] = []): OutboxStore {
   map.set(INDEX_KEY, initial.map((entry) => metaFor(entry)));
   for (const entry of initial) {
     map.set(entryKey(entry.id), stripPhoto(entry));
-    if (entry.kind === 'complete' && entry.photo) map.set(photoKey(entry.id), entry.photo);
+    if (carriesBlob(entry) && entry.photo) map.set(photoKey(entry.id), entry.photo);
   }
   return {
     async get<T>(key: string) {
@@ -316,7 +340,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
       stored = await store.get<StoredEntry>(`outbox:${meta.id}`);
     }
     if (!stored) return null;
-    const photo = stored.kind === 'complete' ? await store.get<Blob>(photoKey(meta.id)) : undefined;
+    const photo = carriesBlob(stored) ? await store.get<Blob>(photoKey(meta.id)) : undefined;
     return attachPhoto(stored, photo);
   }
 
@@ -327,7 +351,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
     }
     if (!stored) return null;
     const photo =
-      stored.kind === 'complete' ? await store.get<Blob>(deadPhotoKey(meta.id)) : undefined;
+      carriesBlob(stored) ? await store.get<Blob>(deadPhotoKey(meta.id)) : undefined;
     return attachPhoto(stored, photo);
   }
 
@@ -343,7 +367,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
     const entry = await loadEntry(meta);
     if (entry) {
       await store.set(deadEntryKey(meta.id), stripPhoto(entry));
-      if (entry.kind === 'complete' && entry.photo) {
+      if (carriesBlob(entry) && entry.photo) {
         await store.set(deadPhotoKey(meta.id), entry.photo);
       }
     }
@@ -360,7 +384,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
       await locked(async () => {
         try {
           await store.set(entryKey(entry.id), stripPhoto(entry));
-          if (entry.kind === 'complete' && entry.photo) {
+          if (carriesBlob(entry) && entry.photo) {
             await store.set(photoKey(entry.id), entry.photo);
           }
           const index = await readIndex();
@@ -433,7 +457,12 @@ export function createOutbox(store: OutboxStore = idbStore) {
         // A dead letter blocks every later entry for that booking: they were
         // chained on the transition that failed. Visible in the job screen
         // until the provider re-enters the code or discards the entry.
-        const deadBookings = new Set((await readDeadIndex()).map((meta) => meta.booking_id));
+        // Photos never block: nothing later in a booking's chain depends on a
+        // photo, so a stuck or stopped photo must not hold up (say) a cash
+        // confirmation queued after it.
+        const deadBookings = new Set(
+          (await readDeadIndex()).filter((meta) => meta.kind !== 'photo').map((meta) => meta.booking_id),
+        );
         const bookingIds = [...new Set(index.map((meta) => meta.booking_id))];
 
         for (const bookingId of bookingIds) {
@@ -447,6 +476,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
               report.halted = true;
               report.retryAt =
                 report.retryAt === null ? meta.next_attempt_at : Math.min(report.retryAt, meta.next_attempt_at);
+              if (meta.kind === 'photo') continue;
               break;
             }
 
@@ -491,6 +521,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
               report.halted = true;
               report.retryAt =
                 report.retryAt === null ? nextAttemptAt : Math.min(report.retryAt, nextAttemptAt);
+              if (meta.kind === 'photo') continue;
               break;
             }
 
@@ -505,12 +536,13 @@ export function createOutbox(store: OutboxStore = idbStore) {
             index = index.filter((item) => item.id !== meta.id);
             await store.set(INDEX_KEY, index);
             await moveToDead(meta, result.error);
-            deadBookings.add(bookingId);
             report.needsAttention.push({
               booking_id: bookingId,
               entry_id: meta.id,
               error: result.error,
             });
+            if (meta.kind === 'photo') continue;
+            deadBookings.add(bookingId);
             break;
           }
         }
@@ -550,7 +582,7 @@ export function createOutbox(store: OutboxStore = idbStore) {
             : entry;
 
         await store.set(entryKey(id), stripPhoto(nextEntry));
-        if (nextEntry.kind === 'complete' && nextEntry.photo) {
+        if (carriesBlob(nextEntry) && nextEntry.photo) {
           await store.set(photoKey(id), nextEntry.photo);
         }
 

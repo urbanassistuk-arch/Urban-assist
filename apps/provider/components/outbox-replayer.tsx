@@ -73,8 +73,39 @@ async function readBookingStatus(bookingId: string): Promise<string | null> {
  * keeps the entry for a backoff, a 401 pauses the queue, and only a definite
  * 4xx moves the entry to needs-attention. Nothing is ever dropped here.
  */
+/**
+ * Decoupled completion photo (P4). Deliberately NOT routed through
+ * classifyReply's status re-check: for a photo, "the booking is already
+ * completed" says nothing about whether the photo landed, so treating it as
+ * applied would silently drop the photo.
+ */
+async function sendPhotoEntry(entry: Extract<OutboxEntry, { kind: 'photo' }>): Promise<SendResult> {
+  if (!entry.photo) return { kind: 'needs_attention', error: 'photo_missing_on_device' };
+  const form = new FormData();
+  form.set('photo', entry.photo, entry.photo_name ?? 'completion.jpg');
+  form.set('client_event_id', entry.id);
+  const res = await netFetch('/api/jobs/' + entry.booking_id + '/photo', {
+    method: 'POST',
+    body: form,
+    sizeBytes: entry.photo.size,
+    timeoutMs: calculateUploadTimeoutMs(entry.photo.size),
+    idempotent: true,
+    maxRetries: 0,
+  });
+  if (res.kind === 'ok') return 'applied';
+  if (res.kind === 'offline' || res.kind === 'timeout') {
+    return { kind: 'retry', error: res.kind === 'timeout' ? 'timeout' : 'network' };
+  }
+  if (res.kind === 'auth' && res.status === 401) return { kind: 'auth' };
+  if ((res.kind === 'server' || res.kind === 'conflict') && (res.status === 0 || res.status === 408 || res.status === 429 || res.status >= 500)) {
+    return { kind: 'retry', error: res.error };
+  }
+  return { kind: 'needs_attention', error: res.error };
+}
+
 export async function sendOutboxEntry(entry: OutboxEntry): Promise<SendResult> {
   if (entry.kind === 'cash') return sendCashEntry(entry);
+  if (entry.kind === 'photo') return sendPhotoEntry(entry);
   let status: number;
   let ok: boolean;
   let body: unknown = {};

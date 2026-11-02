@@ -159,6 +159,20 @@ test.describe('security probes', () => {
     await expect(res.json()).resolves.toMatchObject({ error: 'forbidden' });
   });
 
+  test('4b — provider cannot attach a completion photo to someone else’s booking', async ({ page }) => {
+    await signInProvider(page);
+    expect(foreignBookingId).toBeTruthy();
+
+    const res = await page.request.post(`${APP_URLS.provider}/api/jobs/${foreignBookingId}/photo`, {
+      multipart: {
+        client_event_id: '7a2d3e4f-0000-4000-8000-0000000000aa',
+        photo: { name: 'probe.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('probe') },
+      },
+    });
+    expect(res.status()).toBe(403);
+    await expect(res.json()).resolves.toMatchObject({ error: 'forbidden' });
+  });
+
   test('5 — unauthenticated requests never reach a protected handler', async ({ request }) => {
     const id = 'b0000000-0000-4000-8000-000000000001';
     const responses = await Promise.all([
