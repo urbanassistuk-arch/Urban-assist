@@ -135,6 +135,13 @@ const ALLOWLIST: AllowEntry[] = [
   },
   {
     app: 'provider',
+    path: '/api/health',
+    method: 'GET',
+    reason: 'Connectivity probe (lib/reachability.ts) used to tell weak signal from offline; static {"status":"ok"}, no DB, no session, no PII.',
+    expect: [200],
+  },
+  {
+    app: 'provider',
     path: '/api/csp-report',
     method: 'POST',
     reason: 'Browsers post violation reports unauthenticated; nothing is persisted, always 204.',

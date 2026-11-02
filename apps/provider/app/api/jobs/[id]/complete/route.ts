@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { applyProviderJobEvent } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { isUuid } from '@urban-assist/utils';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
@@ -18,12 +19,31 @@ const FormSchema = z.object({
   occurred_at: z.string().max(64).nullish().catch(null),
 });
 
-/** What the duplicate path returns — the columns the job screen merges into state. */
-const BOOKING_COLUMNS =
-  'id, status, customer_id, provider_id, arrived_at, started_at, completed_at, cancelled_at, cancellation_reason, completion_report';
-
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'completion_failed';
+}
+
+function errorStatus(message: string): number {
+  if (message === 'forbidden') return 403;
+  if (message === 'booking_not_found') return 404;
+  if (message === 'client_event_scope_mismatch') return 409;
+  if (message === 'too_many_attempts') return 429;
+  return 400;
+}
+
+/** A deterministic path lets a replayed upload land on the same object. */
+function storagePathFor(bookingId: string, eventId: string | null, type: string): string {
+  const extension = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+  return `${bookingId}/${eventId ?? crypto.randomUUID()}.${extension}`;
+}
+
+/** Supabase Storage answers 409 Duplicate when the deterministic path exists. */
+function isAlreadyUploaded(error: { statusCode?: string | number; status?: number; message?: string }) {
+  return (
+    String(error.statusCode ?? '') === '409' ||
+    error.status === 409 ||
+    /already exists|duplicate/i.test(error.message ?? '')
+  );
 }
 
 export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
@@ -33,6 +53,9 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     data: { user },
   } = await (await getSupabaseServer()).auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+
+  let uploadedPath: string | null = null;
+  let createdUpload = false;
 
   try {
     const form = await req.formData();
@@ -45,7 +68,7 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     const notes = fieldParsed.data.notes;
     const photo = form.get('photo');
     // Offline outbox (PR6): optional idempotency key + client event time.
-    const eventId = fieldParsed.data.client_event_id;
+    const eventId = fieldParsed.data.client_event_id ?? null;
     const occurredAt = clampOccurredAt(fieldParsed.data.occurred_at);
 
     if (
@@ -57,24 +80,10 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
 
     const admin = createServiceRole();
 
-    if (eventId) {
-      const { data: seen } = await admin
-        .from('provider_job_events')
-        .select('client_event_id')
-        .eq('client_event_id', eventId)
-        .maybeSingle();
-      if (seen) {
-        const { data: current } = await admin
-          .from('bookings')
-          .select(BOOKING_COLUMNS)
-          .eq('id', params.id)
-          .eq('provider_id', user.id)
-          .maybeSingle();
-        if (!current) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
-        return NextResponse.json({ ...current, duplicate: true });
-      }
-    }
-
+    // Cheap pre-flight so an unauthorized or plainly stale request never writes
+    // to storage. The RPC below stays the authority on the transition: a
+    // replayed completion has an already-completed booking, and only the RPC
+    // can tell that apart from a provider completing a job twice.
     const { data: booking } = await admin
       .from('bookings')
       .select('id, customer_id, provider_id, status')
@@ -82,70 +91,85 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       .single();
     if (!booking) throw new Error('booking_not_found');
     if (booking.provider_id !== user.id) throw new Error('forbidden');
-    if (booking.status !== 'in_progress') throw new Error('invalid_status_transition');
+    if (booking.status !== 'in_progress' && !(eventId && booking.status === 'completed')) {
+      throw new Error('invalid_status_transition');
+    }
 
     let storagePath: string | null = null;
     if (photo instanceof File && photo.size > 0) {
-      const extension =
-        photo.type === 'image/png' ? 'png' : photo.type === 'image/webp' ? 'webp' : 'jpg';
-      storagePath = `${booking.id}/${crypto.randomUUID()}.${extension}`;
+      storagePath = storagePathFor(booking.id, eventId, photo.type);
       const { error: uploadError } = await admin.storage
         .from('completion-photos')
         .upload(storagePath, photo, { contentType: photo.type, upsert: false });
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        if (!isAlreadyUploaded(uploadError)) throw uploadError;
+        // Same event replayed: the original upload is already referenced.
+      } else {
+        uploadedPath = storagePath;
+        createdUpload = true;
+      }
     }
 
-    const completionReport = JSON.stringify({ notes, storage_path: storagePath });
-    const { data: completed, error: completionError } = await admin
-      .from('bookings')
-      .update({
-        status: 'completed',
-        completed_at: occurredAt,
-        completion_report: completionReport,
-      })
-      .eq('id', booking.id)
-      .eq('provider_id', user.id)
-      .eq('status', 'in_progress')
-      .select()
-      .single();
-    if (completionError || !completed) {
-      if (storagePath) await admin.storage.from('completion-photos').remove([storagePath]);
-      throw new Error('completion_conflict');
-    }
-
-    await appendBookingStatus({
-      booking_id: completed.id,
-      customer_id: completed.customer_id,
-      provider_id: completed.provider_id,
+    const { booking: completed, duplicate } = await applyProviderJobEvent(admin, {
+      bookingId: params.id,
+      providerId: user.id,
       status: 'completed',
-      actor_id: user.id,
-      actor_role: 'provider',
-      source: 'provider',
+      occurredAt,
+      clientEventId: eventId,
+      completionReport: JSON.stringify({ notes, storage_path: storagePath }),
     });
 
-    await admin.from('notifications').insert({
-      profile_id: booking.customer_id,
+    if (duplicate) {
+      // Nothing was written. A photo this attempt created belongs to an event
+      // that never landed (or never will), so remove it rather than orphan it.
+      if (createdUpload && uploadedPath) {
+        await admin.storage.from('completion-photos').remove([uploadedPath]);
+      }
+      return NextResponse.json({ ...completed, duplicate: true });
+    }
+
+    // Post-commit fan-out. The completion is already durable; a mirror or
+    // notification failure must not turn it into an error the outbox retries.
+    try {
+      await appendBookingStatus({
+        booking_id: completed.id,
+        customer_id: completed.customer_id,
+        provider_id: completed.provider_id,
+        status: 'completed',
+        actor_id: user.id,
+        actor_role: 'provider',
+        source: 'provider',
+      });
+    } catch (err) {
+      console.error(
+        '[jobs/complete] appendBookingStatus failed',
+        params.id,
+        err instanceof Error ? err.message : err,
+      );
+    }
+
+    const { error: notifyError } = await admin.from('notifications').insert({
+      profile_id: completed.customer_id,
       type: 'booking.completed',
-      payload: { booking_id: booking.id },
+      payload: { booking_id: completed.id },
     });
-
-    if (eventId) {
-      await admin
-        .from('provider_job_events')
-        .insert({
-          client_event_id: eventId,
-          booking_id: booking.id,
-          provider_id: user.id,
-          status: 'completed',
-          occurred_at: occurredAt,
-        })
-        .then(() => undefined, () => undefined);
+    if (notifyError) {
+      console.error('[jobs/complete] notification insert failed', params.id, notifyError.message);
     }
 
     return NextResponse.json(completed);
   } catch (error: unknown) {
+    // The booking did not move: drop the object this attempt uploaded. A file
+    // that already existed (409) is left alone — it belongs to the applied event.
+    if (createdUpload && uploadedPath) {
+      try {
+        const admin = createServiceRole();
+        await admin.storage.from('completion-photos').remove([uploadedPath]);
+      } catch {
+        /* the original error is the one the caller needs */
+      }
+    }
     const message = errorMessage(error);
-    const status = message === 'forbidden' ? 403 : message === 'booking_not_found' ? 404 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: errorStatus(message) });
   }
 }

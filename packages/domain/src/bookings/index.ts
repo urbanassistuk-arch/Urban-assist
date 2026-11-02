@@ -6,6 +6,7 @@ export {
   cancelBooking,
   rescheduleBooking,
   updateJobStatus,
+  applyProviderJobEvent,
   JOB_STATUS_TRANSITIONS,
   canProviderCancel,
 } from './services/booking-service';
@@ -17,4 +18,6 @@ export type {
   CancelBookingInput,
   RescheduleBookingInput,
   UpdateJobStatusInput,
+  ApplyProviderJobEventInput,
+  AppliedProviderJobEvent,
 } from './services/booking-service';

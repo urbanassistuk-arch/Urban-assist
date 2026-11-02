@@ -5,19 +5,26 @@
  * job screen enqueues it here instead of dropping it. `OutboxReplayer` replays
  * the queue on mount, on `online`, and when the tab becomes visible.
  *
- * Storage is one IndexedDB key holding the whole array (idb-keyval): the queue
- * is a handful of entries per provider, and a single key keeps read-modify-write
- * trivial. Blobs (the compressed completion photo) survive in IndexedDB, which
- * localStorage could not do.
+ * Storage is one IndexedDB key per entry (`outbox:entry:<id>`) plus a small
+ * index (`outbox:index`). Photo blobs live under their own key
+ * (`outbox:photo:<id>`), so a replay never rewrites megabytes just to update
+ * bookkeeping. The index is ordered: FIFO **per booking** is a correctness
+ * property, not a preference.
  *
- * Ordering is FIFO **per booking**. A rejected entry (the server said the
- * transition no longer applies) drops itself and every later entry for the same
- * booking — the later ones were chained on the state it failed to reach.
- * A network failure stops the whole replay and keeps everything.
+ * Nothing is ever deleted on a replay failure:
+ *  - 2xx / duplicate                   -> applied, entry removed
+ *  - network, 408, 429, 5xx            -> kept, exponential backoff + jitter
+ *  - 401                               -> whole queue paused, entry kept
+ *  - a terminal 4xx (bad start code)   -> moved to the dead-letter store, and
+ *                                         every later entry for that booking is
+ *                                         held until it is re-queued/dismissed
  *
- * `store` is injectable so the replay logic is unit-tested without IndexedDB.
+ * `store` is injectable so replay logic is unit-tested without IndexedDB.
  */
-import { get, set } from 'idb-keyval';
+import { del, get, set } from 'idb-keyval';
+import { hasIndexedDB, initStorage, OutboxUnavailableError, STORAGE_KEYS } from './storage';
+
+export { hasIndexedDB, OutboxUnavailableError, STORAGE_KEYS };
 
 export type StatusEntry = {
   id: string; // = client_event_id sent to the server
@@ -43,63 +50,161 @@ export type CompleteEntry = {
 
 export type OutboxEntry = StatusEntry | CompleteEntry;
 
+/** The JSON half of an entry; a completion photo is stored separately. */
+export type StoredEntry = StatusEntry | Omit<CompleteEntry, 'photo'>;
+
+/**
+ * The small index row the banner and the job screen read. It deliberately
+ * carries no photo and no notes: listing the queue must stay cheap.
+ */
+export type OutboxMeta = {
+  id: string;
+  booking_id: string;
+  kind: 'status' | 'complete';
+  /** Target status (`completed` for a completion report). */
+  status: string;
+  created_at: string;
+  attempts: number;
+  next_attempt_at: number | null;
+  last_error: string | null;
+};
+
 export type SendResult =
   | 'applied'
   | 'duplicate'
-  | { kind: 'network' }
-  | { kind: 'rejected'; error: string };
+  | { kind: 'retry'; error?: string; retryAfterMs?: number }
+  | { kind: 'auth' }
+  | { kind: 'needs_attention'; error: string };
 
 export type ReplayReport = {
   applied: string[]; // booking ids whose queue advanced
-  rejected: { booking_id: string; error: string }[];
-  halted: boolean; // a network failure stopped the replay; entries kept
+  needsAttention: { booking_id: string; entry_id: string; error: string }[];
+  authRequired: boolean;
+  halted: boolean; // a retryable failure stopped at least one booking chain
+  /** Epoch ms of the earliest scheduled retry, when one was parked. */
+  retryAt: number | null;
 };
 
+/** Minimal key/value port so replays are testable without IndexedDB. */
 export interface OutboxStore {
-  read(): Promise<OutboxEntry[]>;
-  write(entries: OutboxEntry[]): Promise<void>;
+  get<T>(key: string): Promise<T | undefined>;
+  set(key: string, value: unknown): Promise<void>;
+  del(key: string): Promise<void>;
 }
 
-const KEY = 'job-outbox';
+const INDEX_KEY = 'outbox:index';
+const DEAD_INDEX_KEY = 'outbox:dead:index';
+const ENTRY_PREFIX = 'outbox:entry:';
+const PHOTO_PREFIX = 'outbox:photo:';
+const DEAD_ENTRY_PREFIX = 'outbox:dead:entry:';
+const DEAD_PHOTO_PREFIX = 'outbox:dead:photo:';
+
 /** Fired on the window after every change so the banner can show a count. */
 export const OUTBOX_CHANGED = 'outbox:changed';
 /** Fired per booking whose queued events were applied by a replay. */
 export const OUTBOX_APPLIED = 'outbox:applied';
-/** Fired per booking whose queued event the server rejected. */
-export const OUTBOX_REJECTED = 'outbox:rejected';
-
-// No IndexedDB (jsdom, a locked-down browser profile): the outbox degrades to
-// an empty, write-only queue instead of throwing out of every effect that
-// touches it. The job screen then behaves exactly as PR5 shipped it.
-const hasIndexedDB = () => typeof indexedDB !== 'undefined';
+/** Fired when an entry moves to the dead-letter store (needs attention). */
+export const OUTBOX_DEAD = 'outbox:dead';
+/** Fired when a replay needs the provider to sign in again. */
+export const OUTBOX_AUTH_REQUIRED = 'outbox:auth-required';
+/** Fired when a dead entry is re-queued and should be attempted immediately. */
+export const OUTBOX_RETRY = 'outbox:retry';
+/** Back-compat alias: the job screen used to listen for "rejected". */
+export const OUTBOX_REJECTED = OUTBOX_DEAD;
 
 export const idbStore: OutboxStore = {
-  async read() {
-    if (!hasIndexedDB()) return [];
+  async get<T>(key: string) {
+    if (!hasIndexedDB()) return undefined;
     try {
-      return (await get<OutboxEntry[]>(KEY)) ?? [];
+      return await get<T>(key);
     } catch {
-      return [];
+      return undefined;
     }
   },
-  async write(entries) {
+  async set(key, value) {
+    if (!hasIndexedDB()) throw new OutboxUnavailableError();
+    try {
+      await set(key, value);
+    } catch {
+      throw new OutboxUnavailableError();
+    }
+  },
+  async del(key) {
     if (!hasIndexedDB()) return;
     try {
-      await set(KEY, entries);
+      await del(key);
     } catch {
-      /* quota or private mode — the replay simply has nothing to send */
+      /* best effort: a stale key is harmless, a failed delete is not fatal */
     }
   },
 };
 
-export function memoryStore(initial: OutboxEntry[] = []): OutboxStore {
-  let entries = [...initial];
+function entryKey(id: string): string {
+  if (id.startsWith('outbox:entry:')) return id;
+  if (id.startsWith('outbox:')) return id;
+  return `${ENTRY_PREFIX}${id}`;
+}
+function photoKey(id: string): string {
+  if (id.startsWith('outbox:photo:')) return id;
+  return `${PHOTO_PREFIX}${id}`;
+}
+function deadEntryKey(id: string): string {
+  if (id.startsWith('outbox:dead:entry:')) return id;
+  if (id.startsWith('outbox:dead:')) return id;
+  return `${DEAD_ENTRY_PREFIX}${id}`;
+}
+function deadPhotoKey(id: string): string {
+  if (id.startsWith('outbox:dead:photo:')) return id;
+  return `${DEAD_PHOTO_PREFIX}${id}`;
+}
+
+function metaFor(
+  entry: OutboxEntry,
+  attempts = 0,
+  nextAttemptAt: number | null = null,
+  lastError: string | null = null,
+): OutboxMeta {
   return {
-    async read() {
-      return [...entries];
+    id: entry.id,
+    booking_id: entry.booking_id,
+    kind: entry.kind,
+    status: entry.kind === 'complete' ? 'completed' : entry.status,
+    created_at: entry.created_at,
+    attempts,
+    next_attempt_at: nextAttemptAt,
+    last_error: lastError,
+  };
+}
+
+function stripPhoto(entry: OutboxEntry): StoredEntry {
+  if (entry.kind === 'status') return { ...entry };
+  const rest = { ...entry };
+  delete rest.photo;
+  return rest;
+}
+
+function attachPhoto(entry: StoredEntry, photo: Blob | undefined): OutboxEntry {
+  if (entry.kind !== 'complete' || !photo) return entry;
+  return { ...entry, photo };
+}
+
+/** In-memory store for unit/component tests. */
+export function memoryStore(initial: OutboxEntry[] = []): OutboxStore {
+  const map = new Map<string, unknown>();
+  map.set(INDEX_KEY, initial.map((entry) => metaFor(entry)));
+  for (const entry of initial) {
+    map.set(entryKey(entry.id), stripPhoto(entry));
+    if (entry.kind === 'complete' && entry.photo) map.set(photoKey(entry.id), entry.photo);
+  }
+  return {
+    async get<T>(key: string) {
+      return map.get(key) as T | undefined;
     },
-    async write(next) {
-      entries = [...next];
+    async set(key, value) {
+      map.set(key, value);
+    },
+    async del(key) {
+      map.delete(key);
     },
   };
 }
@@ -109,9 +214,81 @@ function emit(name: string, detail?: unknown) {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }
 
+/** Ask for persistent storage once per session. Failure is non-fatal. */
+let persistRequested = false;
+function requestPersistentStorage() {
+  if (persistRequested) return;
+  persistRequested = true;
+  void initStorage().catch(() => undefined);
+}
+
+/**
+ * Jittered exponential backoff for retryable failures. 5s, 10s, 20s … capped
+ * at 5 minutes, +/- 20%. Exported so the replayer classifier tests can pin it.
+ */
+export function backoffDelay(attempts: number, random: () => number = Math.random): number {
+  const base = Math.min(5000 * 2 ** Math.max(0, attempts - 1), 5 * 60_000);
+  const jitter = base * 0.2 * (random() * 2 - 1);
+  return Math.max(1000, Math.round(base + jitter));
+}
+
+const STATUS_RANK: Record<string, number> = {
+  pending_match: 0,
+  unmatched: 0,
+  assigned: 1,
+  on_the_way: 2,
+  arrived: 3,
+  in_progress: 4,
+  completed: 5,
+};
+
+/**
+ * True when `current` is the target status or a later point in the lifecycle.
+ * Used when a 400 says the transition no longer applies: if the server is
+ * already past the target, the queued event did land after all.
+ */
+export function isAtOrPastStatus(current: string, target: string): boolean {
+  if (current === target) return true;
+  if (target === 'cancelled') return current === 'completed';
+  return (STATUS_RANK[current] ?? -1) >= (STATUS_RANK[target] ?? Number.POSITIVE_INFINITY);
+}
+
+/** Pure response classifier — the table is unit-tested without fetch. */
+export function classifyReply(input: {
+  status: number;
+  ok: boolean;
+  body?: unknown;
+  retryAfterMs?: number;
+  serverStatus?: string | null;
+  targetStatus?: string;
+}): SendResult {
+  const body = input.body as { duplicate?: unknown; error?: unknown } | undefined;
+  if (input.ok) return body?.duplicate === true ? 'duplicate' : 'applied';
+
+  const error = typeof body?.error === 'string' ? body.error : `http_${input.status}`;
+
+  if (input.status === 401) return { kind: 'auth' };
+
+  if (input.status === 408 || input.status === 429 || input.status >= 500) {
+    return { kind: 'retry', error, retryAfterMs: input.retryAfterMs };
+  }
+
+  if (
+    input.status === 400 &&
+    error === 'invalid_status_transition' &&
+    input.serverStatus &&
+    input.targetStatus &&
+    isAtOrPastStatus(input.serverStatus, input.targetStatus)
+  ) {
+    return 'applied';
+  }
+
+  return { kind: 'needs_attention', error };
+}
+
 export function createOutbox(store: OutboxStore = idbStore) {
   // Replays and enqueues serialise through this promise so a replay cannot
-  // read the array while an enqueue is writing it.
+  // read the index while an enqueue is writing it.
   let chain: Promise<unknown> = Promise.resolve();
   const locked = <T>(fn: () => Promise<T>): Promise<T> => {
     const run = chain.then(fn, fn);
@@ -119,66 +296,300 @@ export function createOutbox(store: OutboxStore = idbStore) {
     return run;
   };
 
+  const readIndex = async (): Promise<OutboxMeta[]> =>
+    (await store.get<OutboxMeta[]>(INDEX_KEY)) ?? [];
+  const readDeadIndex = async (): Promise<OutboxMeta[]> =>
+    (await store.get<OutboxMeta[]>(DEAD_INDEX_KEY)) ?? [];
+
+  async function loadEntry(meta: OutboxMeta): Promise<OutboxEntry | null> {
+    let stored = await store.get<StoredEntry>(entryKey(meta.id));
+    if (!stored && !meta.id.startsWith('outbox:')) {
+      stored = await store.get<StoredEntry>(`outbox:${meta.id}`);
+    }
+    if (!stored) return null;
+    const photo = stored.kind === 'complete' ? await store.get<Blob>(photoKey(meta.id)) : undefined;
+    return attachPhoto(stored, photo);
+  }
+
+  async function loadDeadEntry(meta: OutboxMeta): Promise<OutboxEntry | null> {
+    let stored = await store.get<StoredEntry>(deadEntryKey(meta.id));
+    if (!stored && !meta.id.startsWith('outbox:')) {
+      stored = await store.get<StoredEntry>(`outbox:dead:${meta.id}`);
+    }
+    if (!stored) return null;
+    const photo =
+      stored.kind === 'complete' ? await store.get<Blob>(deadPhotoKey(meta.id)) : undefined;
+    return attachPhoto(stored, photo);
+  }
+
+  async function deleteEntryKeys(id: string) {
+    await store.del(entryKey(id));
+    if (!id.startsWith('outbox:')) {
+      await store.del(`outbox:${id}`);
+    }
+    await store.del(photoKey(id));
+  }
+
+  async function moveToDead(meta: OutboxMeta, error: string) {
+    const entry = await loadEntry(meta);
+    if (entry) {
+      await store.set(deadEntryKey(meta.id), stripPhoto(entry));
+      if (entry.kind === 'complete' && entry.photo) {
+        await store.set(deadPhotoKey(meta.id), entry.photo);
+      }
+    }
+    const dead = await readDeadIndex();
+    if (!dead.some((item) => item.id === meta.id)) {
+      dead.push({ ...meta, last_error: error, next_attempt_at: null });
+      await store.set(DEAD_INDEX_KEY, dead);
+    }
+    await deleteEntryKeys(meta.id);
+  }
+
   return {
     async enqueue(entry: OutboxEntry): Promise<void> {
       await locked(async () => {
-        const entries = await store.read();
-        entries.push(entry);
-        await store.write(entries);
+        try {
+          await store.set(entryKey(entry.id), stripPhoto(entry));
+          if (entry.kind === 'complete' && entry.photo) {
+            await store.set(photoKey(entry.id), entry.photo);
+          }
+          const index = await readIndex();
+          if (!index.some((meta) => meta.id === entry.id)) {
+            index.push(metaFor(entry));
+            await store.set(INDEX_KEY, index);
+          }
+        } catch (error) {
+          // Leave no half-entry behind: the job screen will show the storage
+          // error and the swipe is not reported as queued.
+          await deleteEntryKeys(entry.id).catch(() => undefined);
+          throw error instanceof OutboxUnavailableError ? error : new OutboxUnavailableError();
+        }
+        requestPersistentStorage();
       });
       emit(OUTBOX_CHANGED);
     },
 
-    async list(): Promise<OutboxEntry[]> {
-      return store.read();
+    /** Cheap queue listing (no photos, no notes). */
+    async list(): Promise<OutboxMeta[]> {
+      return readIndex();
+    },
+
+    async listForBooking(bookingId: string): Promise<OutboxMeta[]> {
+      return (await readIndex()).filter((meta) => meta.booking_id === bookingId);
+    },
+
+    async hasPending(bookingId: string): Promise<boolean> {
+      return (await readIndex()).some((meta) => meta.booking_id === bookingId);
+    },
+
+    async get(id: string): Promise<OutboxEntry | null> {
+      const meta = (await readIndex()).find((item) => item.id === id);
+      return meta ? loadEntry(meta) : null;
     },
 
     async remove(id: string): Promise<void> {
       await locked(async () => {
-        const entries = await store.read();
-        await store.write(entries.filter((e) => e.id !== id));
+        const index = (await readIndex()).filter((meta) => meta.id !== id);
+        await store.set(INDEX_KEY, index);
+        await deleteEntryKeys(id);
       });
       emit(OUTBOX_CHANGED);
     },
 
     /**
      * Send entries in order, one booking at a time. `send` is injected so the
-     * queue never knows about fetch.
+     * queue never knows about fetch. A retryable failure stops that booking's
+     * chain (later entries for it were chained on the state it failed to
+     * reach) but leaves other bookings alone.
      */
-    async replay(send: (entry: OutboxEntry) => Promise<SendResult>): Promise<ReplayReport> {
-      const report: ReplayReport = { applied: [], rejected: [], halted: false };
-      await locked(async () => {
-        let entries = await store.read();
-        if (entries.length === 0) return;
+    async replay(
+      send: (entry: OutboxEntry) => Promise<SendResult>,
+      options: { now?: number; random?: () => number } = {},
+    ): Promise<ReplayReport> {
+      const now = options.now ?? Date.now();
+      const random = options.random ?? Math.random;
+      const report: ReplayReport = {
+        applied: [],
+        needsAttention: [],
+        authRequired: false,
+        halted: false,
+        retryAt: null,
+      };
 
-        // Bookings in first-seen order; within a booking, insertion order.
-        const bookingIds = [...new Set(entries.map((e) => e.booking_id))];
+      await locked(async () => {
+        let index = await readIndex();
+        if (index.length === 0) return;
+
+        // A dead letter blocks every later entry for that booking: they were
+        // chained on the transition that failed. Visible in the job screen
+        // until the provider re-enters the code or discards the entry.
+        const deadBookings = new Set((await readDeadIndex()).map((meta) => meta.booking_id));
+        const bookingIds = [...new Set(index.map((meta) => meta.booking_id))];
+
         for (const bookingId of bookingIds) {
-          if (report.halted) break;
-          const own = entries.filter((e) => e.booking_id === bookingId);
-          for (const entry of own) {
-            const result = await send(entry);
+          if (report.authRequired) break;
+          if (deadBookings.has(bookingId)) continue;
+
+          const own = index.filter((meta) => meta.booking_id === bookingId);
+          for (const meta of own) {
+            if (report.authRequired) break;
+            if (meta.next_attempt_at !== null && meta.next_attempt_at > now) {
+              report.halted = true;
+              report.retryAt =
+                report.retryAt === null ? meta.next_attempt_at : Math.min(report.retryAt, meta.next_attempt_at);
+              break;
+            }
+
+            const entry = await loadEntry(meta);
+            if (!entry) {
+              // Index row without its payload (a torn write or a cleared
+              // entry): drop the row, never invent an update.
+              index = index.filter((item) => item.id !== meta.id);
+              continue;
+            }
+
+            let result: SendResult;
+            try {
+              result = await send(entry);
+            } catch {
+              result = { kind: 'retry', error: 'send_failed' };
+            }
+
             if (result === 'applied' || result === 'duplicate') {
-              entries = entries.filter((e) => e.id !== entry.id);
+              index = index.filter((item) => item.id !== meta.id);
+              await store.set(INDEX_KEY, index);
+              await deleteEntryKeys(meta.id);
               if (!report.applied.includes(bookingId)) report.applied.push(bookingId);
               continue;
             }
-            if (result.kind === 'network') {
+
+            if (result.kind === 'retry') {
+              const attempts = meta.attempts + 1;
+              const delay = Math.max(
+                result.retryAfterMs ?? 0,
+                backoffDelay(attempts, random),
+              );
+              const nextAttemptAt = now + delay;
+              const updated: OutboxMeta = {
+                ...meta,
+                attempts,
+                next_attempt_at: nextAttemptAt,
+                last_error: result.error ?? 'network',
+              };
+              index = index.map((item) => (item.id === meta.id ? updated : item));
+              await store.set(INDEX_KEY, index);
+              report.halted = true;
+              report.retryAt =
+                report.retryAt === null ? nextAttemptAt : Math.min(report.retryAt, nextAttemptAt);
+              break;
+            }
+
+            if (result.kind === 'auth') {
+              report.authRequired = true;
               report.halted = true;
               break;
             }
-            // rejected: this entry and everything after it for this booking is moot.
-            entries = entries.filter((e) => e.booking_id !== bookingId);
-            report.rejected.push({ booking_id: bookingId, error: result.error });
+
+            // needs_attention: keep the entry, hold the chain, show it to the
+            // provider. Nothing is deleted by a replay.
+            index = index.filter((item) => item.id !== meta.id);
+            await store.set(INDEX_KEY, index);
+            await moveToDead(meta, result.error);
+            deadBookings.add(bookingId);
+            report.needsAttention.push({
+              booking_id: bookingId,
+              entry_id: meta.id,
+              error: result.error,
+            });
             break;
           }
         }
-        await store.write(entries);
+
+        await store.set(INDEX_KEY, index);
       });
+
       emit(OUTBOX_CHANGED);
       for (const bookingId of report.applied) emit(OUTBOX_APPLIED, { booking_id: bookingId });
-      for (const r of report.rejected) emit(OUTBOX_REJECTED, r);
+      for (const item of report.needsAttention) emit(OUTBOX_DEAD, item);
+      if (report.authRequired) emit(OUTBOX_AUTH_REQUIRED);
       return report;
+    },
+
+    async listDead(bookingId?: string): Promise<OutboxMeta[]> {
+      const dead = await readDeadIndex();
+      return bookingId ? dead.filter((meta) => meta.booking_id === bookingId) : dead;
+    },
+
+    /**
+     * Move a dead letter back into the live queue, optionally patching the
+     * start code the provider re-entered. The booking chain unblocks and the
+     * replayer is asked to try immediately.
+     */
+    async requeueDead(id: string, patch: { start_code?: string } = {}): Promise<boolean> {
+      let moved = false;
+      await locked(async () => {
+        const dead = await readDeadIndex();
+        const meta = dead.find((item) => item.id === id);
+        if (!meta) return;
+        const entry = await loadDeadEntry(meta);
+        if (!entry) return;
+
+        const nextEntry: OutboxEntry =
+          entry.kind === 'status' && patch.start_code != null
+            ? { ...entry, start_code: patch.start_code }
+            : entry;
+
+        await store.set(entryKey(id), stripPhoto(nextEntry));
+        if (nextEntry.kind === 'complete' && nextEntry.photo) {
+          await store.set(photoKey(id), nextEntry.photo);
+        }
+
+        const index = await readIndex();
+        if (!index.some((item) => item.id === id)) {
+          const requeuedMeta: OutboxMeta = {
+            ...meta,
+            attempts: 0,
+            next_attempt_at: null,
+            last_error: null,
+          };
+          const firstIndex = index.findIndex((item) => item.booking_id === meta.booking_id);
+          if (firstIndex !== -1) {
+            index.splice(firstIndex, 0, requeuedMeta);
+          } else {
+            index.push(requeuedMeta);
+          }
+          await store.set(INDEX_KEY, index);
+        }
+
+        await store.del(deadEntryKey(id));
+        await store.del(deadPhotoKey(id));
+        await store.set(
+          DEAD_INDEX_KEY,
+          dead.filter((item) => item.id !== id),
+        );
+        moved = true;
+      });
+      emit(OUTBOX_CHANGED);
+      if (moved) emit(OUTBOX_RETRY, { entry_id: id });
+      return moved;
+    },
+
+    /** Explicit, user-confirmed discard of a dead letter. */
+    async dismissDead(id: string): Promise<void> {
+      await locked(async () => {
+        const dead = await readDeadIndex();
+        await store.set(
+          DEAD_INDEX_KEY,
+          dead.filter((item) => item.id !== id),
+        );
+        await store.del(deadEntryKey(id));
+        if (!id.startsWith('outbox:')) {
+          await store.del(`outbox:dead:${id}`);
+        }
+        await store.del(deadPhotoKey(id));
+      });
+      emit(OUTBOX_CHANGED);
     },
   };
 }

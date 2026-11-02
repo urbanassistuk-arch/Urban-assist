@@ -79,6 +79,9 @@ const GUARD_ALLOWLIST = [
   'apps/customer/app/api/platform-status/route.ts',
   'apps/provider/app/api/platform-status/route.ts',
   'apps/provider/app/api/auth/wrong-app/route.ts',
+  // Public health check route for client reachability RTT probing (Milestone 2 / R2).
+  // Zero database queries, zero session lookup, zero writes, zero PII, strict no-cache.
+  'apps/provider/app/api/health/route.ts',
   // Public postcode lookup: rate-limited via lookupRateLimit (PR1). No session
   // by design — the funnel gate runs pre-auth.
   'apps/customer/app/api/postcode/[code]/route.ts',

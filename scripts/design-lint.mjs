@@ -132,7 +132,9 @@ const LEGACY_TEXT = new Set(['text-sm', 'text-base', 'text-lg', 'text-xl', 'text
 // circle, same judgement call as the tinyText exclusions.
 const hasLegacyText = (line) =>  line.split(/[^A-Za-z0-9-]+/).some((t) => LEGACY_TEXT.has(t)) &&  !(line.includes('<input') || line.includes('placeholder:') || line.includes('ReviewAvatar'));
 
-const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /opengraph-image\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /chef-.*\.tsx$/, /\.test\./];
+const RAW_HEX_EXCL = [/globals\.css$/, /service-image\.tsx$/, /global-error\.tsx$/, /footer\.tsx$/, /app\/layout\.tsx$/, /opengraph-image\.tsx$/, /lib\/services-data\.ts$/, /lib\/catalog\.ts$/, /\[service\]\/page\.tsx$/, /chef-.*\.tsx$/, /\.test\./,
+  // Native splash / status-bar colours: Capacitor reads literal hex, no CSS tokens reach it.
+  /capacitor\.config\.ts$/];
 const CHEF_ARBITRARY_EXCL = [/\/services\/chef-on-demand\//];
 const CAPS_ALLOW = new Set(['VAT', 'DPA', 'GBP', 'UK', 'FAQ', 'OTP', 'ID', 'AC', 'GDPR', 'SW1A']);
 const CAPS_RE = /(^|[>'"`\s])[A-Z][A-Z0-9]*( [A-Z0-9%!&]{2,})+(?=[<'"`\s$])/;

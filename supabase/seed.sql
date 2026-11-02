@@ -98,6 +98,18 @@ revoke all on public.admin_broadcasts from anon, authenticated;
 -- The blanket grants above would re-open it; mirror the migration.
 revoke all on public.provider_job_events from anon, authenticated;
 
+-- 20261102090000: apply_provider_job_event reserves the event id, checks the
+-- transition and consumes the start code in one transaction. SERVICE ROLE ONLY:
+-- a session key must never reach it, because p_provider_id is trusted input.
+-- Hosted/default ACLs grant EXECUTE to anon/authenticated on every new function,
+-- so name all three sources (PUBLIC included) before granting service_role.
+revoke execute on function public.apply_provider_job_event(
+  uuid, uuid, text, uuid, timestamptz, text, text, text
+) from public, anon, authenticated;
+grant execute on function public.apply_provider_job_event(
+  uuid, uuid, text, uuid, timestamptz, text, text, text
+) to service_role;
+
 -- 20260909030000: bookings INSERT is service-role only (forged total_pence /
 -- status via POST /rest/v1/bookings). The blanket grants above would re-open
 -- it; mirror the migration. createBooking() inserts via service_role.

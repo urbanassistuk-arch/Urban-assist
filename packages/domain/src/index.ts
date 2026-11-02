@@ -30,6 +30,7 @@ export {
   cancelBooking,
   rescheduleBooking,
   updateJobStatus,
+  applyProviderJobEvent,
   JOB_STATUS_TRANSITIONS,
   canProviderCancel,
 } from './bookings';
@@ -39,6 +40,8 @@ export type {
   ConfirmCashPaymentInput,
   RetryMatchingInput,
   UpdateJobStatusInput,
+  ApplyProviderJobEventInput,
+  AppliedProviderJobEvent,
 } from './bookings';
 
 export { submitReview } from './reviews';

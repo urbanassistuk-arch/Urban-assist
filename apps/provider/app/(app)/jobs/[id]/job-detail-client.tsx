@@ -41,7 +41,7 @@ import { buzz, triggerHapticFeedback } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
 import { CrisisCard } from '../../../../components/crisis-card';
 import { compressImage } from '../../../../lib/compress-image';
-import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_REJECTED } from '../../../../lib/outbox';
+import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_CHANGED, OUTBOX_DEAD, OUTBOX_RETRY, isAtOrPastStatus, type OutboxMeta } from '../../../../lib/outbox';
 import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 import { captureNativeImage } from '../../../../lib/native/camera';
 import {
@@ -59,7 +59,68 @@ const BOOKING_SYNC_COLUMNS =
 function isNetworkError(e: unknown): boolean {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
   if (e instanceof TypeError) return true;
+  // A client-side deadline says nothing about whether the write landed, so it
+  // belongs with the network failures the outbox replays.
+  if (typeof DOMException !== 'undefined' && e instanceof DOMException) {
+    return e.name === 'TimeoutError' || e.name === 'AbortError';
+  }
   return false;
+}
+
+/** Long enough for a photo over mobile data, short enough to fail over. */
+const STATUS_TIMEOUT_MS = 15_000;
+const COMPLETION_TIMEOUT_MS = 30_000;
+
+/**
+ * `AbortSignal.timeout` is not in every WebView the APK can run on. A missing
+ * deadline degrades to "no deadline"; it must never turn the request into a
+ * synchronous TypeError the caller mistakes for an offline device.
+ */
+function timeoutSignal(ms: number): AbortSignal | undefined {
+  try {
+    return typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(ms)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A failure that says nothing about whether the write landed: keep the swipe and
+ * let the replayer settle it with the same event id. A 5xx can follow a commit
+ * (a post-commit fan-out died), so it must be retried, never dead-lettered.
+ */
+function isRetryableStatus(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+function targetOfMeta(meta: OutboxMeta): string {
+  return meta.kind === 'complete' ? 'completed' : meta.status;
+}
+
+/** Plain-English reason for a dead-lettered update, shown on the job screen. */
+function describeDeadError(error: string | null): string {
+  switch (error) {
+    case 'invalid_start_code':
+      return "The customer's code was rejected. Ask them to read the current code again.";
+    case 'start_code_expired':
+      return 'The customer code expired. Ask support to issue a new one.';
+    case 'start_code_already_used':
+      return 'That code was already used for another update. Ask the customer for their current code.';
+    case 'too_many_attempts':
+      return 'Too many wrong code attempts. Try again in a few minutes.';
+    case 'start_code_attempts_exhausted':
+      return 'Too many wrong codes for this job. Contact support for a new code.';
+    case 'invalid_status_transition':
+      return 'The job had already moved on when this update reached us.';
+    case 'forbidden':
+      return 'You are no longer assigned to this job.';
+    case 'client_event_scope_mismatch':
+      return 'This update belongs to a different job and was not applied.';
+    default:
+      return error ? `The server rejected it (${error}).` : 'The server rejected this update.';
+  }
 }
 
 const LIFECYCLE_STEPS = [
@@ -255,42 +316,111 @@ export function JobDetailClient({
   const [otpError, setOtpError] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
 
-  // Offline outbox (PR6). On mount, restore the "queued" state from anything
-  // still waiting for this booking (a reload while offline); when a replay
-  // resolves for this booking, re-read the server row — applied or rejected,
-  // the truth is now on the server, and the realtime channel only fires on a
-  // change, which a rejection never produces.
+  // Offline outbox (PR6). `pendingTargetRef` is the furthest status this device
+  // has shown optimistically but not yet had confirmed. Server pushes that are
+  // behind it are ignored, so a slow realtime row cannot snap the UI back from
+  // "arrived" to "on the way" while the arrival is still queued.
+  const pendingTargetRef = React.useRef<string | null>(null);
+  const [dead, setDead] = React.useState<OutboxMeta[]>([]);
+  const [deadCode, setDeadCode] = React.useState('');
+  const [online, setOnline] = React.useState(true);
+
+  const applyServerBooking = React.useCallback((incoming: Record<string, any>) => {
+    const target = pendingTargetRef.current;
+    const stale =
+      target !== null &&
+      typeof incoming.status === 'string' &&
+      !isAtOrPastStatus(incoming.status, target);
+    if (target !== null && !stale) pendingTargetRef.current = null;
+    setBooking((cur: any) => {
+      if (stale) {
+        // Keep our optimistic status; still take timestamps and other fields.
+        const rest = { ...incoming };
+        delete rest.status;
+        return { ...cur, ...rest };
+      }
+      return { ...cur, ...incoming, ...(target !== null ? { queued: false } : {}) };
+    });
+  }, []);
+
+  /**
+   * Re-read the booking and re-assert local optimistic state. Returns the
+   * server status (null when the read failed) so a caller can tell "already
+   * ahead of the target" from "could not check".
+   */
+  const syncBooking = React.useCallback(async (): Promise<string | null> => {
+    const { data } = await supabase()
+      .from('bookings')
+      .select(BOOKING_SYNC_COLUMNS)
+      .eq('id', initialBooking.id)
+      .maybeSingle();
+    const remaining = await outbox.listForBooking(initialBooking.id);
+    const target = remaining.length ? targetOfMeta(remaining[remaining.length - 1]) : null;
+    pendingTargetRef.current = target;
+    const serverCaughtUp =
+      target === null ||
+      (typeof data?.status === 'string' && isAtOrPastStatus(data.status, target));
+    if (target !== null && !serverCaughtUp) {
+      setBooking((cur: any) => ({ ...cur, ...(data ?? {}), status: target, queued: true }));
+    } else {
+      setBooking((cur: any) => ({ ...cur, ...(data ?? {}), queued: false }));
+    }
+    return typeof data?.status === 'string' ? data.status : null;
+  }, [initialBooking.id]);
+
   React.useEffect(() => {
     let alive = true;
-    void outbox.list().then((entries) => {
-      if (!alive) return;
-      const mine = entries.filter((e) => e.booking_id === initialBooking.id);
-      if (mine.length === 0) return;
-      const last = mine[mine.length - 1];
-      const status = last.kind === 'complete' ? 'completed' : last.status;
-      setBooking((cur: any) => ({ ...cur, status, queued: true }));
+    void outbox.listForBooking(initialBooking.id).then((entries) => {
+      if (!alive || entries.length === 0) return;
+      const target = targetOfMeta(entries[entries.length - 1]);
+      pendingTargetRef.current = target;
+      setBooking((cur: any) => ({ ...cur, status: target, queued: true }));
     });
-    const sync = async () => {
-      const { data } = await supabase()
-        .from('bookings')
-        .select(BOOKING_SYNC_COLUMNS)
-        .eq('id', initialBooking.id)
-        .maybeSingle();
-      if (!alive) return;
-      setBooking((cur: any) => ({ ...cur, ...(data ?? {}), queued: false }));
-    };
+
     const onResolved = (ev: Event) => {
       const detail = (ev as CustomEvent<{ booking_id?: string }>).detail;
-      if (detail?.booking_id === initialBooking.id) void sync();
+      if (detail?.booking_id === initialBooking.id) void syncBooking();
     };
     window.addEventListener(OUTBOX_APPLIED, onResolved);
-    window.addEventListener(OUTBOX_REJECTED, onResolved);
+    window.addEventListener(OUTBOX_DEAD, onResolved);
     return () => {
       alive = false;
       window.removeEventListener(OUTBOX_APPLIED, onResolved);
-      window.removeEventListener(OUTBOX_REJECTED, onResolved);
+      window.removeEventListener(OUTBOX_DEAD, onResolved);
+    };
+  }, [initialBooking.id, syncBooking]);
+
+  // Dead letters for this job: a stopped chain the provider has to resolve.
+  React.useEffect(() => {
+    let alive = true;
+    const refresh = () => {
+      void outbox.listDead(initialBooking.id).then((rows) => {
+        if (alive) setDead(rows);
+      });
+    };
+    refresh();
+    window.addEventListener(OUTBOX_CHANGED, refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener(OUTBOX_CHANGED, refresh);
     };
   }, [initialBooking.id]);
+
+  // A code typed for one stopped update must never be re-used for another.
+  React.useEffect(() => {
+    setDeadCode('');
+  }, [dead[0]?.id]);
+
+  React.useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
   const [cancelling, setCancelling] = React.useState(false);
   const [cancelReason, setCancelReason] = React.useState('');
   const [chatError, setChatError] = React.useState<string | null>(null);
@@ -325,7 +455,19 @@ export function JobDetailClient({
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${booking.id}` },
-        (p) => setBooking((cur: any) => ({ ...cur, ...p.new })),
+        (p) => {
+          const next = p.new as any;
+          if (!next || typeof next.status !== 'string') return;
+          const target = pendingTargetRef.current;
+          if (target && !isAtOrPastStatus(next.status, target)) {
+            // Discard older incoming status from slow replication: retain local optimistic status and queued badge
+            setBooking((cur: any) => ({ ...cur, ...next, status: cur.status, queued: true }));
+            return;
+          }
+          // Server caught up or passed local target: clear target and mark unqueued
+          pendingTargetRef.current = null;
+          setBooking((cur: any) => ({ ...cur, ...next, queued: false }));
+        },
       )
       .on(
         'postgres_changes',
@@ -373,12 +515,18 @@ export function JobDetailClient({
           participant: 'provider_id',
           onEvents(events) {
             const latest = events.at(-1);
-            if (latest && active) {
-              setBooking((current: Record<string, unknown> | null) => ({
-                ...(current ?? {}),
-                status: latest.status,
-              }));
+            if (!latest || !active || typeof latest.status !== 'string') return;
+            const target = pendingTargetRef.current;
+            if (target && !isAtOrPastStatus(latest.status, target)) {
+              setBooking((cur: any) => ({ ...(cur ?? {}), queued: true }));
+              return;
             }
+            pendingTargetRef.current = null;
+            setBooking((current: Record<string, unknown> | null) => ({
+              ...(current ?? {}),
+              status: latest.status,
+              queued: false,
+            }));
           },
         });
       } catch (error) {
@@ -466,31 +614,145 @@ export function JobDetailClient({
     };
   }, [booking?.completion_report]);
 
-  async function updateStatus(
+  /**
+   * Queue a transition that this device could not confirm. The event id was
+   * generated before the live request, so a replay of a write whose answer was
+   * lost arrives as `{ duplicate: true }` instead of a second transition.
+   */
+  async function queueStatus(
+    eventId: string,
+    occurredAt: string,
     nextStatus: 'on_the_way' | 'arrived' | 'in_progress' | 'cancelled',
     startCode?: string,
     cancellationReason?: string,
   ) {
+    try {
+      await outbox.enqueue({
+        id: eventId,
+        kind: 'status',
+        booking_id: booking.id,
+        status: nextStatus,
+        start_code: startCode,
+        cancellation_reason: cancellationReason,
+        occurred_at: occurredAt,
+        created_at: occurredAt,
+      });
+    } catch {
+      setActionError(
+        "Can't save this on this device. Reconnect and try again — the job was not updated.",
+      );
+      return;
+    }
+
+    pendingTargetRef.current = nextStatus;
+    setBooking((cur: any) => ({ ...cur, status: nextStatus, queued: true }));
+    setCancelling(false);
+    setCancelReason('');
+    setOtpError(null);
+    if (nextStatus === 'arrived' || nextStatus === 'in_progress') {
+      void triggerHapticFeedback('success');
+    } else if (nextStatus === 'cancelled') {
+      void triggerHapticFeedback('error');
+    }
+  }
+
+  /** True when earlier updates for this booking are queued or stopped. */
+  async function mustQueueBehind(): Promise<boolean> {
+    try {
+      if (await outbox.hasPending(booking.id)) return true;
+      return (await outbox.listDead(booking.id)).length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  async function updateStatus(
+    nextStatus: 'on_the_way' | 'arrived' | 'in_progress' | 'cancelled',
+    startCode?: string,
+    cancellationReason?: string,
+    clientEventId?: string,
+  ) {
     setBusy(true);
     setActionError(null);
+    const eventId = clientEventId ?? newEventId();
+    const occurredAt = new Date().toISOString();
+
+    // FIFO per booking: with earlier updates still queued (or stopped), a live
+    // request would race ahead of them and be rejected as an invalid
+    // transition. Queue behind them and nudge the replayer instead.
+    if (!clientEventId && (await mustQueueBehind())) {
+      await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason);
+      window.dispatchEvent(new CustomEvent(OUTBOX_RETRY));
+      setBusy(false);
+      return;
+    }
+
     try {
       const res = await fetch(`/api/jobs/${id}/status`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
+        signal: timeoutSignal(STATUS_TIMEOUT_MS),
         body: JSON.stringify({
           status: nextStatus,
           start_code: startCode,
           cancellation_reason: cancellationReason ?? null,
+          client_event_id: eventId,
+          occurred_at: occurredAt,
         }),
       });
+
       if (!res.ok) {
-        const error = await res.json().catch(() => ({}));
-        throw new Error(
-          typeof error.error === 'string' ? error.error : 'Status update failed',
-        );
+        const body = await res.json().catch(() => ({}));
+        const error = typeof body.error === 'string' ? body.error : 'status_update_failed';
+
+        // 408 / 429 / 5xx leave the outcome genuinely unknown (a proxy can
+        // time out after the transaction committed): queue the same id.
+        // Exception: the start-code guess limiter. The provider is right here
+        // and must see it, not have a wrong code queued for later.
+        const codeThrottled =
+          nextStatus === 'in_progress' && res.status === 429 && error === 'too_many_attempts';
+        if (isRetryableStatus(res.status) && !codeThrottled) {
+          await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason);
+          return;
+        }
+
+        if (res.status === 400 && error === 'invalid_status_transition') {
+          // The row may already be past the target — this device's earlier
+          // attempt or another device got there first. Never show an error
+          // for a transition that is already true.
+          const serverStatus = await syncBooking();
+          if (serverStatus && isAtOrPastStatus(serverStatus, nextStatus)) return;
+          setActionError('That step is no longer available — the job has already moved on.');
+          return;
+        }
+
+        if (nextStatus === 'in_progress') {
+          setOtpError(
+            error === 'too_many_attempts'
+              ? 'Too many attempts. Try again later.'
+              : error === 'start_code_attempts_exhausted'
+                ? 'Too many wrong codes for this job. Contact support for a new code.'
+              : error === 'invalid_start_code'
+                ? 'Incorrect verification code. Please ask the customer.'
+                : error === 'start_code_required'
+                  ? 'Enter the 4-digit code from the customer.'
+                  : 'Could not start the job. Check the code and try again.',
+          );
+        } else {
+          setActionError(
+            error === 'forbidden'
+              ? 'You are not assigned to this job.'
+              : error === 'cancellation_reason_required'
+                ? 'Add a short reason (at least 3 characters).'
+                : error,
+          );
+        }
+        return;
       }
+
       const data = await res.json();
-      setBooking((cur: any) => ({ ...cur, ...data }));
+      applyServerBooking(data);
+      setBooking((cur: any) => ({ ...cur, queued: false }));
       setCancelling(false);
       setCancelReason('');
       if (nextStatus === 'arrived' || nextStatus === 'in_progress') {
@@ -505,47 +767,11 @@ export function JobDetailClient({
       }
     } catch (e: any) {
       if (isNetworkError(e)) {
-        // Offline outbox (PR6): keep the swipe, queue the event, replay on reconnect.
-        const at = new Date().toISOString();
-        await outbox.enqueue({
-          id: newEventId(),
-          kind: 'status',
-          booking_id: booking.id,
-          status: nextStatus,
-          start_code: startCode,
-          cancellation_reason: cancellationReason,
-          occurred_at: at,
-          created_at: at,
-        });
-        setBooking((cur: any) => ({ ...cur, status: nextStatus, queued: true }));
-        setCancelling(false);
-        setCancelReason('');
-        setActionError(null);
-        if (nextStatus === 'arrived' || nextStatus === 'in_progress') {
-          void triggerHapticFeedback('success');
-        } else if (nextStatus === 'cancelled') {
-          void triggerHapticFeedback('error');
-        }
+        await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason);
       } else if (nextStatus === 'in_progress') {
-          setOtpError(
-          e.message === 'too_many_attempts'
-            ? 'Too many attempts. Try again later.'
-            : e.message === 'invalid_start_code' || e.message === 'Incorrect verification code. Please ask the customer.'
-              ? 'Incorrect verification code. Please ask the customer.'
-              : e.message === 'start_code_required'
-                ? 'Enter the 4-digit code from the customer.'
-                : 'Could not start the job. Check the code and try again.',
-        );
+        setOtpError('Could not start the job. Check the code and try again.');
       } else {
-          setActionError(
-          e.message === 'invalid_status_transition'
-            ? 'That step is no longer available — refresh and try again.'
-            : e.message === 'forbidden'
-              ? 'You are not assigned to this job.'
-              : e.message === 'cancellation_reason_required'
-                ? 'Add a short reason (at least 3 characters).'
-                : e.message,
-        );
+        setActionError(e?.message ?? 'Status update failed');
       }
     } finally {
       setBusy(false);
@@ -579,57 +805,166 @@ export function JobDetailClient({
     }
   }
 
+  /** Queue a completion that could not be confirmed, photo blob included. */
+  async function queueCompletion(
+    eventId: string,
+    occurredAt: string,
+    completionNotes: string,
+    photo: File | undefined,
+  ) {
+    try {
+      await outbox.enqueue({
+        id: eventId,
+        kind: 'complete',
+        booking_id: booking.id,
+        notes: completionNotes,
+        photo,
+        photo_name: photo?.name,
+        occurred_at: occurredAt,
+        created_at: occurredAt,
+      });
+    } catch {
+      setActionError(
+        "Can't save this completion on this device. Reconnect and try again — the job is not marked complete.",
+      );
+      return;
+    }
+
+    pendingTargetRef.current = 'completed';
+    setBooking((cur: any) => ({
+      ...cur,
+      status: 'completed',
+      queued: true,
+      completion_report: JSON.stringify({ notes: completionNotes, storage_path: null }),
+    }));
+    void triggerHapticFeedback('success');
+  }
+
   async function uploadCompletion(e?: React.FormEvent) {
     if (e) e.preventDefault();
     setBusy(true);
     setActionError(null);
-    // Declared outside the try so the network-failure branch can queue what
-    // was about to be sent (including the compressed photo).
-    const form = new FormData();
+    const eventId = newEventId();
+    const occurredAt = new Date().toISOString();
+    const completionNotes = notes.trim();
+    let photo: File | undefined;
+
     try {
-      form.set('notes', notes.trim());
+      const form = new FormData();
+      form.set('notes', completionNotes);
       if (file) {
         setUploadProgress('Compressing photo…');
-        const compressed = await compressImage(file);
-        form.set('photo', compressed);
+        photo = await compressImage(file);
+        form.set('photo', photo, photo.name);
       }
+      // FIFO per booking (see updateStatus): never jump queued updates.
+      if (await mustQueueBehind()) {
+        await queueCompletion(eventId, occurredAt, completionNotes, photo);
+        window.dispatchEvent(new CustomEvent(OUTBOX_RETRY));
+        return;
+      }
+      // Same id before and after queueing: a replay of a lost answer is a
+      // duplicate, and its deterministic storage path lands on the same object.
+      form.set('client_event_id', eventId);
+      form.set('occurred_at', occurredAt);
+
       setUploadProgress('Uploading completion report…');
       const response = await fetch(`/api/jobs/${booking.id}/complete`, {
         method: 'POST',
         body: form,
+        signal: timeoutSignal(COMPLETION_TIMEOUT_MS),
       });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        const error = typeof body.error === 'string' ? body.error : 'completion_failed';
+
+        if (isRetryableStatus(response.status)) {
+          await queueCompletion(eventId, occurredAt, completionNotes, photo);
+          return;
+        }
+
+        if (response.status === 400 && error === 'invalid_status_transition') {
+          const serverStatus = await syncBooking();
+          if (serverStatus === 'completed') return;
+          setActionError('This job has already moved on and cannot be completed from here.');
+          return;
+        }
+
+        setActionError(
+          error === 'forbidden'
+            ? 'You are no longer assigned to this job.'
+            : error === 'invalid_completion_notes'
+              ? 'Add a short note about the work you did.'
+              : error === 'invalid_completion_photo'
+                ? 'That photo is not supported. Use a JPEG, PNG or WebP under 10 MB.'
+                : error,
+        );
+        return;
+      }
+
       const completed = await response.json();
-      if (!response.ok) throw new Error(completed.error ?? 'Completion failed');
-      setBooking(completed);
-      setUploadProgress(null);
+      // Merge, never replace: the response is the booking row, and replacing
+      // would drop the joined category/customer/address the screen renders.
+      pendingTargetRef.current = null;
+      applyServerBooking(completed);
+      setBooking((cur: any) => ({ ...cur, queued: false }));
       void triggerHapticFeedback('success');
     } catch (err: any) {
-      setUploadProgress(null);
       if (isNetworkError(err)) {
-        // Offline outbox (PR6): the compressed photo is a Blob, which IndexedDB keeps.
-        const at = new Date().toISOString();
-        const photo = form.get('photo');
-        await outbox.enqueue({
-          id: newEventId(),
-          kind: 'complete',
-          booking_id: booking.id,
-          notes: notes.trim(),
-          photo: photo instanceof Blob ? photo : undefined,
-          photo_name: photo instanceof File ? photo.name : undefined,
-          occurred_at: at,
-          created_at: at,
-        });
-        setBooking((cur: any) => ({
-          ...cur,
-          status: 'completed',
-          queued: true,
-          completion_report: JSON.stringify({ notes: notes.trim(), storage_path: null }),
-        }));
-        setActionError(null);
-        void triggerHapticFeedback('success');
+        await queueCompletion(eventId, occurredAt, completionNotes, photo);
       } else {
-        setActionError(err.message);
+        setActionError(err?.message ?? 'Completion failed');
       }
+    } finally {
+      setUploadProgress(null);
+      setBusy(false);
+    }
+  }
+
+  /**
+   * Move the first stopped update back into the queue. For a rejected start
+   * code the provider re-enters the code; everything behind it unblocks only
+   * once this one succeeds.
+   */
+  async function retryDead() {
+    const head = dead[0];
+    if (!head) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const moved = await outbox.requeueDead(
+        head.id,
+        head.status === 'in_progress' ? { start_code: deadCode } : {},
+      );
+      if (!moved) {
+        setActionError('That saved update is no longer on this device. Refresh the job.');
+        return;
+      }
+      const target = targetOfMeta(head);
+      pendingTargetRef.current = target;
+      setBooking((cur: any) => ({ ...cur, status: target, queued: true }));
+      setDeadCode('');
+    } catch {
+      setActionError("Couldn't re-queue that update. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Explicit discard: the provider accepts that the update will never land. */
+  async function dismissDead() {
+    const head = dead[0];
+    if (!head) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await outbox.dismissDead(head.id);
+      setDeadCode('');
+      // The optimistic status was never confirmed: show what the server has.
+      await syncBooking();
+    } catch {
+      setActionError("Couldn't discard that update. Try again.");
     } finally {
       setBusy(false);
     }
@@ -844,6 +1179,63 @@ export function JobDetailClient({
             </p>
           )}
 
+          {/* A stopped update outranks everything else on this screen: later
+              events for this job are held until it is resolved or discarded. */}
+          {dead.length > 0 && (
+            <Card className="space-y-3 border border-danger/20 bg-danger/5 p-4">
+              <div>
+                <p className="font-mono-utility text-xs uppercase text-danger">
+                  Saved update needs attention
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-ink">
+                  {describeDeadError(dead[0].last_error)}
+                </p>
+                {dead.length > 1 && (
+                  <p className="mt-1 text-caption text-muted">
+                    {dead.length - 1} later {dead.length - 1 === 1 ? 'update is' : 'updates are'}{' '}
+                    held behind it.
+                  </p>
+                )}
+              </div>
+
+              {dead[0].status === 'in_progress' && (
+                <Field label="Customer's 4-digit code">
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    placeholder="e.g. 1234"
+                    value={deadCode}
+                    onChange={(e) => setDeadCode(e.target.value.replace(/\D/g, ''))}
+                    className="text-center font-display text-lg tracking-widest"
+                  />
+                </Field>
+              )}
+
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  className="flex-1"
+                  disabled={
+                    busy || (dead[0].status === 'in_progress' && deadCode.length !== 4)
+                  }
+                  onClick={() => void retryDead()}
+                >
+                  Try again
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  disabled={busy}
+                  onClick={() => void dismissDead()}
+                >
+                  Discard
+                </Button>
+              </div>
+            </Card>
+          )}
+
           {/* Customer info card */}
           <Card className="p-4 border border-hairline space-y-3">
             <div className="flex justify-between items-center">
@@ -956,6 +1348,11 @@ export function JobDetailClient({
                       className="text-center font-display text-lg tracking-widest"
                     />
                   </Field>
+                  {!online && (
+                    <p className="text-caption text-muted">
+                      Code will be checked when you&rsquo;re back online.
+                    </p>
+                  )}
                   <Button
                     size="block"
                     disabled={busy || enteredOtp.length !== 4}

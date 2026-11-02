@@ -12,8 +12,8 @@
     "cap": "cap",
     "cap:sync": "cap sync android",
     "cap:open": "cap open android",
-    "cap:build:debug": "CAPACITOR_ENV=development cap sync android && cd android && ./gradlew assembleDebug",
-    "cap:build:release": "CAPACITOR_ENV=production cap sync android && cd android && ./gradlew assembleRelease",
+    "cap:build:debug": "node scripts/sync-android.mjs development && cd android && ./gradlew assembleDebug",
+    "cap:build:release": "node scripts/sync-android.mjs production && cd android && ./gradlew assembleRelease",
     "build:apk": "node scripts/build-apk.mjs --type=all",
     "build:apk:debug": "node scripts/build-apk.mjs --type=debug",
     "build:apk:release": "node scripts/build-apk.mjs --type=release"

@@ -3,8 +3,9 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isUuid } from '@urban-assist/utils';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { updateJobStatus } from '@urban-assist/domain';
+import { applyProviderJobEvent } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
+import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { otpPhoneRateLimit } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
@@ -20,12 +21,16 @@ const Schema = z.object({
   occurred_at: z.string().datetime({ offset: true }).optional(),
 });
 
-/** What the duplicate path returns — the columns the job screen merges into state. */
-const BOOKING_COLUMNS =
-  'id, status, customer_id, provider_id, arrived_at, started_at, completed_at, cancelled_at, cancellation_reason, completion_report';
-
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'status_update_failed';
+}
+
+function errorStatus(message: string): number {
+  if (message === 'forbidden') return 403;
+  if (message === 'booking_not_found') return 404;
+  if (message === 'client_event_scope_mismatch') return 409;
+  if (message === 'too_many_attempts') return 429;
+  return 400;
 }
 
 export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -39,97 +44,76 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
+  if (parsed.data.status === 'cancelled') {
+    const reason = parsed.data.cancellation_reason?.trim() ?? '';
+    if (reason.length < 3) {
+      return NextResponse.json({ error: 'cancellation_reason_required' }, { status: 400 });
+    }
+  }
+  if (parsed.data.status === 'in_progress') {
+    if (!parsed.data.start_code) {
+      return NextResponse.json({ error: 'start_code_required' }, { status: 400 });
+    }
+    // 4-digit start codes have 10k possibilities: bound guesses per
+    // provider+job even when Upstash is unconfigured (memory fallback).
+    const { success } = await otpPhoneRateLimit().limit(`job-start:${user.id}:${params.id}`);
+    if (!success) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
+  }
+
   try {
     const admin = createServiceRole();
-    const eventId = parsed.data.client_event_id;
-
-    // Already applied (a replay racing a retry, a second tab): answer with the
-    // current row and do nothing. The claim is written only after a successful
-    // update, so a failed attempt never poisons its id.
-    if (eventId) {
-      const { data: seen } = await admin
-        .from('provider_job_events')
-        .select('client_event_id')
-        .eq('client_event_id', eventId)
-        .maybeSingle();
-      if (seen) {
-        const { data: current } = await admin
-          .from('bookings')
-          .select(BOOKING_COLUMNS)
-          .eq('id', params.id)
-          .eq('provider_id', user.id)
-          .maybeSingle();
-        if (!current) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
-        return NextResponse.json({ ...current, duplicate: true });
-      }
-    }
-
-    if (parsed.data.status === 'cancelled') {
-      const reason = parsed.data.cancellation_reason?.trim() ?? '';
-      if (reason.length < 3) {
-        return NextResponse.json({ error: 'cancellation_reason_required' }, { status: 400 });
-      }
-    }
-    if (parsed.data.status === 'in_progress') {
-      if (!parsed.data.start_code) throw new Error('start_code_required');
-      const { data: booking } = await admin
-        .from('bookings')
-        .select('provider_id, status')
-        .eq('id', params.id)
-        .single();
-      if (!booking) throw new Error('booking_not_found');
-      if (booking.provider_id !== user.id) throw new Error('forbidden');
-      if (booking.status !== 'arrived') throw new Error('invalid_status_transition');
-
-      // 4-digit start codes have 10k possibilities: bound guesses per
-      // provider+job even when Upstash is unconfigured (memory fallback).
-      const { success } = await otpPhoneRateLimit().limit(`job-start:${user.id}:${params.id}`);
-      if (!success) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
-      const { data: verification, error: verificationError } = await admin.rpc(
-        'verify_booking_start_code',
-        {
-          p_booking_id: params.id,
-          p_provider_id: user.id,
-          p_code: parsed.data.start_code,
-        },
-      );
-      if (verificationError) throw new Error('start_code_verification_failed');
-      if (verification !== 'verified') throw new Error(String(verification ?? 'invalid_start_code'));
-    }
-
     const occurredAt = clampOccurredAt(parsed.data.occurred_at);
-    const data = await updateJobStatus(admin, {
+
+    // One transaction reserves the event id, verifies the transition (and the
+    // start code, inside the same transaction so a failure does not consume
+    // it), and updates the booking. A replay of an already-applied id comes
+    // back as { duplicate: true } with no side effects.
+    const { booking, duplicate } = await applyProviderJobEvent(admin, {
       bookingId: params.id,
       providerId: user.id,
       status: parsed.data.status,
       cancellationReason: parsed.data.cancellation_reason,
       occurredAt,
+      clientEventId: parsed.data.client_event_id ?? null,
+      startCode: parsed.data.start_code ?? null,
     });
-    if (data?.customer_id) {
-      await admin.from('notifications').insert({
-        profile_id: data.customer_id,
-        type: 'booking.status_changed',
-        payload: { booking_id: params.id, status: parsed.data.status },
-      });
+
+    if (!duplicate) {
+      // Post-commit fan-out. The booking is already committed, so an audit or
+      // notification failure must not turn a successful transition into an
+      // error the outbox would retry (and dead-letter as unconfirmed).
+      try {
+        await appendBookingStatus({
+          booking_id: booking.id,
+          customer_id: booking.customer_id,
+          provider_id: booking.provider_id,
+          status: booking.status,
+          actor_id: user.id,
+          actor_role: 'provider',
+          source: 'provider',
+        });
+      } catch (err) {
+        console.error(
+          '[jobs/status] appendBookingStatus failed',
+          params.id,
+          err instanceof Error ? err.message : err,
+        );
+      }
+      if (booking.customer_id) {
+        const { error: notifyError } = await admin.from('notifications').insert({
+          profile_id: booking.customer_id,
+          type: 'booking.status_changed',
+          payload: { booking_id: params.id, status: parsed.data.status },
+        });
+        if (notifyError) {
+          console.error('[jobs/status] notification insert failed', params.id, notifyError.message);
+        }
+      }
     }
-    if (eventId) {
-      // Best effort: the CAS in updateJobStatus already prevents a double apply,
-      // so a lost claim only costs one extra "duplicate" round trip later.
-      await admin
-        .from('provider_job_events')
-        .insert({
-          client_event_id: eventId,
-          booking_id: params.id,
-          provider_id: user.id,
-          status: parsed.data.status,
-          occurred_at: occurredAt,
-        })
-        .then(() => undefined, () => undefined);
-    }
-    return NextResponse.json(data);
+
+    return NextResponse.json(duplicate ? { ...booking, duplicate: true } : booking);
   } catch (error: unknown) {
     const message = errorMessage(error);
-    const status = message === 'forbidden' ? 403 : message === 'booking_not_found' ? 404 : 400;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status: errorStatus(message) });
   }
 }
