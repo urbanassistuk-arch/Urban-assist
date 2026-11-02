@@ -26,6 +26,10 @@ vi.mock('@urban-assist/db/browser', () => ({
   })),
 }));
 
+// netFetch reads real headers, so stub with real Response objects.
+const jsonRes = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
 describe('OfferCard', () => {
   const vibrateMock = vi.fn();
 
@@ -101,10 +105,7 @@ describe('OfferCard', () => {
     // 1. 200 accept
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ result: 'accepted' }),
-      }),
+      vi.fn(async () => jsonRes(200, { result: 'accepted' })),
     );
     const onResolvedAccept = vi.fn();
     const { unmount: unmount1 } = render(
@@ -124,10 +125,7 @@ describe('OfferCard', () => {
     // 2. 200 decline
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ result: 'declined' }),
-      }),
+      vi.fn(async () => jsonRes(200, { result: 'declined' })),
     );
     const onResolvedDecline = vi.fn();
     const { unmount: unmount2 } = render(
@@ -147,11 +145,7 @@ describe('OfferCard', () => {
     // 3. 409 error
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 409,
-        json: async () => ({ error: 'expired' }),
-      }),
+      vi.fn(async () => jsonRes(409, { error: 'provider_schedule_conflict' })),
     );
     const onResolved409 = vi.fn();
     render(<OfferCard offer={baseOffer} onResolved={onResolved409} />);
@@ -161,7 +155,7 @@ describe('OfferCard', () => {
       fireEvent.click(acceptBtn409);
     });
     await waitFor(() => {
-      expect(screen.getByText('expired')).toBeDefined();
+      expect(screen.getByText('You already have a job booked around this time.')).toBeDefined();
     });
     expect(onResolved409).not.toHaveBeenCalled();
     expect(vibrateMock).not.toHaveBeenCalled();

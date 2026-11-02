@@ -66,6 +66,12 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     if (message === 'provider_schedule_conflict') {
       return NextResponse.json({ error: message }, { status: 409 });
     }
+    // A concurrent attempt on the same offer holds the lock (typically the
+    // provider's own retry over a slow link). Transient: tell the client to
+    // retry — respondToOffer is idempotent, so the retry reports the outcome.
+    if (message === 'offer_locked') {
+      return NextResponse.json({ error: message }, { status: 503, headers: { 'retry-after': '1' } });
+    }
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }
