@@ -1,24 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { GET, HEAD } from './route';
+import * as route from './route';
 
 describe('/api/health route handler', () => {
-  it('HEAD /api/health returns 200 with no content and strict no-cache headers', async () => {
-    const res = await HEAD();
-    expect(res.status).toBe(200);
-    expect(res.headers.get('content-length')).toBe('0');
-    expect(res.headers.get('cache-control')).toBe('no-store, no-cache, must-revalidate, max-age=0');
-    expect(res.headers.get('pragma')).toBe('no-cache');
-    const body = await res.text();
-    expect(body).toBe('');
-  });
-
-  it('GET /api/health returns 200 with JSON payload {"status":"ok"}', async () => {
-    const res = await GET();
+  it('GET returns 200 {"status":"ok"} with strict no-cache headers', async () => {
+    const res = await route.GET();
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/json');
     expect(res.headers.get('cache-control')).toBe('no-store, no-cache, must-revalidate, max-age=0');
     expect(res.headers.get('pragma')).toBe('no-cache');
-    const data = await res.json();
-    expect(data).toEqual({ status: 'ok' });
+    expect(await res.json()).toEqual({ status: 'ok' });
+  });
+
+  it('declares no explicit HEAD handler (route-surface spec forbids it)', () => {
+    expect('HEAD' in route).toBe(false);
   });
 });
