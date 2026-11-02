@@ -119,6 +119,7 @@ export async function sendOutboxEntry(entry: OutboxEntry): Promise<SendResult> {
         status: entry.status,
         start_code: entry.start_code,
         cancellation_reason: entry.cancellation_reason ?? null,
+        location: entry.location,
         client_event_id: entry.id,
         occurred_at: entry.occurred_at,
       }),

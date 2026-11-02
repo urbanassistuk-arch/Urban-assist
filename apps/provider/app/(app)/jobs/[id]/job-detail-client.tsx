@@ -36,7 +36,6 @@ import {
   bookingStatusTone,
   isContactOpen,
 } from '@urban-assist/domain/job-status';
-import { postCurrentLocation } from '../../../../lib/post-location';
 import { buzz, triggerHapticFeedback } from '../../../../lib/haptics';
 import { DirectionsLink } from '../../../../components/directions-link';
 import { CrisisCard } from '../../../../components/crisis-card';
@@ -48,11 +47,13 @@ import { useConnectivity } from '../../../../lib/connectivity';
 import { keepConnected } from '../../../../lib/keep-connected';
 import { captureNativeImage } from '../../../../lib/native/camera';
 import {
-  getNativeCurrentPosition,
-  calculateHaversineDistance,
+  getBestPosition,
+  arrivalConfidence,
+  toEvidence,
   calculateArrivalThreshold,
-  isArrivalPermitted,
   isNativePlatform,
+  MAX_TRUSTED_ACCURACY_M,
+  type LocationEvidence,
 } from '../../../../lib/native/geolocation';
 
 /** Columns the job screen re-reads after an outbox replay resolves. */
@@ -460,6 +461,12 @@ export function JobDetailClient({
 
   // Geolocation
   const [providerLoc, setProviderLoc] = React.useState<{ lat: number; lng: number } | null>(null);
+  // Poor-GPS UX (P3): a short "checking location" state, the advisory warning
+  // when an accurate fix disagrees with the address, and the last fix (reused
+  // by the "I'm here" override so it still carries evidence).
+  const [gpsChecking, setGpsChecking] = React.useState(false);
+  const [arrivalWarning, setArrivalWarning] = React.useState<string | null>(null);
+  const lastFixRef = React.useRef<Awaited<ReturnType<typeof getBestPosition>>>(null);
   const connectivity = useConnectivity();
   const [saveData, setSaveData] = React.useState(false);
   React.useEffect(() => {
@@ -469,15 +476,15 @@ export function JobDetailClient({
   }, []);
 
   React.useEffect(() => {
-    if (typeof window !== 'undefined' && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setProviderLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        },
-        (err) => console.log('Geolocation error', err),
-        { enableHighAccuracy: true },
-      );
-    }
+    let alive = true;
+    void getBestPosition({ budgetMs: 15_000 }).then((fix) => {
+      if (!alive || !fix) return;
+      lastFixRef.current = fix;
+      setProviderLoc({ lat: fix.lat, lng: fix.lng });
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   // booking, payment, messages and `reviewed` arrive from the server render —
@@ -667,6 +674,7 @@ export function JobDetailClient({
     nextStatus: 'on_the_way' | 'arrived' | 'in_progress' | 'cancelled',
     startCode?: string,
     cancellationReason?: string,
+    location?: LocationEvidence,
   ) {
     try {
       await outbox.enqueue({
@@ -676,6 +684,7 @@ export function JobDetailClient({
         status: nextStatus,
         start_code: startCode,
         cancellation_reason: cancellationReason,
+        location,
         occurred_at: occurredAt,
         created_at: occurredAt,
       });
@@ -715,6 +724,7 @@ export function JobDetailClient({
     startCode?: string,
     cancellationReason?: string,
     clientEventId?: string,
+    location?: LocationEvidence,
   ) {
     setBusy(true);
     setActionError(null);
@@ -725,7 +735,7 @@ export function JobDetailClient({
     // request would race ahead of them and be rejected as an invalid
     // transition. Queue behind them and nudge the replayer instead.
     if (!clientEventId && (await mustQueueBehind())) {
-      await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason);
+      await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason, location);
       window.dispatchEvent(new CustomEvent(OUTBOX_RETRY));
       setBusy(false);
       return;
@@ -740,6 +750,7 @@ export function JobDetailClient({
           status: nextStatus,
           start_code: startCode,
           cancellation_reason: cancellationReason ?? null,
+          location,
           client_event_id: eventId,
           occurred_at: occurredAt,
         }),
@@ -756,7 +767,7 @@ export function JobDetailClient({
         const codeThrottled =
           nextStatus === 'in_progress' && res.status === 429 && error === 'too_many_attempts';
         if (isRetryableStatus(res.status) && !codeThrottled) {
-          await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason);
+          await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason, location);
           return;
         }
 
@@ -804,14 +815,9 @@ export function JobDetailClient({
       } else if (nextStatus === 'cancelled') {
         void triggerHapticFeedback('error');
       }
-      // Drives the customer's live tracking map, which subscribes to
-      // provider_location changes. Never fired before, so the pin never moved.
-      if (nextStatus === 'on_the_way' || nextStatus === 'arrived') {
-        void postCurrentLocation();
-      }
     } catch (e: any) {
       if (isNetworkError(e)) {
-        await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason);
+        await queueStatus(eventId, occurredAt, nextStatus, startCode, cancellationReason, location);
       } else if (nextStatus === 'in_progress') {
         setOtpError('Could not start the job. Check the code and try again.');
       } else {
@@ -1070,48 +1076,60 @@ export function JobDetailClient({
     }
   }
 
+  /** Swipe to start the route: tag it with the best fix we can get quickly. */
+  async function startRoute() {
+    setBusy(true);
+    setGpsChecking(true);
+    const fix = await getBestPosition({ budgetMs: 6_000 });
+    setGpsChecking(false);
+    if (fix) setProviderLoc({ lat: fix.lat, lng: fix.lng });
+    await updateStatus('on_the_way', undefined, undefined, undefined, toEvidence(fix, !fix ? 'none' : fix.accuracy <= MAX_TRUSTED_ACCURACY_M ? 'high' : 'low'));
+  }
+
+  /**
+   * "I'm here" override: always available, never blocked by GPS. Recorded as
+   * 'manual' with whatever fix exists, so ops can see it.
+   */
+  async function manualArrival() {
+    setActionError(null);
+    setArrivalWarning(null);
+    buzz(10);
+    await updateStatus('arrived', undefined, undefined, undefined, toEvidence(lastFixRef.current, 'manual'));
+  }
+
+  /**
+   * Doorstep arrival. GPS is evidence, never a gate (P3):
+   *  - accurate fix inside the radius      -> arrive, confidence 'high'
+   *  - poor fix / no fix / no address pin  -> arrive, confidence 'low'/'none'
+   *  - accurate fix clearly elsewhere      -> warn; "I'm here" arrives as 'manual'
+   */
   async function handleDoorstepArrival() {
-    // Advisory geofence is APK-only; plain web marks arrived exactly as before.
-    if (!isNativePlatform()) return updateStatus('arrived');
     setBusy(true);
     setActionError(null);
+    setArrivalWarning(null);
+    setGpsChecking(true);
+    const fix = await getBestPosition({ budgetMs: 8_000 });
+    setGpsChecking(false);
+    lastFixRef.current = fix;
+    if (fix) setProviderLoc({ lat: fix.lat, lng: fix.lng });
 
-    const customerLat = booking?.address?.lat;
-    const customerLng = booking?.address?.lng;
+    const lat = booking?.address?.lat;
+    const lng = booking?.address?.lng;
+    const doorstep = lat != null && lng != null ? { lat, lng } : null;
+    const check = arrivalConfidence(fix, doorstep);
 
-    // If customer address coordinates are defined, validate geofence
-    if (customerLat != null && customerLng != null) {
-      const devicePos = await getNativeCurrentPosition({
-        enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 10000,
-      });
-
-      if (devicePos) {
-        setProviderLoc({ lat: devicePos.latitude, lng: devicePos.longitude });
-        const distance = calculateHaversineDistance(
-          devicePos.latitude,
-          devicePos.longitude,
-          customerLat,
-          customerLng
-        );
-        const permitted = isArrivalPermitted(distance, devicePos.accuracy ?? 10);
-
-        if (!permitted) {
-          setBusy(false);
-          const threshold = calculateArrivalThreshold(devicePos.accuracy ?? 10);
-          buzz(150); // tactile warning
-          setActionError(
-            `Doorstep geofence check: You are ${Math.round(distance)}m from the customer address. You must be within ${Math.round(threshold)}m to mark arrived.`
-          );
-          return;
-        }
-      }
+    // Advisory warning is APK-only (as before); the web marks arrived directly.
+    if (check.outside && isNativePlatform() && fix) {
+      setBusy(false);
+      buzz(150);
+      setArrivalWarning(
+        `Your GPS puts you about ${Math.round(check.distance ?? 0)}m from the customer's address (doorstep is within ${Math.round(calculateArrivalThreshold(fix.accuracy))}m). If you are here, tap "I'm here".`,
+      );
+      return;
     }
 
-    // Geofence verified (or GPS fail-open with override)
-    buzz(10); // tactile confirmation
-    await updateStatus('arrived');
+    buzz(10);
+    await updateStatus('arrived', undefined, undefined, undefined, toEvidence(fix, check.confidence));
   }
 
   async function handleCaptureProofPhoto() {
@@ -1422,8 +1440,8 @@ export function JobDetailClient({
               {booking.status === 'assigned' && (
                 <SwipeToConfirm
                   disabled={busy}
-                  label={busy ? 'Starting route…' : 'Swipe to start route'}
-                  onConfirm={() => updateStatus('on_the_way')}
+                  label={gpsChecking ? 'Checking location…' : busy ? 'Starting route…' : 'Swipe to start route'}
+                  onConfirm={startRoute}
                 />
               )}
 
@@ -1431,22 +1449,24 @@ export function JobDetailClient({
                 <div className="space-y-2">
                   <SwipeToConfirm
                     disabled={busy}
-                    label={busy ? 'Arriving…' : 'Swipe to mark arrived'}
+                    label={gpsChecking ? 'Checking location…' : busy ? 'Arriving…' : 'Swipe to mark arrived'}
                     onConfirm={handleDoorstepArrival}
                   />
-                  {actionError && actionError.includes('geofence') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActionError(null);
-                        buzz(10);
-                        void updateStatus('arrived');
-                      }}
-                      className="text-xs text-muted hover:text-ink underline text-center w-full py-1 focus:outline-none"
-                    >
-                      GPS signal attenuated inside building? Tap for manual arrival override
-                    </button>
+                  {arrivalWarning && (
+                    <p role="alert" className="text-xs text-amber-deeper text-center">
+                      {arrivalWarning}
+                    </p>
                   )}
+                  {/* Always visible: no signal, GPS off or a fix bouncing off
+                      buildings must never stop a provider marking arrival. */}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void manualArrival()}
+                    className="tap text-xs text-muted hover:text-ink underline text-center w-full py-1"
+                  >
+                    I&rsquo;m here — GPS not working?
+                  </button>
                 </div>
               )}
 

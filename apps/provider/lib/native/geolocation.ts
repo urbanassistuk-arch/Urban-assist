@@ -213,3 +213,104 @@ export async function postLocationTelemetry(
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Poor-GPS chain (P3). Location is evidence, never a gate.
+// ---------------------------------------------------------------------------
+
+export type FixSource = 'gps' | 'cached';
+export type LocationConfidence = 'high' | 'low' | 'none' | 'manual';
+
+export interface BestFix {
+  lat: number;
+  lng: number;
+  /** Metres (68% radius). Large = poor fix. */
+  accuracy: number;
+  /** Epoch ms when the device took the fix. */
+  timestamp: number;
+  source: FixSource;
+}
+
+/** The evidence attached to a status swipe (and queued with it offline). */
+export interface LocationEvidence {
+  lat: number | null;
+  lng: number | null;
+  accuracy: number | null;
+  recorded_at: string | null;
+  source: FixSource | null;
+  confidence: LocationConfidence;
+}
+
+/** Worse than this, a fix cannot say which side of a street you are on. */
+export const MAX_TRUSTED_ACCURACY_M = 150;
+/** A cached fix older than this is labelled 'cached', not live GPS. */
+const LIVE_FIX_MAX_AGE_MS = 60_000;
+
+function toFix(c: Coordinates | null, now: number): BestFix | null {
+  if (!c || !Number.isFinite(c.latitude) || !Number.isFinite(c.longitude)) return null;
+  // Some WebViews / mocks omit the fix time; never let that throw downstream.
+  const timestamp = Number.isFinite(c.timestamp) ? c.timestamp : now;
+  return {
+    lat: c.latitude,
+    lng: c.longitude,
+    accuracy: Number.isFinite(c.accuracy) ? c.accuracy : Number.POSITIVE_INFINITY,
+    timestamp,
+    source: now - timestamp > LIVE_FIX_MAX_AGE_MS ? 'cached' : 'gps',
+  };
+}
+
+/**
+ * Best position within a time budget, never throwing:
+ *   1. a quick low-accuracy / cached fix (up to 5 min old) — returns in a few
+ *      seconds even in a basement, and handles the permission prompt once;
+ *   2. a fresh high-accuracy fix, waited for up to `budgetMs`.
+ * The more accurate of the two wins. null = unknown, which callers must treat
+ * as "carry on, tag it", never as "blocked".
+ */
+export async function getBestPosition(
+  options: { budgetMs?: number; locate?: typeof getNativeCurrentPosition; now?: () => number } = {},
+): Promise<BestFix | null> {
+  const locate = options.locate ?? getNativeCurrentPosition;
+  const now = options.now ?? Date.now;
+  const quick = toFix(
+    await locate({ enableHighAccuracy: false, timeout: 3000, maximumAge: 5 * 60_000 }).catch(() => null),
+    now(),
+  );
+  const precise = toFix(
+    await locate({ enableHighAccuracy: true, timeout: options.budgetMs ?? 20_000, maximumAge: 10_000 }).catch(
+      () => null,
+    ),
+    now(),
+  );
+  if (quick && precise) return precise.accuracy <= quick.accuracy ? precise : quick;
+  return precise ?? quick;
+}
+
+/**
+ * How much to trust a fix for a doorstep arrival. `outside` = an accurate fix
+ * that places the provider beyond the doorstep radius (the screen offers the
+ * manual override; it does not block).
+ */
+export function arrivalConfidence(
+  fix: BestFix | null,
+  doorstep: { lat: number; lng: number } | null,
+): { confidence: LocationConfidence; outside: boolean; distance: number | null } {
+  if (!fix) return { confidence: 'none', outside: false, distance: null };
+  if (!doorstep || fix.accuracy > MAX_TRUSTED_ACCURACY_M) {
+    return { confidence: 'low', outside: false, distance: null };
+  }
+  const distance = calculateHaversineDistance(fix.lat, fix.lng, doorstep.lat, doorstep.lng);
+  const outside = !isArrivalPermitted(distance, fix.accuracy);
+  return { confidence: outside ? 'low' : 'high', outside, distance };
+}
+
+export function toEvidence(fix: BestFix | null, confidence: LocationConfidence): LocationEvidence {
+  return {
+    lat: fix?.lat ?? null,
+    lng: fix?.lng ?? null,
+    accuracy: fix && Number.isFinite(fix.accuracy) ? Math.round(fix.accuracy) : null,
+    recorded_at: fix ? new Date(fix.timestamp).toISOString() : null,
+    source: fix?.source ?? null,
+    confidence,
+  };
+}

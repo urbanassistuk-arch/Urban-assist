@@ -74,4 +74,21 @@ describe('POST /api/provider location', () => {
     expect(res.status).toBe(200);
     expect(upsert).toHaveBeenCalledTimes(1);
   });
+
+  it('stores accuracy, fix time and source (P3)', async () => {
+    const t = Date.now() - 5_000;
+    await post({ lat: 51.5, lng: -0.12, accuracy: 18, timestamp: t, source: 'gps' });
+    expect(upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ accuracy_m: 18, recorded_at: new Date(t).toISOString(), source: 'gps' }),
+      expect.anything(),
+    );
+  });
+
+  it('falls back to the original columns before the migration is applied', async () => {
+    upsert.mockResolvedValueOnce({ error: { message: 'column "accuracy_m" does not exist' } });
+    const res = await post({ lat: 51.5, lng: -0.12, accuracy: 18 });
+    expect(res.status).toBe(200);
+    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(upsert.mock.calls[1][0]).not.toHaveProperty('accuracy_m');
+  });
 });
