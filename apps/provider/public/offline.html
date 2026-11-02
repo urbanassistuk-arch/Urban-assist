@@ -141,14 +141,14 @@
         <line x1="12" y1="20" x2="12.01" y2="20"></line>
       </svg>
     </div>
-    <h1>No Connection</h1>
-    <p>Urban Assist Pro cannot reach the platform servers. Updates you saved before losing connection stay on this device and are sent when you reconnect.</p>
+    <h1>Can't reach Urban Assist</h1>
+    <p>There's no signal, or our servers aren't answering right now. Updates you saved before this stay on this device and are sent when you reconnect. Job pages you opened recently also open without signal once the app has loaded.</p>
     <div class="status-badge">
       <span class="dot"></span>
       <span id="status-text">Operating in Offline Mode</span>
     </div>
     <button id="retry-btn" onclick="retryConnection()">Retry Connection</button>
-    <p class="sub-hint">The app automatically reconnects once network access is detected.</p>
+    <p class="sub-hint" id="retry-hint">The app keeps trying and reconnects by itself.</p>
   </div>
   <script>
     function getTargetUrl() {
@@ -190,6 +190,30 @@
         }, 1200);
       }
     }
+
+    var attempt = 0;
+    var probeTimer = null;
+
+    function scheduleProbe() {
+      clearTimeout(probeTimer);
+      var delay = Math.min(60000, 5000 * Math.pow(2, attempt));
+      attempt += 1;
+      var hint = document.getElementById('retry-hint');
+      if (hint) hint.innerText = 'Trying again in ' + Math.round(delay / 1000) + 's…';
+      probeTimer = setTimeout(probe, delay);
+    }
+
+    function probe() {
+      if (navigator.onLine === false) return scheduleProbe();
+      var target = getTargetUrl();
+      var origin = target.replace(/^(https?:\/\/[^\/]+).*$/, '$1');
+      // no-cors: an opaque answer still proves the server is reachable.
+      fetch(origin + '/api/health', { mode: 'no-cors', cache: 'no-store' })
+        .then(function () { window.location.href = target; })
+        .catch(scheduleProbe);
+    }
+
+    scheduleProbe();
 
     // Auto-reconnect as soon as device regains network connectivity
     window.addEventListener('online', function() {

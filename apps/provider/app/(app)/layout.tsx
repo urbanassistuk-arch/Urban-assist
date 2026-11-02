@@ -4,6 +4,7 @@ import { AppShell, Logo, AnimatedIcon, type NavItem } from '@urban-assist/ui';
 import { NotificationBell } from './notification-bell';
 import { PushRegistrar } from './push-registrar';
 import { OfflineBanner } from '../../components/offline-banner';
+import { SavedCopyBanner } from '../../components/saved-copy-banner';
 import { OutboxReplayer } from '../../components/outbox-replayer';
 import {
   Home01Icon,
@@ -110,6 +111,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       <PushRegistrar />
       <OfflineBanner />
+      <SavedCopyBanner />
       <OutboxReplayer />
       {children}
     </AppShell>
