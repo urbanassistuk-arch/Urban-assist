@@ -29,6 +29,8 @@ export async function subscribeToBookingStatus(options: {
   customToken: string;
   participant: 'customer_id' | 'provider_id';
   onEvents: (events: BookingStatusEvent[]) => void;
+  /** Listener terminated (e.g. expired auth, permission-denied). Network blips do not fire this: the SDK reconnects on its own. */
+  onError?: (error: Error) => void;
 }): Promise<Unsubscribe> {
   const { app, uid } = await authenticateFirebase(options.customToken);
   const db = getFirestore(app);
@@ -44,5 +46,5 @@ export async function subscribeToBookingStatus(options: {
   );
   return onSnapshot(statusQuery, (snapshot) => {
     options.onEvents(snapshot.docs.map((doc) => normalizeEvent(doc.id, doc.data() as FirestoreStatusEvent)));
-  });
+  }, (error) => options.onError?.(error));
 }

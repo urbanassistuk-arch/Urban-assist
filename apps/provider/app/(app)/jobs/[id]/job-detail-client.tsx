@@ -43,6 +43,8 @@ import { CrisisCard } from '../../../../components/crisis-card';
 import { compressImage } from '../../../../lib/compress-image';
 import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_CHANGED, OUTBOX_DEAD, OUTBOX_RETRY, isAtOrPastStatus, type OutboxMeta } from '../../../../lib/outbox';
 import { bookingItemLabel } from '@urban-assist/domain/catalogue';
+import { netFetch } from '../../../../lib/net';
+import { keepConnected } from '../../../../lib/keep-connected';
 import { captureNativeImage } from '../../../../lib/native/camera';
 import {
   getNativeCurrentPosition,
@@ -93,6 +95,16 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
  */
 function isRetryableStatus(status: number): boolean {
   return status === 408 || status === 429 || status >= 500;
+}
+
+/** Custom token for the Firestore listeners; null when it could not be fetched. */
+async function firebaseToken(): Promise<string | null> {
+  const res = await netFetch<{ token?: string }>('/api/firebase/token', {
+    method: 'POST',
+    idempotent: true,
+    timeoutMs: 10_000,
+  });
+  return res.kind === 'ok' && res.data?.token ? res.data.token : null;
 }
 
 function targetOfMeta(meta: OutboxMeta): string {
@@ -370,8 +382,14 @@ export function JobDetailClient({
 
   React.useEffect(() => {
     let alive = true;
-    void outbox.listForBooking(initialBooking.id).then((entries) => {
-      if (!alive || entries.length === 0) return;
+    void outbox.listForBooking(initialBooking.id).then((all) => {
+      if (!alive) return;
+      // A queued cash confirmation is a payment state, not a job status.
+      if (all.some((meta) => meta.kind === 'cash')) {
+        setPayment((cur: any) => ({ ...cur, status: 'succeeded', queued: true }));
+      }
+      const entries = all.filter((meta) => meta.kind !== 'cash');
+      if (entries.length === 0) return;
       const target = targetOfMeta(entries[entries.length - 1]);
       pendingTargetRef.current = target;
       setBooking((cur: any) => ({ ...cur, status: target, queued: true }));
@@ -379,7 +397,13 @@ export function JobDetailClient({
 
     const onResolved = (ev: Event) => {
       const detail = (ev as CustomEvent<{ booking_id?: string }>).detail;
-      if (detail?.booking_id === initialBooking.id) void syncBooking();
+      if (detail?.booking_id !== initialBooking.id) return;
+      void syncBooking();
+      void outbox.listForBooking(initialBooking.id).then((left) => {
+        if (alive && !left.some((meta) => meta.kind === 'cash')) {
+          setPayment((cur: any) => (cur?.queued ? { ...cur, queued: false } : cur));
+        }
+      });
     };
     window.addEventListener(OUTBOX_APPLIED, onResolved);
     window.addEventListener(OUTBOX_DEAD, onResolved);
@@ -447,14 +471,28 @@ export function JobDetailClient({
   // owns every update after that.
 
   // Realtime subscription
+  const bookingId: string | undefined = booking?.id;
   React.useEffect(() => {
-    if (!booking) return;
+    if (!bookingId) return;
     const sb = supabase();
+    let subscribed = false;
+    let everSubscribed = false;
+    const resync = async () => {
+      await syncBooking();
+      const { data } = await sb
+        .from('payments')
+        .select('status, cash_collected_at')
+        .eq('booking_id', bookingId)
+        .maybeSingle();
+      // A queued local cash confirmation stays shown until the outbox clears it.
+      if (data) setPayment((cur: any) => (cur?.queued ? cur : { ...cur, ...data }));
+    };
+
     const ch = sb
-      .channel(`job-${booking.id}`)
+      .channel(`job-${bookingId}`)
       .on(
         'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${booking.id}` },
+        { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${bookingId}` },
         (p) => {
           const next = p.new as any;
           if (!next || typeof next.status !== 'string') return;
@@ -475,7 +513,7 @@ export function JobDetailClient({
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: `booking_id=eq.${booking.id}`,
+          filter: `booking_id=eq.${bookingId}`,
         },
         (p) => setMessages((current) => mergeMessages(current, [p.new as DisplayMessage])),
       )
@@ -485,34 +523,40 @@ export function JobDetailClient({
           event: 'UPDATE',
           schema: 'public',
           table: 'payments',
-          filter: `booking_id=eq.${booking.id}`,
+          filter: `booking_id=eq.${bookingId}`,
         },
         (p) => setPayment((cur: any) => ({ ...cur, ...p.new })),
       )
-      .subscribe();
+      .subscribe((status) => {
+        // Rows changed while the socket was down are never replayed: re-read
+        // the booking (and payment) whenever the channel comes back.
+        const wasSubscribed = subscribed;
+        subscribed = status === 'SUBSCRIBED';
+        if (subscribed && !wasSubscribed && everSubscribed) void resync();
+        if (subscribed) everSubscribed = true;
+      });
+
 
     return () => {
       sb.removeChannel(ch);
     };
-  }, [booking]);
+    // Keyed on the id: re-subscribing on every booking state change dropped
+    // events in the gap between removeChannel and the new subscribe.
+  }, [bookingId, syncBooking]);
 
   React.useEffect(() => {
     let active = true;
-    let unsubscribe: (() => void) | undefined;
-
-    async function connectStatusStream() {
-      try {
-        const response = await fetch('/api/firebase/token', { method: 'POST' });
-        if (!response.ok) return;
-        const payload = (await response.json()) as { token?: string };
-        if (!payload.token || !active) return;
+    const stop = keepConnected('[urban-assist] Firebase status stream', async (drop) => {
+        const token = await firebaseToken();
+        if (!token || !active) return undefined;
         const { subscribeToBookingStatus } = await import(
           '@urban-assist/integrations/firebase/status-client'
         );
-        unsubscribe = await subscribeToBookingStatus({
+        return subscribeToBookingStatus({
           bookingId: id,
-          customToken: payload.token,
+          customToken: token,
           participant: 'provider_id',
+          onError: drop,
           onEvents(events) {
             const latest = events.at(-1);
             if (!latest || !active || typeof latest.status !== 'string') return;
@@ -529,60 +573,44 @@ export function JobDetailClient({
             }));
           },
         });
-      } catch (error) {
-        console.warn('[urban-assist] Firebase status stream unavailable', error);
-      }
-    }
-
-    void connectStatusStream();
+    });
     return () => {
       active = false;
-      unsubscribe?.();
+      stop();
     };
   }, [id]);
 
   React.useEffect(() => {
     let active = true;
-    let unsubscribe: (() => void) | undefined;
     setPending(true);
-
-    async function connectChat() {
-      try {
-        const response = await fetch('/api/firebase/token', { method: 'POST' });
-        if (!response.ok) {
+    const stop = keepConnected('[urban-assist] Firebase chat', async (drop) => {
+        const token = await firebaseToken();
+        if (!token || !active) {
           setPending(false);
-          return;
+          return undefined;
         }
-        const payload = (await response.json()) as { token?: string };
-        if (!payload.token) {
-          setPending(false);
-          return;
-        }
-        if (!active) return;
         const { subscribeToBookingChat } = await import(
           '@urban-assist/integrations/firebase/chat-client'
         );
-        unsubscribe = await subscribeToBookingChat({
+        return subscribeToBookingChat({
           bookingId: id,
-          customToken: payload.token,
+          customToken: token,
           participant: 'provider_id',
+          onError: (error) => {
+            setPending(false);
+            drop(error);
+          },
           onMessages(incoming) {
             if (!active) return;
             setPending(false);
             setMessages((current) => mergeMessages(current, incoming));
           },
         });
-      } catch (error) {
-        setPending(false);
-        console.warn('[urban-assist] Firebase chat unavailable', error);
-      }
-    }
-
-    void connectChat();
+    });
     return () => {
       active = false;
       setPending(false);
-      unsubscribe?.();
+      stop();
     };
   }, [id]);
 
@@ -778,28 +806,61 @@ export function JobDetailClient({
     }
   }
 
+  /**
+   * Cash in hand must never be lost to a dead signal: a confirmation that
+   * cannot be sent (or whose answer is lost) is queued and replayed. The
+   * server keeps the first confirmation, so a replay is harmless.
+   */
   async function confirmCash() {
     setBusy(true);
     setActionError(null);
-    try {
-      const res = await fetch('/api/cash-confirm', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ booking_id: id }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(
-          typeof body.error === 'string' ? body.error : 'Failed to confirm cash collection',
-        );
-      }
+    const eventId = newEventId();
+    const occurredAt = new Date().toISOString();
+    const markCollected = (queued: boolean) =>
       setPayment((cur: any) => ({
         ...cur,
         status: 'succeeded',
-        cash_collected_at: new Date().toISOString(),
+        cash_collected_at: occurredAt,
+        queued,
       }));
-    } catch (e: any) {
-      setActionError(e.message);
+    const queueCash = async () => {
+      try {
+        await outbox.enqueue({
+          id: eventId,
+          kind: 'cash',
+          booking_id: booking.id,
+          occurred_at: occurredAt,
+          created_at: occurredAt,
+        });
+        markCollected(true);
+        window.dispatchEvent(new CustomEvent(OUTBOX_RETRY));
+      } catch {
+        setActionError(
+          "Can't save this on this device. Reconnect and try again — cash was not recorded.",
+        );
+      }
+    };
+
+    try {
+      // FIFO: a queued completion must land before the cash confirmation.
+      if (await mustQueueBehind()) {
+        await queueCash();
+        return;
+      }
+      const res = await netFetch('/api/cash-confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ booking_id: id, occurred_at: occurredAt, client_event_id: eventId }),
+        idempotent: true,
+        maxRetries: 1,
+      });
+      if (res.kind === 'ok') {
+        markCollected(false);
+      } else if (res.kind === 'offline' || res.kind === 'timeout' || (res.kind === 'server' && res.status >= 500)) {
+        await queueCash();
+      } else {
+        setActionError(res.error || 'Failed to confirm cash collection');
+      }
     } finally {
       setBusy(false);
     }
@@ -1035,22 +1096,22 @@ export function JobDetailClient({
     setBusy(true);
     setActionError(null);
     try {
-      const res = await fetch('/api/reviews', {
+      // One review per booking server-side, so a retry is safe and a
+      // "review_already_submitted" after a lost response means it landed.
+      const res = await netFetch('/api/reviews', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ booking_id: id, rating, comment: reviewComment || null }),
+        idempotent: true,
+        maxRetries: 2,
       });
-      if (!res.ok) {
-        const payload = await res.json().catch(() => ({}));
-        throw new Error(
-          payload.error === 'review_already_submitted'
-            ? 'You have already reviewed this booking.'
-            : 'Could not submit review',
-        );
+      if (res.kind === 'ok' || (res.kind !== 'offline' && res.kind !== 'timeout' && res.error === 'review_already_submitted')) {
+        setReviewed(true);
+      } else if (res.kind === 'offline' || res.kind === 'timeout') {
+        setActionError("Couldn't send your review — check your signal and try again.");
+      } else {
+        setActionError('Could not submit review');
       }
-      setReviewed(true);
-    } catch (err: any) {
-      setActionError(err.message);
     } finally {
       setBusy(false);
     }
@@ -1062,18 +1123,25 @@ export function JobDetailClient({
     const body = draft;
     setDraft('');
     setChatError(null);
-    const res = await fetch('/api/messages', {
+    // ponytail: not queued and not retried — a blind retry could post the
+    // message twice (no server dedupe). A deadline stops the send hanging on a
+    // dead link; the draft is restored so nothing typed is lost.
+    const res = await netFetch<{ crisis?: boolean }>('/api/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ booking_id: id, content: body }),
+      timeoutMs: 15_000,
     });
-    if (!res.ok) {
+    if (res.kind !== 'ok') {
       setDraft(body);
-      setChatError('Message failed to send. Try again.');
+      setChatError(
+        res.kind === 'offline' || res.kind === 'timeout'
+          ? 'No signal — message not sent. It is still in the box; send again when you are back online.'
+          : 'Message failed to send. Try again.',
+      );
       return;
     }
-    const payload = (await res.json()) as { crisis?: boolean };
-    if (payload.crisis === true) setCrisis(true);
+    if (res.data?.crisis === true) setCrisis(true);
   }
 
 
@@ -1489,6 +1557,11 @@ export function JobDetailClient({
               >
                 {(payment?.status ?? 'pending').toUpperCase()}
               </span>
+              {payment?.queued && (
+                <Badge tone="warning" className="ml-2">
+                  Saved — sends when online
+                </Badge>
+              )}
             </div>
             {booking.payment_method === 'cash' &&
               booking.status === 'completed' &&

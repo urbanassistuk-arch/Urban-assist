@@ -17,6 +17,8 @@ export async function subscribeToBookingChat(options: {
   customToken: string;
   participant: 'customer_id' | 'provider_id';
   onMessages: (messages: ChatMessage[]) => void;
+  /** Listener terminated (e.g. expired auth, permission-denied). Network blips do not fire this: the SDK reconnects on its own. */
+  onError?: (error: Error) => void;
 }): Promise<Unsubscribe> {
   const { app, uid } = await authenticateFirebase(options.customToken);
   const messagesQuery = query(
@@ -27,5 +29,5 @@ export async function subscribeToBookingChat(options: {
   );
   return onSnapshot(messagesQuery, (snapshot) => {
     options.onMessages(snapshot.docs.map((doc) => doc.data() as ChatMessage));
-  });
+  }, (error) => options.onError?.(error));
 }

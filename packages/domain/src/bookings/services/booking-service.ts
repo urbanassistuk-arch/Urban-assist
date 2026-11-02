@@ -542,6 +542,8 @@ export async function createBooking(
 export interface ConfirmCashPaymentInput {
   bookingId: string;
   userId: string;
+  /** When the cash was actually collected (offline replay). Defaults to now. */
+  occurredAt?: string;
 }
 
 export async function confirmCashPayment(
@@ -561,6 +563,9 @@ export async function confirmCashPayment(
     throw new Error('forbidden');
   }
   if (payment.method !== 'cash') throw new Error('not_cash');
+  // Replays from the provider offline outbox (and the customer corroborating)
+  // must not move the collection time: the first confirmation wins.
+  if (payment.status === 'succeeded') return;
 
   // The read above is the authorization boundary (RLS-scoped `db` + the explicit
   // participant check). The write must use the service-role client: `payments` has
@@ -568,7 +573,7 @@ export async function confirmCashPayment(
   // silently matches zero rows and the caller wrongly reports success.
   const { error: updateError } = await admin
     .from('payments')
-    .update({ status: 'succeeded', cash_collected_at: new Date().toISOString() })
+    .update({ status: 'succeeded', cash_collected_at: input.occurredAt ?? new Date().toISOString() })
     .eq('id', payment.id);
   if (updateError) throw new Error(updateError.message);
 

@@ -48,10 +48,19 @@ export type CompleteEntry = {
   created_at: string;
 };
 
-export type OutboxEntry = StatusEntry | CompleteEntry;
+/** Cash collected on a job whose confirmation could not be sent. */
+export type CashEntry = {
+  id: string;
+  kind: 'cash';
+  booking_id: string;
+  occurred_at: string;
+  created_at: string;
+};
+
+export type OutboxEntry = StatusEntry | CompleteEntry | CashEntry;
 
 /** The JSON half of an entry; a completion photo is stored separately. */
-export type StoredEntry = StatusEntry | Omit<CompleteEntry, 'photo'>;
+export type StoredEntry = StatusEntry | Omit<CompleteEntry, 'photo'> | CashEntry;
 
 /**
  * The small index row the banner and the job screen read. It deliberately
@@ -60,8 +69,8 @@ export type StoredEntry = StatusEntry | Omit<CompleteEntry, 'photo'>;
 export type OutboxMeta = {
   id: string;
   booking_id: string;
-  kind: 'status' | 'complete';
-  /** Target status (`completed` for a completion report). */
+  kind: 'status' | 'complete' | 'cash';
+  /** Target status (`completed` for a completion report or cash entry). */
   status: string;
   created_at: string;
   attempts: number;
@@ -168,7 +177,7 @@ function metaFor(
     id: entry.id,
     booking_id: entry.booking_id,
     kind: entry.kind,
-    status: entry.kind === 'complete' ? 'completed' : entry.status,
+    status: entry.kind === 'status' ? entry.status : 'completed',
     created_at: entry.created_at,
     attempts,
     next_attempt_at: nextAttemptAt,
@@ -177,7 +186,7 @@ function metaFor(
 }
 
 function stripPhoto(entry: OutboxEntry): StoredEntry {
-  if (entry.kind === 'status') return { ...entry };
+  if (entry.kind !== 'complete') return { ...entry };
   const rest = { ...entry };
   delete rest.photo;
   return rest;
