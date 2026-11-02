@@ -19,6 +19,7 @@
     "build:apk:release": "node scripts/build-apk.mjs --type=release"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "1.3.1",
     "@capacitor/android": "^6.1.2",
     "@capacitor/app": "^6.0.1",
     "@capacitor/browser": "^6.0.2",

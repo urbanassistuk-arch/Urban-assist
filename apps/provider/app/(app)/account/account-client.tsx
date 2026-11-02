@@ -7,6 +7,7 @@ import { downscaleImage, extensionForMime, normaliseMobile, SUPPORT_EMAIL } from
 import Link from 'next/link';
 import { clearSessionVault } from '@urban-assist/native';
 import { purgeSavedPages } from '../../../lib/saved-pages';
+import { enRouteTracker } from '../../../lib/native/enroute-tracking';
 import {
   StarIcon,
   Alert02Icon,
@@ -185,6 +186,8 @@ export function AccountClient({
     // APK vault able to silently re-login on next cold boot.
     // Saved job pages hold customer addresses/phones: never leave them behind.
     purgeSavedPages();
+    // Never keep tracking a signed-out provider.
+    await enRouteTracker().stop();
     await clearSessionVault();
     await supabase().auth.signOut();
     window.location.href = '/login';

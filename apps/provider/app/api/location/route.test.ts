@@ -3,9 +3,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const getUser = vi.fn();
 const upsert = vi.fn();
 const setCached = vi.fn();
+const stored: { current: { recorded_at: string } | null } = { current: null };
 
 vi.mock('@urban-assist/db/server', () => ({
-  getSupabaseServer: vi.fn(async () => ({ auth: { getUser }, from: () => ({ upsert }) })),
+  getSupabaseServer: vi.fn(async () => ({
+    auth: { getUser },
+    from: () => ({
+      upsert,
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: stored.current }) }) }),
+    }),
+  })),
 }));
 vi.mock('@urban-assist/integrations/redis', () => ({
   setCached,
@@ -32,6 +39,7 @@ describe('POST /api/provider location', () => {
     getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
     upsert.mockResolvedValue({ error: null });
     setCached.mockResolvedValue(undefined);
+    stored.current = null;
   });
 
   it('returns 401 without a session and writes nothing', async () => {
@@ -90,5 +98,12 @@ describe('POST /api/provider location', () => {
     expect(res.status).toBe(200);
     expect(upsert).toHaveBeenCalledTimes(2);
     expect(upsert.mock.calls[1][0]).not.toHaveProperty('accuracy_m');
+  });
+
+  it('ignores a fix older than the stored one (re-sent after a failure)', async () => {
+    stored.current = { recorded_at: new Date().toISOString() };
+    const res = await post({ lat: 51.5, lng: -0.12, timestamp: Date.now() - 600_000 });
+    await expect(res.json()).resolves.toEqual({ ok: true, stale: true });
+    expect(upsert).not.toHaveBeenCalled();
   });
 });

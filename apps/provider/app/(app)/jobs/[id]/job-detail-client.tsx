@@ -45,6 +45,7 @@ import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 import { netFetch } from '../../../../lib/net';
 import { useConnectivity } from '../../../../lib/connectivity';
 import { keepConnected } from '../../../../lib/keep-connected';
+import { enRouteTracker, notificationArea } from '../../../../lib/native/enroute-tracking';
 import { captureNativeImage } from '../../../../lib/native/camera';
 import {
   getBestPosition,
@@ -634,6 +635,22 @@ export function JobDetailClient({
       stop();
     };
   }, [id]);
+
+  // En-route tracking (P3-2, APK only): a foreground service with an
+  // "On the way to <area>" notification keeps the customer's map moving while
+  // the provider navigates in another app. Started by the on_the_way status,
+  // stopped by any other status. Deliberately NOT stopped on unmount: leaving
+  // the job screen while driving must not stop tracking.
+  const trackingPostcode: string | undefined = booking?.address?.postcode;
+  React.useEffect(() => {
+    if (!bookingId) return;
+    const tracker = enRouteTracker();
+    if (booking?.status === 'on_the_way') {
+      void tracker.start(bookingId, notificationArea(trackingPostcode));
+    } else if (tracker.trackingBookingId === bookingId) {
+      void tracker.stop();
+    }
+  }, [bookingId, booking?.status, trackingPostcode]);
 
   // Timer for job in-progress state
   React.useEffect(() => {

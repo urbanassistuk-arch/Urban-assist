@@ -4,4 +4,7 @@
     <string name="title_activity_main">Urban Assist Pro</string>
     <string name="package_name">uk.co.urbanassist.provider</string>
     <string name="custom_url_scheme">uk.co.urbanassist.provider</string>
+    <!-- En-route tracking (background-geolocation foreground service) -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Job tracking</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_stat_location</string>
 </resources>

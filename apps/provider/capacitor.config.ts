@@ -29,6 +29,11 @@ const config: CapacitorConfig = {
     captureInput: true,
     webContentsDebuggingEnabled: !isProduction,
     backgroundColor: '#F9F9F9',
+    // Required by @capacitor-community/background-geolocation: with the modern
+    // bridge, location callbacks stop ~5 min after the app is backgrounded
+    // (e.g. while the provider navigates in Google Maps). See plugin README +
+    // capacitor-community/background-geolocation#89.
+    useLegacyBridge: true,
     buildOptions: {
       keystorePath: process.env.KEYSTORE_PATH,
       keystorePassword: process.env.KEYSTORE_PASSWORD,
