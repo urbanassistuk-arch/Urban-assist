@@ -526,6 +526,8 @@ describe('Adversarial Stress Test Suite: Milestone 2 (P1a)', () => {
           needsAttention: [],
           authRequired: false,
           retryAt: null,
+          maxAppliedAgeMs: 0,
+          duplicates: 0,
           halted: false,
         };
       });

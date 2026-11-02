@@ -119,6 +119,10 @@ export type ReplayReport = {
   halted: boolean; // a retryable failure stopped at least one booking chain
   /** Epoch ms of the earliest scheduled retry, when one was parked. */
   retryAt: number | null;
+  /** Longest time (ms) an entry applied in this pass had waited on the device. */
+  maxAppliedAgeMs: number;
+  /** Entries the server had already applied (lost-response replays). */
+  duplicates: number;
 };
 
 /** Minimal key/value port so replays are testable without IndexedDB. */
@@ -451,6 +455,8 @@ export function createOutbox(store: OutboxStore = idbStore) {
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
 
       await locked(async () => {
@@ -503,6 +509,9 @@ export function createOutbox(store: OutboxStore = idbStore) {
               await store.set(INDEX_KEY, index);
               await deleteEntryKeys(meta.id);
               if (!report.applied.includes(bookingId)) report.applied.push(bookingId);
+              if (result === 'duplicate') report.duplicates += 1;
+              const age = now - Date.parse(meta.created_at);
+              if (Number.isFinite(age)) report.maxAppliedAgeMs = Math.max(report.maxAppliedAgeMs, age);
               continue;
             }
 

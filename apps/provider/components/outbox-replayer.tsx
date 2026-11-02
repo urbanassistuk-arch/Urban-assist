@@ -14,6 +14,41 @@ import {
 } from '../lib/outbox';
 import { connectivityManager, type ConnectivityState } from '../lib/connectivity';
 import { netFetch, calculateUploadTimeoutMs, parseRetryAfter } from '../lib/net';
+import * as Sentry from '@sentry/nextjs';
+
+/** An update that waited this long on the device before landing is worth knowing about. */
+export const SLOW_SYNC_REPORT_MS = 60 * 60 * 1000;
+
+/**
+ * Field-reliability signals (P5). No ids, no PII: only kinds, error codes and
+ * durations, so ops can see how often providers are stuck offline and why
+ * saved updates fail. Sentry is a no-op without a DSN.
+ */
+export function reportReplay(report: ReplayReport) {
+  if (report.applied.length || report.duplicates) {
+    Sentry.addBreadcrumb({
+      category: 'outbox',
+      message: 'replay applied',
+      data: {
+        bookings: report.applied.length,
+        duplicates: report.duplicates,
+        max_wait_s: Math.round(report.maxAppliedAgeMs / 1000),
+      },
+    });
+  }
+  if (report.maxAppliedAgeMs >= SLOW_SYNC_REPORT_MS) {
+    Sentry.captureMessage('provider_outbox_slow_sync', {
+      level: 'info',
+      tags: { wait_bucket_h: String(Math.min(24, Math.floor(report.maxAppliedAgeMs / 3_600_000))) },
+    });
+  }
+  for (const item of report.needsAttention) {
+    Sentry.captureMessage('provider_outbox_needs_attention', {
+      level: 'warning',
+      tags: { outbox_error: item.error.slice(0, 64) },
+    });
+  }
+}
 
 const WRITE_TIMEOUT_MS = 15_000;
 
@@ -257,6 +292,7 @@ export async function replayOutbox(): Promise<ReplayReport | null> {
       if (report.authRequired) {
         toast('Your session expired — sign in again to send saved updates', 'error');
       }
+      reportReplay(report);
       scheduleRetry(report);
       return report;
     } finally {
