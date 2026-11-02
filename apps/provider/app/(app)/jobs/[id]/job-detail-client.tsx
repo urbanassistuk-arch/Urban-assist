@@ -44,6 +44,7 @@ import { compressFieldPhoto } from '../../../../lib/compress-image';
 import { outbox, newEventId, OUTBOX_APPLIED, OUTBOX_CHANGED, OUTBOX_DEAD, OUTBOX_RETRY, isAtOrPastStatus, type OutboxMeta } from '../../../../lib/outbox';
 import { bookingItemLabel } from '@urban-assist/domain/catalogue';
 import { netFetch } from '../../../../lib/net';
+import { useConnectivity } from '../../../../lib/connectivity';
 import { keepConnected } from '../../../../lib/keep-connected';
 import { captureNativeImage } from '../../../../lib/native/camera';
 import {
@@ -459,6 +460,13 @@ export function JobDetailClient({
 
   // Geolocation
   const [providerLoc, setProviderLoc] = React.useState<{ lat: number; lng: number } | null>(null);
+  const connectivity = useConnectivity();
+  const [saveData, setSaveData] = React.useState(false);
+  React.useEffect(() => {
+    setSaveData(
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData),
+    );
+  }, []);
 
   React.useEffect(() => {
     if (typeof window !== 'undefined' && navigator.geolocation) {
@@ -1194,12 +1202,16 @@ export function JobDetailClient({
       : jobLat && jobLng
         ? `https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&q=${jobLat},${jobLng}&zoom=14`
         : null;
+  // An embedded Google map is a few hundred KB of tiles that cannot load with
+  // no signal (and burns data on a weak one). Offline, weak or data-saver: show
+  // the address and hand off to the native maps app, which has offline maps.
+  const showMap = Boolean(mapUrl) && connectivity.isOnline && !saveData;
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col lg:flex-row overflow-hidden">
       {/* LEFT PANEL / TOP VIEW: Live Routing Map */}
       <div className="flex-1 min-h-[35vh] lg:min-h-0 relative border-r border-hairline skeleton-shimmer">
-        {mapUrl ? (
+        {showMap && mapUrl ? (
           <iframe
             title="Route to the job address"
             src={mapUrl}
@@ -1207,6 +1219,17 @@ export function JobDetailClient({
             loading="lazy"
             allowFullScreen
           />
+        ) : jobLat && jobLng ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg p-6 text-center">
+            <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted" />
+            <p className="text-sm font-semibold text-ink">
+              {[booking?.address?.line1, booking?.address?.postcode].filter(Boolean).join(', ') || 'Job address'}
+            </p>
+            <p className="text-xs text-muted">
+              {connectivity.isOnline ? 'Map hidden to save data.' : 'Map needs signal — your maps app works offline.'}
+            </p>
+            <DirectionsLink lat={jobLat} lng={jobLng}>Open in Maps</DirectionsLink>
+          </div>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg p-6 text-center text-muted">
             <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted mb-2 motion-safe:animate-pulse" />

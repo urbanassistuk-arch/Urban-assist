@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppStatus, Toaster, ServiceWorkerRegistrar } from '@urban-assist/ui';
 import { getSupabaseBrowser } from '@urban-assist/db/browser';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import {
   mirrorSessionToVault,
   rehydrateSessionFromVault,
@@ -65,19 +66,30 @@ export function NativeAuthSyncProvider({ children }: { children: React.ReactNode
         } else if (!session) {
           const tokens = await rehydrateSessionFromVault();
           if (tokens) {
-            const { data, error } = await sb.auth.setSession({
-              access_token: tokens.access_token,
-              refresh_token: tokens.refresh_token,
-            });
+            const restore = async (): Promise<void> => {
+              const { data, error } = await sb.auth.setSession({
+                access_token: tokens.access_token,
+                refresh_token: tokens.refresh_token,
+              });
 
-            if (!error && data.session) {
-              if (window.location.pathname.startsWith('/login')) {
-                router.replace('/');
+              if (!error && data.session) {
+                if (window.location.pathname.startsWith('/login')) {
+                  router.replace('/');
+                }
+              } else if (error) {
+                // A cold start with no signal used to land here and WIPE the
+                // vault, logging the provider out for good. Only a definite
+                // auth rejection (revoked/invalid refresh token) clears it; a
+                // network failure keeps the tokens and retries when online.
+                if (isAuthRetryableFetchError(error) || navigator.onLine === false) {
+                  window.addEventListener('online', () => void restore(), { once: true });
+                  return;
+                }
+                console.warn('[SessionVault] Failed to setSession from vault tokens:', error);
+                await clearSessionVault();
               }
-            } else if (error) {
-              console.warn('[SessionVault] Failed to setSession from vault tokens:', error);
-              await clearSessionVault();
-            }
+            };
+            await restore();
           }
         }
       }).catch((err) => {

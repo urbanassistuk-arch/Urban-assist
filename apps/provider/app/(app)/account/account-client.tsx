@@ -6,6 +6,7 @@ import { ukDate } from '@urban-assist/lib';
 import { downscaleImage, extensionForMime, normaliseMobile, SUPPORT_EMAIL } from '@urban-assist/utils';
 import Link from 'next/link';
 import { clearSessionVault } from '@urban-assist/native';
+import { purgeSavedPages } from '../../../lib/saved-pages';
 import {
   StarIcon,
   Alert02Icon,
@@ -182,6 +183,8 @@ export function AccountClient({
   async function handleLogout() {
     // signOut only emits SIGNED_OUT on success; a failed call must not leave the
     // APK vault able to silently re-login on next cold boot.
+    // Saved job pages hold customer addresses/phones: never leave them behind.
+    purgeSavedPages();
     await clearSessionVault();
     await supabase().auth.signOut();
     window.location.href = '/login';
@@ -220,6 +223,7 @@ export function AccountClient({
     try {
       const res = await fetch('/api/account/delete', { method: 'POST' });
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Deletion failed');
+      purgeSavedPages();
       await clearSessionVault();
       await supabase().auth.signOut();
       window.location.href = '/login';
