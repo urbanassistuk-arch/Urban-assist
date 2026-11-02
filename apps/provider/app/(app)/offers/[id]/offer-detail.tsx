@@ -8,6 +8,7 @@ import { pence, ukDateTime, plausibleMiles, haversineKm } from '@urban-assist/li
 import { Clock01Icon, Location01Icon, ArrowLeft01Icon, AlertCircleIcon } from '@hugeicons/core-free-icons';
 import { offerEarnings } from '../../../../lib/provider-data';
 import { DirectionsLink } from '../../../../components/directions-link';
+import { offerReplyMessage, sendOfferReply } from '../../../../lib/offer-respond';
 
 /**
  * Reasons written to booking_offers.decline_reason, which already exists and is
@@ -60,39 +61,25 @@ export function OfferDetail({
   async function respond(accept: boolean) {
     setBusy(accept ? 'accept' : 'decline');
     setErr(null);
-    try {
-      const res = await fetch(`/api/offers/${offer.id}`, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          accept,
-          decline_reason: accept ? null : reason || null,
-        }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (j.error === 'provider_schedule_conflict') {
-        throw new Error('You already have a job booked around this time.');
-      }
-      if (!res.ok) throw new Error(j.error ?? 'Could not send your response');
-
-      // The engine may report `expired` even on an accept, if another provider took
-      // the job first. Saying "accepted" there would be a lie.
-      if (accept && j.result === 'accepted') {
-        router.push(`/jobs/${offer.booking_id}`);
-        return;
-      }
-      if (accept && j.result === 'expired') {
-        setErr('This job was taken by another provider.');
-        setBusy(null);
-        router.refresh();
-        return;
-      }
+    // Retried + idempotent server-side (lib/offer-respond.ts): a lost response
+    // no longer tells a provider who won the job that it was taken.
+    const reply = await sendOfferReply(offer.id, accept, reason || null);
+    if (reply.kind === 'accepted') {
+      router.push(`/jobs/${offer.booking_id}`);
+      return;
+    }
+    if (reply.kind === 'declined') {
       router.push('/offers');
       router.refresh();
-    } catch (e: any) {
-      setErr(e.message);
-      setBusy(null);
+      return;
     }
+    setErr(
+      reply.kind === 'taken' && accept
+        ? 'This job was taken by another provider.'
+        : offerReplyMessage(reply),
+    );
+    setBusy(null);
+    if (reply.kind === 'taken') router.refresh();
   }
 
   // Base is price_pence (see offerEarnings) — this used to compute the fee off

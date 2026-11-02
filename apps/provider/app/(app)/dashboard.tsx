@@ -22,6 +22,10 @@ import { postCurrentLocation } from '../../lib/post-location';
 import { nextJob } from '../../lib/next-job';
 import { DirectionsLink } from '../../components/directions-link';
 import { ScheduleEmptyIllustration } from '../../components/empty-illustrations';
+import { OFFER_PUSH_EVENT } from './push-registrar';
+
+const OFFER_COLUMNS =
+  'id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))';
 
 export function Dashboard({
   profile,
@@ -43,34 +47,71 @@ export function Dashboard({
   const [toggling, setToggling] = React.useState(false);
   const commissionFor = React.useMemo(() => commissionResolver(commissionTable), [commissionTable]);
 
-  // Live: listen for new offers landing in `notifications`.
+  // Live offers. Realtime is the fast path, but a websocket on weak signal
+  // drops silently and rows inserted while it was down are never replayed. So:
+  // re-fetch the newest pending offer when the channel (re)subscribes, poll
+  // every 30s while it is not subscribed, and on app resume / reconnect /
+  // foreground FCM push.
   React.useEffect(() => {
     const sb = supabase();
+    let alive = true;
+    let subscribed = false;
+
+    const show = (data: any) => {
+      if (!alive || !data) return;
+      setOffer((cur: any) =>
+        cur?.id === data.id
+          ? cur
+          : { ...data, commission_bps: commissionFor(data.booking?.category_id) },
+      );
+    };
+
+    const fetchOffer = async (offerId?: string) => {
+      let q = sb
+        .from('booking_offers')
+        .select(OFFER_COLUMNS)
+        .eq('provider_id', profile.id)
+        .eq('status', 'pending');
+      q = offerId ? q.eq('id', offerId) : q.order('offered_at', { ascending: false });
+      const { data } = await q.limit(1).maybeSingle();
+      show(data);
+    };
+
     const ch = sb
       .channel(`provider-${profile.id}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `profile_id=eq.${profile.id}` },
-        async (payload) => {
+        (payload) => {
           const n = payload.new as any;
-          if (n.type !== 'offer.new') return;
-          // Fetch the offer fresh so we have booking + address.
-          const { data } = await sb
-            .from('booking_offers')
-            .select(
-              'id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))',
-            )
-            .eq('id', n.payload.offer_id)
-            .single();
-          if (data)
-            setOffer({
-              ...(data as any),
-              commission_bps: commissionFor((data as any).booking?.category_id),
-            });
+          if (n.type === 'offer.new') void fetchOffer(n.payload?.offer_id);
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        const wasSubscribed = subscribed;
+        subscribed = status === 'SUBSCRIBED';
+        // Anything inserted while the socket was down is only visible by asking.
+        if (subscribed && !wasSubscribed) void fetchOffer();
+      });
+
+    const poll = setInterval(() => {
+      if (!subscribed) void fetchOffer();
+    }, 30_000);
+    const onResume = () => {
+      if (document.visibilityState === 'visible') void fetchOffer();
+    };
+    const onOnline = () => void fetchOffer();
+    const onPush = (e: Event) => void fetchOffer((e as CustomEvent<{ offer_id?: string }>).detail?.offer_id);
+    document.addEventListener('visibilitychange', onResume);
+    window.addEventListener('online', onOnline);
+    window.addEventListener(OFFER_PUSH_EVENT, onPush);
+
     return () => {
+      alive = false;
+      clearInterval(poll);
+      document.removeEventListener('visibilitychange', onResume);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener(OFFER_PUSH_EVENT, onPush);
       sb.removeChannel(ch);
     };
   }, [profile.id, commissionFor]);

@@ -14,6 +14,7 @@ import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { commissionNote, offerEarnings, offerWindowSeconds } from '../../lib/provider-data';
 import { buzz, triggerHapticFeedback, isNativePlatform } from '@urban-assist/native';
 import { DirectionsLink } from '../../components/directions-link';
+import { offerReplyMessage, sendOfferReply } from '../../lib/offer-respond';
 
 function formatTimer(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -53,6 +54,10 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
   // auto-expiry only fires on a live countdown reaching zero, otherwise a stale
   // offer would be killed the instant the provider finally saw it.
   const initiallyStale = React.useRef(secsLeft === 0);
+  // True while an accept/decline request is out. On a slow link the countdown
+  // can hit zero mid-request; expiring then would race the provider's own
+  // accept (the server also holds a lock + grace, this just avoids the call).
+  const inFlight = React.useRef(false);
 
   React.useEffect(() => {
     if (initiallyStale.current) return;
@@ -61,6 +66,7 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
       setSecsLeft(left);
       if (left === 0) {
         clearInterval(t);
+        if (inFlight.current) return; // respond() resolves the sheet itself
         fetch(`/api/offers/${offer.id}/expire`, { method: 'POST' })
           .catch(() => {})
           .finally(() => onResolved());
@@ -74,33 +80,24 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
 
   async function respond(accept: boolean) {
     setBusy(accept ? 'accept' : 'decline');
+    inFlight.current = true;
     setErr(null);
     try {
-      const res = await fetch(`/api/offers/${offer.id}`, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ accept }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (j.error === 'provider_schedule_conflict') {
-        throw new Error('You already have a job booked around this time.');
-      }
-      if (!res.ok) throw new Error(j.error ?? 'Failed');
-      if (accept && j.result !== 'accepted') {
-        // Server declined the accept (offer taken/expired) but returned 200 —
-        // surface it instead of closing as if it succeeded.
-        setErr('This offer is no longer available.');
-        setTimeout(onResolved, 2500);
+      const reply = await sendOfferReply(offer.id, accept);
+      if (reply.kind === 'accepted' || reply.kind === 'declined') {
+        if (accept && isNativePlatform()) {
+          await triggerHapticFeedback('medium');
+        }
+        buzz();
+        onResolved();
         return;
       }
-      if (accept && isNativePlatform()) {
-        await triggerHapticFeedback('medium');
-      }
-      buzz();
-      onResolved();
-    } catch (e: any) {
-      setErr(e.message);
+      setErr(offerReplyMessage(reply));
+      // Taken: nothing left to act on. Offline/conflict/error: keep the sheet
+      // so the provider can press again (safe — the server is idempotent).
+      if (reply.kind === 'taken') setTimeout(onResolved, 2500);
     } finally {
+      inFlight.current = false;
       setBusy(null);
     }
   }

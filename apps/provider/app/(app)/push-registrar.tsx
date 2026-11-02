@@ -8,6 +8,9 @@ import { isNativePlatform, registerNativePushNotifications } from '@urban-assist
 // page load: a remount (or StrictMode's double effect) would stack duplicates.
 let nativePushStarted = false;
 
+/** Window event fired when a foreground FCM offer push arrives. */
+export const OFFER_PUSH_EVENT = 'offer:push';
+
 /**
  * Re-registers this browser or native APK for push notifications.
  *
@@ -26,7 +29,12 @@ export function PushRegistrar() {
     if (isNativePlatform()) {
       if (nativePushStarted) return;
       nativePushStarted = true;
-      void registerNativePushNotifications(router);
+      // FCM high-priority data survives weak links better than the realtime
+      // websocket. Broadcast it so the home screen fetches the offer now
+      // instead of waiting for a realtime row that may never arrive.
+      void registerNativePushNotifications(router, (offerId) => {
+        window.dispatchEvent(new CustomEvent(OFFER_PUSH_EVENT, { detail: { offer_id: offerId } }));
+      });
       return;
     }
 

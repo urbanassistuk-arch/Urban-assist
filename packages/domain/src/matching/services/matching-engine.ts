@@ -426,8 +426,20 @@ export async function respondToOffer(
       .single();
     if (error || !offer) throw error ?? new Error('offer_not_found');
     if (offer.provider_id !== providerId) throw new Error('forbidden');
-    if (offer.status !== 'pending') throw new Error('offer_no_longer_pending');
     const bookingId = offer.booking_id;
+    if (offer.status !== 'pending') {
+      // A retry after a lost response must report what actually happened, not
+      // "no longer pending": otherwise a provider who WON the job is told they
+      // lost it. Accepted = this provider's accept landed; the booking check
+      // also covers an accept whose offer-row update never ran.
+      if (accept && (offer.status === 'accepted' || (await isAssignedTo(db, bookingId, providerId)))) {
+        return { result: 'accepted' as const, bookingId, duplicate: true as const };
+      }
+      if (!accept && offer.status === 'declined') {
+        return { result: 'declined' as const, next: null, bookingId, duplicate: true as const };
+      }
+      throw new Error('offer_no_longer_pending');
+    }
     // A late ACCEPT is still honoured when the booking is unassigned — the
     // assignment update below is guarded by provider_id is null, so there is no
     // double-book risk, and rejecting it here silently stranded bookings as
@@ -502,6 +514,18 @@ export async function respondToOffer(
         throw assignError;
       }
       const assigned = Array.isArray(claimed) ? claimed[0] : claimed;
+      if (!assigned && (await isAssignedTo(db, offer.booking_id, providerId))) {
+        // An earlier attempt claimed the booking but died before marking the
+        // offer accepted. The claim RPC now sees provider_id set and returns
+        // nothing — that is this provider's own win, not "taken by other".
+        await db
+          .from('booking_offers')
+          .update({ status: 'accepted', responded_at: new Date().toISOString() })
+          .eq('id', offerId)
+          .eq('status', 'pending');
+        await clearActiveOffer(offer.booking_id);
+        return { result: 'accepted' as const, bookingId, duplicate: true as const };
+      }
       if (!assigned) {
         // The provider did accept — another provider simply won the race. Tagged so
         // recompute_acceptance treats it as a system outcome rather than a missed offer.
@@ -574,22 +598,55 @@ export async function respondToOffer(
   }
 }
 
+/** True when the booking is already assigned to this provider. */
+async function isAssignedTo(db: SupabaseClient, bookingId: string, providerId: string) {
+  const { data } = await db
+    .from('bookings')
+    .select('provider_id')
+    .eq('id', bookingId)
+    .maybeSingle();
+  return data?.provider_id === providerId;
+}
+
+/**
+ * Grace after responds_by before a client-triggered expiry wins. On a slow link
+ * the provider's accept can still be in flight when their countdown hits zero;
+ * a late accept is honoured by respondToOffer, so expiry must not race it.
+ */
+export const OFFER_EXPIRY_GRACE_MS = 10_000;
+
 export async function expireOfferIfStale(
   db: SupabaseClient,
   offerId: string,
 ) {
-  const { data: offer } = await db
-    .from('booking_offers')
-    .select('*')
-    .eq('id', offerId)
-    .single();
-  if (!offer || offer.status !== 'pending') return { changed: false };
-  if (new Date(offer.responds_by) > new Date()) return { changed: false };
-  await db
-    .from('booking_offers')
-    .update({ status: 'expired', responded_at: new Date().toISOString() })
-    .eq('id', offerId);
-  await sendNextOffer(db, offer.booking_id);
-  return { changed: true };
+  // Same lock as respondToOffer: an expiry must never interleave with an
+  // accept of the same offer. Busy = an accept/decline is running; it settles
+  // the offer, so there is nothing for us to do.
+  const offerLockKey = `lock:offer:${offerId}`;
+  if (!(await acquireLock(offerLockKey))) return { changed: false };
+  try {
+    const { data: offer } = await db
+      .from('booking_offers')
+      .select('id, booking_id, status, responds_by')
+      .eq('id', offerId)
+      .single();
+    if (!offer || offer.status !== 'pending') return { changed: false };
+    if (new Date(offer.responds_by).getTime() + OFFER_EXPIRY_GRACE_MS > Date.now()) {
+      return { changed: false };
+    }
+    // Compare-and-swap on 'pending': without the status guard this could
+    // overwrite an offer that was accepted between the read and the write.
+    const { data: expired } = await db
+      .from('booking_offers')
+      .update({ status: 'expired', responded_at: new Date().toISOString() })
+      .eq('id', offerId)
+      .eq('status', 'pending')
+      .select('id');
+    if (!expired?.length) return { changed: false };
+    await sendNextOffer(db, offer.booking_id);
+    return { changed: true };
+  } finally {
+    await releaseLock(offerLockKey);
+  }
 }
 
