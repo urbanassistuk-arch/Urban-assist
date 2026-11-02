@@ -13,6 +13,7 @@ import {
   isNativePlatform,
   setupHardwareBackButton,
 } from '@urban-assist/native';
+import { initStorage } from '@/lib/storage';
 
 // Inlined at build by next.config.js; 0 in dev/tests, which AppStatus treats as "never nag".
 const BUILD_TIME = Number(process.env.NEXT_PUBLIC_BUILD_TIME ?? 0);
@@ -102,6 +103,11 @@ export function NativeAuthSyncProvider({ children }: { children: React.ReactNode
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [c] = React.useState(() => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } }));
+
+  React.useEffect(() => {
+    void initStorage();
+  }, []);
+
   return (
     <QueryClientProvider client={c}>
       <NativeAuthSyncProvider>

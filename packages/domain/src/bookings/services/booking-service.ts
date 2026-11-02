@@ -804,55 +804,88 @@ export interface UpdateJobStatusInput {
   occurredAt?: string;
 }
 
+export interface ApplyProviderJobEventInput extends UpdateJobStatusInput {
+  /**
+   * Client-generated id from the provider outbox. Replays of the same id return
+   * the current booking with `duplicate: true` and change nothing.
+   */
+  clientEventId?: string | null;
+  /** Required by the database when status is in_progress. */
+  startCode?: string | null;
+  /** Serialised completion report, written only on the completed transition. */
+  completionReport?: string | null;
+}
+
+export interface AppliedProviderJobEvent {
+  booking: any;
+  /**
+   * True when the call performed no side effect: the event id was already
+   * claimed, or the booking was already at the requested status. Callers must
+   * skip notifications and audit fan-out in that case.
+   */
+  duplicate: boolean;
+}
+
+/**
+ * Apply one provider job event atomically (migration 20261102090000).
+ *
+ * The reservation, transition check, start-code verification and booking update
+ * happen inside a single database transaction. This replaces the old
+ * claim-after-write pattern, where a lost reply left the booking advanced but
+ * the event unclaimed.
+ *
+ * Must be called with the service-role client: the RPC trusts p_provider_id and
+ * is not executable by anon/authenticated.
+ */
+export async function applyProviderJobEvent(
+  admin: SupabaseClient,
+  input: ApplyProviderJobEventInput,
+): Promise<AppliedProviderJobEvent> {
+  const { data, error } = await (admin as any).rpc('apply_provider_job_event', {
+    p_booking_id: input.bookingId,
+    p_provider_id: input.providerId,
+    p_status: input.status,
+    p_client_event_id: input.clientEventId ?? null,
+    p_occurred_at: input.occurredAt ?? new Date().toISOString(),
+    p_cancellation_reason: input.cancellationReason ?? null,
+    p_start_code: input.startCode ?? null,
+    p_completion_report: input.completionReport ?? null,
+  });
+  if (error) throw new Error(error.message);
+
+  // PostgREST returns a jsonb scalar as-is, but a composite-returning overload
+  // would arrive as a one-row array; accept both so the call site stays simple.
+  const result = Array.isArray(data) ? data[0] : data;
+  // A rejected start code comes back as { error } (not a raised exception) so
+  // the database keeps the attempt count; surface it like any other failure.
+  if (typeof result?.error === 'string') throw new Error(result.error);
+  if (!result?.booking) throw new Error('job_event_failed');
+  return { booking: result.booking, duplicate: result.duplicate === true };
+}
+
 // Moved to ../job-status.ts (dependency-free) so client components can import it
 // without dragging this module's matching/firebase-admin chain into their bundle.
 // Re-exported here so existing server-side import sites keep working.
 export { JOB_STATUS_TRANSITIONS, canProviderCancel } from '../job-status';
-import { JOB_STATUS_TRANSITIONS } from '../job-status';
 
 export async function updateJobStatus(
   db: SupabaseClient,
   input: UpdateJobStatusInput,
 ): Promise<any> {
-  const { data: current, error: currentError } = await db
-    .from('bookings')
-    .select('status, provider_id')
-    .eq('id', input.bookingId)
-    .single();
-  if (currentError || !current) throw new Error('booking_not_found');
-  if (current.provider_id !== input.providerId) throw new Error('forbidden');
-
-  if (!JOB_STATUS_TRANSITIONS[current.status]?.includes(input.status))
-    throw new Error('invalid_status_transition');
-
-  const patch: Record<string, any> = { status: input.status };
-  const now = input.occurredAt ?? new Date().toISOString();
-  // Feeds the provider's on-time-arrival metric (migration 202608020002).
-  if (input.status === 'arrived') patch.arrived_at = now;
-  if (input.status === 'in_progress') patch.started_at = now;
-  if (input.status === 'completed') patch.completed_at = now;
-  if (input.status === 'cancelled') {
-    patch.cancelled_at = now;
-    patch.cancellation_reason = input.cancellationReason ?? null;
+  // Kept as the side-effecting wrapper for server callers that do not carry an
+  // offline event id. The atomicity lives in applyProviderJobEvent; this only
+  // adds the Firestore history row when the transition actually happened.
+  const { booking, duplicate } = await applyProviderJobEvent(db, input);
+  if (!duplicate) {
+    await appendBookingStatus({
+      booking_id: booking.id,
+      customer_id: booking.customer_id,
+      provider_id: booking.provider_id,
+      status: booking.status,
+      actor_id: input.providerId,
+      actor_role: 'provider',
+      source: 'provider',
+    });
   }
-
-  const { data, error } = await db
-    .from('bookings')
-    .update(patch)
-    .eq('id', input.bookingId)
-    .eq('provider_id', input.providerId)
-    .eq('status', current.status)
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  await appendBookingStatus({
-    booking_id: data.id,
-    customer_id: data.customer_id,
-    provider_id: data.provider_id,
-    status: data.status,
-    actor_id: input.providerId,
-    actor_role: 'provider',
-    source: 'provider',
-  });
-  return data;
+  return booking;
 }
