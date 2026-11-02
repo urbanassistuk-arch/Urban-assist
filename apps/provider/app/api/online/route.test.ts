@@ -68,4 +68,36 @@ describe('POST /api/provider online', () => {
       expect.objectContaining({ is_online: false }),
     );
   });
+
+  it('heartbeat refreshes last_seen_at only, never is_online (P3b)', async () => {
+    const res = await POST(
+      new Request('http://local/x', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ heartbeat: true }),
+      }) as any,
+    );
+    expect(res.status).toBe(200);
+    const patch = update.mock.calls[0][0];
+    expect(Object.keys(patch)).toEqual(['last_seen_at']);
+  });
+
+  it('a status change sets both is_online and last_seen_at', async () => {
+    await POST(
+      new Request('http://local/x', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ online: false }),
+      }) as any,
+    );
+    expect(update.mock.calls[0][0]).toMatchObject({ is_online: false, last_seen_at: expect.any(String) });
+  });
+
+  it('rejects anything else', async () => {
+    const res = await POST(
+      new Request('http://local/x', { method: 'POST', body: JSON.stringify({ heartbeat: false }) }) as any,
+    );
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
 });

@@ -5,6 +5,7 @@ import { NotificationBell } from './notification-bell';
 import { PushRegistrar } from './push-registrar';
 import { OfflineBanner } from '../../components/offline-banner';
 import { SavedCopyBanner } from '../../components/saved-copy-banner';
+import { PresenceHeartbeat } from '../../components/presence-heartbeat';
 import { OutboxReplayer } from '../../components/outbox-replayer';
 import {
   Home01Icon,
@@ -58,7 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [{ data: profile }, { count }, { data: docs }, { count: serviceCount }] = await Promise.all([
     db
       .from('profiles')
-      .select('role,kyc_status,registration_completed')
+      .select('role,kyc_status,registration_completed,is_online')
       .eq('id', user.id)
       .single(),
     db
@@ -113,6 +114,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <OfflineBanner />
       <SavedCopyBanner />
       <OutboxReplayer />
+      <PresenceHeartbeat initialOnline={Boolean(profile.is_online)} />
       {children}
     </AppShell>
   );
