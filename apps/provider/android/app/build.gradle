@@ -117,3 +117,29 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Release origin guard (P5 of the provider poor-network plan).
+// The APK is a hosted shell: it loads whatever server.url `cap sync` last wrote
+// into assets/capacitor.config.json. A release built after a development sync
+// would ship pointing at http://10.0.2.2:3001 (cleartext, nothing there) and
+// every installed copy would show only the offline page. Fail the release
+// build instead — this covers build-apk.mjs (incl. --skip-sync), the npm
+// scripts and a direct Android Studio / `gradlew assembleRelease`.
+// Fix: `CAPACITOR_ENV=production npx cap sync android`, then rebuild.
+// ─────────────────────────────────────────────────────────────────────────────
+def RELEASE_ORIGIN = 'https://provider.urbanassist.co.uk'
+tasks.configureEach { task ->
+    if (task.name == 'preReleaseBuild') {
+        task.doFirst {
+            def cfgFile = file('src/main/assets/capacitor.config.json')
+            if (!cfgFile.exists()) {
+                throw new GradleException("Release guard: ${cfgFile} missing — run `CAPACITOR_ENV=production npx cap sync android` first.")
+            }
+            def server = new groovy.json.JsonSlurper().parse(cfgFile)?.server ?: [:]
+            if (server.url != RELEASE_ORIGIN || server.cleartext == true) {
+                throw new GradleException("Release guard: capacitor.config.json server.url is '${server.url}' (cleartext=${server.cleartext}), expected '${RELEASE_ORIGIN}'. Run `CAPACITOR_ENV=production npx cap sync android` before a release build.")
+            }
+        }
+    }
+}

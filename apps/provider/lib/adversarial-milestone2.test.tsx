@@ -312,6 +312,8 @@ describe('Adversarial Verification — Milestone 2 UI Transitions & Lifecycle Tr
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
       vi.spyOn(outbox, 'replay').mockImplementation(async () => {
         replayCalls.push(Date.now());
@@ -354,6 +356,8 @@ describe('Adversarial Verification — Milestone 2 UI Transitions & Lifecycle Tr
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
       vi.spyOn(outbox, 'replay').mockImplementation(async () => {
         replayCalls.push(Date.now());
@@ -405,6 +409,8 @@ describe('Adversarial Verification — Milestone 2 UI Transitions & Lifecycle Tr
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
       vi.spyOn(outbox, 'replay').mockImplementation(async () => {
         replayCalls.push(Date.now());
@@ -437,6 +443,8 @@ describe('Adversarial Verification — Milestone 2 UI Transitions & Lifecycle Tr
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
       vi.spyOn(outbox, 'replay').mockImplementation(async () => {
         replayCalls.push(Date.now());
@@ -478,6 +486,8 @@ describe('Adversarial Verification — Milestone 2 UI Transitions & Lifecycle Tr
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
       vi.spyOn(outbox, 'replay').mockImplementation(async () => {
         replayCalls.push(Date.now());
@@ -569,6 +579,8 @@ describe('Adversarial Verification — Milestone 2 UI Transitions & Lifecycle Tr
         authRequired: false,
         halted: false,
         retryAt: null,
+        maxAppliedAgeMs: 0,
+        duplicates: 0,
       };
 
       vi.spyOn(outbox, 'replay').mockImplementation(async () => {
