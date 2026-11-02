@@ -81,6 +81,36 @@ async function onlineSet(db: SupabaseClient, ids: string[]): Promise<Set<string>
   return new Set(cached);
 }
 
+/**
+ * P3b staleness rules (provider poor-network plan).
+ *
+ * A pin older than LOCATION_MAX_AGE_MS says where the provider WAS: ranking on
+ * it sends offers to someone two towns away. Treat it as unknown (neutral
+ * default distance), never as a position.
+ *
+ * A provider whose app has not checked in (heartbeat or status change) for
+ * LIVENESS_WINDOW_MS is treated as unavailable: "online" was set once, but
+ * nothing says they are still there. The provider app heartbeats every 10 min
+ * while open, so reopening the app restores eligibility at once. A provider
+ * with no last_seen_at at all (legacy rows) keeps the old behaviour.
+ */
+export const LOCATION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+export const LIVENESS_WINDOW_MS = 3 * 60 * 60 * 1000;
+
+export function isFreshFix(
+  row: { recorded_at?: string | null; updated_at?: string | null },
+  now: number = Date.now(),
+): boolean {
+  const at = Date.parse(row.recorded_at ?? row.updated_at ?? '');
+  return Number.isFinite(at) && now - at <= LOCATION_MAX_AGE_MS;
+}
+
+export function isLive(lastSeenAt: string | null | undefined, now: number = Date.now()): boolean {
+  if (!lastSeenAt) return true;
+  const at = Date.parse(lastSeenAt);
+  return !Number.isFinite(at) || now - at <= LIVENESS_WINDOW_MS;
+}
+
 async function locationMap(db: SupabaseClient, ids: string[]): Promise<Map<string, { lat: number; lng: number }>> {
   const map = new Map<string, { lat: number; lng: number }>();
   const misses: string[] = [];
@@ -92,9 +122,12 @@ async function locationMap(db: SupabaseClient, ids: string[]): Promise<Map<strin
   if (misses.length) {
     const { data: locs } = await db
       .from('provider_location')
-      .select('provider_id, lat, lng')
+      .select('provider_id, lat, lng, updated_at, recorded_at')
       .in('provider_id', misses);
     for (const l of locs ?? []) {
+      // Stale pin = unknown position (the Redis copy above is at most
+      // TTL.PROVIDER_LOC old, so it is always fresh).
+      if (!isFreshFix(l as { recorded_at?: string | null; updated_at?: string | null })) continue;
       map.set(l.provider_id, { lat: l.lat, lng: l.lng });
       await setCached(providerLocKey(l.provider_id), { lat: l.lat, lng: l.lng }, TTL.PROVIDER_LOC);
     }
@@ -149,7 +182,7 @@ export async function findCandidates(
 
   const { data: services } = await db
     .from('provider_services')
-    .select('provider_id, profiles!inner(id,is_online,rating_avg,acceptance_rate,kyc_status)')
+    .select('provider_id, profiles!inner(id,is_online,rating_avg,acceptance_rate,kyc_status,last_seen_at)')
     .eq('category_id', (booking as any).category_id)
     .eq('is_active', true);
 
@@ -172,6 +205,7 @@ export async function findCandidates(
   for (const s of services) {
     const p: any = s.profiles;
     if (!online.has(s.provider_id) || p.kyc_status !== 'approved') continue;
+    if (!isLive(p.last_seen_at)) continue; // silent too long: not really online
     if (seen.has(s.provider_id)) continue;
     const loc = locMap.get(s.provider_id);
     const distance_km = loc ? haversineKm(lat, lng, loc.lat, loc.lng) : 10;

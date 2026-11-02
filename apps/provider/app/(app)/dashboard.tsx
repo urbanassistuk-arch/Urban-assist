@@ -23,6 +23,7 @@ import { nextJob } from '../../lib/next-job';
 import { DirectionsLink } from '../../components/directions-link';
 import { ScheduleEmptyIllustration } from '../../components/empty-illustrations';
 import { OFFER_PUSH_EVENT } from './push-registrar';
+import { ONLINE_CHANGED_EVENT } from '../../components/presence-heartbeat';
 
 const OFFER_COLUMNS =
   'id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))';
@@ -132,6 +133,7 @@ export function Dashboard({
         return;
       }
       setOnline(next);
+      window.dispatchEvent(new CustomEvent(ONLINE_CHANGED_EVENT, { detail: { online: next } }));
       if (next) void postCurrentLocation();
     } catch {
       toast('Could not change your status', 'error');
