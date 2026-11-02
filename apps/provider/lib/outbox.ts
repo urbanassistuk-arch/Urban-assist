@@ -22,6 +22,7 @@
  * `store` is injectable so replay logic is unit-tested without IndexedDB.
  */
 import { del, get, set } from 'idb-keyval';
+import type { LocationEvidence } from './native/geolocation';
 import { hasIndexedDB, initStorage, OutboxUnavailableError, STORAGE_KEYS } from './storage';
 
 export { hasIndexedDB, OutboxUnavailableError, STORAGE_KEYS };
@@ -33,6 +34,8 @@ export type StatusEntry = {
   status: 'on_the_way' | 'arrived' | 'in_progress' | 'cancelled';
   start_code?: string;
   cancellation_reason?: string;
+  /** GPS evidence captured at swipe time (P3), sent with the replay. */
+  location?: LocationEvidence;
   occurred_at: string;
   created_at: string;
 };

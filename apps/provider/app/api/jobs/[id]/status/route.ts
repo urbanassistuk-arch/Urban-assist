@@ -19,7 +19,84 @@ const Schema = z.object({
   // idempotent, and occurred_at records when the provider actually swiped.
   client_event_id: z.string().uuid().optional(),
   occurred_at: z.string().datetime({ offset: true }).optional(),
+  // GPS evidence captured at swipe time (P3). Advisory only: a missing or poor
+  // fix never blocks a transition, it is recorded for ops instead.
+  location: z
+    .object({
+      lat: z.number().min(-90).max(90).nullable(),
+      lng: z.number().min(-180).max(180).nullable(),
+      accuracy: z.number().min(0).max(1_000_000).nullable(),
+      recorded_at: z.string().datetime({ offset: true }).nullable(),
+      source: z.enum(['gps', 'cached']).nullable(),
+      confidence: z.enum(['high', 'low', 'none', 'manual']),
+    })
+    .optional()
+    .catch(undefined),
 });
+
+type Evidence = NonNullable<z.infer<typeof Schema>['location']>;
+
+/**
+ * Attach swipe-time GPS evidence after the transition applied. Best effort:
+ * the booking already moved, so a failure here is logged, never returned.
+ *  - provider_job_events gets the position + confidence for this event;
+ *  - provider_location (which drives the customer's live map) is refreshed,
+ *    unless it already holds a NEWER fix — a replay from the offline outbox can
+ *    carry a position that is hours old.
+ */
+async function recordEvidence(
+  admin: ReturnType<typeof createServiceRole>,
+  providerId: string,
+  clientEventId: string | null,
+  evidence: Evidence,
+) {
+  const hasFix = evidence.lat != null && evidence.lng != null;
+  if (clientEventId) {
+    const { error } = await admin
+      .from('provider_job_events')
+      .update({
+        lat: evidence.lat,
+        lng: evidence.lng,
+        accuracy_m: evidence.accuracy,
+        location_confidence: evidence.confidence,
+      })
+      .eq('client_event_id', clientEventId)
+      .eq('provider_id', providerId);
+    if (error) console.error('[jobs/status] evidence update failed', error.message);
+  }
+  if (!hasFix) return;
+
+  const recordedAt = clampOccurredAt(evidence.recorded_at);
+  const { data: current } = await admin
+    .from('provider_location')
+    .select('recorded_at')
+    .eq('provider_id', providerId)
+    .maybeSingle();
+  if (current?.recorded_at && Date.parse(current.recorded_at) >= Date.parse(recordedAt)) return;
+  const { error } = await admin.from('provider_location').upsert(
+    {
+      provider_id: providerId,
+      lat: evidence.lat,
+      lng: evidence.lng,
+      accuracy_m: evidence.accuracy,
+      recorded_at: recordedAt,
+      source: evidence.source,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'provider_id' },
+  );
+  if (error) {
+    // Pre-migration schema (no accuracy/recorded_at/source yet): keep the
+    // customer's live map moving with the columns that always existed.
+    const { error: fallbackError } = await admin
+      .from('provider_location')
+      .upsert(
+        { provider_id: providerId, lat: evidence.lat, lng: evidence.lng, updated_at: new Date().toISOString() },
+        { onConflict: 'provider_id' },
+      );
+    if (fallbackError) console.error('[jobs/status] provider_location refresh failed', fallbackError.message);
+  }
+}
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'status_update_failed';
@@ -77,6 +154,10 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       clientEventId: parsed.data.client_event_id ?? null,
       startCode: parsed.data.start_code ?? null,
     });
+
+    if (!duplicate && parsed.data.location) {
+      await recordEvidence(admin, user.id, parsed.data.client_event_id ?? null, parsed.data.location);
+    }
 
     if (!duplicate) {
       // Post-commit fan-out. The booking is already committed, so an audit or

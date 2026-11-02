@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { lookupRateLimit, setCached, providerLocKey, TTL } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
+  // P3: how good the fix is and when the device took it (epoch ms). Optional
+  // so older clients keep working; lenient so a bad value never drops a fix.
+  accuracy: z.number().min(0).max(1_000_000).optional().catch(undefined),
+  timestamp: z.number().int().positive().optional().catch(undefined),
+  source: z.enum(['gps', 'cached']).optional().catch(undefined),
 });
 
 export async function POST(req: NextRequest) {
@@ -19,14 +25,29 @@ export async function POST(req: NextRequest) {
   if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
-  const { error } = await db
-    .from('provider_location')
-    .upsert({
-      provider_id: user.id,
-      lat: parsed.data.lat,
-      lng: parsed.data.lng,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'provider_id' });
+  const base = {
+    provider_id: user.id,
+    lat: parsed.data.lat,
+    lng: parsed.data.lng,
+    updated_at: new Date().toISOString(),
+  };
+  const recordedAt = clampOccurredAt(
+    parsed.data.timestamp ? new Date(parsed.data.timestamp).toISOString() : null,
+  );
+  let { error } = await db.from('provider_location').upsert(
+    {
+      ...base,
+      accuracy_m: parsed.data.accuracy ?? null,
+      recorded_at: recordedAt,
+      source: parsed.data.source ?? null,
+    },
+    { onConflict: 'provider_id' },
+  );
+  if (error) {
+    // Pre-migration schema (20261103090000 not applied): the columns that
+    // always existed still keep the customer's live map moving.
+    ({ error } = await db.from('provider_location').upsert(base, { onConflict: 'provider_id' }));
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Update Redis high-frequency cache to bypass DB in match cascade
