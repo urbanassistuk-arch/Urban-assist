@@ -44,7 +44,7 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2500,
+      launchShowDuration: 1500,
       launchAutoHide: true, // nothing calls SplashScreen.hide(); false would pin the splash forever
       backgroundColor: '#092634',
       androidSplashResourceName: 'splash',
