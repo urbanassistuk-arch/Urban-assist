@@ -213,6 +213,24 @@
         .catch(scheduleProbe);
     }
 
+    // Cold start with no signal: Capacitor fetches the first page itself (to
+    // inject its bridge), so that load bypasses the service worker and lands
+    // here. A navigation from this page DOES go through the service worker
+    // (verified on-device 2026-11-05), which answers with the saved copy of the
+    // provider's pages (or its own /offline page). Jump there once; the
+    // sessionStorage stamp stops a loop when nothing is installed yet (first
+    // launch ever), in which case we stay here and keep probing.
+    (function tryServiceWorkerCopy() {
+      var KEY = 'ua-offline-sw-try';
+      var last = 0;
+      try { last = Number(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
+      if (Date.now() - last < 60000) return;
+      try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) { return; }
+      var hint = document.getElementById('retry-hint');
+      if (hint) hint.innerText = 'Opening saved pages…';
+      window.location.replace(getTargetUrl());
+    })();
+
     scheduleProbe();
 
     // Auto-reconnect as soon as device regains network connectivity
