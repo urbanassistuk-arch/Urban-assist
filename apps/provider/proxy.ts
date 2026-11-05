@@ -8,7 +8,18 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 // and a 307 to /login would leave the disallow rules unreadable (PR1).
 // /manifest.webmanifest is fetched unauthenticated on every navigation; gating
 // it 307s into login HTML which the browser then fails to parse as JSON.
-const PUBLIC_PATHS = new Set(['/login', '/offline', '/robots.txt', '/manifest.webmanifest']);
+// /sw.js and /firebase-messaging-sw.js are service worker SCRIPTS: browsers refuse
+// to register a worker whose script redirects, so gating them 307'd into /login and
+// no provider device ever installed a worker (no offline pages, no asset cache, no
+// /offline fallback, no web push). Found on-device 2026-11-05. They contain no data.
+const PUBLIC_PATHS = new Set([
+  '/login',
+  '/offline',
+  '/robots.txt',
+  '/manifest.webmanifest',
+  '/sw.js',
+  '/firebase-messaging-sw.js',
+]);
 
 export function proxy(request: NextRequest) {
   return updateSupabaseSession(request, {
