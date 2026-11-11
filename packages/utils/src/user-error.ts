@@ -14,7 +14,7 @@
 // Anything that looks like it came out of the database layer rather than out of
 // our own `throw new Error('Pick a date first')`.
 const DB_SHAPED =
-  /row-level security|violates|constraint|relation |column |duplicate key|permission denied|JWT|PGRST|supabase|postgres|syntax error|null value in/i;
+  /row-level security|violates|constraint|relation |column |duplicate key|permission denied|JWT|PGRST|supabase|postgres|syntax error|null value in|api key|sk_(test|live)_|stripe/i;
 
 /** Causes worth naming, because the user can act on them. */
 function knownCause(message: string): string | null {

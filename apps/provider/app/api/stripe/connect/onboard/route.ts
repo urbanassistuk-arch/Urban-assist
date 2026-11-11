@@ -14,8 +14,12 @@ export async function POST(req: NextRequest) {
     // 202608020001 removed from the authenticated grant. Scoped to the caller's own id.
     const result = await createPayoutOnboardingLink(createServiceRole(), user.id, returnUrl);
     return NextResponse.json(result);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? 'failed_to_create_link' }, { status: 400 });
+  } catch (e: unknown) {
+    console.error('[stripe-connect] onboarding link failed:', e);
+    return NextResponse.json(
+      { error: 'We could not start payout setup right now. Please try again later or contact support.' },
+      { status: 502 },
+    );
   }
 }
 

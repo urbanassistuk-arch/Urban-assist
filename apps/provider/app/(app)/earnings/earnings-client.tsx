@@ -188,7 +188,7 @@ export function EarningsClient({
                   disabled={stripeBusy}
                   className="tap text-xs text-muted underline hover:text-ink disabled:opacity-50"
                 >
-                  View Stripe dashboard
+                  Change bank details
                 </button>
               </>
             ) : (
@@ -298,6 +298,7 @@ export function EarningsClient({
       {/* Sticky Bottom CTA for Mobile */}
       <div className="lg:hidden fixed above-tabbar left-0 right-0 p-4 bg-white border-t border-hairline z-sticky">
          {hasStripe ? (
+           <>
            <Button
               className="w-full shadow-lg"
               onClick={requestInstantPayout}
@@ -305,6 +306,14 @@ export function EarningsClient({
             >
               {stripeBusy ? 'Processing...' : 'Withdraw to Bank'}
            </Button>
+           <button
+              onClick={() => openStripeLink('dashboard')}
+              disabled={stripeBusy}
+              className="tap mt-2 w-full text-center text-xs text-muted underline hover:text-ink disabled:opacity-50"
+            >
+              Change bank details
+           </button>
+           </>
          ) : (
            <Button
               className="w-full shadow-lg"

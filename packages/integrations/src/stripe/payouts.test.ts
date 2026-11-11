@@ -14,7 +14,7 @@ vi.mock('./client', () => ({
   }),
 }));
 
-const { assertConnectPayoutReady, releaseProviderEarnings } = await import('./payouts');
+const { assertConnectPayoutReady, buildPrefill, releaseProviderEarnings } = await import('./payouts');
 
 const PROVIDER_ID = 'a0000000-0000-4000-8000-0000000000aa';
 const STRIPE_ACCOUNT_ID = 'acct_test_provider';
@@ -260,5 +260,23 @@ describe('releaseProviderEarnings', () => {
       failure_reason: 'transfer not permitted',
       lease_expires_at: null,
     });
+  });
+});
+
+describe('buildPrefill', () => {
+  it('maps registration answers onto the Stripe account', () => {
+    const p = buildPrefill('Mary Ann Smith', {
+      date_of_birth: '1990-04-07',
+      bank_account_holder_name: 'Mary Smith',
+      bank_sort_code: '108800',
+      bank_account_number: '00012345',
+    });
+    expect(p.individual).toEqual({ first_name: 'Mary', last_name: 'Ann Smith', dob: { year: 1990, month: 4, day: 7 } });
+    expect(p.external_account).toMatchObject({ routing_number: '108800', account_number: '00012345', currency: 'gbp' });
+  });
+
+  it('prefills nothing it cannot trust', () => {
+    expect(buildPrefill('Cher', null)).toEqual({});
+    expect(buildPrefill(null, { date_of_birth: 'bad', bank_sort_code: '108800', bank_account_number: null })).toEqual({});
   });
 });

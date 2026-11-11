@@ -37,6 +37,10 @@ describe('userFacingError', () => {
     expect(userFacingError(v, FALLBACK)).toBe(FALLBACK);
   });
 
+  it('never shows Stripe key errors', () => {
+    expect(userFacingError(new Error('Expired API Key provided: sk_test_***8HWPg8'), FALLBACK)).toBe(FALLBACK);
+  });
+
   // A long message is database-shaped even without a keyword hit.
   it('falls back for anything long', () => {
     expect(userFacingError(new Error('x'.repeat(200)), FALLBACK)).toBe(FALLBACK);

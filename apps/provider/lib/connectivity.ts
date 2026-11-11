@@ -302,17 +302,19 @@ export class ConnectivityManager {
     return this.snapshot;
   };
 
-  public getServerSnapshot = (): ConnectivitySnapshot => {
-    return {
-      state: 'online',
-      rttMs: 50,
-      capacitorConnected: true,
-      navigatorOnline: true,
-      connectionType: 'wifi',
-      lastCheckedAt: 0,
-    };
-  };
+  // useSyncExternalStore compares snapshots by reference: a fresh object per
+  // call reads as "changed" every render and React warns of an infinite loop.
+  public getServerSnapshot = (): ConnectivitySnapshot => SERVER_SNAPSHOT;
 }
+
+const SERVER_SNAPSHOT: ConnectivitySnapshot = Object.freeze({
+  state: 'online',
+  rttMs: 50,
+  capacitorConnected: true,
+  navigatorOnline: true,
+  connectionType: 'wifi',
+  lastCheckedAt: 0,
+});
 
 export const connectivityManager = new ConnectivityManager();
 

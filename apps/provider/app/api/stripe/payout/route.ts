@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
+import { userFacingError } from '@urban-assist/utils';
 
 // Release amounts are derived from completed bookings and settled payments.
 // A legacy amountPence value in the request body is parsed (so malformed
@@ -23,8 +24,12 @@ export async function POST(req: NextRequest) {
     const result = await releaseProviderEarnings(createServiceRole(), user.id);
     return NextResponse.json(result);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'failed_to_payout';
-    return NextResponse.json({ error: message }, { status: 400 });
+    // Our own guard copy ("Connect onboarding incomplete…") is safe; Stripe/DB text is not.
+    console.error('[stripe-payout] release failed:', error);
+    return NextResponse.json(
+      { error: userFacingError(error, 'We could not send your withdrawal right now. Please try again later or contact support.') },
+      { status: 400 },
+    );
   }
 }
 

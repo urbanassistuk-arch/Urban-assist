@@ -62,6 +62,22 @@ export function ServicesEditor({
   const [mine, setMine] = React.useState<ProviderService[]>(initialMine);
   const [confirm, confirmDialog] = useConfirm();
   const [adding, setAdding] = React.useState(false);
+  const [payoutBusy, setPayoutBusy] = React.useState(false);
+  const [payoutError, setPayoutError] = React.useState<string | null>(null);
+
+  async function finishWithPayouts() {
+    setPayoutBusy(true);
+    setPayoutError(null);
+    try {
+      const res = await fetch('/api/stripe/connect/onboard', { method: 'POST' });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.url) throw new Error(j.error ?? 'We could not start payout setup. Try again from Earnings.');
+      window.location.href = j.url;
+    } catch (e: unknown) {
+      setPayoutError(e instanceof Error ? e.message : String(e));
+      setPayoutBusy(false);
+    }
+  }
 
   // Cascading form state for adding new service
   const [selectedCatId, setSelectedCatId] = React.useState('');
@@ -468,9 +484,22 @@ export function ServicesEditor({
       )}
 
       {onboarding && mine.length > 0 && !adding && (
-        <Button className="w-full mt-4" size="lg" onClick={() => router.push('/')}>
-          Finish &amp; open dashboard
-        </Button>
+        <div className="mt-4 space-y-2">
+          {/* Payout setup belongs here, not after a first job: otherwise providers
+              discover the Stripe form only when they expect to be paid. */}
+          <Button className="w-full" size="lg" onClick={finishWithPayouts} disabled={payoutBusy}>
+            {payoutBusy ? 'Opening…' : 'Set up payouts & finish'}
+          </Button>
+          <button
+            type="button"
+            onClick={() => router.push('/')}
+            disabled={payoutBusy}
+            className="tap w-full text-center text-sm text-muted underline hover:text-ink disabled:opacity-50"
+          >
+            Skip for now — you can do this from Earnings
+          </button>
+          {payoutError && <p className="text-xs text-danger" role="alert">{payoutError}</p>}
+        </div>
       )}
     </div>
   );

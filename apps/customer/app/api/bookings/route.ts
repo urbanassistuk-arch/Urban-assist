@@ -26,6 +26,7 @@ const KNOWN_CODES: Record<string, { status: number; message: string }> = {
   addon_option_invalid: { status: 400, message: 'One of the extras has an invalid quantity. Adjust it and try again.' },
   customer_not_found: { status: 400, message: 'We could not find your account. Sign out and sign in again.' },
   account_suspended: { status: 403, message: 'This account cannot make bookings right now. Contact support for help.' },
+  payment_setup_failed: { status: 502, message: 'Card payments are temporarily unavailable. Please try again shortly or choose cash.' },
   postcode_not_covered: { status: 400, message: "We don't cover that postcode yet — email info@urbanassist.co.uk and we'll tell you when we do." },
 };
 

@@ -463,11 +463,16 @@ export async function createBooking(
   let clientSecret: string | null = null;
   try {
     if (input.paymentMethod === 'card' && amountDue > 0) {
+      // Stripe's own message ("Expired API Key provided: sk_test_…") is ops text and
+      // carries a masked key — log it server-side, hand the route a stable code.
       const pi = await createBookingIntent({
         bookingId: booking.id,
         customerId: input.customerId,
         amountPence: amountDue,
         description: `Urban Assist booking ${booking.short_code}`,
+      }).catch((stripeErr: unknown) => {
+        console.error('[booking] Stripe PaymentIntent create failed:', stripeErr);
+        throw new Error('payment_setup_failed');
       });
       await admin.from('payments').insert({
         booking_id: booking.id,
