@@ -139,7 +139,9 @@ async function sendNext(bookingId: string) {
       .eq('category_id', (booking as any).category_id)
       .eq('is_active', true);
     if (!services?.length) {
-      await db.from('bookings').update({ status: 'unmatched' }).eq('id', bookingId);
+      // Only a booking still looking for a provider may become unmatched; never
+      // overwrite a concurrent accept, admin assign or cancel.
+      await db.from('bookings').update({ status: 'unmatched' }).eq('id', bookingId).eq('status', 'pending_match');
       return;
     }
 
@@ -208,7 +210,9 @@ async function sendNext(bookingId: string) {
       .slice(0, 20);
 
     if (!cands.length) {
-      await db.from('bookings').update({ status: 'unmatched' }).eq('id', bookingId);
+      // Only a booking still looking for a provider may become unmatched; never
+      // overwrite a concurrent accept, admin assign or cancel.
+      await db.from('bookings').update({ status: 'unmatched' }).eq('id', bookingId).eq('status', 'pending_match');
       return;
     }
 

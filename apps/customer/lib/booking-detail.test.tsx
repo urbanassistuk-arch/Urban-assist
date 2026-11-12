@@ -8,11 +8,19 @@ import { BookingDetail } from '../app/(dashboard)/bookings/[id]/booking-detail';
 // current set (possibly empty) after the subscription connects.
 const h = vi.hoisted(() => ({
   onMessagesHandlers: [] as Array<(incoming: unknown[]) => void>,
+  rowHandlers: [] as Array<(p: { new: Record<string, unknown> }) => void>,
+  statusHandlers: [] as Array<(events: Array<{ status: string; occurred_at: string }>) => void>,
 }));
 
 vi.mock('@urban-assist/db/browser', () => ({
   getSupabaseBrowser: vi.fn(() => {
-    const channel = { on: () => channel, subscribe: vi.fn() };
+    const channel = {
+      on: (_event: string, filter: { table?: string }, cb: (p: { new: Record<string, unknown> }) => void) => {
+        if (filter?.table === 'bookings') h.rowHandlers.push(cb);
+        return channel;
+      },
+      subscribe: vi.fn(),
+    };
     const builder = {
       select: () => builder,
       eq: () => builder,
@@ -31,7 +39,12 @@ vi.mock('@urban-assist/integrations/firebase/chat-client', () => ({
 }));
 
 vi.mock('@urban-assist/integrations/firebase/status-client', () => ({
-  subscribeToBookingStatus: async () => () => {},
+  subscribeToBookingStatus: async (opts: {
+    onEvents: (events: Array<{ status: string; occurred_at: string }>) => void;
+  }) => {
+    h.statusHandlers.push(opts.onEvents);
+    return () => {};
+  },
 }));
 
 vi.mock('next/navigation', () => ({
@@ -77,6 +90,8 @@ const snapshot = [
 beforeEach(() => {
   vi.unstubAllGlobals();
   h.onMessagesHandlers.length = 0;
+  h.rowHandlers.length = 0;
+  h.statusHandlers.length = 0;
   // jsdom does not implement element scrolling; the pane scroll effect calls it
   // whenever the selected thread or its history changes.
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
@@ -173,5 +188,35 @@ describe('BookingDetail chat pending state', () => {
       expect(skeletonCount()).toBe(0);
       expect(screen.getByText(/No messages yet — say hi/)).toBeTruthy();
     });
+  });
+});
+
+describe('BookingDetail status channels', () => {
+  it('a lagging Firestore event cannot roll back a newer Supabase status', async () => {
+    stubTokenFetch();
+    renderDetail();
+    await waitFor(() => expect(h.statusHandlers.length).toBeGreaterThan(0));
+    await waitFor(() => expect(h.rowHandlers.length).toBeGreaterThan(0));
+
+    act(() => h.rowHandlers.forEach((cb) => cb({ new: { status: 'completed' } })));
+    // "On the way" also appears in the step tracker, so compare counts, not absence.
+    const onTheWay = () => screen.queryAllByText('On the way').length;
+    const completed = () => screen.queryAllByText('Completed').length;
+    const before = { onTheWay: onTheWay(), completed: completed() };
+    // Stream event that happened before the row update arrived.
+    act(() =>
+      h.statusHandlers.forEach((cb) =>
+        cb([{ status: 'on_the_way', occurred_at: new Date(Date.now() - 60_000).toISOString() }]),
+      ),
+    );
+    expect({ onTheWay: onTheWay(), completed: completed() }).toEqual(before);
+
+    // A genuinely newer stream event still applies.
+    act(() =>
+      h.statusHandlers.forEach((cb) =>
+        cb([{ status: 'on_the_way', occurred_at: new Date(Date.now() + 60_000).toISOString() }]),
+      ),
+    );
+    await waitFor(() => expect(onTheWay()).toBeGreaterThan(before.onTheWay));
   });
 });

@@ -369,7 +369,9 @@ export async function sendNextOffer(db: SupabaseClient, bookingId: string) {
         .from('bookings')
         .update({ status: 'unmatched' })
         .eq('id', bookingId)
-        .neq('status', 'unmatched')
+        // Only from pending_match: `.neq('unmatched')` also turned a booking that
+        // was assigned or cancelled meanwhile into "unmatched".
+        .eq('status', 'pending_match')
         .select('id, customer_id, provider_id')
         .maybeSingle();
       if (unmatched) {
@@ -482,7 +484,9 @@ export async function respondToOffer(
       await db
         .from('booking_offers')
         .update({ status: 'expired', responded_at: new Date().toISOString() })
-        .eq('id', offerId);
+        .eq('id', offerId)
+        // Same guard as the other offer writes: never overwrite a concurrent accept.
+        .eq('status', 'pending');
       const next = await sendNextOffer(db, offer.booking_id);
       return { result: 'expired' as const, next, bookingId };
     }
