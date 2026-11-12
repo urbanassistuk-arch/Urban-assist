@@ -61,9 +61,10 @@ begin
 end;
 $$;
 
--- Trigger functions cannot be called over PostgREST, but the default ACL grants
--- EXECUTE to anon/authenticated on every new function; name the roles explicitly.
-revoke execute on function public.guard_booking_status_transition() from anon, authenticated;
+-- Trigger functions cannot be called over PostgREST, but new functions get
+-- EXECUTE via PUBLIC (=X) plus the default ACL; revoke both. Postgres checks
+-- EXECUTE only at CREATE TRIGGER time, so this does not stop the trigger firing.
+revoke execute on function public.guard_booking_status_transition() from public, anon, authenticated;
 
 drop trigger if exists bookings_guard_status_transition on public.bookings;
 create trigger bookings_guard_status_transition
