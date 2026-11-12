@@ -61,9 +61,12 @@ describe('POST /api/bookings/[id]/pay intent reuse', () => {
     amount_pence: 2500,
     stripe_payment_intent_id: 'pi_1',
   };
+  const healGuard = vi.fn((_col: string, _from: string[]) => Promise.resolve({ error: null }));
+  const update = vi.fn((_patch: Record<string, unknown>) => ({ eq: () => ({ in: healGuard }) }));
 
   beforeEach(() => {
     vi.clearAllMocks();
+    paymentRow.status = 'pending';
     getUser.mockResolvedValue({ data: { user: { id: 'customer-1' } } });
     stripeConfiguredMock.mockReturnValue(true);
     from.mockImplementation((table: string) => {
@@ -85,7 +88,7 @@ describe('POST /api/bookings/[id]/pay intent reuse', () => {
               }),
             }),
           }),
-          update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+          update,
         };
       }
       throw new Error(`unexpected table ${table}`);
@@ -116,5 +119,31 @@ describe('POST /api/bookings/[id]/pay intent reuse', () => {
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ clientSecret: 'cs_reuse' });
     expect(createBookingIntentMock).not.toHaveBeenCalled();
+  });
+
+  it('never revives a refunded payment, even though its intent still reads succeeded', async () => {
+    paymentRow.status = 'refunded';
+    stripeMock.mockReturnValue({
+      paymentIntents: { retrieve: async () => ({ status: 'succeeded' }) },
+    } as never);
+
+    const res = await post();
+
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toEqual({ error: 'payment_refunded' });
+    expect(update).not.toHaveBeenCalled();
+    expect(createBookingIntentMock).not.toHaveBeenCalled();
+  });
+
+  it('heals a missed webhook with a conditional write that excludes refunded', async () => {
+    stripeMock.mockReturnValue({
+      paymentIntents: { retrieve: async () => ({ status: 'succeeded' }) },
+    } as never);
+
+    const res = await post();
+
+    await expect(res.json()).resolves.toEqual({ status: 'succeeded' });
+    expect(update).toHaveBeenCalledWith({ status: 'succeeded' });
+    expect(healGuard).toHaveBeenCalledWith('status', ['pending', 'authorized', 'failed']);
   });
 });

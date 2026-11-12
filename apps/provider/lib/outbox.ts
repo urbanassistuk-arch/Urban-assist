@@ -21,6 +21,7 @@
  *
  * `store` is injectable so replay logic is unit-tested without IndexedDB.
  */
+import { JOB_STATUS_RANK } from '@urban-assist/domain/job-status';
 import { del, get, set } from 'idb-keyval';
 import type { LocationEvidence } from './native/geolocation';
 import { hasIndexedDB, initStorage, OutboxUnavailableError, STORAGE_KEYS } from './storage';
@@ -272,15 +273,7 @@ export function backoffDelay(attempts: number, random: () => number = Math.rando
   return Math.max(1000, Math.round(base + jitter));
 }
 
-const STATUS_RANK: Record<string, number> = {
-  pending_match: 0,
-  unmatched: 0,
-  assigned: 1,
-  on_the_way: 2,
-  arrived: 3,
-  in_progress: 4,
-  completed: 5,
-};
+const STATUS_RANK = JOB_STATUS_RANK;
 
 /**
  * True when `current` is the target status or a later point in the lifecycle.

@@ -579,7 +579,10 @@ export async function confirmCashPayment(
   const { error: updateError } = await admin
     .from('payments')
     .update({ status: 'succeeded', cash_collected_at: input.occurredAt ?? new Date().toISOString() })
-    .eq('id', payment.id);
+    .eq('id', payment.id)
+    // Conditional, so two concurrent confirmations cannot both write (first
+    // collection time wins) and a refunded row is never revived.
+    .in('status', ['pending', 'authorized', 'failed']);
   if (updateError) throw new Error(updateError.message);
 
   track(admin, input.userId, {

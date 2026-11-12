@@ -63,6 +63,8 @@ function payErrorMessage(code: unknown): string {
       return 'Card payments are not available right now. Please try again later.';
     case 'booking_cancelled':
       return 'This booking has been cancelled, so there is nothing to pay.';
+    case 'payment_refunded':
+      return 'This payment was refunded, so there is nothing to pay.';
     default:
       return 'Could not start the payment. Please try again.';
   }
@@ -88,6 +90,14 @@ export function BookingDetail({
 }) {
   const router = useRouter();
   const [booking, setBooking] = React.useState(initialBooking);
+  // Two channels write booking.status: the Supabase row (authoritative) and the
+  // Firestore status stream, which lags behind via the integration outbox. A
+  // stream event older than the last status we applied must not roll the UI
+  // back (e.g. completed -> on_the_way). Epoch 0 lets the initial replay apply.
+  const statusAtRef = React.useRef(0);
+  const markStatusFresh = () => {
+    statusAtRef.current = Date.now();
+  };
   const receipt = React.useMemo(
     () =>
       priceBreakdown({
@@ -119,7 +129,10 @@ export function BookingDetail({
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${booking.id}` },
-        (p) => setBooking((b: any) => ({ ...b, ...p.new })),
+        (p) => {
+          markStatusFresh();
+          setBooking((b: any) => ({ ...b, ...p.new }));
+        },
       )
       .on(
         'postgres_changes',
@@ -201,12 +214,15 @@ export function BookingDetail({
           participant: 'customer_id',
           onEvents(events) {
             const latest = events.at(-1);
-            if (latest && active) {
-              setBooking((current: Record<string, unknown> | null) => ({
-                ...(current ?? {}),
-                status: latest.status,
-              }));
-            }
+            if (!latest || !active) return;
+            const at = Date.parse(latest.occurred_at);
+            // ponytail: client-clock compare; skew can only drop a stream event the Supabase channel also delivers
+            if (Number.isFinite(at) && at <= statusAtRef.current) return;
+            if (Number.isFinite(at)) statusAtRef.current = at;
+            setBooking((current: Record<string, unknown> | null) => ({
+              ...(current ?? {}),
+              status: latest.status,
+            }));
           },
         });
       } catch (error) {
@@ -481,6 +497,7 @@ export function BookingDetail({
         method: 'POST',
       });
       if (!res.ok) throw new Error('Retry failed');
+      markStatusFresh();
       setBooking((b: any) => ({ ...b, status: 'pending_match' }));
       toast.success('Looking for a professional again.');
       router.refresh();
@@ -510,6 +527,7 @@ export function BookingDetail({
             : 'Could not cancel',
         );
       }
+      markStatusFresh();
       setBooking((b: any) => ({ ...b, status: 'cancelled' }));
       toast.success('Booking cancelled.');
       router.refresh();

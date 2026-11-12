@@ -17,6 +17,21 @@ export const JOB_STATUS_TRANSITIONS: Record<string, string[]> = {
   in_progress: ['completed'],
 };
 
+/**
+ * Position of each status in the forward provider lifecycle. Mirrors the rank
+ * CASE in public.apply_provider_job_event; job-status.test.ts fails if the two
+ * (or the transition table above) drift apart. Pre-assignment states share 0.
+ */
+export const JOB_STATUS_RANK: Record<string, number> = {
+  pending_match: 0,
+  unmatched: 0,
+  assigned: 1,
+  on_the_way: 2,
+  arrived: 3,
+  in_progress: 4,
+  completed: 5,
+};
+
 export function canProviderCancel(status: string): boolean {
   return JOB_STATUS_TRANSITIONS[status]?.includes('cancelled') ?? false;
 }

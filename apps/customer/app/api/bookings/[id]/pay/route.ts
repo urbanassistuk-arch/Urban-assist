@@ -46,6 +46,12 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
     .single();
   if (!payment) return NextResponse.json({ error: 'no_payment' }, { status: 404 });
   if (payment.status === 'succeeded') return NextResponse.json({ status: 'succeeded' });
+  // A refund is terminal. Its PaymentIntent still reads 'succeeded' (the refund
+  // lives on the charge), so without this the heal below would flip the row
+  // back to 'succeeded' and re-open the provider payout claim.
+  if (payment.status === 'refunded') {
+    return NextResponse.json({ error: 'payment_refunded' }, { status: 409 });
+  }
   if (!stripeConfigured()) {
     return NextResponse.json({ error: 'payments_unavailable' }, { status: 503 });
   }
@@ -55,7 +61,12 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
       const pi = await stripe().paymentIntents.retrieve(payment.stripe_payment_intent_id);
       if (pi.status === 'succeeded') {
         // Intent charged but the row never updated (missed webhook) — heal it.
-        await admin.from('payments').update({ status: 'succeeded' }).eq('id', payment.id);
+        // Same from-set as the webhook, so a concurrent refund is never overwritten.
+        await admin
+          .from('payments')
+          .update({ status: 'succeeded' })
+          .eq('id', payment.id)
+          .in('status', ['pending', 'authorized', 'failed']);
         return NextResponse.json({ status: 'succeeded' });
       }
       if (pi.status === 'processing') {

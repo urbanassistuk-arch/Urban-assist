@@ -9,9 +9,10 @@ import { useSyncExternalStore } from 'react';
 import { Network, type ConnectionStatus } from '@capacitor/network';
 import { App, type AppState } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { probeHealth as probeReachability } from './reachability';
+import { probeHealth as probeReachability, type ConnectivityState } from './reachability';
 
-export type ConnectivityState = 'online' | 'weak' | 'offline';
+// One definition (reachability.ts); re-exported so existing importers keep working.
+export type { ConnectivityState };
 
 export interface ConnectivitySnapshot {
   state: ConnectivityState;
