@@ -4,7 +4,8 @@
 #   pwsh -File scripts\mac-migration\export-from-windows.ps1
 #   pwsh -File scripts\mac-migration\export-from-windows.ps1 -IncludeLarge   # also the 450 MB scratch/APK dirs
 #
-# Output: Desktop\urban-assist-migration.tar.gz  (CONTAINS SECRETS: env files, .mcp.json)
+# Output: %USERPROFILE%\urban-assist-migration.tar.gz  (CONTAINS SECRETS: env files, .mcp.json)
+# Not Desktop: Desktop is OneDrive-synced on this machine and would upload the secrets.
 # Scope: web dev on the Mac. No local Supabase/Docker, no Android builds (those stay here),
 # so the release keystore and android google-services.json are NOT exported.
 # Move it by USB stick or local network share only. Never git, never public cloud.
@@ -12,7 +13,8 @@
 
 param(
   [string]$Repo = 'C:\workspace\urban-assist',
-  [string]$OutDir = [Environment]::GetFolderPath('Desktop'),
+  # Home, not Desktop: on this machine Desktop lives under OneDrive and would upload the secrets.
+  [string]$OutDir = $env:USERPROFILE,
   [switch]$IncludeLarge
 )
 
