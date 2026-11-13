@@ -44,15 +44,17 @@ serve(async (req: Request) => {
     return json(result.body, result.status);
   }
 
-  const { data: completed, error } = await db
-    .from('bookings')
-    .select('id')
-    .eq('status', 'completed')
-    .order('completed_at', { ascending: true })
-    .limit(50);
+  // Only bookings that are payable and have NO payout row yet. The old query took
+  // the 50 oldest completed bookings unfiltered, so after 50 payouts it re-checked
+  // the same paid ones forever and newer bookings were never released.
+  // Failed/stuck payouts are excluded on purpose (see the migration): retried by
+  // an admin, never automatically.
+  const { data: completed, error } = await db.rpc('payout_release_queue', { p_limit: 50 });
   if (error) return json({ error: 'release_queue_failed' }, 500);
 
-  const results = await Promise.all((completed ?? []).map(({ id }) => releaseBooking(id)));
+  const results = await Promise.all(
+    ((completed ?? []) as { booking_id: string }[]).map(({ booking_id }) => releaseBooking(booking_id)),
+  );
   return json({
     scanned: completed?.length ?? 0,
     released: results.filter((result) => result.body.status === 'paid').length,

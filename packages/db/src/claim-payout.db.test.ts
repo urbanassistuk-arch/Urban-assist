@@ -234,4 +234,41 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
     expect(second.error).toBeNull();
     expect(second.data?.[0]?.claim_state).toBe('paid');
   });
+
+  // payment-release used to take "the 50 oldest completed bookings" unfiltered, so
+  // after 50 payouts it re-checked the same paid ones forever. The queue must hold
+  // only payable bookings with NO payout row — and never auto-retry a failed one
+  // (a "failed" row can be a transfer that went through; see the migration).
+  it('payout_release_queue: payable card bookings only, and never one with a payout row', async () => {
+    const queued = async () => {
+      const { data, error } = await admin.rpc('payout_release_queue', { p_limit: 500 });
+      expect(error).toBeNull();
+      return new Set(((data ?? []) as { booking_id: string }[]).map((r) => r.booking_id));
+    };
+
+    const card = await paidCompletedBooking('card');
+    const cash = await paidCompletedBooking('cash');
+    let q = await queued();
+    expect(q.has(card)).toBe(true);
+    expect(q.has(cash)).toBe(false);
+
+    // Claimed (pending payout) → out.
+    expect((await claimPayout(card)).error).toBeNull();
+    expect((await queued()).has(card)).toBe(false);
+
+    // Failed payout → still out: retried by an admin, never automatically.
+    await admin.from('payouts').update({ status: 'failed' }).eq('booking_id', card);
+    expect((await queued()).has(card)).toBe(false);
+
+    // On hold → out.
+    const held = await paidCompletedBooking('card');
+    await admin.from('bookings').update({ payout_held_at: new Date().toISOString(), payout_hold_reason: 'test' }).eq('id', held);
+    q = await queued();
+    expect(q.has(held)).toBe(false);
+
+    // Service role only.
+    const anon = createClient(LOCAL_URL, ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { error: anonErr } = await anon.rpc('payout_release_queue', { p_limit: 1 });
+    expect(anonErr).not.toBeNull();
+  });
 });
