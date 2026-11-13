@@ -66,13 +66,17 @@ git ls-files --others --exclude-standard | ForEach-Object {
 if (-not $IncludeLarge) { Write-Host "  (skipped scratch/, APK dump, graphify-out/, my-project/ — rerun with -IncludeLarge to keep them)" -ForegroundColor DarkYellow }
 
 Write-Host "`n[3/6] Git state: uncommitted changes, stashes, local branches" -ForegroundColor Cyan
-git diff HEAD --binary | Set-Content -NoNewline -Encoding utf8 (Join-Path $gitDir 'uncommitted.patch')
+# --output: git writes the bytes itself. Piping through PowerShell splits the patch
+# into lines and Set-Content -NoNewline re-joined them with NO newlines (corrupt patches).
+$patch = Join-Path $gitDir 'uncommitted.patch'
+git diff HEAD --binary "--output=$patch"
 git rev-parse HEAD | Set-Content (Join-Path $gitDir 'uncommitted.base')
 git branch --show-current | Set-Content (Join-Path $gitDir 'current-branch')
 $stashes = @(git stash list --format='%gd|%s')
 for ($i = 0; $i -lt $stashes.Count; $i++) {
-  git stash show -p --binary --include-untracked "stash@{$i}" 2>$null |
-    Set-Content -NoNewline -Encoding utf8 (Join-Path $gitDir "stash-$i.patch")
+  $patch = Join-Path $gitDir "stash-$i.patch"
+  git stash show -p --binary --include-untracked "stash@{$i}" "--output=$patch"
+  git rev-parse "stash@{$i}^1" | Set-Content (Join-Path $gitDir "stash-$i.base")   # commit the patch applies to
 }
 $stashes | Set-Content (Join-Path $gitDir 'stash-list.txt')
 git bundle create (Join-Path $gitDir 'branches.bundle') --branches 2>&1 | Out-Null
@@ -92,7 +96,9 @@ Write-Host "  + project memory ($((Get-ChildItem $memory -File).Count) files)"
 
 Write-Host "`n[5/6] Runbook, restore script, manifest" -ForegroundColor Cyan
 Copy-Item (Join-Path $Repo 'scripts\mac-migration\MAC_SETUP.md') $stage
-Copy-Item (Join-Path $Repo 'scripts\mac-migration\restore-on-mac.sh') $stage
+# Force LF: the Windows checkout can carry CRLF, and bash on the Mac chokes on \r.
+$sh = [IO.File]::ReadAllText((Join-Path $Repo 'scripts\mac-migration\restore-on-mac.sh')) -replace "`r`n", "`n"
+[IO.File]::WriteAllText((Join-Path $stage 'restore-on-mac.sh'), $sh, [Text.UTF8Encoding]::new($false))
 @"
 exported_at: $(Get-Date -Format o)
 source_repo: $Repo

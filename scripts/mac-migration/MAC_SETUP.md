@@ -103,7 +103,7 @@ cd ../admin     && vercel link     # project: urban-assist-admin
 
 - **Local-only branches** are now `laptop/<name>`; see `~/urban-assist-migration/git/branches.txt`. For each one the user wants to keep: `git switch -c <name> laptop/<name> && git push -u origin <name>`.
 - **`uncommitted.patch`** holds the laptop's uncommitted edits (`.gitignore`, `AGENTS.md`, `CLAUDE.md`, a plan doc and tool-generated files). To apply it: `git switch -c laptop-wip $(cat ~/urban-assist-migration/git/uncommitted.base) && git apply --3way ~/urban-assist-migration/git/uncommitted.patch`.
-- **`stash-N.patch`**: list them with `cat ~/urban-assist-migration/git/stash-list.txt` and apply with `git apply --3way` if wanted.
+- **`stash-N.patch`**: list them with `cat ~/urban-assist-migration/git/stash-list.txt`. Each patch applies to the commit in `stash-N.base`, so apply it on a branch from that base: `git switch -c stash-N $(cat ~/urban-assist-migration/git/stash-N.base) && git apply --3way ~/urban-assist-migration/git/stash-N.patch`. If `git apply --stat` on a patch prints a single line or errors, it came from an export made before #233 (a bug wrote the patch with no newlines), so re-export the stashes from the laptop.
 - **Large dirs** (scratch/, APK dump, my-project/) were included only if the export ran with `-IncludeLarge`.
 
 ## 9. Finish
