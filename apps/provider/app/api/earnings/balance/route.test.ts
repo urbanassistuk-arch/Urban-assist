@@ -50,6 +50,7 @@ function booking(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     id: 'b0000000-0000-4000-8000-000000000001',
     price_pence: 10_000,
+    total_pence: 10_000,
     category_id: 'c0000000-0000-4000-8000-000000000001',
     payout_held_at: null,
     payments: [card],
@@ -149,6 +150,19 @@ describe('GET /api/earnings/balance', () => {
     const body = await res.json();
 
     expect(body.balance_pence).toBe(8_500);
+  });
+
+  // Audit #3: the balance must equal what claim_booking_payout pays, which is now
+  // refund-aware (public.payout_entitlement_pence). £100 job at 15% → £85; half the
+  // card cash refunded (£50 of £100) → basis £50 → £42.50.
+  it('reduces the balance by the ex-VAT share of card cash refunded or lost to a dispute', async () => {
+    const partiallyRefunded = booking({ payments: [{ ...card, refunded_pence: 5_000, dispute_lost_pence: 0 }] });
+    feed(bookingsChain, [partiallyRefunded]);
+    feed(payoutsChain, []);
+
+    const body = await (await GET()).json();
+    expect(body.balance_pence).toBe(4_250);
+    expect(body.splits[partiallyRefunded.id].net_pence).toBe(4_250);
   });
 
   it('never reports a negative balance when payouts exceed earnings', async () => {

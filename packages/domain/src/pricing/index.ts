@@ -12,6 +12,11 @@ export type {
   PricingModifierRule,
 } from './services/pricing-modifiers';
 export { priceBreakdown, walletToApply, STRIPE_MIN_CHARGE_PENCE } from './services/price-breakdown';
+export {
+  payoutBasisPence,
+  payoutEntitlementPence,
+  payoutReversalDeltaPence,
+} from './services/payout-entitlement';
 export type {
   PriceBreakdown,
   PriceBreakdownInput,

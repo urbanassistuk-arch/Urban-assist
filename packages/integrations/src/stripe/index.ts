@@ -5,5 +5,6 @@ export {
   createPayoutOnboardingLink,
   createDashboardLoginLink,
   releaseProviderEarnings,
+  reconcilePayoutReversal,
 } from './payouts';
-export type { PayoutOnboardingLink } from './payouts';
+export type { PayoutOnboardingLink, PayoutReversalOutcome } from './payouts';

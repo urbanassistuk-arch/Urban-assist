@@ -2,7 +2,7 @@
 // Configure Stripe CLI forwarding to /api/stripe/webhook on the customer app.
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
-import { stripe } from '@urban-assist/integrations/stripe';
+import { reconcilePayoutReversal, stripe } from '@urban-assist/integrations/stripe';
 import { track } from '@urban-assist/domain/analytics';
 import { createServiceRole } from '@urban-assist/db/server';
 import { chargeMethodLabel } from '../../../../lib/stripe-charge-method';
@@ -217,7 +217,11 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       const { error } = await db
         .from('payments')
         .update({ refunded_pence: charge.amount_refunded })
-        .eq('stripe_payment_intent_id', paymentIntentId);
+        .eq('stripe_payment_intent_id', paymentIntentId)
+        // Increase-only: two charge.refunded events can arrive out of order, and an
+        // older running total must never overwrite a newer one now that this column
+        // drives the payout amount (payout_entitlement_pence).
+        .lt('refunded_pence', charge.amount_refunded);
       if (error) throw error;
     }
     if (fullyRefunded) {
@@ -235,6 +239,13 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       );
     }
 
+    // Already paid out? Claw back the provider's share (audit #4). Covers refunds from
+    // the admin app AND the Stripe dashboard. A payout mid-transfer throws so Stripe
+    // retries this event once it settles (the release paths also reconcile after
+    // marking paid, so the retry is a backstop, not the only guard).
+    // Logged BEFORE the reconcile: a payout stuck mid-transfer makes the reconcile
+    // throw on every retry, and the refund must still have its audit row after
+    // Stripe stops retrying.
     await logPaymentEvent(
       db,
       paymentIntentId,
@@ -246,6 +257,8 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       },
       charge.metadata?.booking_id ?? null,
     );
+
+    await reconcileBookingPayout(db, paymentIntentId, 'refund');
     return;
   }
 
@@ -284,9 +297,20 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
     // paid. Without this branch a won dispute left the provider permanently unpayable.
     const won = dispute.status === 'won' || dispute.status === 'warning_closed';
     if (won) {
-      await releaseHold(db, paymentIntentId, `dispute_closed:${dispute.status}`);
+      // Only a DISPUTE hold: a partial-refund hold set earlier stays for admin review.
+      await releaseHold(db, paymentIntentId, `dispute_closed:${dispute.status}`, 'dispute:');
+    } else if (dispute.status === 'lost') {
+      // Lost: the disputed cash is gone. Record it so it reduces the provider's
+      // entitlement exactly like a refund, then claw back any paid share.
+      const { error: lostErr } = await db
+        .from('payments')
+        .update({ dispute_lost_pence: dispute.amount })
+        .eq('stripe_payment_intent_id', paymentIntentId);
+      if (lostErr) throw lostErr;
     }
 
+    // Logged before the reconcile (see charge.refunded): the outcome must be on record
+    // even if a stuck payout keeps the reconcile retrying until Stripe gives up.
     await logPaymentEvent(
       db,
       paymentIntentId,
@@ -294,6 +318,10 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       { dispute_id: dispute.id, amount_pence: dispute.amount, status: dispute.status },
       dispute.metadata?.booking_id ?? null,
     );
+
+    if (dispute.status === 'lost') {
+      await reconcileBookingPayout(db, paymentIntentId, 'dispute_lost');
+    }
   }
 }
 
@@ -334,6 +362,7 @@ async function releaseHold(
   db: ReturnType<typeof createServiceRole>,
   paymentIntentId: string,
   reason: string,
+  onlyReasonPrefix: string | null = null,
 ) {
   const { data: payment, error: readErr } = await db
     .from('payments')
@@ -346,8 +375,33 @@ async function releaseHold(
   const { error } = await db.rpc('clear_booking_payout_hold', {
     p_booking_id: payment.booking_id,
     p_reason: reason,
+    p_only_reason_prefix: onlyReasonPrefix,
   });
   if (error) throw error;
+}
+
+// Reverses any paid share the provider is no longer owed. Resolves the booking from
+// the payments row ONLY (same rule as holdPayout): a refunded tip has no payments row
+// and must never claw back a job payout.
+async function reconcileBookingPayout(
+  db: ReturnType<typeof createServiceRole>,
+  paymentIntentId: string,
+  trigger: string,
+) {
+  const { data: payment, error } = await db
+    .from('payments')
+    .select('booking_id')
+    .eq('stripe_payment_intent_id', paymentIntentId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!payment?.booking_id) return;
+
+  const outcome = await reconcilePayoutReversal(db, payment.booking_id, trigger);
+  if (outcome.status === 'in_flight') {
+    // Unprocessed → Stripe retries; by then the payout is paid (or failed) and the
+    // reconcile can act on settled numbers.
+    throw new Error(`payout_in_flight:${payment.booking_id}`);
+  }
 }
 
 async function resolveBookingId(

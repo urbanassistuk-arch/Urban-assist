@@ -5,6 +5,7 @@ import {
   loadCommissionTable,
   splitCommission,
 } from '../../../apps/provider/lib/provider-data';
+import { payoutEntitlementPence } from '../../domain/src/pricing/services/payout-entitlement';
 import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
 
 // Locks the money maths of claim_booking_payout against drift: commission-net amounts
@@ -270,5 +271,48 @@ describe.skipIf(!reachable)('claim_booking_payout money maths', () => {
     const anon = createClient(LOCAL_URL, ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error: anonErr } = await anon.rpc('payout_release_queue', { p_limit: 1 });
     expect(anonErr).not.toBeNull();
+  });
+
+  // Audit #3: the claim used to pay commission-net on the FULL price after a partial
+  // refund (once the hold was released). It must pay the refund-aware entitlement,
+  // and the JS mirror the provider/admin screens use must agree to the penny.
+  it('pays the refund-aware entitlement, and JS == SQL', async () => {
+    const booking = await paidCompletedBooking('card');
+    await admin.from('payments').update({ refunded_pence: 5000, dispute_lost_pence: 2000 }).eq('booking_id', booking);
+
+    const { data: sqlOwed, error: owedErr } = await admin.rpc('payout_entitlement_pence', { p_booking_id: booking });
+    expect(owedErr).toBeNull();
+    // £200, no VAT, £70 lost → basis £130 → minus 12.5% = £113.75.
+    expect(sqlOwed).toBe(11375);
+    expect(payoutEntitlementPence(PRICE, PRICE, 7000, RATE_BPS)).toBe(sqlOwed);
+
+    const res = await claimPayout(booking);
+    expect(res.error).toBeNull();
+    expect(res.data?.[0]?.amount_pence).toBe(11375);
+  });
+
+  it('refuses a claim once nothing is owed (fully refunded via partials)', async () => {
+    const booking = await paidCompletedBooking('card');
+    await admin.from('payments').update({ refunded_pence: PRICE }).eq('booking_id', booking);
+    const res = await claimPayout(booking);
+    expect(res.error?.message ?? '').toContain('payout_not_eligible');
+  });
+
+  it('a won dispute clears only a dispute hold; the first hold reason is kept', async () => {
+    const booking = await paidCompletedBooking('card');
+    await admin.rpc('set_booking_payout_hold', { p_booking_id: booking, p_reason: 'partial_refund:5000_of_20000' });
+    // A dispute arriving later must not overwrite the refund reason...
+    await admin.rpc('set_booking_payout_hold', { p_booking_id: booking, p_reason: 'dispute:fraudulent' });
+    const reason = async () =>
+      (await admin.from('bookings').select('payout_held_at, payout_hold_reason').eq('id', booking).single()).data as any;
+    expect((await reason()).payout_hold_reason).toBe('partial_refund:5000_of_20000');
+
+    // ...so winning the dispute leaves the refund hold for admin review.
+    await admin.rpc('clear_booking_payout_hold', { p_booking_id: booking, p_reason: 'dispute_closed:won', p_only_reason_prefix: 'dispute:' });
+    expect((await reason()).payout_held_at).not.toBeNull();
+
+    // The admin's manual release (no prefix) still clears any hold.
+    await admin.rpc('clear_booking_payout_hold', { p_booking_id: booking, p_reason: 'admin: reviewed' });
+    expect((await reason()).payout_held_at).toBeNull();
   });
 });

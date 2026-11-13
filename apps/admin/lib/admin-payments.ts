@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { payoutBasisPence } from '@urban-assist/domain/pricing';
 import { BOOKING_PAGE_SIZES, type BookingPageSize, DEFAULT_BOOKING_PAGE_SIZE } from './admin-bookings';
 
 // Transactions list + per-booking commission breakdown (PR7, module 3).
@@ -220,7 +221,7 @@ export async function getBookingCommissionBreakdown(
     (db as any).rpc('commission_bps', { p_category_id: b.category_id }),
     (db as any)
       .from('payments')
-      .select('status, refunded_pence')
+      .select('status, refunded_pence, dispute_lost_pence')
       .eq('booking_id', bookingId)
       .in('status', ['succeeded', 'authorized', 'refunded'])
       .order('created_at', { ascending: false })
@@ -236,7 +237,16 @@ export async function getBookingCommissionBreakdown(
     vat_pence: b.vat_pence ?? 0,
     total_pence: b.total_pence,
     commission_bps: commissionBps,
-    ...computeCommission(b.price_pence, commissionBps),
+    // Refund-aware: the provider/platform split is on what the provider is actually
+    // owed (public.payout_entitlement_pence), not the gross price.
+    ...computeCommission(
+      payoutBasisPence(
+        b.price_pence,
+        b.total_pence,
+        (payment?.refunded_pence ?? 0) + (payment?.dispute_lost_pence ?? 0),
+      ),
+      commissionBps,
+    ),
     refunded_pence: payment?.refunded_pence ?? 0,
     payment_method: b.payment_method,
     payment_status: payment?.status ?? null,

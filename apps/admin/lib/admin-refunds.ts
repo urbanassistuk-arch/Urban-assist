@@ -108,7 +108,12 @@ export async function issueRefund(db: Db, actor: Actor, input: RefundInput): Pro
       refunded_pence: totalRefunded,
       ...(fullyRefunded ? { status: 'refunded' } : {}),
     })
-    .eq('id', payment.id);
+    .eq('id', payment.id)
+    // Increase-only: the charge.refunded webhook writes the same running total and may
+    // land first with a newer one; this column drives the payout entitlement, so it
+    // must never move backwards. (A full refund's status flip is also done by the
+    // webhook, so skipping this update when it got there first loses nothing.)
+    .lt('refunded_pence', totalRefunded);
 
   let cancelled = false;
   const shouldCancel = input.cancelBooking ?? plan.full;

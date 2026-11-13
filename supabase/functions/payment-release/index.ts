@@ -119,6 +119,13 @@ async function releaseBooking(
       },
     });
 
+    // A refund can land between the claim and the transfer; claw back the provider's
+    // share now rather than waiting on the webhook retry. Never marks the payout
+    // failed — the money moved.
+    await reconcileReversal(bookingId, claim.payout_id, transfer.id, claim.amount_pence).catch((e: unknown) =>
+      console.error('[payment-release] post-release reconcile failed', bookingId, e instanceof Error ? e.message : e),
+    );
+
     return {
       status: 200,
       body: {
@@ -143,6 +150,49 @@ async function releaseBooking(
       .eq('status', 'pending');
     return { status: 502, body: { error: 'stripe_transfer_failed', booking_id: bookingId } };
   }
+}
+
+// Inline twin of reconcilePayoutReversal (packages/integrations/src/stripe/payouts.ts):
+// this function cannot import the npm package. Keep the two in step.
+// owed = public.payout_entitlement_pence; already reversed = Stripe's amount_reversed.
+async function reconcileReversal(bookingId: string, payoutId: string, transferId: string, paidPence: number) {
+  // Same per-payout lock as the npm twin: a concurrent reconcile (webhook) holds it →
+  // skip; the webhook will act on settled numbers.
+  const { data: locked, error: lockError } = await db
+    .from('payouts')
+    .update({ reversal_locked_until: new Date(Date.now() + 2 * 60_000).toISOString() })
+    .eq('id', payoutId)
+    .or(`reversal_locked_until.is.null,reversal_locked_until.lt.${new Date().toISOString()}`)
+    .select('id');
+  if (lockError) throw lockError;
+  if (!locked?.length) return;
+  try {
+    await reverseLocked(bookingId, payoutId, transferId, paidPence);
+  } finally {
+    await db.from('payouts').update({ reversal_locked_until: null }).eq('id', payoutId);
+  }
+}
+
+async function reverseLocked(bookingId: string, payoutId: string, transferId: string, paidPence: number) {
+  const { data: owed, error } = await db.rpc('payout_entitlement_pence', { p_booking_id: bookingId });
+  if (error) throw error;
+  const transfer = await stripe.transfers.retrieve(transferId);
+  const alreadyReversed = transfer.amount_reversed ?? 0;
+  const delta = Math.max(paidPence - Number(owed ?? 0) - alreadyReversed, 0);
+  if (delta <= 0) return;
+  const target = alreadyReversed + delta;
+  const context = { payout_id: payoutId, transfer_id: transferId, delta_pence: delta, target_reversed_pence: target, owed_pence: Number(owed ?? 0), trigger: 'post_release' };
+  try {
+    await stripe.transfers.createReversal(
+      transferId,
+      { amount: delta, metadata: { booking_id: bookingId, payout_id: payoutId, trigger: 'post_release' } },
+      { idempotencyKey: `urban-assist:payout:${payoutId}:reversed-to:${target}` },
+    );
+  } catch (e) {
+    await db.from('audit_log').insert({ actor_id: null, action: 'payout.reversal_failed', entity_type: 'booking', entity_id: bookingId, new_data: { ...context, error: e instanceof Error ? e.message.slice(0, 500) : 'unknown' } });
+    throw e;
+  }
+  await db.from('audit_log').insert({ actor_id: null, action: 'payout.reversed', entity_type: 'booking', entity_id: bookingId, new_data: context });
 }
 
 // Constant-time string compare: no early exit on first mismatch.

@@ -292,6 +292,14 @@ export async function releaseProviderEarnings(
         },
       });
       released += 1;
+
+      // A refund can land between the claim (amount computed) and the transfer. The
+      // webhook defers while the payout is pending; reconciling here closes that
+      // window without relying on Stripe's retry schedule. Outside the transfer's
+      // failure path on purpose: the money moved, so this payout is NOT "failed".
+      await reconcilePayoutReversal(db, booking.id, 'post_release').catch((reconcileError) =>
+        console.error('[payouts] post-release reconcile failed', booking.id, reconcileError instanceof Error ? reconcileError.message : reconcileError),
+      );
     } catch (releaseError) {
       const reason = releaseError instanceof Error ? releaseError.message : 'stripe_transfer_failed';
       await db
@@ -309,4 +317,109 @@ export async function releaseProviderEarnings(
   }
 
   return { released, processing, alreadyPaid, failed, held };
+}
+
+export type PayoutReversalOutcome =
+  | { status: 'none' }
+  | { status: 'in_flight' }
+  | { status: 'reversed'; reversedPence: number; transferId: string };
+
+/**
+ * Claws back from an already-paid transfer whatever the provider is no longer owed
+ * after refunds / lost disputes (audit #4). Safe to call any number of times:
+ *
+ *  - owed comes from public.payout_entitlement_pence — the same number the claim
+ *    pays — so a refund before or after the claim is never deducted twice;
+ *  - already-reversed comes from STRIPE (transfer.amount_reversed), never a local
+ *    counter: a reversal that landed before a DB/network error must not repeat when
+ *    a retry outlives Stripe's ~24h idempotency window;
+ *  - the idempotency key encodes the target reversed total, so concurrent callers
+ *    that read the same state issue one reversal.
+ *
+ * 'in_flight' = a payout claim is mid-transfer; the caller decides (the webhook
+ * throws so Stripe retries; the release paths reconcile after marking paid).
+ * A failed reversal (e.g. the connected account's balance can't cover it) is written
+ * to audit_log as payout.reversal_failed BEFORE rethrowing, so the loss stays
+ * visible after Stripe stops retrying the webhook.
+ */
+export async function reconcilePayoutReversal(
+  db: SupabaseClient,
+  bookingId: string,
+  trigger: string,
+): Promise<PayoutReversalOutcome> {
+  const { data: payout, error } = await db
+    .from('payouts')
+    .select('id, status, amount_pence, stripe_transfer_id')
+    .eq('booking_id', bookingId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!payout) return { status: 'none' };
+  if (payout.status === 'pending') return { status: 'in_flight' };
+  if (payout.status !== 'paid' || !payout.stripe_transfer_id) return { status: 'none' };
+
+  // Per-payout lock (compare-and-set): two reconciles reading the same
+  // amount_reversed but different entitlements would compute different targets —
+  // different idempotency keys — and BOTH reverse. Not acquired → in_flight; the
+  // webhook throws on that and Stripe retries. Expires on its own if we crash.
+  const { data: locked, error: lockError } = await db
+    .from('payouts')
+    .update({ reversal_locked_until: new Date(Date.now() + 2 * 60_000).toISOString() })
+    .eq('id', payout.id)
+    .or(`reversal_locked_until.is.null,reversal_locked_until.lt.${new Date().toISOString()}`)
+    .select('id');
+  if (lockError) throw lockError;
+  if (!locked?.length) return { status: 'in_flight' };
+
+  try {
+    return await reverseLocked(db, bookingId, trigger, payout as { id: string; amount_pence: number; stripe_transfer_id: string });
+  } finally {
+    await db.from('payouts').update({ reversal_locked_until: null }).eq('id', payout.id);
+  }
+}
+
+async function reverseLocked(
+  db: SupabaseClient,
+  bookingId: string,
+  trigger: string,
+  payout: { id: string; amount_pence: number; stripe_transfer_id: string },
+): Promise<PayoutReversalOutcome> {
+  const { data: owed, error: owedError } = await db.rpc('payout_entitlement_pence', {
+    p_booking_id: bookingId,
+  });
+  if (owedError) throw owedError;
+
+  const transfer = await stripe().transfers.retrieve(payout.stripe_transfer_id);
+  const alreadyReversed = transfer.amount_reversed ?? 0;
+  // Same rule as payoutReversalDeltaPence in @urban-assist/domain/pricing (not
+  // imported: domain depends on integrations). paid − owed − already reversed, ≥ 0.
+  const delta = Math.max(payout.amount_pence - Number(owed ?? 0) - alreadyReversed, 0);
+  if (delta <= 0) return { status: 'none' };
+
+  const target = alreadyReversed + delta;
+  const context = { payout_id: payout.id, transfer_id: payout.stripe_transfer_id, delta_pence: delta, target_reversed_pence: target, owed_pence: Number(owed ?? 0), trigger };
+  try {
+    await stripe().transfers.createReversal(
+      payout.stripe_transfer_id,
+      { amount: delta, metadata: { booking_id: bookingId, payout_id: payout.id, trigger } },
+      { idempotencyKey: `urban-assist:payout:${payout.id}:reversed-to:${target}` },
+    );
+  } catch (reversalError) {
+    await db.from('audit_log').insert({
+      actor_id: null,
+      action: 'payout.reversal_failed',
+      entity_type: 'booking',
+      entity_id: bookingId,
+      new_data: { ...context, error: reversalError instanceof Error ? reversalError.message.slice(0, 500) : 'unknown' },
+    });
+    throw reversalError;
+  }
+
+  await db.from('audit_log').insert({
+    actor_id: null,
+    action: 'payout.reversed',
+    entity_type: 'booking',
+    entity_id: bookingId,
+    new_data: context,
+  });
+  return { status: 'reversed', reversedPence: delta, transferId: payout.stripe_transfer_id };
 }

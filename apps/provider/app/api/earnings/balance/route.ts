@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
+import { payoutBasisPence } from '@urban-assist/domain/pricing';
 import { loadCommissionRates, splitCommission } from '../../../../lib/provider-data';
 
 export const dynamic = 'force-dynamic';
@@ -7,6 +8,8 @@ export const dynamic = 'force-dynamic';
 interface PaymentRow {
   status: string;
   method: string;
+  refunded_pence: number | null;
+  dispute_lost_pence: number | null;
 }
 
 interface PayoutRow {
@@ -37,7 +40,7 @@ export async function GET() {
   const [{ data: bookings }, rateFor, { data: payouts }] = await Promise.all([
     admin
       .from('bookings')
-      .select('id, price_pence, category_id, payout_held_at, payments(status, method)')
+      .select('id, price_pence, total_pence, category_id, payout_held_at, payments(status, method, refunded_pence, dispute_lost_pence)')
       .eq('provider_id', user.id)
       .eq('status', 'completed'),
     loadCommissionRates(admin),
@@ -60,11 +63,17 @@ export async function GET() {
   for (const b of (bookings ?? []) as Array<{
     id: string;
     price_pence: number;
+    total_pence: number;
     category_id: string | null;
     payout_held_at: string | null;
     payments: PaymentRow[] | null;
   }>) {
-    const split = splitCommission(b.price_pence, rateFor(b.category_id));
+    // Refund-aware basis — the same number public.payout_entitlement_pence (and so
+    // claim_booking_payout) uses: card cash refunded + disputes lost come off.
+    const lostCash = (b.payments ?? [])
+      .filter((pay) => pay.method === 'card')
+      .reduce((sum, pay) => sum + (pay.refunded_pence ?? 0) + (pay.dispute_lost_pence ?? 0), 0);
+    const split = splitCommission(payoutBasisPence(b.price_pence, b.total_pence, lostCash), rateFor(b.category_id));
     splits[b.id] = { net_pence: split.net, commission_pence: split.commission, bps: split.bps };
 
     // Same predicate as claim_booking_payout: at least one succeeded card payment
