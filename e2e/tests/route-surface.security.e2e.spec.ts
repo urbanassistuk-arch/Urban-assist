@@ -158,6 +158,14 @@ const ALLOWLIST: AllowEntry[] = [
   },
   {
     app: 'provider',
+    path: '/api/platform-status',
+    method: 'GET',
+    reason:
+      'Polled by <AppStatus /> on every tab including /login, so a maintenance notice reaches signed-out providers. Payload is only {maintenance flag, message, minBuildTime} from platform settings (30s cached); no session, no PII.',
+    expect: [200],
+  },
+  {
+    app: 'provider',
     path: '/api/csp-report',
     method: 'POST',
     reason: 'Browsers post violation reports unauthenticated; nothing is persisted, always 204.',
