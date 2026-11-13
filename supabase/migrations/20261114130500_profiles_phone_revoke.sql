@@ -1,0 +1,23 @@
+-- Step 2 of 2 for audit #9: provider phone numbers stop being readable by every
+-- signed-in user.
+--
+-- APPLY ONLY AFTER PRODUCTION RUNS THE APP CODE FROM THE SAME PR. Older builds select
+-- phone (via OWN_PROFILE_COLUMNS) with the user session and would fail with 42501 on
+-- the provider home/documents/performance/account pages and the customer account
+-- refresh.
+--
+-- "read provider public fields" (role = 'provider') lets any authenticated user read
+-- every provider row, and RLS cannot filter columns — the authenticated column grant
+-- included phone. So a fresh customer account could run
+--   GET /rest/v1/profiles?role=eq.provider&select=full_name,phone,is_online,last_seen_at
+-- and harvest every provider's number and live online status, defeating the masked
+-- call bridge. Column grants are the only lever, so phone leaves the authenticated
+-- grant entirely — for every row.
+--
+-- A user's own phone comes from my_profile_phone() (step 1) or a service-role server
+-- read. Every other phone reader already runs as service role or SECURITY DEFINER
+-- (call bridge, Stripe prefill, admin, handle_new_user, role_for_phone). Profile
+-- UPDATEs keep working: the update grant still includes phone and no client update
+-- chains a select of it.
+
+revoke select (phone) on public.profiles from authenticated;

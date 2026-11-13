@@ -19,7 +19,9 @@ export default async function AccountPage() {
     // email is out of the authenticated column grant (#98). Session validated
     // above; the query is pinned to user.id. Explicit columns — select('*')
     // would bypass the profiles column grant via service role.
-    createServiceRole().from('profiles').select(`${OWN_PROFILE_COLUMNS}, email`).eq('id', user.id).single(),
+    // phone + email are outside the authenticated grant (any customer could read
+    // every provider's) — the own-account render reads them as service role.
+    createServiceRole().from('profiles').select(`${OWN_PROFILE_COLUMNS}, phone, email`).eq('id', user.id).single(),
     // Service role: authenticated can no longer enumerate promo_codes (PR1 —
     // it only sees codes it has redeemed). Explicit columns, same as above.
     (createServiceRole() as any)

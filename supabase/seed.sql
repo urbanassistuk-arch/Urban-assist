@@ -51,9 +51,11 @@ grant select (id, role, full_name, avatar_url, rating_avg, rating_count, kyc_sta
 -- 20260901091221 (#98): authenticated reads every column EXCEPT email — the
 -- provider-fields policy exposes provider rows to all signed-in users and RLS
 -- cannot filter columns. Email flows go through service_role.
+-- 20261114130000 (audit #9): phone left too — any customer could harvest every
+-- provider's number. Own phone: my_profile_phone() / service role.
 revoke select on public.profiles from authenticated;
 grant select (
-  id, role, full_name, phone, avatar_url, kyc_status,
+  id, role, full_name, avatar_url, kyc_status,
   rating_avg, rating_count, acceptance_rate, is_online, last_seen_at,
   created_at, stripe_account_id, business_name, years_experience, bio,
   travel_radius_miles, registration_completed, is_blocked, bg_consent,
@@ -72,6 +74,8 @@ grant insert (provider_id, doc_type, storage_path, issued_on, dbs_level)
 -- do not cover these and the badge would silently read nothing.
 grant select (dbs_verified_until) on public.profiles to anon, authenticated;
 grant select (kyc_decided_at) on public.profiles to authenticated;
+grant execute on function public.my_profile_phone() to authenticated;
+revoke execute on function public.my_profile_phone() from public, anon;
 
 -- 202608080007: offer responses are service-role only. Without this the blanket grant
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own

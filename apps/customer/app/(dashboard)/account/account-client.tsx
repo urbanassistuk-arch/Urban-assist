@@ -180,12 +180,16 @@ export function AccountClient({
           .eq('id', authUser.id)
           .single();
         if (p) {
-          setProfile(p);
+          // Merge, don't replace: phone and email are outside the session grant
+          // (audit #9 / #98), so this refetch carries neither and must not wipe the
+          // values the server render supplied.
+          setProfile((prev: any) => ({ ...(prev ?? {}), ...p }));
           // Only seed the form fields when the server render had no profile —
           // otherwise this refetch would overwrite in-progress edits.
           if (!initialProfile) {
             setFullName(p.full_name ?? '');
-            setPhone(p.phone ?? '');
+            const { data: ownPhone } = await sb.rpc('my_profile_phone');
+            setPhone((ownPhone as string | null) ?? authUser.phone ?? '');
             // p carries no email (#98) — the auth user is the only client-side source.
             setEmail(authUser.email ?? '');
           }
