@@ -155,3 +155,7 @@ docs/test-evidence/
 urban-assist-mac-transfer.tar.gz
 urban-assist-mac-transfer.zip
 urban-assist-overlay.zip
+
+# SQLite WAL sidecars (data/memory/memory.db is tracked; these are transient)
+*.db-shm
+*.db-wal
