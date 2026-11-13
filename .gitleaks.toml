@@ -51,6 +51,12 @@ regexes = [
   # curl-auth-user rule captures the -u value as the secret; allow that exact variable name.
   '''\$STRIPE_SECRET_KEY''',
   '''examplepublickey''',
+  # Fake UUID idempotency key in the provider APK test fixtures (and the agent handoff that
+  # quotes them). Exact value, so a real key added to those files still fails.
+  '''e5f6a1b2-c3d4-4e5f-8a6b-7c8d9e0f1a2b''',
+  # Play release cert PUBLIC key SHA-256 digest (apksigner verify output in an agent handoff).
+  # Public by definition (printed from any installed APK); the keystore itself is gitignored.
+  '''5651c1c8e48a24ab28f95ebd4517098203c35c563ee6de932c212668765eed15''',
 ]
 
 [[rules]]
