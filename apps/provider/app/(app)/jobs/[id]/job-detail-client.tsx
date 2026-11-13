@@ -1287,9 +1287,13 @@ export function JobDetailClient({
           type="button"
           onClick={() => setDrawerOpen(!drawerOpen)}
           aria-expanded={drawerOpen}
-          aria-label={drawerOpen ? 'Hide job details' : 'Show job details'}
           className="tap lg:hidden flex w-full items-center justify-between border-b border-hairline bg-bg/20 px-4 py-3 text-left"
         >
+          {/* No aria-label: it replaced the visible status/short code in the accessible
+              name (axe label-content-name-mismatch, WCAG 2.5.3), so voice-control users
+              saying what they see could not activate it. The hint rides along as sr-only
+              text instead; aria-expanded still announces open/closed. */}
+          <span className="sr-only">{drawerOpen ? 'Hide' : 'Show'} job details: </span>
           <span className="flex items-center gap-2">
             <Badge tone={bookingStatusTone(booking.status)}>
               {bookingStatusLabel(booking.status)}

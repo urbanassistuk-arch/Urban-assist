@@ -20,7 +20,7 @@ export function stripe(): Stripe {
   _stripe = new Stripe(key || 'sk_test_placeholder', {
     // Keep the API pin aligned with stripe 23's literal type. PaymentIntents use
     // automatic_payment_methods, which remains supported by Endive.
-    apiVersion: '2026-09-30.endive',
+    apiVersion: '2026-10-28.endive',
     typescript: true,
   });
   return _stripe;
