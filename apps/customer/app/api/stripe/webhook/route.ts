@@ -4,6 +4,7 @@ import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { reconcilePayoutReversal, stripe } from '@urban-assist/integrations/stripe';
 import { track } from '@urban-assist/domain/analytics';
+import { settleCancelledBookingMoney } from '@urban-assist/domain/bookings';
 import { createServiceRole } from '@urban-assist/db/server';
 import { chargeMethodLabel } from '../../../../lib/stripe-charge-method';
 
@@ -165,6 +166,22 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
       .eq('stripe_payment_intent_id', pi.id)
       .in('status', SUCCEEDABLE_FROM);
     if (error) throw error;
+
+    // Paid AFTER the booking was cancelled (a bank redirect or wallet that settled
+    // late, audit #5): the customer must not be charged for a cancelled job. Checked
+    // BEFORE the zero-rows return below: if the settle throws, the retry finds the
+    // row already 'succeeded' (count 0) and must still reach this. The booking comes
+    // from the payments row, never metadata. Throws → event retried.
+    const { data: paid, error: paidErr } = await db
+      .from('payments')
+      .select('booking_id, bookings!inner(status)')
+      .eq('stripe_payment_intent_id', pi.id)
+      .maybeSingle();
+    if (paidErr) throw paidErr;
+    if ((paid as any)?.bookings?.status === 'cancelled') {
+      await settleCancelledBookingMoney(db, (paid as any).booking_id);
+    }
+
     // Zero rows means either no payments row exists for this intent, or the payment is
     // already terminal. Neither is an error worth retrying, but both are worth seeing.
     if (!count) {

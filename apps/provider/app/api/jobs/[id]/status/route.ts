@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isUuid } from '@urban-assist/utils';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { applyProviderJobEvent } from '@urban-assist/domain';
+import { applyProviderJobEvent, settleCancelledBookingMoney } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { otpPhoneRateLimit } from '@urban-assist/integrations/redis';
@@ -189,6 +189,27 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         if (notifyError) {
           console.error('[jobs/status] notification insert failed', params.id, notifyError.message);
         }
+      }
+    }
+
+    // Provider cancelled → the customer gets their money back in full (card refund or
+    // unpaid intent cancelled, wallet credit returned) — audit #6. Runs on replays too
+    // (idempotent), so an outbox retry heals a refund that failed the first time. A
+    // money failure is audited, never turned into a failed transition: the booking is
+    // already committed as cancelled.
+    if (booking.status === 'cancelled') {
+      try {
+        await settleCancelledBookingMoney(admin, booking.id);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.error('[jobs/status] cancel refund failed', params.id, message);
+        await admin.from('audit_log').insert({
+          actor_id: user.id,
+          action: 'booking.cancel_refund_failed',
+          entity_type: 'booking',
+          entity_id: booking.id,
+          new_data: { source: 'provider', error: message.slice(0, 500) },
+        });
       }
     }
 

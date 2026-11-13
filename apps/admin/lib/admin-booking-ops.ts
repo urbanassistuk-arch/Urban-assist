@@ -1,3 +1,4 @@
+import { settleCancelledBookingMoney } from '@urban-assist/domain/bookings';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { logAdminAction } from './admin-audit';
 
@@ -58,8 +59,19 @@ async function loadBooking(db: Db, bookingId: string) {
 export async function setBookingStatus(
   db: Db,
   actor: Actor,
-  input: { bookingId: string; to: string; reason: string; request?: Request | null },
-): Promise<Result<{ from: BookingStatus; to: BookingStatus }>> {
+  input: {
+    bookingId: string;
+    to: string;
+    reason: string;
+    request?: Request | null;
+    /**
+     * Cancelling refunds the customer in full by default (owner decision, audit #6).
+     * Only issueRefund passes false: its deliberate (possibly partial) refund + cancel
+     * must never be topped up to a full refund.
+     */
+    settleMoney?: boolean;
+  },
+): Promise<Result<{ from: BookingStatus; to: BookingStatus; refundError?: string }>> {
   const booking = await loadBooking(db, input.bookingId);
   if (!booking) return { ok: false, error: 'booking_not_found', status: 404 };
   if (!canAdminTransition(booking.status, input.to)) {
@@ -71,6 +83,8 @@ export async function setBookingStatus(
   if (to === 'cancelled') {
     patch.cancelled_at = now;
     patch.cancellation_reason = `admin: ${input.reason}`;
+    // Money settled by hand (issueRefund): mark it so re-entry never tops it up.
+    if (input.settleMoney === false) patch.cancel_refund_manual = true;
   }
   if (to === 'completed') patch.completed_at = now;
 
@@ -85,9 +99,21 @@ export async function setBookingStatus(
   if (error) return { ok: false, error: error.message, status: 400 };
   if (!updated?.length) return { ok: false, error: 'status_changed_concurrently', status: 409 };
 
+  let refundError: string | undefined;
+  let settlement: unknown = null;
   if (to === 'cancelled') {
     // Withdraw outstanding offers so providers stop seeing the job (same as cancelBooking).
     await db.from('booking_offers').delete().eq('booking_id', booking.id);
+    if (input.settleMoney !== false) {
+      // Card refunded / unpaid intent cancelled / wallet credit returned. Idempotent:
+      // re-cancelling is not possible, but the settle can be re-run by the customer's
+      // retry or the webhook. A failure is surfaced to the admin, not swallowed.
+      try {
+        settlement = await settleCancelledBookingMoney(db, booking.id);
+      } catch (err) {
+        refundError = err instanceof Error ? err.message : String(err);
+      }
+    }
   }
 
   await db.from('booking_status_logs').insert({
@@ -125,10 +151,10 @@ export async function setBookingStatus(
     action: 'BOOKING_STATUS_OVERRIDE',
     entityType: 'booking',
     entityId: booking.id,
-    context: { from: booking.status, to, reason: input.reason },
+    context: { from: booking.status, to, reason: input.reason, settlement, refund_error: refundError ?? null },
     request: input.request ?? null,
   });
-  return { ok: true, from: booking.status, to };
+  return { ok: true, from: booking.status, to, ...(refundError ? { refundError } : {}) };
 }
 
 export async function rescheduleBooking(

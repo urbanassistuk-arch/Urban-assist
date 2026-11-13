@@ -10,8 +10,10 @@ vi.mock('@urban-assist/db/server', () => ({
   createServiceRole: () => ({ from }),
 }));
 vi.mock('@urban-assist/domain/analytics', () => ({ track: vi.fn() }));
+vi.mock('@urban-assist/domain/bookings', () => ({ settleCancelledBookingMoney: vi.fn() }));
 
 const { POST } = await import('./route');
+const { settleCancelledBookingMoney } = await import('@urban-assist/domain/bookings');
 
 function eventsTable(impl: {
   insertResult?: { error: { code: string } | null };
@@ -135,15 +137,24 @@ describe('POST /api/stripe/webhook signature gate', () => {
 describe('POST /api/stripe/webhook payment-intent settlement', () => {
   const paymentUpdates: { data: unknown; statuses: unknown }[] = [];
   let paymentCount = 1;
+  let bookingStatus = 'assigned';
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_test');
     paymentUpdates.length = 0;
     paymentCount = 1;
+    bookingStatus = 'assigned';
     from.mockImplementation((table: string) => {
       if (table === 'payments') {
         return {
+          // Post-success lookup: is the booking behind this intent already cancelled?
+          select: () => ({
+            eq: () => ({
+              maybeSingle: () =>
+                Promise.resolve({ data: { booking_id: 'booking-1', bookings: { status: bookingStatus } }, error: null }),
+            }),
+          }),
           update: (data: unknown) => ({
             eq: () => ({
               in: (_col: string, statuses: unknown) => {
@@ -191,6 +202,37 @@ describe('POST /api/stripe/webhook payment-intent settlement', () => {
       data: { status: 'succeeded' },
       statuses: ['pending', 'authorized', 'failed'],
     });
+  });
+
+  it('does not settle money for a live booking', async () => {
+    paymentIntentEvent('payment_intent.succeeded');
+    await post({ 'stripe-signature': 'sig' }, '{}');
+    expect(settleCancelledBookingMoney).not.toHaveBeenCalled();
+  });
+
+  // Audit #5: a late success (bank redirect) on a booking the customer already
+  // cancelled must be refunded, not kept.
+  it('refunds a payment that succeeds AFTER the booking was cancelled', async () => {
+    bookingStatus = 'cancelled';
+    paymentIntentEvent('payment_intent.succeeded');
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(200);
+    expect(settleCancelledBookingMoney).toHaveBeenCalledWith(expect.anything(), 'booking-1');
+  });
+
+  // A retry after the settle threw: the payment row is already 'succeeded', so the
+  // status update matches 0 rows — the settle must still run.
+  it('still settles on a retry when the payment row is already succeeded (0 rows updated)', async () => {
+    bookingStatus = 'cancelled';
+    paymentCount = 0;
+    paymentIntentEvent('payment_intent.succeeded');
+
+    const res = await post({ 'stripe-signature': 'sig' }, '{}');
+
+    expect(res.status).toBe(200);
+    expect(settleCancelledBookingMoney).toHaveBeenCalledWith(expect.anything(), 'booking-1');
   });
 
   it('processing leaves the row pending for the webhook to settle', async () => {

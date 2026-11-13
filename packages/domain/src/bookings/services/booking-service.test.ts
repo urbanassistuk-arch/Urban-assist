@@ -6,13 +6,15 @@ vi.mock('@urban-assist/domain/analytics', () => ({ track: vi.fn() }));
 vi.mock('@urban-assist/integrations/firebase', () => ({
   appendBookingStatus: vi.fn(),
 }));
+const stripeMock = vi.hoisted(() => ({ retrieve: vi.fn(), cancel: vi.fn() }));
 vi.mock('@urban-assist/integrations/stripe', () => ({
   createBookingIntent: vi.fn(),
   refundPaymentIntent: vi.fn(),
   stripeConfigured: vi.fn(() => false),
+  stripe: () => ({ paymentIntents: { retrieve: stripeMock.retrieve, cancel: stripeMock.cancel } }),
 }));
 
-import { cancelBooking, computeNetServicePrice, retryMatching } from './booking-service';
+import { cancelBooking, computeNetServicePrice, retryMatching, settleCancelledBookingMoney } from './booking-service';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { refundPaymentIntent } from '@urban-assist/integrations/stripe';
@@ -217,84 +219,144 @@ describe('retryMatching state allowlist', () => {
 });
 
 /**
- * The cancellation refund path, which two separate bugs used to share: the wallet
- * credit was never returned, and an undisclosed £10 fee was skimmed off any
- * cancellation inside 24 hours. One booking exercises both — scheduled two hours
- * out, paid part-wallet part-card.
+ * Cancel money settlement (audit #5/#6): one idempotent function returns the
+ * customer's money on every cancel path. Stripe is the truth for the card.
  */
-describe('cancelBooking refunds', () => {
-  const PAYMENT_PENCE = 4000;
-  const WALLET_PENCE = 1000;
+describe('cancel money settlement', () => {
+  const PI_AMOUNT = 4000;
+  const WALLET = 1000;
 
-  function makeTable(rows: Record<string, unknown>) {
-    const client: any = {
-      // Awaiting a bare `.eq()` (an update with no .select()) must resolve.
-      then: (res: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(res),
-    };
-    for (const method of ['select', 'update', 'insert', 'delete', 'eq', 'in']) {
-      client[method] = vi.fn(() => client);
-    }
-    client.single = vi.fn(() => Promise.resolve(rows.single ?? { data: null, error: null }));
-    client.maybeSingle = vi.fn(() => Promise.resolve(rows.maybeSingle ?? { data: null, error: null }));
-    return client;
+  function chain(awaited: unknown) {
+    const c: any = { then: (res: any, rej: any) => Promise.resolve(awaited).then(res, rej) };
+    for (const m of ['select', 'update', 'insert', 'delete', 'eq', 'in', 'lt']) c[m] = vi.fn(() => c);
+    c.single = vi.fn(() => Promise.resolve({ data: null, error: null }));
+    c.maybeSingle = vi.fn(() => Promise.resolve({ data: null, error: null }));
+    return c;
   }
 
-  function makeCancelAdmin() {
-    const bookings = makeTable({
-      single: {
+  function harness(opts: { statuses: string[]; payment?: Record<string, unknown> | null; walletError?: unknown }) {
+    const bookings = chain({ error: null });
+    for (const status of opts.statuses) {
+      bookings.single.mockResolvedValueOnce({
         data: {
-          id: BOOKING_ID,
-          customer_id: CUSTOMER_ID,
-          provider_id: null,
-          status: 'assigned',
-          // Inside the old 24-hour fee window.
-          scheduled_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
-          wallet_applied_pence: WALLET_PENCE,
+          id: BOOKING_ID, customer_id: CUSTOMER_ID, provider_id: null, status,
+          scheduled_at: new Date(Date.now() + 2 * 3600_000).toISOString(),
+          wallet_applied_pence: WALLET,
         },
         error: null,
-      },
-      maybeSingle: { data: { id: BOOKING_ID }, error: null },
-    });
-    const payments = makeTable({
-      single: {
-        data: {
-          id: 'pay-1',
-          method: 'card',
-          status: 'succeeded',
-          stripe_payment_intent_id: 'pi_1',
-          amount_pence: PAYMENT_PENCE,
-        },
-        error: null,
-      },
-    });
-    const wallet = makeTable({});
-    const tables: Record<string, any> = {
-      bookings,
-      payments,
-      wallet_ledger: wallet,
-      booking_offers: makeTable({}),
-      notifications: makeTable({}),
-    };
-    const admin = { from: vi.fn((t: string) => tables[t] ?? makeTable({})) };
-    return { admin: admin as unknown as SupabaseClient, bookings, payments, wallet };
+      });
+    }
+    bookings.maybeSingle.mockResolvedValue({ data: { id: BOOKING_ID }, error: null });
+    const payment = opts.payment ?? { id: 'pay-1', method: 'card', status: 'succeeded', stripe_payment_intent_id: 'pi_1' };
+    const payments = chain({ data: opts.payment === null ? [] : [payment], error: null });
+    const wallet = chain({ error: opts.walletError ?? null });
+    const tables: Record<string, any> = { bookings, payments, wallet_ledger: wallet };
+    const admin = { from: vi.fn((t: string) => tables[t] ?? chain({ error: null })) } as unknown as SupabaseClient;
+    return { admin, bookings, wallet };
   }
 
   beforeEach(() => {
     vi.clearAllMocks();
+    stripeMock.retrieve.mockResolvedValue({ id: 'pi_1', status: 'succeeded', amount: PI_AMOUNT, latest_charge: { amount_refunded: 0 } });
   });
 
-  it('returns the wallet credit and refunds the card in full', async () => {
-    const { admin, wallet } = makeCancelAdmin();
-
+  it('customer cancel: wallet back once, card refunded IN FULL (no fee) with a stable key', async () => {
+    const { admin, wallet } = harness({ statuses: ['assigned', 'cancelled'] });
     await cancelBooking(admin, { bookingId: BOOKING_ID, userId: CUSTOMER_ID });
 
     expect(wallet.insert).toHaveBeenCalledWith({
-      profile_id: CUSTOMER_ID,
-      amount_pence: WALLET_PENCE,
-      reason: 'booking_spend_refund',
-      booking_id: BOOKING_ID,
+      profile_id: CUSTOMER_ID, amount_pence: WALLET, reason: 'booking_cancel_refund', booking_id: BOOKING_ID,
     });
-    // No second argument: a partial amount here means a fee was skimmed.
-    expect(refundPaymentIntent).toHaveBeenCalledWith('pi_1');
+    // Full charge, keyed by what was already refunded: a retry reuses the key.
+    expect(refundPaymentIntent).toHaveBeenCalledWith('pi_1', PI_AMOUNT, `urban-assist:booking:${BOOKING_ID}:cancel-refund:pi_1:0`);
+    expect(stripeMock.cancel).not.toHaveBeenCalled();
+  });
+
+  it('a retry on an already-cancelled booking settles instead of failing not_cancellable', async () => {
+    const { admin } = harness({ statuses: ['cancelled', 'cancelled'] });
+    await expect(cancelBooking(admin, { bookingId: BOOKING_ID, userId: CUSTOMER_ID })).resolves.toBeUndefined();
+    expect(refundPaymentIntent).toHaveBeenCalledTimes(1);
+  });
+
+  it('an unpaid intent is CANCELLED (a late bank redirect cannot charge), not refunded', async () => {
+    stripeMock.retrieve.mockResolvedValue({ id: 'pi_1', status: 'requires_action', amount: PI_AMOUNT, latest_charge: null });
+    const { admin } = harness({ statuses: ['cancelled'], payment: { id: 'pay-1', method: 'card', status: 'pending', stripe_payment_intent_id: 'pi_1' } });
+    const out = await settleCancelledBookingMoney(admin, BOOKING_ID);
+
+    expect(stripeMock.cancel).toHaveBeenCalledWith('pi_1', { cancellation_reason: 'abandoned' }, {
+      idempotencyKey: `urban-assist:booking:${BOOKING_ID}:cancel-intent:pi_1`,
+    });
+    expect(refundPaymentIntent).not.toHaveBeenCalled();
+    expect(out.intentsCancelled).toBe(1);
+  });
+
+  it('a processing intent is left to its succeeded webhook', async () => {
+    stripeMock.retrieve.mockResolvedValue({ id: 'pi_1', status: 'processing', amount: PI_AMOUNT, latest_charge: null });
+    const { admin } = harness({ statuses: ['cancelled'], payment: { id: 'pay-1', method: 'card', status: 'pending', stripe_payment_intent_id: 'pi_1' } });
+    const out = await settleCancelledBookingMoney(admin, BOOKING_ID);
+    expect(out.awaitingSettlement).toBe(1);
+    expect(refundPaymentIntent).not.toHaveBeenCalled();
+    expect(stripeMock.cancel).not.toHaveBeenCalled();
+  });
+
+  it('refunds only what is still unrefunded after an earlier partial refund', async () => {
+    stripeMock.retrieve.mockResolvedValue({ id: 'pi_1', status: 'succeeded', amount: PI_AMOUNT, latest_charge: { amount_refunded: 1500 } });
+    const { admin } = harness({ statuses: ['cancelled'] });
+    await settleCancelledBookingMoney(admin, BOOKING_ID);
+    expect(refundPaymentIntent).toHaveBeenCalledWith('pi_1', 2500, `urban-assist:booking:${BOOKING_ID}:cancel-refund:pi_1:1500`);
+  });
+
+  it('wallet already returned (23505) is not an error, and the credit is still zeroed', async () => {
+    const { admin, bookings } = harness({ statuses: ['cancelled'], walletError: { code: '23505', message: 'duplicate' } });
+    const out = await settleCancelledBookingMoney(admin, BOOKING_ID);
+    expect(out.walletReturnedPence).toBe(0);
+    expect(bookings.update).toHaveBeenCalledWith({ wallet_applied_pence: 0 });
+  });
+
+  // The admin's deliberate partial Refund + cancel marks the booking; a customer
+  // retry, provider replay or webhook must never top that refund up.
+  it('never touches money an admin settled by hand (cancel_refund_manual)', async () => {
+    const { admin, bookings, wallet } = harness({ statuses: [] });
+    bookings.single.mockResolvedValueOnce({
+      data: { id: BOOKING_ID, customer_id: CUSTOMER_ID, status: 'cancelled', wallet_applied_pence: WALLET, cancel_refund_manual: true },
+      error: null,
+    });
+    const out = await settleCancelledBookingMoney(admin, BOOKING_ID);
+    expect(out).toEqual({ walletReturnedPence: 0, refundedPence: 0, intentsCancelled: 0, awaitingSettlement: 0 });
+    expect(wallet.insert).not.toHaveBeenCalled();
+    expect(stripeMock.retrieve).not.toHaveBeenCalled();
+    expect(refundPaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it('a failed refund still notifies the provider first, and is audited', async () => {
+    const { admin } = harness({ statuses: [] });
+    (refundPaymentIntent as any).mockRejectedValueOnce(new Error('stripe_down'));
+    const inserts: Array<[string, unknown]> = [];
+    const from = admin.from as any;
+    const orig = from.getMockImplementation();
+    from.mockImplementation((t: string) => {
+      const c = orig(t);
+      if (t === 'audit_log' || t === 'notifications') {
+        c.insert = vi.fn((row: unknown) => { inserts.push([t, row]); return c; });
+      }
+      return c;
+    });
+    // Give the booking a provider so a notification is due.
+    const bookingsTable = orig('bookings');
+    bookingsTable.single.mockReset();
+    bookingsTable.single
+      .mockResolvedValueOnce({ data: { id: BOOKING_ID, customer_id: CUSTOMER_ID, provider_id: 'prov-1', status: 'assigned', wallet_applied_pence: 0 }, error: null })
+      .mockResolvedValueOnce({ data: { id: BOOKING_ID, customer_id: CUSTOMER_ID, status: 'cancelled', wallet_applied_pence: 0 }, error: null });
+
+    await expect(cancelBooking(admin, { bookingId: BOOKING_ID, userId: CUSTOMER_ID })).rejects.toThrow('stripe_down');
+    expect(inserts.map(([t]) => t)).toEqual(['notifications', 'audit_log']);
+    expect(inserts[1][1]).toMatchObject({ action: 'booking.cancel_refund_failed', entity_id: BOOKING_ID });
+  });
+
+  it('refuses to settle a booking that is not cancelled', async () => {
+    const { admin } = harness({ statuses: ['assigned'] });
+    await expect(settleCancelledBookingMoney(admin, BOOKING_ID)).rejects.toThrow('booking_not_cancelled');
+    expect(refundPaymentIntent).not.toHaveBeenCalled();
   });
 });
+

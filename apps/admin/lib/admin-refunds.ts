@@ -123,6 +123,11 @@ export async function issueRefund(db: Db, actor: Actor, input: RefundInput): Pro
       to: 'cancelled',
       reason: `refund: ${input.reason}`,
       request: input.request ?? null,
+      // Partial refund: the admin chose this amount, never top it up (and mark it so
+      // re-entry can't either). Full refund: run the normal settle — the card
+      // remainder is 0, so it only returns the WALLET credit, which a full refund +
+      // cancel used to leave behind (audit #6).
+      settleMoney: plan.full,
     });
     // Already cancelled / completed: the refund stands, the status does not move.
     cancelled = moved.ok;

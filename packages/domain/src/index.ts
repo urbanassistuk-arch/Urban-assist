@@ -28,6 +28,7 @@ export {
   confirmCashPayment,
   retryMatching,
   cancelBooking,
+  settleCancelledBookingMoney,
   rescheduleBooking,
   updateJobStatus,
   applyProviderJobEvent,

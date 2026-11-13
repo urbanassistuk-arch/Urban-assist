@@ -9,7 +9,7 @@ import {
 import { resolveSelection, type AddOnReceipt, type SkuSelection } from '@urban-assist/domain/catalogue';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { track } from '@urban-assist/domain/analytics';
-import { createBookingIntent, refundPaymentIntent, stripeConfigured } from '@urban-assist/integrations/stripe';
+import { createBookingIntent, refundPaymentIntent, stripe, stripeConfigured } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 
 /** Stripe's smallest chargeable GBP amount. Below this the PaymentIntent API errors. */
@@ -505,9 +505,11 @@ export async function createBooking(
         booking_id: booking.id,
       });
     }
+    // wallet_applied_pence → 0 with the give-back: otherwise a later cancel on this
+    // dead booking (settleCancelledBookingMoney) would return the same credit again.
     await admin
       .from('bookings')
-      .update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
+      .update({ status: 'cancelled', cancelled_at: new Date().toISOString(), wallet_applied_pence: 0 })
       .eq('id', booking.id);
     // Give the promo redemption back here too. The booking exists but is dead, which
     // burns a capped code exactly as an outright insert failure would — releasing only
@@ -656,6 +658,104 @@ export interface CancelBookingInput {
  */
 const CANCELLABLE_STATUSES = ['pending_match', 'unmatched', 'assigned'];
 
+export interface CancelSettlement {
+  walletReturnedPence: number;
+  refundedPence: number;
+  intentsCancelled: number;
+  /** Intents still 'processing' at Stripe — their succeeded/failed webhook settles them. */
+  awaitingSettlement: number;
+}
+
+const UNPAID_INTENT_STATES = ['requires_payment_method', 'requires_confirmation', 'requires_action', 'requires_capture'];
+
+/**
+ * Gives the customer their money back for a CANCELLED booking, whoever cancelled it
+ * (customer, provider or admin status change — audit #5/#6). Idempotent and safe to
+ * re-run: a retried cancel, the provider route's outbox replay and the webhook all
+ * call it.
+ *
+ *  - Wallet credit: one 'booking_cancel_refund' ledger row per booking (a partial
+ *    unique index makes a repeat a no-op), then wallet_applied_pence → 0.
+ *  - Card: Stripe is the truth, not the payments row (which can lag a webhook).
+ *    succeeded → refund whatever is still unrefunded, keyed by what was already
+ *    refunded so a retry reuses the key; not yet paid → cancel the intent, so a late
+ *    bank redirect can't charge for a cancelled job; processing → left to the
+ *    succeeded webhook, which calls this again.
+ *
+ * NOT used by the admin's deliberate partial Refund + cancel (issueRefund), which must
+ * never be topped up.
+ */
+export async function settleCancelledBookingMoney(
+  admin: SupabaseClient,
+  bookingId: string,
+): Promise<CancelSettlement> {
+  const out: CancelSettlement = { walletReturnedPence: 0, refundedPence: 0, intentsCancelled: 0, awaitingSettlement: 0 };
+  const { data: booking, error } = await admin
+    .from('bookings')
+    .select('id, status, customer_id, wallet_applied_pence, cancel_refund_manual')
+    .eq('id', bookingId)
+    .single();
+  if (error || !booking) throw new Error('booking_not_found');
+  if (booking.status !== 'cancelled') throw new Error('booking_not_cancelled');
+  // An admin settled this cancellation by hand (a deliberate, possibly partial,
+  // refund): re-entry must never top it up.
+  if (booking.cancel_refund_manual) return out;
+
+  const wallet = booking.wallet_applied_pence ?? 0;
+  if (wallet > 0) {
+    const { error: ledgerErr } = await admin.from('wallet_ledger').insert({
+      profile_id: booking.customer_id,
+      amount_pence: wallet,
+      reason: 'booking_cancel_refund',
+      booking_id: booking.id,
+    });
+    // 23505 = already returned on an earlier attempt that died before zeroing.
+    if (ledgerErr && ledgerErr.code !== '23505') throw new Error(ledgerErr.message);
+    if (!ledgerErr) out.walletReturnedPence = wallet;
+    const { error: zeroErr } = await admin.from('bookings').update({ wallet_applied_pence: 0 }).eq('id', booking.id);
+    if (zeroErr) throw new Error(zeroErr.message);
+  }
+
+  const { data: payments, error: payErr } = await admin
+    .from('payments')
+    .select('id, method, status, stripe_payment_intent_id')
+    .eq('booking_id', bookingId);
+  if (payErr) throw new Error(payErr.message);
+
+  for (const p of payments ?? []) {
+    if (p.method !== 'card' || !p.stripe_payment_intent_id || p.status === 'refunded') continue;
+    const pi = await stripe().paymentIntents.retrieve(p.stripe_payment_intent_id, { expand: ['latest_charge'] });
+
+    if (pi.status === 'succeeded') {
+      const charge = typeof pi.latest_charge === 'object' && pi.latest_charge ? pi.latest_charge : null;
+      const alreadyRefunded = charge?.amount_refunded ?? 0;
+      const remaining = Math.max(pi.amount - alreadyRefunded, 0);
+      if (remaining > 0) {
+        await refundPaymentIntent(pi.id, remaining, `urban-assist:booking:${bookingId}:cancel-refund:${pi.id}:${alreadyRefunded}`);
+        out.refundedPence += remaining;
+      }
+      // pi.amount is the maximum refundable, so this can never move refunded_pence back.
+      const { error: upErr } = await admin.from('payments').update({ status: 'refunded', refunded_pence: pi.amount }).eq('id', p.id);
+      if (upErr) throw new Error(upErr.message);
+    } else if (UNPAID_INTENT_STATES.includes(pi.status)) {
+      // If the intent succeeds between retrieve and cancel, Stripe rejects the cancel and
+      // this throws; the retry (or the succeeded webhook) then takes the refund branch.
+      await stripe().paymentIntents.cancel(pi.id, { cancellation_reason: 'abandoned' }, {
+        idempotencyKey: `urban-assist:booking:${bookingId}:cancel-intent:${pi.id}`,
+      });
+      await admin.from('payments').update({ status: 'failed' }).eq('id', p.id).in('status', ['pending', 'authorized', 'failed']);
+      out.intentsCancelled += 1;
+    } else if (pi.status === 'canceled') {
+      await admin.from('payments').update({ status: 'failed' }).eq('id', p.id).in('status', ['pending', 'authorized']);
+    } else {
+      // 'processing': money in flight. Its payment_intent.succeeded webhook sees the
+      // cancelled booking and calls this again.
+      out.awaitingSettlement += 1;
+    }
+  }
+  return out;
+}
+
 export async function cancelBooking(
   admin: SupabaseClient,
   input: CancelBookingInput,
@@ -667,6 +767,13 @@ export async function cancelBooking(
     .single();
   if (getErr || !booking) throw new Error('booking_not_found');
   if (booking.customer_id !== input.userId) throw new Error('forbidden');
+  // A retry after the refund step failed: the booking is already cancelled, so
+  // finish settling the money instead of answering not_cancellable with the
+  // customer's money still taken. settleCancelledBookingMoney is idempotent.
+  if (booking.status === 'cancelled') {
+    await settleCancelledBookingMoney(admin, booking.id);
+    return;
+  }
   if (!CANCELLABLE_STATUSES.includes(booking.status)) throw new Error('not_cancellable');
 
   // Withdraw any outstanding offers so providers stop seeing the job.
@@ -697,21 +804,7 @@ export async function cancelBooking(
     source: 'customer',
   });
 
-  // Wallet credit spent on this booking goes back first: it is the customer's own
-  // money and the card refund below does not include it. Without this the credit
-  // was simply lost on every cancellation.
-  const walletApplied = booking.wallet_applied_pence ?? 0;
-  if (walletApplied > 0) {
-    await admin.from('wallet_ledger').insert({
-      profile_id: booking.customer_id,
-      amount_pence: walletApplied,
-      reason: 'booking_spend_refund',
-      booking_id: booking.id,
-    });
-    await admin.from('bookings').update({ wallet_applied_pence: 0 }).eq('id', booking.id);
-  }
-
-  // Refund captured card payments in full.
+  // Wallet credit back + card refunded in full (or the unpaid intent cancelled).
   //
   // There was a £10 fee here for cancellations inside 24 hours. Nothing disclosed
   // it: CANCELLATION_POLICY promises "refunded in full", the terms page renders
@@ -721,32 +814,36 @@ export async function cancelBooking(
   // unrefundable is the wrong side of the Consumer Rights Act 2015, so the fee
   // goes rather than the promise. Reinstating it means changing the policy
   // constant and the terms page in the same commit.
-  const { data: payment } = await admin
-    .from('payments')
-    .select('id, method, status, stripe_payment_intent_id, amount_pence')
-    .eq('booking_id', input.bookingId)
-    .single();
-  if (
-    payment?.method === 'card' &&
-    ['succeeded', 'authorized'].includes(payment.status) &&
-    payment.stripe_payment_intent_id
-  ) {
-    await refundPaymentIntent(payment.stripe_payment_intent_id);
-    await admin.from('payments').update({ status: 'refunded' }).eq('id', payment.id);
-  }
 
   track(admin, input.userId, {
     type: 'booking.cancelled',
     payload: { booking_id: input.bookingId, reason: input.reason ?? null },
   });
 
-  // Tell the assigned provider their job is gone.
+  // Tell the assigned provider their job is gone — BEFORE the money step, so a
+  // Stripe failure there can't leave a provider travelling to a cancelled job.
   if (booking.provider_id) {
     await admin.from('notifications').insert({
       profile_id: booking.provider_id,
       type: 'booking.cancelled',
       payload: { booking_id: input.bookingId },
     });
+  }
+
+  try {
+    await settleCancelledBookingMoney(admin, booking.id);
+  } catch (err) {
+    // The booking is cancelled; the refund is not done. Record it (the customer's
+    // retry re-runs the settle) and surface the error to the caller.
+    const message = err instanceof Error ? err.message : String(err);
+    await admin.from('audit_log').insert({
+      actor_id: input.userId,
+      action: 'booking.cancel_refund_failed',
+      entity_type: 'booking',
+      entity_id: booking.id,
+      new_data: { source: 'customer', error: message.slice(0, 500) },
+    });
+    throw err;
   }
 }
 
