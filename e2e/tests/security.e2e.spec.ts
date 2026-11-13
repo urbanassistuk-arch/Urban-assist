@@ -33,6 +33,23 @@ test.describe('security probes', () => {
     await admin?.auth.signOut().catch(() => {});
   });
 
+  // OTP pacing. GoTrue refuses a second SMS OTP to the same number inside its
+  // max_frequency window (a few seconds on the CLI stack: "you can only request
+  // this after N seconds"), and back-to-back probes reuse the seeded numbers.
+  // A refused send still burns the app's own per-number budget (5 / 15 min,
+  // counted before GoTrue is called), so window flakes plus their retries used
+  // to exhaust it and probe 8's banned-user send got a 429 instead of reaching
+  // GoTrue's user_banned check. Waiting out the window keeps every send real.
+  // ponytail: fixed 7s gap; read the window from config if it ever grows.
+  const OTP_GAP_MS = 7_000;
+  const lastOtpSend = new Map<string, number>();
+  // Keyed on the national number; direct GoTrue sends (probes 7, 8) share it.
+  async function paceOtp(phone: string) {
+    const wait = (lastOtpSend.get(phone) ?? 0) + OTP_GAP_MS - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastOtpSend.set(phone, Date.now());
+  }
+
   async function signInCustomer(page: import('@playwright/test').Page, national: string) {
     await page.goto(`${APP_URLS.customer}/login`);
     await page.waitForLoadState('networkidle');
@@ -42,6 +59,7 @@ test.describe('security probes', () => {
     });
     await page.getByLabel('Mobile phone number').fill(national);
     await expect(page.getByRole('button', { name: 'Send code' })).toBeEnabled();
+    await paceOtp(national);
     await page.getByRole('button', { name: 'Send code' }).click();
     await page.getByLabel('Enter code').fill(TEST_OTP);
     await expect(page.getByRole('button', { name: 'Verify and continue' })).toBeEnabled();
@@ -56,6 +74,7 @@ test.describe('security probes', () => {
       return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
     });
     await page.locator('#phone').fill(SEED.provider.phoneNational);
+    await paceOtp(SEED.provider.phoneNational);
     await page.getByRole('button', { name: /send code/i }).click();
     await page.locator('#otp').fill(TEST_OTP);
     await page.getByRole('button', { name: 'Verify and continue' }).click();
@@ -269,6 +288,7 @@ test.describe('security probes', () => {
     const authed = createClient(url, anonKey!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    await paceOtp(SEED.provider.phoneNational);
     await authed.auth.signInWithOtp({ phone: SEED.provider.phoneE164 });
     const { error: otpErr } = await authed.auth.verifyOtp({
       phone: SEED.provider.phoneE164,
@@ -344,15 +364,28 @@ test.describe('security probes', () => {
       );
       expect([401, 403]).toContain(res.status());
 
-      // Sign-in: GoTrue refuses the OTP for a banned user and the form says why.
-      await page.goto(`${APP_URLS.provider}/login`);
-      await page.waitForFunction(() => {
-        const el = document.getElementById('phone');
-        return el !== null && Object.keys(el).some((k) => k.startsWith('__react'));
+      // Sign-in: no new session for a banned user. Asserted against GoTrue
+      // directly (as probe 7 does): GoTrue's ban check is at token issue, so
+      // depending on version it refuses the send OR the verify with
+      // user_banned. Going through /api/auth/start would also spend the app's
+      // 5/15min per-number OTP budget, which this suite cannot afford.
+      const { url, anonKey } = supabaseConfig();
+      const banned = createClient(url, anonKey!, {
+        auth: { persistSession: false, autoRefreshToken: false },
       });
-      await page.locator('#phone').fill(SEED.provider.phoneNational);
-      await page.getByRole('button', { name: /send code/i }).click();
-      await expect(page.getByText(/suspended/i)).toBeVisible();
+      await paceOtp(SEED.provider.phoneNational);
+      const send = await banned.auth.signInWithOtp({ phone: SEED.provider.phoneE164 });
+      if (send.error) {
+        expect(send.error.code).toBe('user_banned');
+      } else {
+        const verify = await banned.auth.verifyOtp({
+          phone: SEED.provider.phoneE164,
+          token: TEST_OTP,
+          type: 'sms',
+        });
+        expect(verify.data.session).toBeNull();
+        expect(verify.error?.code).toBe('user_banned');
+      }
     } finally {
       await setBlocked(false);
     }

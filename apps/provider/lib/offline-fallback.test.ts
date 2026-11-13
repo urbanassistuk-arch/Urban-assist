@@ -15,15 +15,25 @@ describe('Adversarial Challenge: Offline Fallback', () => {
       '../android/app/src/main/assets/public/offline.html'
     );
 
-    it('verifies offline.html exists in both web public and Android native assets', () => {
+    // android/app/src/main/assets/public is gitignored: `cap sync` generates it
+    // from webDir ('public'). A clean checkout (CI) has no native copy. No
+    // skip here — CI fails on any skipped test — so each branch asserts
+    // something real: after a sync the copy must match (a forgotten `cap sync`
+    // would ship a stale page); without one, the absence must be the
+    // by-design gitignore, not a deleted asset folder.
+    const synced = fs.existsSync(nativeAssetPath);
+
+    it('verifies offline.html exists in web public', () => {
       expect(fs.existsSync(publicPath)).toBe(true);
-      expect(fs.existsSync(nativeAssetPath)).toBe(true);
     });
 
-    it('verifies bit-for-bit identity between public and native assets', () => {
-      const publicContent = fs.readFileSync(publicPath, 'utf8');
-      const nativeContent = fs.readFileSync(nativeAssetPath, 'utf8');
-      expect(publicContent).toBe(nativeContent);
+    it('native offline.html is the cap sync copy of public (or not synced, by design)', () => {
+      if (synced) {
+        expect(fs.readFileSync(nativeAssetPath, 'utf8')).toBe(fs.readFileSync(publicPath, 'utf8'));
+        return;
+      }
+      const ignore = fs.readFileSync(path.resolve(__dirname, '../android/.gitignore'), 'utf8');
+      expect(ignore.split(/\r?\n/)).toContain('app/src/main/assets/public');
     });
 
     it('verifies ZERO external network dependencies (no external scripts, styles, or fonts)', () => {

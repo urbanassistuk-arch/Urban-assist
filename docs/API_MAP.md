@@ -195,7 +195,7 @@ Requires aal2 super_admin (checked inline via MFA assurance level).
 - **Idempotency**: Stripe webhook uses a claim table with unique-violation dedupe and 5-minute claim takeover; refunds use Stripe idempotency keys derived from refund snapshots.
 - **Money safety**: terminal payment statuses are never regressed; partial refunds and disputes place payout holds (`set_booking_payout_hold`); holds release only on won disputes; tips bypass booking payouts entirely.
 - **Audit**: admin mutations write `append_admin_action_log` with actor, role, IP, user-agent; money webhooks write `audit_log`.
-- **Unauthenticated endpoints** (by design): `/api/auth/*`, `/api/stripe/webhook` (signature-verified), `/api/postcode/[code]` (public coverage lookup, `rl:lookup` rate-limited), `/api/monitoring` + `/api/csp-report` (browser-origin collectors, size-capped), `/api/cron/aggregate` (secret-verified).
+- **Unauthenticated endpoints** (by design): `/api/auth/*`, `/api/stripe/webhook` (signature-verified), `/api/postcode/[code]` (public coverage lookup, `rl:lookup` rate-limited), `/api/monitoring` + `/api/csp-report` (browser-origin collectors, size-capped), `/api/cron/aggregate` (secret-verified), `/api/platform-status` (customer + provider; maintenance flag/message/min build only, settings cached 30s server-side, so no per-poll DB cost and no rate-limit row), `/api/revalidate` (customer; Bearer `REVALIDATE_SECRET`, 401 wrong bearer / 503 unset).
 
 ### Known scope decisions
 

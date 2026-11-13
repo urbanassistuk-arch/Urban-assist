@@ -118,6 +118,22 @@ const ALLOWLIST: AllowEntry[] = [
       'Public coverage lookup — owner confirmed this stays public. Risk: anonymous validity oracle + provider-footprint probe, bounded by 60/15m/IP rate limit; fail-open covered-check is intentional while the coverage gate is non-blocking.',
     expect: [200, 404, 429],
   },
+  {
+    app: 'customer',
+    path: '/api/platform-status',
+    method: 'GET',
+    reason:
+      'Polled by <AppStatus /> on every tab, signed-out included: a maintenance notice must reach visitors before login. Payload is only {maintenance flag, message, minBuildTime} from platform settings (30s cached); no session, no PII.',
+    expect: [200],
+  },
+  {
+    app: 'customer',
+    path: '/api/revalidate',
+    method: 'POST',
+    reason:
+      'Admin-to-customer cache invalidation, Bearer REVALIDATE_SECRET (not a session). Fails closed: 401 on a wrong/missing bearer, 503 when the secret is unset (CI e2e does not set it).',
+    expect: [401, 503],
+  },
   // -- provider ------------------------------------------------------------
   {
     app: 'provider',

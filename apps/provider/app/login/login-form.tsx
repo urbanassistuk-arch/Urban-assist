@@ -149,7 +149,9 @@ export function LoginForm() {
       }
       router.replace(profile?.registration_completed ? redirectTo : '/register');
     } catch (e: any) {
-      setErr(e.message ?? 'Invalid code');
+      // GoTrue's ban check is at token issue, so a blocked provider can be sent
+      // a code and only refused here — show the suspension, not "User is banned".
+      setErr(e?.code === 'user_banned' ? SUSPENDED_MESSAGE : e.message ?? 'Invalid code');
     } finally {
       setBusy(false);
     }
