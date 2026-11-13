@@ -5,9 +5,11 @@ import { localSupabaseEnv, localSupabaseUrl, signInWithTestOtp } from '../../../
 
 // Third leg of the admin permission triangle. The two TS copies are pinned against
 // each other by apps/admin/lib/admin-policy-parity.test.ts; this suite pins the SQL
-// projection — public.admin_has_permission (202608170005) — to the same policy for
-// EVERY (role, permission) pair, so RLS cannot silently disagree with what the app
-// enforces. The namespaces differ (TS can_manage_* / can_view_audit_log vs SQL
+// projection — public.admin_role_permits (split out of admin_has_permission in
+// 20261114090000) — to the same policy for EVERY (role, permission) pair, so RLS
+// cannot silently disagree with what the app enforces. admin_has_permission itself
+// is admin_role_permits AND aal2; the last test pins that a password-only (aal1)
+// session gets nothing from it. The namespaces differ (TS can_manage_* / can_view_audit_log vs SQL
 // manage_* / view_audit_log); the mapping below IS part of the contract.
 const LOCAL_URL = localSupabaseUrl();
 const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
@@ -87,7 +89,7 @@ describe.skipIf(!reachable)('admin_has_permission parity with the TS policy', ()
 
       const expected = permissionsFromRoles([role.code]);
       for (const [perm, allowed] of Object.entries(expected)) {
-        const { data, error } = await authed.rpc('admin_has_permission', {
+        const { data, error } = await authed.rpc('admin_role_permits', {
           permission: sqlPermissionName(perm),
         });
         expect(error, `${role.code} × ${perm}`).toBeNull();
@@ -103,10 +105,33 @@ describe.skipIf(!reachable)('admin_has_permission parity with the TS policy', ()
   });
 
   it('returns false — not an error — for an unrecognised permission name', async () => {
-    const { data, error } = await authed.rpc('admin_has_permission', {
+    const { data, error } = await authed.rpc('admin_role_permits', {
       permission: 'manage_nonexistent',
     });
     expect(error).toBeNull();
     expect(Boolean(data)).toBe(false);
+  });
+
+  // The aal1 window: the admin login sets a session after the PASSWORD step, before
+  // TOTP. RLS must grant nothing on that session, or a stolen password alone could
+  // read every provider's KYC documents straight from PostgREST/Storage.
+  it('admin_has_permission is false for every permission on a password-only (aal1) session', async () => {
+    const { error: insertErr } = await service.from('admin_user_roles').insert({
+      user_id: TEST_USER,
+      role_id: roleIds.super_admin,
+    });
+    expect(insertErr).toBeNull();
+
+    // Sanity: the role IS there, so a false below is the aal gate, not a missing role.
+    const { data: roleOk } = await authed.rpc('admin_role_permits', { permission: 'manage_kyc' });
+    expect(Boolean(roleOk)).toBe(true);
+
+    for (const perm of Object.keys(permissionsFromRoles(['super_admin']))) {
+      const { data, error } = await authed.rpc('admin_has_permission', {
+        permission: sqlPermissionName(perm),
+      });
+      expect(error, perm).toBeNull();
+      expect(Boolean(data), `${perm} at aal1`).toBe(false);
+    }
   });
 });

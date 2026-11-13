@@ -217,6 +217,11 @@ grant execute on function public.user_role() to anon, authenticated, service_rol
 grant execute on function public.is_admin_user(uuid) to anon, authenticated, service_role;
 grant execute on function public.has_admin_role(uuid, text) to anon, authenticated, service_role;
 grant execute on function public.admin_has_permission(text) to anon, authenticated, service_role;
+-- 20261114090000: role→permission mapping split out of admin_has_permission (which now
+-- also requires aal2). Authenticated-only: it reveals the caller's own permissions and
+-- the admin-permission parity DB test calls it directly.
+grant execute on function public.admin_role_permits(text) to authenticated, service_role;
+revoke execute on function public.admin_role_permits(text) from public, anon;
 grant execute on function public.chef_social_proof() to anon, authenticated;
 -- Coverage gate (mirrors 20260905181500_is_postcode_covered.sql — the seed
 -- re-grants after migrations; an unmirrored grant silently diverges locally)
