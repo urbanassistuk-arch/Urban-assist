@@ -40,6 +40,7 @@ Shared packages used throughout:
 | Endpoint | Method | What it does |
 | --- | --- | --- |
 | `/api/reviews` | POST | Submits a 1–5 star review + optional comment on a completed booking via domain `submitReview`; 409 on duplicate. |
+| `/api/chef-bookings/[id]/review` | POST | Rates a completed chef booking (1–5 + optional comment) into `chef_reviews` via service role after an explicit `customer_id` ownership check (RLS alone also admits admins); 404 not-own, 409 `not_completed` / `already_reviewed`. Rate-limited `rl:write:reviews`. |
 | `/api/messages` | POST | Sends an in-booking chat message (≤2000 chars) via domain `sendBookingMessage`; participation checked server-side. |
 | `/api/support` | POST | Opens a support ticket (category, description ≥10 chars, optional booking ref + evidence URL). Booking ownership verified; webhook fired by DB trigger/pg_net. |
 | `/api/referrals/code` | POST | Get-or-create the caller's referral code (creation needs service role because RLS is SELECT-only on referrals). |

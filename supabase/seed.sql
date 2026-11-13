@@ -156,6 +156,9 @@ grant update (status, notes) on public.chef_bookings to authenticated;
 -- would otherwise hand them to authenticated on every `supabase db reset`.
 revoke select (triage, triage_model, triage_at)
   on public.chef_bookings from anon, authenticated;
+-- 20261113090000: chef reviews are written by the service role only.
+revoke all on public.chef_reviews from anon, authenticated;
+grant select on public.chef_reviews to authenticated;
 
 -- 20260831060000: revoke anon execute granted by default ACL. Hosted default ACL
 -- grants every new function in public to anon/authenticated; local CLI does the same.

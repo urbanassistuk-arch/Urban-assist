@@ -14,13 +14,12 @@ export default async function ChefBookingPage(props: { params: Promise<{ id: str
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
 
-  const { data: booking } = await db
-    .from('chef_bookings')
-    .select(CHEF_CUSTOMER_COLUMNS)
-    .eq('id', id)
-    .maybeSingle();
+  const [{ data: booking }, { data: review }] = await Promise.all([
+    db.from('chef_bookings').select(CHEF_CUSTOMER_COLUMNS).eq('id', id).maybeSingle(),
+    db.from('chef_reviews').select('rating, comment').eq('chef_booking_id', id).maybeSingle(),
+  ]);
 
   if (!booking) notFound();
 
-  return <ChefBookingClient initial={booking} />;
+  return <ChefBookingClient initial={booking} initialReview={review ?? null} />;
 }

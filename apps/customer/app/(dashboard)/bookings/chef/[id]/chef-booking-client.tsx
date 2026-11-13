@@ -7,7 +7,7 @@ import * as React from 'react';
 import { CalendarDays, ChevronDown, MapPin, MessageCircle, PhoneCall, Users } from 'lucide-react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { pence, ukDate } from '@urban-assist/lib';
-import { Button, Card } from '@urban-assist/ui';
+import { Button, Card, toast } from '@urban-assist/ui';
 import { userFacingError } from '@urban-assist/utils';
 import {
   BOOKING_MANAGER_PHONE,
@@ -48,12 +48,118 @@ function venueLabel(v: string) {
   return VENUES.find((s) => s.value === v)?.label ?? v;
 }
 
-export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
+interface ChefReview {
+  rating: number;
+  comment: string | null;
+}
+
+function ChefRating({ bookingId, initial }: { bookingId: string; initial: ChefReview | null }) {
+  const [review, setReview] = React.useState(initial);
+  const [rating, setRating] = React.useState(0);
+  const [comment, setComment] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  if (review) {
+    return (
+      <div className="mt-5 rounded-xl border border-hairline bg-white p-4 shadow-card">
+        <p className="text-body-sm font-bold text-ink">Thanks — you rated your chef</p>
+        <p className="mt-1 text-title-sm text-accent-deep" aria-label={`${review.rating} out of 5 stars`}>
+          {'★'.repeat(review.rating)}
+          <span className="text-hairline">{'★'.repeat(5 - review.rating)}</span>
+        </p>
+        {review.comment && <p className="mt-1 text-meta text-muted">&ldquo;{review.comment}&rdquo;</p>}
+      </div>
+    );
+  }
+
+  async function submit() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/chef-bookings/${bookingId}/review`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ rating, comment: comment.trim() || null }),
+      });
+      if (res.status === 409) {
+        const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+        if (error === 'already_reviewed') {
+          setReview({ rating, comment: comment.trim() || null });
+          return;
+        }
+      }
+      if (!res.ok) throw new Error('Could not save your rating — please try again.');
+      setReview({ rating, comment: comment.trim() || null });
+      toast('Thanks for rating your chef!', 'success');
+    } catch (err) {
+      setError(userFacingError(err, 'Could not save your rating — please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div id="rate" className="mt-5 scroll-mt-20 rounded-xl border border-hairline bg-white p-4 shadow-card">
+      <p className="text-body-sm font-bold text-ink">How was your chef?</p>
+      <div role="radiogroup" aria-label="Rate your chef" className="mt-2 flex gap-1">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={rating === n}
+            aria-label={`${n} star${n === 1 ? '' : 's'}`}
+            onClick={() => setRating(n)}
+            className={`tap grid h-11 w-11 place-items-center rounded-lg text-2xl transition ${
+              n <= rating ? 'text-accent-deep' : 'text-hairline hover:text-muted'
+            }`}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <textarea
+        rows={2}
+        maxLength={2000}
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+        aria-label="Tell us more (optional)"
+        placeholder="Tell us more (optional)"
+        className="mt-2 w-full resize-none rounded-xl border border-hairline bg-white p-3 text-sm text-ink focus:border-accent focus:outline-none"
+      />
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+      <Button onClick={submit} disabled={rating === 0 || busy} className="mt-2 w-full">
+        {busy ? 'Saving…' : 'Submit rating'}
+      </Button>
+    </div>
+  );
+}
+
+export function ChefBookingClient({
+  initial,
+  initialReview = null,
+}: {
+  initial: ChefBooking;
+  initialReview?: ChefReview | null;
+}) {
   const [booking, setBooking] = React.useState(initial);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [discussOpen, setDiscussOpen] = React.useState(false);
   const [discussMsg, setDiscussMsg] = React.useState('');
+  // ponytail: per page load only; persist via a revision_requested_at column if it must survive reloads.
+  const [revisionRequested, setRevisionRequested] = React.useState(false);
+  const bookingRef = React.useRef(booking);
+  bookingRef.current = booking;
+  const revisionRef = React.useRef(false);
+  revisionRef.current = revisionRequested;
+  const onRequoteRef = React.useRef(() => {});
+  onRequoteRef.current = () => {
+    if (!revisionRef.current) return;
+    setRevisionRequested(false);
+    toast('Your revised quote is ready — take a look below.', 'success');
+  };
 
   // Live quote: subscribe first, then backfill — realtime only delivers deltas.
   React.useEffect(() => {
@@ -63,7 +169,17 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'chef_bookings', filter: `id=eq.${initial.id}` },
-        (payload) => setBooking((cur) => ({ ...cur, ...(payload.new as Partial<ChefBooking>) })),
+        (payload) => {
+          const next = payload.new as Partial<ChefBooking>;
+          const cur = bookingRef.current;
+          // A changed price/summary on a quoted booking = the desk re-quoted.
+          // Only compare keys the payload actually carries.
+          const changed = (k: 'quoted_price_pence' | 'quote_summary') => k in next && next[k] !== cur[k];
+          if (next.status === 'quoted' && (changed('quoted_price_pence') || changed('quote_summary'))) {
+            onRequoteRef.current();
+          }
+          setBooking((c) => ({ ...c, ...next }));
+        },
       )
       .subscribe();
     sb.from('chef_bookings')
@@ -111,6 +227,11 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
       if (action === 'discuss') {
         setDiscussOpen(false);
         setDiscussMsg('');
+        setRevisionRequested(true);
+        toast(
+          'Your request for a revised quotation has been submitted — our booking manager will call you back shortly.',
+          'success',
+        );
       }
     } catch (err) {
       setError(userFacingError(err, 'That could not be saved. Please try again.'));
@@ -241,6 +362,11 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
                   </Button>
                 </div>
               )}
+              {revisionRequested && !discussOpen && (
+                <p role="status" className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-meta font-semibold text-bg">
+                  ✓ Revision requested — we&rsquo;ll call you to rework your quote. The new price will appear here.
+                </p>
+              )}
             </>
           )}
           {booking.status === 'confirmed' && (
@@ -317,6 +443,8 @@ export function ChefBookingClient({ initial }: { initial: ChefBooking }) {
           </ol>
         </details>
       )}
+
+      {booking.status === 'completed' && <ChefRating bookingId={booking.id} initial={initialReview} />}
 
       {error && <p className="mt-3 text-xs text-danger">{error}</p>}
 

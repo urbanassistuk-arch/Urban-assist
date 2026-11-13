@@ -105,6 +105,39 @@ test.describe('security probes', () => {
     await expect(page.locator('h1')).toContainText(/not found/i);
   });
 
+  test('2b — customer A cannot rate customer B’s completed chef booking', async ({ page }) => {
+    const svc = serviceClient();
+    const { data, error } = await svc
+      .from('chef_bookings')
+      .insert({
+        customer_id: 'a0000000-0000-4000-8000-000000000004', // seeded customer B
+        event_type: 'dinner_party',
+        event_date: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
+        guest_count: 6,
+        address: 'security probe 2b',
+        status: 'completed',
+        quoted_price_pence: 20000,
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
+    try {
+      await signInCustomer(page, SEED.customer.phoneNational);
+      const res = await page.request.post(`${APP_URLS.customer}/api/chef-bookings/${data.id}/review`, {
+        data: { rating: 1, comment: 'not my booking' },
+      });
+      expect(res.status()).toBe(404);
+      await expect(res.json()).resolves.toMatchObject({ error: 'not_found' });
+      const { count } = await svc
+        .from('chef_reviews')
+        .select('id', { count: 'exact', head: true })
+        .eq('chef_booking_id', data.id);
+      expect(count).toBe(0);
+    } finally {
+      await svc.from('chef_bookings').delete().eq('id', data.id);
+    }
+  });
+
   test('3 — forged booking totals via PostgREST are rejected (PR2)', async () => {
     const { url, anonKey } = supabaseConfig();
     test.skip(!anonKey, 'no local Supabase keys — local stack only');

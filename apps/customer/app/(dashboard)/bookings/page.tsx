@@ -1,10 +1,17 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { EmptyState, LinkButton } from '@urban-assist/ui';
-import { pence, ukDateTime } from '@urban-assist/lib';
+import { Badge, EmptyState, LinkButton } from '@urban-assist/ui';
+import { pence, ukDate, ukDateTime } from '@urban-assist/lib';
 import { StatusPill } from '../../../components/status-pill';
-import { bookingBelongsToTab, type CustomerBookingTab } from '../../../lib/customer-display';
+import {
+  bookingBelongsToTab,
+  CHEF_TAB_STATUSES,
+  chefStatusDisplay,
+  sortByDateDesc,
+  type CustomerBookingTab,
+} from '../../../lib/customer-display';
+import { TIME_SLOTS } from '../../../lib/chef';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Your bookings' };
@@ -37,15 +44,29 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
   if (!user) {
     redirect('/login');
   }
-  const { data: fetchedBookings } = await db
-    .from('bookings')
-    .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, service_sku_id, category:service_categories(name), sku:service_skus(name), provider_service:provider_services(title), provider:profiles!bookings_provider_id_fkey(full_name), items:booking_items(name)')
-    .eq('customer_id', user.id)
-    .in('status', [...TABS[tab]])
-    .order('scheduled_at', { ascending: false });
+  const [{ data: fetchedBookings }, { data: fetchedChef }] = await Promise.all([
+    db
+      .from('bookings')
+      .select('id, short_code, scheduled_at, status, total_pence, provider_service_id, service_sku_id, category:service_categories(name), sku:service_skus(name), provider_service:provider_services(title), provider:profiles!bookings_provider_id_fkey(full_name), items:booking_items(name)')
+      .eq('customer_id', user.id)
+      .in('status', [...TABS[tab]])
+      .order('scheduled_at', { ascending: false }),
+    // Chef requests live in their own table. Explicit columns only: the
+    // column grants make select('*') fail with 42501.
+    db
+      .from('chef_bookings')
+      .select('id, status, event_date, time_slot, guest_count, quoted_price_pence, assigned_chef')
+      .eq('customer_id', user.id)
+      .in('status', [...CHEF_TAB_STATUSES[tab]]),
+  ]);
   const bookings = (fetchedBookings ?? []).filter((booking: any) =>
     bookingBelongsToTab(tab, booking.status, booking.scheduled_at),
   );
+  const chefBookings = fetchedChef ?? [];
+  const rows = sortByDateDesc([
+    ...bookings.map((b: any) => ({ kind: 'service' as const, sortAt: b.scheduled_at as string, b })),
+    ...chefBookings.map((c) => ({ kind: 'chef' as const, sortAt: c.event_date, c })),
+  ]);
 
   // Which completed bookings the customer already reviewed (drives the "Rate" nudge).
   let reviewedIds = new Set<string>();
@@ -56,6 +77,14 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
       .eq('author_id', user.id)
       .in('booking_id', bookings.map((b: any) => b.id));
     reviewedIds = new Set((reviews ?? []).map((r: any) => r.booking_id));
+  }
+  let chefReviewedIds = new Set<string>();
+  if (tab === 'completed' && chefBookings.length) {
+    const { data: chefReviews } = await db
+      .from('chef_reviews')
+      .select('chef_booking_id')
+      .in('chef_booking_id', chefBookings.map((c) => c.id));
+    chefReviewedIds = new Set((chefReviews ?? []).map((r) => r.chef_booking_id));
   }
 
   return (
@@ -82,7 +111,7 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
         ))}
       </div>
 
-      {!bookings?.length ? (
+      {!rows.length ? (
         <EmptyState
           art="no-bookings"
           title={EMPTY_COPY[tab].title}
@@ -91,7 +120,38 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
         />
       ) : (
         <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-white">
-          {bookings.map((b: any) => (
+          {rows.map((row) => {
+            if (row.kind === 'chef') {
+              const c = row.c;
+              const s = chefStatusDisplay(c.status);
+              return (
+                <li key={`chef-${c.id}`} className="flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-bg/60">
+                  <Link href={`/bookings/chef/${c.id}`} className="min-w-0 flex-1">
+                    <div className="font-medium text-ink">Chef on Demand</div>
+                    <div className="mt-1 text-xs text-muted">
+                      {[
+                        ukDate(c.event_date),
+                        TIME_SLOTS.find((t) => t.value === c.time_slot)?.label ?? c.time_slot,
+                        `${c.guest_count} guests`,
+                        c.assigned_chef ?? 'Chef to be assigned',
+                      ].join(' · ')}
+                    </div>
+                    <div className="mt-1 font-mono-utility text-xs text-muted">#{c.id.slice(0, 8).toUpperCase()}</div>
+                  </Link>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <Badge tone={s.tone}>{s.label}</Badge>
+                    <div className="font-display text-lg font-bold text-ink">
+                      {c.quoted_price_pence != null ? pence(c.quoted_price_pence) : <span className="text-sm font-medium text-muted">Quote pending</span>}
+                    </div>
+                    {tab === 'completed' && !chefReviewedIds.has(c.id) && (
+                      <LinkButton href={`/bookings/chef/${c.id}#rate`} size="sm">Rate</LinkButton>
+                    )}
+                  </div>
+                </li>
+              );
+            }
+            const b = row.b;
+            return (
             <li key={b.id} className="flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-bg/60">
               <Link href={`/bookings/${b.id}`} className="min-w-0 flex-1">
                 <div className="font-medium text-ink">
@@ -125,7 +185,8 @@ export default async function BookingsList(props: { searchParams: Promise<{ tab?
                 )}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>

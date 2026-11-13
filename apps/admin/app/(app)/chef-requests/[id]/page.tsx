@@ -44,7 +44,7 @@ export default async function ChefRequestDetailPage(props: {
   const [{ id }, { error: errorKey, saved, action }] = await Promise.all([props.params, props.searchParams]);
 
   const db = createServiceRole();
-  const [{ data: r }, { data: rawProviders }] = await Promise.all([
+  const [{ data: r }, { data: rawProviders }, { data: review }] = await Promise.all([
     db
       .from('chef_bookings')
       .select('*, customer:profiles(full_name, phone, email)')
@@ -55,6 +55,7 @@ export default async function ChefRequestDetailPage(props: {
       .select('id, full_name, email, phone, kyc_status, is_online')
       .eq('role', 'provider')
       .order('full_name'),
+    db.from('chef_reviews').select('rating, comment').eq('chef_booking_id', id).maybeSingle(),
   ]);
 
   if (!r) notFound();
@@ -88,6 +89,12 @@ export default async function ChefRequestDetailPage(props: {
     ['Received', new Date(r.created_at).toLocaleString('en-GB')],
   ];
   if (r.assigned_chef) facts.push(['Assigned chef', r.assigned_chef]);
+  if (review) {
+    facts.push([
+      'Customer rating',
+      `${'★'.repeat(review.rating)} ${review.rating}/5${review.comment ? ` — “${review.comment}”` : ''}`,
+    ]);
+  }
 
   return (
     <div>

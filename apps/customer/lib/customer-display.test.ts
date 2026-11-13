@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   bookingBelongsToTab,
+  CHEF_TAB_STATUSES,
+  chefStatusDisplay,
+  sortByDateDesc,
   customerBookingStatusLabel,
   isPastUnmatched,
   personInitials,
@@ -24,3 +27,24 @@ describe('customer display helpers', () => {
   });
 });
 
+
+describe('chef booking list helpers', () => {
+  it('maps every chef status to exactly one tab', () => {
+    const all = Object.values(CHEF_TAB_STATUSES).flat();
+    expect(all.sort()).toEqual(['cancelled', 'completed', 'confirmed', 'quoted', 'requested']);
+  });
+
+  it('labels chef statuses in customer language', () => {
+    expect(chefStatusDisplay('quoted').label).toBe('Quote ready');
+    expect(chefStatusDisplay('weird').label).toBe('weird');
+  });
+
+  it('sorts mixed rows newest first', () => {
+    const rows = [
+      { id: 'a', sortAt: '2026-11-01T10:00:00Z' },
+      { id: 'b', sortAt: '2026-12-01' },
+      { id: 'c', sortAt: '2026-11-15T09:00:00Z' },
+    ];
+    expect(sortByDateDesc(rows).map((r) => r.id)).toEqual(['b', 'c', 'a']);
+  });
+});
