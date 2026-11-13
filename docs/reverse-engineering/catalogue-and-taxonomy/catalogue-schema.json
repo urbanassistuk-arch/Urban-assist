@@ -1,0 +1,856 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://urban-assist.internal/schemas/catalogue-schema.json",
+  "title": "UrbanCompanyCatalogueSchema",
+  "description": "Authentic JSON Schema definitions for Urban Company 4-tier service taxonomy, catalogue models, dynamic pricing, and rate cards reverse-engineered from com.urbanclap.urbanclap.",
+  "type": "object",
+  "required": [
+    "categories",
+    "servicePackages",
+    "version"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Schema release version",
+      "default": "1.0.0"
+    },
+    "categories": {
+      "type": "array",
+      "description": "List of Tier 1 (L1) Category models",
+      "items": {
+        "$ref": "#/$defs/Category"
+      }
+    },
+    "servicePackages": {
+      "type": "array",
+      "description": "List of Tier 3 (L3) Service Package models",
+      "items": {
+        "$ref": "#/$defs/NewPackageItemModel"
+      }
+    }
+  },
+  "$defs": {
+    "PictureObject": {
+      "type": "object",
+      "description": "Visual asset metadata representing image thumbnails, banners, and illustrations",
+      "required": ["url"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Remote CDN URL for the asset"
+        },
+        "aspectRatio": {
+          "type": "number",
+          "description": "Width to height ratio (e.g. 1.0, 1.77)",
+          "default": 1.0
+        },
+        "width": {
+          "type": "integer",
+          "description": "Asset pixel width"
+        },
+        "height": {
+          "type": "integer",
+          "description": "Asset pixel height"
+        },
+        "type": {
+          "type": "string",
+          "description": "Image format or mime type identifier"
+        }
+      }
+    },
+    "TextModel": {
+      "type": "object",
+      "description": "Styled text token definition",
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Content string"
+        },
+        "color": {
+          "type": "string",
+          "description": "Hex color code string (e.g. #0F0F0F)"
+        },
+        "font": {
+          "type": "string",
+          "description": "Typography token name (e.g. Gilroy-Bold)"
+        },
+        "size": {
+          "type": "number",
+          "description": "Font point size"
+        }
+      }
+    },
+    "TapAction": {
+      "type": "object",
+      "description": "Action executed when user taps an interactive element",
+      "required": ["actionType"],
+      "properties": {
+        "actionType": {
+          "type": "string",
+          "description": "Action dispatcher code (e.g. DEEPLINK, OPEN_BOTTOM_SHEET, SCROLL_TO_SECTION)"
+        },
+        "deeplinkUrl": {
+          "type": "string",
+          "description": "Target deeplink URI if action is DEEPLINK"
+        },
+        "params": {
+          "type": "object",
+          "description": "Arbitrary parameter dictionary for the action handler"
+        }
+      }
+    },
+    "Duration": {
+      "type": "object",
+      "description": "Duration specification for service execution time",
+      "required": ["value", "unit"],
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Numerical duration quantity"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["MINUTES", "HOURS", "DAYS"],
+          "description": "Time unit measurement"
+        }
+      }
+    },
+    "PriceModel": {
+      "type": "object",
+      "description": "Pricing specification within NewPackageItemModel",
+      "required": ["newPrice"],
+      "properties": {
+        "newPrice": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Effective current selling price in local currency units"
+        },
+        "newPriceColor": {
+          "type": "string",
+          "description": "Hex color code for new price display",
+          "default": "#0F8A43"
+        },
+        "oldPrice": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Strikethrough / MRP price before discount"
+        },
+        "oldPriceColor": {
+          "type": "string",
+          "description": "Hex color code for old price display",
+          "default": "#757575"
+        },
+        "happyHourPrice": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Discounted price applicable only during designated off-peak happy hour slots"
+        },
+        "priceInfoText": {
+          "type": "string",
+          "description": "Unit or scope explanation string (e.g. 'per AC', 'fixed fee')"
+        }
+      }
+    },
+    "CustomerRatingsModel": {
+      "type": "object",
+      "description": "Customer feedback metrics for a service package",
+      "required": ["averageRatings"],
+      "properties": {
+        "averageRatings": {
+          "type": "string",
+          "description": "Formatted average review score (e.g. '4.84')"
+        },
+        "numRatings": {
+          "type": "string",
+          "description": "Aggregated review volume string with SI suffixes (e.g. '142K')"
+        }
+      }
+    },
+    "SelectButtonModel": {
+      "type": "object",
+      "description": "State specification for package card selection button",
+      "required": ["selectionType", "unSelectedText", "selectedText"],
+      "properties": {
+        "selectionType": {
+          "type": "string",
+          "enum": ["ADD", "SELECT", "MULTI_SELECT", "CUSTOMIZE"],
+          "description": "Interaction pattern: ADD (0->1->N stepper), CUSTOMIZE (opens variant dialog)"
+        },
+        "unSelectedText": {
+          "type": "string",
+          "description": "Button label when quantity is zero (e.g. 'Add')"
+        },
+        "selectedText": {
+          "type": "string",
+          "description": "Button label when quantity is positive (e.g. 'Added')"
+        },
+        "disabledText": {
+          "type": "string",
+          "description": "Button label when service is unavailable or sold out"
+        },
+        "isDisabled": {
+          "type": "boolean",
+          "description": "Flag indicating if button interaction is locked",
+          "default": false
+        }
+      }
+    },
+    "VariantDetails": {
+      "type": "object",
+      "description": "Detailed specification of a Tier 4 (L4) service variant",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Variant display name (e.g. 'Split AC (1 - 1.5 Ton)')"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of work included in this variant"
+        },
+        "bullets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of key feature bullets"
+        },
+        "image": {
+          "$ref": "#/$defs/PictureObject"
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Numerical rating score for variant"
+        },
+        "review": {
+          "type": "string",
+          "description": "Customer testimonial excerpt"
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Arbitrary technical specifications (e.g. tonnage, hair length, model year)"
+        },
+        "maxQuantity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum allowed quantity in a single order",
+          "default": 10
+        },
+        "customerPreferenceAvailable": {
+          "type": "boolean",
+          "description": "Toggle indicating if technician preference is supported",
+          "default": false
+        }
+      }
+    },
+    "VariantPrices": {
+      "type": "object",
+      "description": "Pricing specification for a Tier 4 (L4) service variant",
+      "required": ["currentPrice", "strikedOffPrice"],
+      "properties": {
+        "currentPrice": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Realized selling price in currency units"
+        },
+        "strikedOffPrice": {
+          "type": "number",
+          "minimum": 0,
+          "description": "MRP / baseline pre-discount price"
+        }
+      }
+    },
+    "Variant": {
+      "type": "object",
+      "description": "Tier 4 (L4) Service Variant entity",
+      "required": ["details", "prices"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique variant SKU ID"
+        },
+        "details": {
+          "$ref": "#/$defs/VariantDetails"
+        },
+        "prices": {
+          "$ref": "#/$defs/VariantPrices"
+        }
+      }
+    },
+    "AddOn": {
+      "type": "object",
+      "description": "Tier 4 (L4) Service Add-On entity",
+      "required": ["addOnId", "title", "price"],
+      "properties": {
+        "addOnId": {
+          "type": "string",
+          "description": "Globally unique add-on SKU identifier"
+        },
+        "packageRefId": {
+          "type": "string",
+          "description": "Parent NewPackageItemModel uniqueItemId to which this add-on attaches"
+        },
+        "title": {
+          "type": "string",
+          "description": "Add-on title (e.g. 'Drain Pipe Replacement (1m)')"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed explanation of the supplemental service"
+        },
+        "image": {
+          "$ref": "#/$defs/PictureObject"
+        },
+        "price": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Fixed price per unit"
+        },
+        "maxQuantity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum quantity allowed per appointment",
+          "default": 5
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Selected quantity in active cart",
+          "default": 0
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Whether this add-on is mandatory for the selected package",
+          "default": false
+        }
+      }
+    },
+    "BottomSheetInfo": {
+      "type": "object",
+      "description": "Customization bottom sheet modal definition",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Modal layout template type"
+        },
+        "data": {
+          "type": "object",
+          "required": ["heading", "selectionType"],
+          "properties": {
+            "heading": {
+              "type": "string",
+              "description": "Header title for bottom sheet"
+            },
+            "subHeading": {
+              "type": "string",
+              "description": "Subtitle guidance prompt"
+            },
+            "selectionType": {
+              "type": "string",
+              "enum": ["SINGLE_SELECT", "MULTI_SELECT"],
+              "description": "Selection radio/checkbox behavior"
+            },
+            "variantUiInfos": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Variant"
+              }
+            },
+            "addOnUiInfos": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AddOn"
+              }
+            }
+          }
+        }
+      }
+    },
+    "LookUpPriceModel": {
+      "type": "object",
+      "description": "Dynamic pricing lookup contract used by DynamicFragmentPricingManager",
+      "required": ["lookupPrice", "lookupKey"],
+      "properties": {
+        "lookupText": {
+          "type": "string",
+          "description": "Promotional callout text (e.g. 'Combo Savings Applied')"
+        },
+        "lookupPrice": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Realized dynamic price in currency units"
+        },
+        "isDiscounted": {
+          "type": "boolean",
+          "description": "True if lookup price is lower than regular MRP",
+          "default": false
+        },
+        "lookupKey": {
+          "type": "string",
+          "description": "Deterministic cache key for combination (e.g. 'ac_service:2')"
+        }
+      }
+    },
+    "NewPackageItemModel": {
+      "type": "object",
+      "description": "Tier 3 (L3) Core Service Package SKU model",
+      "required": [
+        "uniqueItemId",
+        "itemKey",
+        "title",
+        "duration",
+        "price",
+        "selectButtonModel"
+      ],
+      "properties": {
+        "uniqueItemId": {
+          "type": "string",
+          "description": "Globally unique SKU UUID (cart database primary key)"
+        },
+        "itemKey": {
+          "type": "string",
+          "description": "Unique slug key within category namespace (e.g. 'foam_jet_service_split')"
+        },
+        "categoryKey": {
+          "type": "string",
+          "description": "Parent category slug foreign key"
+        },
+        "bundleId": {
+          "type": ["string", "null"],
+          "description": "Curated bundle group identifier if part of a combo"
+        },
+        "carePackagePlanId": {
+          "type": ["string", "null"],
+          "description": "Associated UC Care warranty plan ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Service package headline title"
+        },
+        "titleColor": {
+          "type": "string",
+          "description": "Hex color code for title text",
+          "default": "#0F0F0F"
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short descriptive summary"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration"
+        },
+        "price": {
+          "$ref": "#/$defs/PriceModel"
+        },
+        "customerRatings": {
+          "$ref": "#/$defs/CustomerRatingsModel"
+        },
+        "ratingsAndReviews": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Detailed review testimonials"
+        },
+        "selectButtonModel": {
+          "$ref": "#/$defs/SelectButtonModel"
+        },
+        "serviceItemSubtype": {
+          "type": "string",
+          "enum": ["ITEM", "CUSTOMIZE", "PACKAGE", "SUBSCRIPTION"],
+          "description": "Package behavioral classification",
+          "default": "ITEM"
+        },
+        "bottomSheetInfo": {
+          "$ref": "#/$defs/BottomSheetInfo"
+        },
+        "lookUpPriceModel": {
+          "$ref": "#/$defs/LookUpPriceModel"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Marketing badge tags (e.g. ['BESTSELLER', 'HYPOALLERGENIC'])"
+        },
+        "saveText": {
+          "type": "string",
+          "description": "Savings callout banner text (e.g. 'Save ₹150')"
+        },
+        "saveIcon": {
+          "$ref": "#/$defs/PictureObject"
+        },
+        "paidTag": {
+          "type": "string",
+          "description": "Tag indicating inspection / diagnostic fee terms"
+        },
+        "filterCatalogList": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "selectedCatalogIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "freeCatalogIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "Category": {
+      "type": "object",
+      "description": "Tier 1 (L1) Root Service Category Model",
+      "required": [
+        "mKeyname",
+        "mDisplayName",
+        "isEnableFastBookingFlow",
+        "isTwoClickBookingEnabled",
+        "isSinglePageQnAEnabled",
+        "isProviderPreferenceEnabled",
+        "mIsBooking",
+        "mIsLuminosityEnabled"
+      ],
+      "properties": {
+        "mId": {
+          "type": "string",
+          "description": "Unique category UUID"
+        },
+        "mKeyname": {
+          "type": "string",
+          "description": "Canonical slug identifier (e.g. 'salon_for_women', 'ac_repair')"
+        },
+        "mDisplayName": {
+          "type": "string",
+          "description": "Customer-visible title (e.g. 'Salon for Women')"
+        },
+        "displayText": {
+          "type": "string",
+          "description": "Secondary marketing tagline"
+        },
+        "mColor": {
+          "type": "string",
+          "description": "Hex theme color string (e.g. #FF5722)"
+        },
+        "mFontName": {
+          "type": "string",
+          "description": "Typography asset token name",
+          "default": "Gilroy-Bold"
+        },
+        "mOrderIndex": {
+          "type": "string",
+          "description": "Sort rank order on home screen grid"
+        },
+        "gsv": {
+          "type": "number",
+          "description": "Gross Service Value economic weight",
+          "default": 0.0
+        },
+        "pictureObject": {
+          "$ref": "#/$defs/PictureObject"
+        },
+        "templateSubtype": {
+          "type": "string",
+          "description": "SDUI layout template identifier",
+          "default": "STANDARD"
+        },
+        "cta": {
+          "type": "string",
+          "description": "Target deeplink path (e.g. 'journey/salon_for_women')"
+        },
+        "ctaText": {
+          "type": "string",
+          "description": "CTA button label (e.g. 'Book Now')"
+        },
+        "description": {
+          "type": "string",
+          "description": "Plaintext service overview"
+        },
+        "offerText": {
+          "type": "string",
+          "description": "Promotional badge text"
+        },
+        "isEnableFastBookingFlow": {
+          "type": "boolean",
+          "description": "Bypasses questionnaire and routes directly to service package listing"
+        },
+        "isTwoClickBookingEnabled": {
+          "type": "boolean",
+          "description": "Direct slot picker invocation bypassing intermediate cart screen"
+        },
+        "isSinglePageQnAEnabled": {
+          "type": "boolean",
+          "description": "Renders survey questions in a single vertically scrollable container"
+        },
+        "isProviderPreferenceEnabled": {
+          "type": "boolean",
+          "description": "Enables customer selection of preferred professional / technician"
+        },
+        "mIsBooking": {
+          "type": "boolean",
+          "description": "True for direct cart checkout; false for consultative lead generation"
+        },
+        "mIsLuminosityEnabled": {
+          "type": "boolean",
+          "description": "Activates Server-Driven UI (Nebula/Luminosity) landing page with stories"
+        },
+        "mUuidAppflyer": {
+          "type": "string",
+          "description": "Attribution UUID for campaign tracking"
+        }
+      }
+    },
+    "CategoryLandingPageResponseModel": {
+      "type": "object",
+      "description": "Tier 2A (L2) Server-Driven UI Luminosity Landing Page contract",
+      "required": ["resolvedCategoryKey", "is_luminosity_enabled", "templates"],
+      "properties": {
+        "resolvedCategoryKey": {
+          "type": "string",
+          "description": "Resolved category slug for active geofenced territory"
+        },
+        "categoryDislayName": {
+          "type": "string",
+          "description": "Screen header title"
+        },
+        "category_questions_id": {
+          "type": "string",
+          "description": "Underlying questionnaire definition ID"
+        },
+        "is_luminosity_enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "templates": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Nebula SDUI widget nodes (stories, media carousels, sections)"
+        },
+        "next_cta": {
+          "type": "object",
+          "properties": {
+            "text": { "$ref": "#/$defs/TextModel" },
+            "bg_color": { "type": "string" },
+            "border_color": { "type": "string" },
+            "tapAction": { "$ref": "#/$defs/TapAction" }
+          }
+        },
+        "subscriptionDetail": {
+          "type": "object",
+          "description": "UC Plus membership promotional upsell module"
+        }
+      }
+    },
+    "CategoryQuestions": {
+      "type": "object",
+      "description": "Tier 2B (L2) Questionnaire and Checkout Rules contract",
+      "required": ["category_key", "categoryQuestionsId", "minimumBookingAmount"],
+      "properties": {
+        "category_key": {
+          "type": "string",
+          "description": "Parent category foreign key"
+        },
+        "categoryQuestionsId": {
+          "type": "string",
+          "description": "Questionnaire version identifier"
+        },
+        "title": {
+          "type": "string",
+          "description": "Questionnaire top navigation title"
+        },
+        "minimumBookingAmount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Minimum Order Value floor in currency subunits (cents/paise)"
+        },
+        "bookingType": {
+          "type": "string",
+          "enum": ["INSTANT", "SCHEDULED", "RECURRING"],
+          "default": "SCHEDULED"
+        },
+        "taxModel": {
+          "type": "object",
+          "description": "Tax jurisdiction breakdown"
+        },
+        "rateCardInfo": {
+          "type": "object",
+          "description": "Reference to diagnostic/parts rate card"
+        },
+        "voucherDetails": {
+          "type": "object",
+          "description": "Coupon voucher rules"
+        },
+        "happyHourCartModel": {
+          "$ref": "#/$defs/HappyHourCartModel"
+        }
+      }
+    },
+    "DayLevelSurgeDetailsModel": {
+      "type": "object",
+      "description": "Day-level surge pricing indicators",
+      "properties": {
+        "surgeBannerDetails": {
+          "type": "object",
+          "properties": {
+            "headingText": { "type": "string" },
+            "subHeadingText": { "type": "string" },
+            "icon": { "$ref": "#/$defs/PictureObject" },
+            "isVisible": { "type": "boolean", "default": false }
+          }
+        },
+        "surgeIconDetails": {
+          "type": "object",
+          "properties": {
+            "icon": { "$ref": "#/$defs/PictureObject" },
+            "isVisible": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+    "SurgeObject": {
+      "type": "object",
+      "description": "Transactional surge charge appended to order bills",
+      "required": ["type", "value", "surgeText"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["SLOT_SURGE", "RAIN_SURGE", "DEMAND_SURGE", "FESTIVAL_SURGE"],
+          "description": "Surge trigger reason"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Surge fee amount added to cart total"
+        },
+        "surgeText": {
+          "type": "object",
+          "required": ["value"],
+          "properties": {
+            "value": { "type": "string", "description": "e.g. '₹100 Surge Applied'" },
+            "color": { "type": "string", "default": "#D32F2F" }
+          }
+        },
+        "footerText": {
+          "type": "string",
+          "description": "Transparency note (e.g. '100% of this fee goes directly to the partner')"
+        }
+      }
+    },
+    "HappyHourCartModel": {
+      "type": "object",
+      "description": "Off-peak technician idle window discount parameters",
+      "properties": {
+        "subTitle": {
+          "type": "string",
+          "description": "Incentive promotional text (e.g. 'Book between 12 PM - 3 PM to save ₹100!')"
+        },
+        "discountPercentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "activeDays": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "RateCardModel": {
+      "type": "object",
+      "description": "Transparent diagnostic, parts, and labor rate card",
+      "required": ["rateCardType", "templates"],
+      "properties": {
+        "rateCardType": {
+          "type": "string",
+          "description": "Rate card classification (e.g. 'SPARE_PARTS', 'LABOR_CHARGES')"
+        },
+        "cta": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "isEnabled": { "type": "boolean", "default": true }
+          }
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string" },
+              "title": { "$ref": "#/$defs/TextModel" },
+              "description": { "$ref": "#/$defs/TextModel" },
+              "subtitle": { "type": "string" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["title", "description"],
+                  "properties": {
+                    "title": { "$ref": "#/$defs/TextModel" },
+                    "description": { "$ref": "#/$defs/TextModel" },
+                    "bullets": {
+                      "type": "array",
+                      "items": { "$ref": "#/$defs/TextModel" }
+                    },
+                    "backgroundColor": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "DynamicPackagePricingRequestModel": {
+      "type": "object",
+      "description": "RPC request payload for cloud dynamic pricing lookup",
+      "required": ["categoryKey", "cityKey", "catalogItemList"],
+      "properties": {
+        "categoryKey": { "type": "string" },
+        "cityKey": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "long": { "type": "number" },
+            "cityKey": { "type": "string" },
+            "placeId": { "type": "string" },
+            "addressId": { "type": "string" }
+          }
+        },
+        "catalogItemList": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["refId", "quantity"],
+            "properties": {
+              "refId": { "type": "string" },
+              "quantity": { "type": "integer", "minimum": 1 },
+              "variantId": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "DynamicPackagePricingResponseModel": {
+      "type": "object",
+      "description": "RPC response payload with calculated prices",
+      "required": ["catalogs"],
+      "properties": {
+        "catalogs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["refId", "price"],
+            "properties": {
+              "refId": { "type": "string" },
+              "price": { "$ref": "#/$defs/PriceModel" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+--- a/apps/provider/android/app/build.gradle
++++ b/apps/provider/android/app/build.gradle
+@@ -52,7 +52,6 @@
+     buildTypes {
+         debug {
+             manifestPlaceholders = [cleartextTrafficPermitted: "true"]
+-            applicationIdSuffix ".debug"
+             debuggable true
+             signingConfig signingConfigs.debug
+         }

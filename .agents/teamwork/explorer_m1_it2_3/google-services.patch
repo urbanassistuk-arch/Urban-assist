@@ -1,0 +1,27 @@
+--- a/apps/provider/android/app/google-services.json
++++ b/apps/provider/android/app/google-services.json
+@@ -24,6 +24,24 @@
+         }
+       }
++    },
++    {
++      "client_info": {
++        "mobilesdk_app_id": "1:100000000001:android:abc0123456789dbg",
++        "android_client_info": {
++          "package_name": "uk.co.urbanassist.provider.debug"
++        }
++      },
++      "oauth_client": [],
++      "api_key": [
++        {
++          "current_key": "AIzaSyFakeDevKeyForOfflineCompilationOnly"
++        }
++      ],
++      "services": {
++        "analytics_service": {
++          "status": 1
++        }
++      }
+     }
+   ],
+   "configuration_version": "1"

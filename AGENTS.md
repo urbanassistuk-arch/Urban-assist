@@ -28,3 +28,11 @@ Project MCP servers are defined per tool from the same source list (skillme, 21s
 - Antigravity: `.antigravity/mcp_config.json` (import via Antigravity MCP settings if project-level not picked up)
 
 When editing the server list, update `.mcp.json` first, then regenerate the others to match.
+
+## Reverse-Engineered Urban Company Architecture
+Authoritative architectural blueprints and data contracts extracted from Urban Company (`com.urbanclap.urbanclap`) are in `docs/reverse-engineering/`:
+- **Master Index**: `docs/reverse-engineering/README.md`
+- **Catalogue & Pricing**: `docs/reverse-engineering/catalogue-and-taxonomy/` (`catalogue-types.ts`, `catalogue-schema.json`, `taxonomy-hierarchy.md`)
+- **Cart & Booking FSM**: `docs/reverse-engineering/checkout-and-booking/` (`cart-state-machine.md`, `booking-lifecycle-state-machine.md`, `cart-persistence-sqlite-schema.sql`)
+- **API Contracts & SDUI**: `docs/reverse-engineering/api-contracts-and-network/` (`extracted-endpoints.json`, `sdui-page-loader-contracts.md`, `api-payload-types.ts`)
+- **Runtime & Micro-Frontends**: `docs/reverse-engineering/micro-frontends-and-bundles/` (`hermes-bytecode-and-bundle-analysis.md`, `orion-micro-frontend-engine.md`)

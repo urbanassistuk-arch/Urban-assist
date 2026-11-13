@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "100000000001",
+    "project_id": "urban-assist-pro-dev",
+    "storage_bucket": "urban-assist-pro-dev.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100000000001:android:abc0123456789def",
+        "android_client_info": {
+          "package_name": "uk.co.urbanassist.provider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyFakeDevKeyForOfflineCompilationOnly"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100000000001:android:abc0123456789dbg",
+        "android_client_info": {
+          "package_name": "uk.co.urbanassist.provider.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyFakeDevKeyForOfflineCompilationOnly"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

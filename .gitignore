@@ -34,6 +34,10 @@ node_modules/
 *.pem
 *.p12
 *.pfx
+*.keystore
+*.jks
+keystore.properties
+signing.properties
 supabase/config.toml.backup.local
 supabase/.env
 
@@ -148,3 +152,6 @@ apps/*/CLAUDE.md
 .lighthouseci*/
 .posthog-wizard-cache/
 docs/test-evidence/
+urban-assist-mac-transfer.tar.gz
+urban-assist-mac-transfer.zip
+urban-assist-overlay.zip

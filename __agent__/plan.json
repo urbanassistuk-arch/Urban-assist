@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "title": "Inspect graph and existing catalogue UI/data APIs",
+      "status": "done"
+    },
+    {
+      "title": "Design form mappings and client interactions",
+      "status": "done"
+    },
+    {
+      "title": "Implement services catalogue UI and server actions",
+      "status": "in-progress"
+    },
+    {
+      "title": "Add focused mapping and end-to-end tests",
+      "status": "pending"
+    },
+    {
+      "title": "Run validation and update graph",
+      "status": "pending"
+    }
+  ],
+  "updated_at": "2026-10-12T10:17:59.457Z",
+  "session_id": "01a12f80-d6c9-706e-9b74-d752548525e6"
+}

@@ -1,0 +1,25 @@
+{
+  "version": "1.1.2",
+  "integration_state_schema": 1,
+  "installed_integrations": [
+    "copilot",
+    "agy",
+    "opencode"
+  ],
+  "integration_settings": {
+    "copilot": {
+      "script": "ps",
+      "invoke_separator": "-"
+    },
+    "agy": {
+      "script": "ps",
+      "invoke_separator": "-"
+    },
+    "opencode": {
+      "script": "ps",
+      "invoke_separator": "."
+    }
+  },
+  "integration": "copilot",
+  "default_integration": "copilot"
+}
