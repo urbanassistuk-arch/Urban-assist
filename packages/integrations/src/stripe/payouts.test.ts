@@ -6,11 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // client exist. Assertions below inspect the exact transfer calls made.
 const accountsRetrieve = vi.fn();
 const transfersCreate = vi.fn();
+const transfersList = vi.fn();
 
 vi.mock('./client', () => ({
   stripe: () => ({
     accounts: { retrieve: accountsRetrieve },
-    transfers: { create: transfersCreate },
+    transfers: { create: transfersCreate, list: transfersList },
   }),
 }));
 
@@ -122,6 +123,7 @@ function makeDb(claims: Record<string, ClaimScript>, opts: DbOptions = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   accountsRetrieve.mockResolvedValue({ details_submitted: true, payouts_enabled: true });
+  transfersList.mockResolvedValue({ data: [] });
 });
 
 describe('assertConnectPayoutReady', () => {
@@ -185,6 +187,7 @@ describe('releaseProviderEarnings', () => {
         amount: 1234,
         currency: 'gbp',
         destination: STRIPE_ACCOUNT_ID,
+        transfer_group: 'booking:bk_release',
         metadata: { booking_id: 'bk_release', payout_id: 'pay_rel' },
       },
       { idempotencyKey: 'urban-assist:booking:bk_release:payout:v1' },
@@ -223,21 +226,32 @@ describe('releaseProviderEarnings', () => {
 
     const res = await releaseProviderEarnings(db, PROVIDER_ID);
 
-    // The dangerous branch: the transfer DID go out, then the payouts update failed and
-    // the catch block flipped the row to 'failed'. This documents today's behaviour so
-    // any reconciliation fix lands deliberately — 'failed: 1' here is NOT sound
-    // accounting, the money moved (see Finding 4 in docs/PLAN-testing-2026-08-25.md).
+    // The transfer DID go out, then the payouts update failed. The row is 'failed' (so
+    // admin release retries it) but records the transfer and says the money moved.
     expect(transfersCreate).toHaveBeenCalledTimes(1);
     expect(res).toEqual({ released: 0, processing: 0, alreadyPaid: 0, failed: 1, held: 0 });
     expect(payoutUpdates[0]).toMatchObject({ stripe_transfer_id: 'tr_moved', status: 'paid' });
-    // The Postgres error message is swallowed here: supabase-js errors are plain
-    // objects, so `instanceof Error` is false and the generic fallback reason lands
-    // in failure_reason instead of 'row updated concurrently'.
     expect(payoutUpdates[1]).toMatchObject({
       status: 'failed',
-      failure_reason: 'stripe_transfer_failed',
+      stripe_transfer_id: 'tr_moved',
+      failure_reason: 'transfer_succeeded_row_update_failed: stripe_transfer_failed',
     });
     expect(notifications).toHaveLength(0);
+  });
+
+  it('adopts a transfer Stripe already has instead of paying twice (audit #13)', async () => {
+    const { db, payoutUpdates } = makeDb({
+      bk_retry: { claim: { payout_id: 'pay_retry', amount_pence: 900, claim_state: 'claimed' } },
+    });
+    // Earlier run: transfer of 800 went out, row update failed, row left 'failed'.
+    transfersList.mockResolvedValue({ data: [{ id: 'tr_earlier', amount: 800 }] });
+
+    const res = await releaseProviderEarnings(db, PROVIDER_ID);
+
+    expect(transfersList).toHaveBeenCalledWith({ transfer_group: 'booking:bk_retry', limit: 1 });
+    expect(transfersCreate).not.toHaveBeenCalled();
+    expect(res.released).toBe(1);
+    expect(payoutUpdates[0]).toMatchObject({ stripe_transfer_id: 'tr_earlier', amount_pence: 800, status: 'paid' });
   });
 
   it('marks the payout failed when Stripe refuses the transfer', async () => {

@@ -263,20 +263,32 @@ export async function releaseProviderEarnings(
       continue;
     }
 
+    let transfer: { id: string; amount: number } | null = null;
     try {
-      const transfer = await stripe().transfers.create(
-        {
-          amount: claim.amount_pence,
-          currency: 'gbp',
-          destination: claim.stripe_account_id,
-          metadata: { booking_id: booking.id, payout_id: claim.payout_id },
-        },
-        { idempotencyKey: `urban-assist:booking:${booking.id}:payout:v1` },
-      );
+      // Stripe is the source of truth for "did this booking already get paid" (audit #13).
+      // A transfer that succeeded before the row update failed leaves the row 'failed', and
+      // admin release retries failed rows; the idempotency key only dedupes for ~24h, so a
+      // later retry minted a second transfer. Adopt the existing one instead.
+      const transferGroup = `booking:${booking.id}`;
+      const existing = await stripe().transfers.list({ transfer_group: transferGroup, limit: 1 });
+      transfer =
+        existing.data[0] ??
+        (await stripe().transfers.create(
+          {
+            amount: claim.amount_pence,
+            currency: 'gbp',
+            destination: claim.stripe_account_id,
+            transfer_group: transferGroup,
+            metadata: { booking_id: booking.id, payout_id: claim.payout_id },
+          },
+          { idempotencyKey: `urban-assist:booking:${booking.id}:payout:v1` },
+        ));
       const { error: payoutError } = await db
         .from('payouts')
         .update({
           stripe_transfer_id: transfer.id,
+          // An adopted transfer carries what was actually sent, not today's recomputed claim.
+          amount_pence: transfer.amount,
           status: 'paid',
           updated_at: new Date().toISOString(),
           lease_expires_at: null,
@@ -310,7 +322,10 @@ export async function releaseProviderEarnings(
         .from('payouts')
         .update({
           status: 'failed',
-          failure_reason: reason.slice(0, 500),
+          // Money moved but the row didn't record it: keep the id so ops can see it; the
+          // next release adopts this transfer via transfer_group rather than paying again.
+          ...(transfer ? { stripe_transfer_id: transfer.id } : {}),
+          failure_reason: (transfer ? `transfer_succeeded_row_update_failed: ${reason}` : reason).slice(0, 500),
           updated_at: new Date().toISOString(),
           lease_expires_at: null,
         })
