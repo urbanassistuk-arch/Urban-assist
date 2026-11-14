@@ -1256,7 +1256,7 @@ export function JobDetailClient({
   const showMap = Boolean(mapUrl) && connectivity.isOnline && !saveData;
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] flex-col lg:flex-row overflow-hidden">
+    <div className="flex h-[calc(100dvh-5rem)] flex-col overflow-hidden lg:h-[calc(100dvh-4rem)] lg:flex-row">
       {/* LEFT PANEL / TOP VIEW: Live Routing Map */}
         <div className="flex-1 min-h-[25vh] lg:min-h-0 relative border-r border-hairline skeleton-shimmer">
           {showMap && mapUrl ? (

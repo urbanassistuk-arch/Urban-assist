@@ -35,6 +35,17 @@ const LABELS: Record<TrackStage, string> = {
   completed: 'Completed',
 };
 
+// Six long labels do not fit six columns on a phone ("Arrived at Location" ran into
+// "Service in Progress"). Narrow screens get one word each.
+const SHORT_LABELS: Record<TrackStage, string> = {
+  finding: 'Finding',
+  matched: 'Matched',
+  on_the_way: 'En route',
+  arrived: 'Arrived',
+  in_progress: 'Working',
+  completed: 'Done',
+};
+
 export function LiveStatusTrack({
   stage,
   className,
@@ -143,7 +154,8 @@ export function LiveStatusTrack({
               i <= idx && 'text-ink',
             )}
           >
-            {LABELS[s]}
+            <span className="sm:hidden">{SHORT_LABELS[s]}</span>
+            <span className="hidden sm:inline">{LABELS[s]}</span>
           </span>
         ))}
       </div>

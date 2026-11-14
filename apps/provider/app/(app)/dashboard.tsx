@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Badge,
   EmptyState,
@@ -26,7 +27,7 @@ import { OFFER_PUSH_EVENT } from './push-registrar';
 import { ONLINE_CHANGED_EVENT } from '../../components/presence-heartbeat';
 
 const OFFER_COLUMNS =
-  'id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))';
+  'id, booking_id, offered_at, responds_by, booking:bookings(id,short_code,scheduled_at,total_pence,price_pence,payment_method,notes,category_id,category:service_categories(name),address:addresses(line1,postcode,lat,lng))';
 
 export function Dashboard({
   profile,
@@ -44,6 +45,7 @@ export function Dashboard({
   completionRate: number | null;
 }) {
   const [online, setOnline] = React.useState<boolean>(!!profile?.is_online);
+  const router = useRouter();
   const [offer, setOffer] = React.useState(initialOffer);
   const [toggling, setToggling] = React.useState(false);
   const commissionFor = React.useMemo(() => commissionResolver(commissionTable), [commissionTable]);
@@ -142,9 +144,10 @@ export function Dashboard({
     }
   }
 
-  const earningsToday = jobsToday
-    .filter((j) => j.status === 'completed')
-    .reduce((s, j) => s + (j.price_pence ?? 0), 0);
+  // What was earned today, not what was scheduled today: a job booked for tomorrow
+  // but completed now read as £0.00 here while the chart below showed it. The last
+  // bar of the weekly series is today (London).
+  const earningsToday = weeklyEarnings.at(-1)?.amountPence ?? 0;
 
   const next = nextJob(jobsToday, new Date());
 
@@ -316,7 +319,15 @@ export function Dashboard({
         </div>
       )}
 
-      {offer && <OfferCard offer={offer} onResolved={() => setOffer(null)} />}
+      {offer && (
+        <OfferCard
+          offer={offer}
+          onResolved={() => setOffer(null)}
+          // Straight to the job, as the offer detail page does. Staying here showed
+          // "No offers waiting" with no sign of the job just accepted.
+          onAccepted={(bookingId) => router.push(`/jobs/${bookingId}`)}
+        />
+      )}
 
       {/* Today's schedule */}
       <section>

@@ -108,8 +108,9 @@ describe('OfferCard', () => {
       vi.fn(async () => jsonRes(200, { result: 'accepted' })),
     );
     const onResolvedAccept = vi.fn();
+    const onAccepted = vi.fn();
     const { unmount: unmount1 } = render(
-      <OfferCard offer={baseOffer} onResolved={onResolvedAccept} />,
+      <OfferCard offer={baseOffer} onResolved={onResolvedAccept} onAccepted={onAccepted} />,
     );
 
     const acceptBtn = screen.getByRole('button', { name: /accept job/i });
@@ -117,6 +118,8 @@ describe('OfferCard', () => {
       fireEvent.click(acceptBtn);
     });
     await waitFor(() => expect(onResolvedAccept).toHaveBeenCalled());
+    // An accept hands the booking id up so the dashboard can open the job.
+    expect(onAccepted).toHaveBeenCalledWith('book-1');
     expect(vibrateMock).toHaveBeenCalledTimes(1);
 
     unmount1();

@@ -22,7 +22,16 @@ function formatTimer(seconds: number) {
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
-export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () => void }) {
+export function OfferCard({
+  offer,
+  onResolved,
+  onAccepted,
+}: {
+  offer: any;
+  onResolved: () => void;
+  /** Called with the booking id once an accept is confirmed, before onResolved. */
+  onAccepted?: (bookingId: string) => void;
+}) {
   const respondsBy = new Date(offer.responds_by).getTime();
   const [secsLeft, setSecsLeft] = React.useState(Math.max(0, Math.floor((respondsBy - Date.now()) / 1000)));
   const [busy, setBusy] = React.useState<'accept' | 'decline' | null>(null);
@@ -89,6 +98,7 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
           await triggerHapticFeedback('medium');
         }
         buzz();
+        if (accept && reply.kind === 'accepted' && offer.booking_id) onAccepted?.(offer.booking_id);
         onResolved();
         return;
       }

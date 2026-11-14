@@ -1210,7 +1210,7 @@ export function BookFlow({
                           <span className="ml-6 text-xs text-muted">
                             {cardEnabled
                               ? 'Cards and other payment methods via Stripe. Secures your booking window and reduces no-shows. Charged on the next step, after you choose how to pay.'
-                              : 'Card payments are not available in this environment yet.'}
+                              : 'Card payments are unavailable right now. Choose pay after service.'}
                           </span>
                         </label>
 
