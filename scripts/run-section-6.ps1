@@ -20,7 +20,7 @@ $supabaseStatus | ForEach-Object {
 }
 
 Write-Host "Resetting test customer bookings & rate limits..."
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "update bookings set status = 'completed' where customer_id = 'a0000000-0000-4000-8000-000000000003' and status not in ('completed', 'cancelled');"
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "update bookings set status = 'cancelled' where customer_id = 'a0000000-0000-4000-8000-000000000003' and status not in ('completed', 'cancelled');"
 node scripts/clear-ratelimits.mjs
 
 Write-Host "Building customer app with NEXT_PUBLIC_PAYMENT_ELEMENT=1..."

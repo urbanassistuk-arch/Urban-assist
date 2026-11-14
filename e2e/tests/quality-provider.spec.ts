@@ -266,12 +266,16 @@ test.describe('quality — offline resilience and retry', () => {
   }) => {
     await signInAsSeededProvider(page);
     // Pin the precondition instead of trusting test order: a retry of this test
-    // (or a reordering) would otherwise find the fixture already at `arrived`.
-    await admin
+    // (or a reordering) would otherwise find the fixture already at `arrived`. A fresh
+    // booking walked forward on a listed transition — the status guard (20261115120000)
+    // refuses rewinding arrived -> on_the_way.
+    await deleteBooking(admin, assigned.bookingId);
+    assigned = await createAssignedBooking(admin);
+    const { error: pinErr } = await admin
       .from('bookings')
-      .update({ status: 'on_the_way', arrived_at: null })
+      .update({ status: 'on_the_way' })
       .eq('id', assigned.bookingId);
-    await admin.from('provider_job_events').delete().eq('booking_id', assigned.bookingId);
+    expect(pinErr).toBeNull();
     await gotoRoute(page, `${APP_URLS.provider}/jobs/${assigned.bookingId}`);
     const swipeHandle = page.getByRole('button', {
       name: /Swipe to mark arrived.*Press Enter or Space to confirm/i,
