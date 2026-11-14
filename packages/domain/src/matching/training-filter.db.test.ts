@@ -101,9 +101,8 @@ describe.skipIf(!up)('training gating in findCandidates (local Supabase)', () =>
 
     // Matches findCandidates, which reads availability_slots.weekday as 0=Sunday via
     // getUTCDay() (matching-engine.ts:55) — the convention the seed documents. Do NOT
-    // "correct" this to isodow-1: get_assignment_candidates in SQL uses Monday=0 for the same
-    // column, so the two production paths genuinely disagree. That is a real bug, tracked
-    // separately; this test must follow the path it actually exercises.
+    // "correct" this to isodow-1. get_assignment_candidates used Monday=0 until
+    // 20261115090000 aligned it to the same 0=Sunday, London-local convention.
     const slotWeekday = (d: Date) => d.getUTCDay();
 
     // ~150 days out, then forward to the first matching weekday.
