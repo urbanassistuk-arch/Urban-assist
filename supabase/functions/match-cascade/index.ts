@@ -99,14 +99,52 @@ async function locationMap(ids: string[]): Promise<Map<string, { lat: number; ln
   if (misses.length) {
     const { data: locs } = await db
       .from('provider_location')
-      .select('provider_id, lat, lng')
+      .select('provider_id, lat, lng, updated_at, recorded_at')
       .in('provider_id', misses);
     for (const l of locs ?? []) {
+      // Stale pin = unknown position (neutral distance), as in the app matcher.
+      const at = Date.parse(l.recorded_at ?? l.updated_at ?? '');
+      if (!Number.isFinite(at) || Date.now() - at > LOCATION_MAX_AGE_MS) continue;
       map.set(l.provider_id, { lat: l.lat, lng: l.lng });
       await redis.setex(`provider:loc:${l.provider_id}`, 300, { lat: l.lat, lng: l.lng });
     }
   }
   return map;
+}
+
+// Mirrors packages/domain matching-engine.ts (isLive, filterByAvailability,
+// bookingLocalSlot); Deno can't import the workspace package. Keep them in step.
+const LOCATION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+const LIVENESS_WINDOW_MS = 3 * 60 * 60 * 1000;
+
+function isLive(lastSeenAt: string | null | undefined): boolean {
+  if (!lastSeenAt) return true;
+  const at = Date.parse(lastSeenAt);
+  return !Number.isFinite(at) || Date.now() - at <= LIVENESS_WINDOW_MS;
+}
+
+/** Providers on time off, or with working hours that don't cover the slot (London time). */
+async function unavailableSet(ids: string[], scheduledAt: string | null): Promise<Set<string>> {
+  if (!scheduledAt || !ids.length) return new Set();
+  const when = new Date(scheduledAt);
+  const dateStr = when.toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  const timeStr = when.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23' });
+  const weekday = new Date(`${dateStr}T00:00:00Z`).getUTCDay(); // 0 = Sunday, as stored
+
+  const [{ data: offs }, { data: slots }] = await Promise.all([
+    db.from('time_off').select('provider_id').in('provider_id', ids).lte('start_date', dateStr).gte('end_date', dateStr),
+    db.from('availability_slots').select('provider_id, weekday, start_time, end_time').in('provider_id', ids),
+  ]);
+  const out = new Set<string>((offs ?? []).map((o: any) => o.provider_id));
+  const hasSlots = new Set((slots ?? []).map((s: any) => s.provider_id));
+  const fits = new Set(
+    (slots ?? [])
+      .filter((s: any) => s.weekday === weekday && s.start_time <= timeStr && s.end_time >= timeStr)
+      .map((s: any) => s.provider_id),
+  );
+  // ponytail: no slots = always available (same as the app matcher).
+  for (const id of hasSlots) if (!fits.has(id)) out.add(id);
+  return out;
 }
 
 async function acquireLock(key: string, ttl = 5): Promise<boolean> {
@@ -128,14 +166,25 @@ async function sendNext(bookingId: string) {
       .from('bookings')
       .select('id, category_id, address_id, scheduled_at, addresses!inner(lat,lng)')
       .eq('id', bookingId)
-      .single();
+      // Only a booking still looking for a provider gets a new offer — never a cancelled,
+      // assigned or unmatched one whose last offer just expired.
+      .eq('status', 'pending_match')
+      .maybeSingle();
     if (!booking) return;
-    const lat = (booking as any).addresses?.lat ?? 51.5074;
-    const lng = (booking as any).addresses?.lng ?? -0.1278;
+    // No Charing Cross fallback (audit #11): an ungeocoded booking ranked against central
+    // London. The app matcher refuses it (findCandidates); here that means unmatched so an
+    // admin assigns it, rather than a cron throw that strands it with no live offer.
+    const lat = (booking as any).addresses?.lat;
+    const lng = (booking as any).addresses?.lng;
+    if (typeof lat !== 'number' || typeof lng !== 'number') {
+      console.error('match-cascade: booking_address_not_geocoded', bookingId);
+      await db.from('bookings').update({ status: 'unmatched' }).eq('id', bookingId).eq('status', 'pending_match');
+      return;
+    }
 
     const { data: services } = await db
       .from('provider_services')
-      .select('provider_id, profiles!inner(id,rating_avg,acceptance_rate,kyc_status,is_blocked,registration_completed)')
+      .select('provider_id, profiles!inner(id,rating_avg,acceptance_rate,kyc_status,is_blocked,registration_completed,last_seen_at)')
       .eq('category_id', (booking as any).category_id)
       .eq('is_active', true);
     if (!services?.length) {
@@ -146,9 +195,10 @@ async function sendNext(bookingId: string) {
     }
 
     const ids = services.map((s: any) => s.provider_id);
-    const [online, locMap] = await Promise.all([
+    const [online, locMap, unavailable] = await Promise.all([
       onlineSet(ids),
       locationMap(ids),
+      unavailableSet(ids, (booking as any).scheduled_at),
     ]);
 
     // Check for category training gating requirements
@@ -191,6 +241,8 @@ async function sendNext(bookingId: string) {
         const isTrainingOk = !gatingItems?.length || eligibleProviders.has(s.provider_id);
         return (
           online.has(pid) &&
+          isLive(s.profiles?.last_seen_at) &&
+          !unavailable.has(s.provider_id) &&
           s.profiles?.kyc_status === 'approved' &&
           !s.profiles?.is_blocked &&
           s.profiles?.registration_completed !== false &&
