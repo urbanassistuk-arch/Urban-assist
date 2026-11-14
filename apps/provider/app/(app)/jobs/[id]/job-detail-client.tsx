@@ -11,7 +11,7 @@ import {
   ChatThreadSkeleton,
   AnimatedIcon,
 } from '@urban-assist/ui';
-import { pence } from '@urban-assist/lib';
+import { pence, plausibleMiles, haversineKm } from '@urban-assist/lib';
 import { parseCompletionReport } from '@urban-assist/utils';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import {
@@ -146,6 +146,14 @@ const LIFECYCLE_STEPS = [
   'completed',
 ] as const;
 
+const STEP_LABELS: Record<(typeof LIFECYCLE_STEPS)[number], string> = {
+  assigned: 'Assigned',
+  on_the_way: 'En route',
+  arrived: 'Arrived',
+  in_progress: 'In progress',
+  completed: 'Completed',
+};
+
 function JobTimeline({ status }: { status: string }) {
   if (status === 'cancelled') {
     return (
@@ -167,7 +175,7 @@ function JobTimeline({ status }: { status: string }) {
               aria-hidden
             />
             <span className={`text-caption leading-tight ${done ? 'text-ink font-medium' : 'text-muted'}`}>
-              {step === 'on_the_way' ? 'En route' : step.replace(/_/g, ' ')}
+              {STEP_LABELS[step]}
             </span>
           </li>
         );
@@ -1230,8 +1238,14 @@ export function JobDetailClient({
   // Directions routing embed map URL
   const jobLat = booking?.address?.lat;
   const jobLng = booking?.address?.lng;
-  const mapUrl =
+  // A route only when the provider's fix is plausibly near the job. A stale or wrong
+  // pin (another country) made Google centre the map on the midpoint of nowhere.
+  const routable =
     providerLoc && jobLat && jobLng
+      ? plausibleMiles(haversineKm(providerLoc.lat, providerLoc.lng, jobLat, jobLng)) != null
+      : false;
+  const mapUrl =
+    providerLoc && routable
       ? `https://www.google.com/maps/embed/v1/directions?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&origin=${providerLoc.lat},${providerLoc.lng}&destination=${jobLat},${jobLng}&zoom=12`
       : jobLat && jobLng
         ? `https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&q=${jobLat},${jobLng}&zoom=14`

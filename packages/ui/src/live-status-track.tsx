@@ -58,8 +58,9 @@ export function LiveStatusTrack({
             style={{ height: `${pct}%` }}
           />
           {ORDER.map((s, i) => {
-            const done = i < idx;
-            const active = i === idx;
+            // The final step has nothing after it: reaching it is done, not "in progress".
+            const done = i < idx || (i === idx && idx === ORDER.length - 1);
+            const active = i === idx && !done;
             return (
               <div key={s} className="relative flex items-center pl-6">
                 <div
@@ -97,8 +98,8 @@ export function LiveStatusTrack({
         />
         {/* nodes */}
         {ORDER.map((s, i) => {
-          const done = i < idx;
-          const active = i === idx;
+          const done = i < idx || (i === idx && idx === ORDER.length - 1);
+          const active = i === idx && !done;
           return (
             <div
               key={s}

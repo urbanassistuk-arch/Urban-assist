@@ -703,7 +703,10 @@ export function BookingDetail({
             <div className="flex-1">
               <div className="font-medium">{booking.provider.full_name}</div>
               <div className="text-xs text-muted">
-                ★ {Number(booking.provider.rating_avg ?? 0).toFixed(1)}
+                {/* An unrated professional is new, not a zero-star one. */}
+                {Number(booking.provider.rating_avg ?? 0) > 0
+                  ? `★ ${Number(booking.provider.rating_avg).toFixed(1)}`
+                  : 'New on Urban Assist'}
               </div>
             </div>
             <div className="flex gap-2">
@@ -774,7 +777,9 @@ export function BookingDetail({
           totalPence={receipt.totalPence}
         />
         <div className="text-xs text-muted">
-          Paid by {booking.payment_method === 'card' ? 'card' : 'cash'} ·{' '}
+          {/* "Paid by cash · Pending" contradicted itself until the money had moved. */}
+          {payment?.status === 'succeeded' ? 'Paid by' : 'Pay by'}{' '}
+          {booking.payment_method === 'card' ? 'card' : 'cash'} ·{' '}
           <span className={payment?.status === 'succeeded' ? 'text-success-deep' : 'text-accent-deep'}>
             {paymentStatusLabel(payment?.status)}
           </span>

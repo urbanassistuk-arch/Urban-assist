@@ -250,7 +250,7 @@ export function EarningsClient({
                             </div>
                             <div className="text-xs text-muted font-mono-utility mt-1">
                               Booking: #{job.short_code}
-                              {job.method === 'cash' && ' · cash, paid on site'}
+                              {job.method === 'cash' && ' · cash job, paid to you on site'}
                             </div>
                          </div>
                          <div className="text-right">

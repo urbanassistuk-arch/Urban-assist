@@ -98,7 +98,8 @@ export function OfferDetail({
 
   const mapUrl =
     lat && lng
-      ? providerLoc
+      ? // distance == null also means "implausibly far": show the address, not a route.
+        providerLoc && distance != null
         ? `https://www.google.com/maps/embed/v1/directions?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&origin=${providerLoc.lat},${providerLoc.lng}&destination=${lat},${lng}&zoom=12`
         : `https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&q=${lat},${lng}&zoom=14`
       : null;

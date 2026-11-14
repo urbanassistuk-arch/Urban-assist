@@ -989,11 +989,15 @@ export function BookFlow({
                   >
                     {days.map((day, di) => {
                       const selected = day.dateKey === selectedDayKey;
+                      // A day with every window gone (today, late evening) is not a choice.
+                      const soldOut = !listSlotsForDay(day.dateKey).some((s) => !s.disabled);
                       return (
                         <button
                           key={day.dateKey}
                           id={`book-day-${day.dateKey}`}
                           type="button"
+                          disabled={soldOut}
+                          title={soldOut ? 'No time windows left' : undefined}
                           role="radio"
                           aria-checked={selected}
                           tabIndex={selected ? 0 : -1}
@@ -1018,7 +1022,7 @@ export function BookFlow({
                             });
                           }}
                           aria-label={day.isToday ? `Today, ${day.label}` : day.label}
-                          className={`tap flex min-h-14 min-w-[4.25rem] shrink-0 flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors active:scale-[0.98] ${
+                          className={`tap flex min-h-14 min-w-[4.25rem] shrink-0 flex-col items-center justify-center rounded-xl border px-2 py-2 transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:border-dashed disabled:bg-bg disabled:line-through ${
                             selected
                               ? 'border-ink bg-ink text-bg'
                               : 'border-hairline bg-white text-muted hover:border-accent'

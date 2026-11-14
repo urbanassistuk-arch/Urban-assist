@@ -157,7 +157,10 @@ export function LoginForm() {
 
   return (
     <div className="space-y-6">
-      <Skeleton name="customer-login-form" loading={loading}>
+      {/* Never `loading={loading}`: sending the code is an action state. Swapping the
+          form for a skeleton made the card vanish and the page jump mid-submit; the
+          buttons already say "Sending…" / "Verifying…". */}
+      <Skeleton name="customer-login-form" loading={false}>
         <Card className="space-y-4 shadow-card border border-hairline bg-white p-5 rounded-xl">
           {phase === 'enter' ? (
             <form onSubmit={handleSendOtp} className="space-y-4">

@@ -172,7 +172,9 @@ export function LoginForm() {
           {SUSPENDED_MESSAGE}
         </div>
       )}
-      <Skeleton name="provider-login-form" loading={busy}>
+      {/* Never `loading={busy}`: sending the code is an action state, and replacing the
+          form with a skeleton made it vanish mid-submit. The buttons carry the state. */}
+      <Skeleton name="provider-login-form" loading={false}>
         <div className="rounded-xl border border-hairline bg-white p-5 shadow-card space-y-4">
           {phase === 'phone' ? (
             <form onSubmit={sendCode} className="space-y-4">
