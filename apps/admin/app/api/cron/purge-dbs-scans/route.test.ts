@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const remove = vi.fn();
 const update = vi.fn();
 const selectChain = vi.fn();
+const pruneFirestoreRealtime = vi.fn();
+
+vi.mock('@urban-assist/integrations/firebase/prune-admin', () => ({ pruneFirestoreRealtime }));
 
 function serviceRole() {
   return {
@@ -46,6 +49,24 @@ describe('/api/cron/purge-dbs-scans', () => {
     remove.mockResolvedValue({ error: null });
     update.mockReturnValue({ in: vi.fn().mockResolvedValue({ error: null }) });
     selectChain.mockReturnValue(dueRows([{ id: 'doc-1', storage_path: 'p/dbs-1.pdf' }]));
+    pruneFirestoreRealtime.mockResolvedValue({ statusEvents: 3, chatMessages: 2 });
+  });
+
+  it('never prunes Firestore for an unauthorised caller', async () => {
+    await GET(req({ authorization: 'Bearer nope' }));
+    expect(pruneFirestoreRealtime).not.toHaveBeenCalled();
+  });
+
+  it('a failed Firestore prune does not block the DBS purge', async () => {
+    pruneFirestoreRealtime.mockRejectedValue(new Error('FAILED_PRECONDITION: index'));
+
+    const res = await GET(req({ authorization: 'Bearer s3cret' }));
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body).toEqual({ ok: true, purged: 1, firestore: { error: 'firestore_prune_failed' } });
+    expect(remove).toHaveBeenCalledWith(['p/dbs-1.pdf']);
+    expect(pruneFirestoreRealtime).toHaveBeenCalledWith(30);
   });
 
   afterEach(() => {
@@ -80,7 +101,7 @@ describe('/api/cron/purge-dbs-scans', () => {
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ ok: true, purged: 1 });
+    expect(body).toEqual({ ok: true, purged: 1, firestore: { statusEvents: 3, chatMessages: 2 } });
     expect(remove).toHaveBeenCalledWith(['p/dbs-1.pdf']);
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({ storage_path: null, purged_at: expect.any(String) }),
@@ -103,7 +124,7 @@ describe('/api/cron/purge-dbs-scans', () => {
     const res = await GET(req({ authorization: 'Bearer s3cret' }));
     const body = await res.json();
 
-    expect(body).toEqual({ ok: true, purged: 0 });
+    expect(body).toEqual({ ok: true, purged: 0, firestore: { statusEvents: 3, chatMessages: 2 } });
     expect(remove).not.toHaveBeenCalled();
   });
 });

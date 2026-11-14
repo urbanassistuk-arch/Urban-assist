@@ -4,6 +4,7 @@ import { bearerMatches } from '@urban-assist/utils/bearer';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
+import { pruneFirestoreRealtime } from '@urban-assist/integrations/firebase/prune-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,7 @@ const RETENTION_DAYS = 30;
 // ponytail: fixed window, and a batch cap so one run cannot stall on a backlog.
 // Make RETENTION_DAYS an env var if legal wants a different number.
 const BATCH = 200;
+const FIRESTORE_RETENTION_DAYS = 30;
 
 export async function GET(req: NextRequest) {
   return handlePurge(req);
@@ -41,6 +43,15 @@ async function handlePurge(req: NextRequest) {
   if (!bearerMatches(req.headers.get('authorization'), secret)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
+
+  // Second retention job on the same nightly run (ponytail: no extra cron entry — the
+  // prod Vercel plan's cron cap is unknown). Firestore is only a live mirror on the
+  // free Spark plan; Supabase keeps the record. Isolated so neither job blocks the other.
+  const firestore = await pruneFirestoreRealtime(FIRESTORE_RETENTION_DAYS).catch((e: unknown) => {
+    // A missing COLLECTION_GROUP index surfaces here as FAILED_PRECONDITION.
+    console.error('[cron] firestore prune failed', e instanceof Error ? e.message : e);
+    return { error: 'firestore_prune_failed' };
+  });
 
   try {
     const db = createServiceRole();
@@ -60,7 +71,7 @@ async function handlePurge(req: NextRequest) {
 
     if (readErr) throw readErr;
     if (!due || due.length === 0) {
-      return NextResponse.json({ ok: true, purged: 0 });
+      return NextResponse.json({ ok: true, purged: 0, firestore });
     }
 
     const paths = due.map((d) => d.storage_path as string);
@@ -78,8 +89,8 @@ async function handlePurge(req: NextRequest) {
       );
     if (updateErr) throw updateErr;
 
-    return NextResponse.json({ ok: true, purged: paths.length });
+    return NextResponse.json({ ok: true, purged: paths.length, firestore });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    return NextResponse.json({ error: e.message, firestore }, { status: 500 });
   }
 }
