@@ -1323,16 +1323,20 @@ export function BookFlow({
                 <div className="min-w-[2.75rem]" />
               )}
 
+              {/* Keys are load-bearing. Without them React reuses one <button> node for all
+                  three: clicking "Next" on the schedule step flips that same node to
+                  type="submit" before the click finishes, so the form submitted and the
+                  booking was placed without the customer ever seeing "Confirm & pay". */}
               {step !== 'confirm' ? (
-                <Button type="button" onClick={goNext} className="min-h-12 px-8">
+                <Button key="next" type="button" onClick={goNext} className="min-h-12 px-8">
                   Next
                 </Button>
               ) : selectedPaymentMethod === 'card' && paymentSecret ? (
-                <Button type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || !payComplete} className="min-h-12 px-8">
+                <Button key="pay" type="button" onClick={confirmPayment} disabled={payBusy || quoteBusy || !payComplete} className="min-h-12 px-8">
                   {payBusy ? 'Processing payment…' : `Pay ${pence(q.total_pence)}`}
                 </Button>
               ) : (
-                <Button type="submit" disabled={submitting || quoteBusy || !selectedAddressId} className="min-h-12 px-8">
+                <Button key="confirm" type="submit" disabled={submitting || quoteBusy || !selectedAddressId} className="min-h-12 px-8">
                   {submitting ? 'Booking…' : `Confirm booking ${pence(q.total_pence)}`}
                 </Button>
               )}

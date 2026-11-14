@@ -1276,7 +1276,9 @@ export function JobDetailClient({
         {/* RIGHT PANEL / DRAWER: Customer details & execution control */}
         <div
         className={`w-full lg:w-96 shrink-0 bg-white flex flex-col transition-all duration-300 z-20 ${
-          drawerOpen ? 'h-[62vh] max-h-[72%] lg:h-full' : 'h-16 lg:h-full'
+          // lg:max-h-none: the 72% cap is for the mobile drawer only. Without it the desktop
+          // side panel stopped at 72% of the column and its lower cards were cut off.
+          drawerOpen ? 'h-[62vh] max-h-[72%] lg:h-full lg:max-h-none' : 'h-16 lg:h-full'
         }`}
       >
         {/* Toggle bar for mobile drawer */}

@@ -162,6 +162,8 @@ export function OfferDetail({
             </dl>
             <p className="text-caption text-muted">
               Paid by {b.payment_method === 'cash' ? 'cash on completion' : 'card'}.
+              {b.payment_method === 'cash' &&
+                ' The customer pays you directly; the platform fee and VAT in what you collect are added to what you owe Urban Assist.'}
             </p>
           </>
         ) : (
