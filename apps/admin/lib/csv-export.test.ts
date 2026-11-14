@@ -7,6 +7,8 @@ describe('csv-export', () => {
     expect(csvCell('say "hi"')).toBe('"say ""hi"""');
     expect(csvCell('=HYPERLINK("http://x")')).toBe(`"'=HYPERLINK(""http://x"")"`);
     expect(csvCell('-5')).toBe(`"'-5"`);
+    expect(csvCell('\t=1+1')).toBe(`"'\t=1+1"`);
+    expect(csvCell('\r=1+1')).toBe(`"'\r=1+1"`);
     expect(csvCell(null)).toBe('""');
     expect(csvCell(12)).toBe('"12"');
   });

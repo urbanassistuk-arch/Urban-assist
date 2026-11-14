@@ -84,6 +84,11 @@ export async function POST(req: NextRequest) {
   if (error?.code === 'user_banned') {
     return NextResponse.json({ error: 'suspended' }, { status: 403 });
   }
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  // Opaque like the customer twin (audit #18): GoTrue's raw message differs by account
+  // state, which turned this endpoint into a phone-number probe.
+  if (error) {
+    console.error('[auth/start] provider OTP send failed', error.status);
+    return NextResponse.json({ error: 'Could not send a code. Check the number and try again.' }, { status: 400 });
+  }
   return NextResponse.json({ ok: true, phone });
 }

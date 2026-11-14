@@ -1,6 +1,6 @@
 // Build-time guard: this route reads CRON_SECRET — never import from client code.
 import 'server-only';
-import { timingSafeEqual } from 'node:crypto';
+import { bearerMatches } from '@urban-assist/utils/bearer';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
@@ -31,14 +31,6 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   return handlePurge(req);
-}
-
-function bearerMatches(header: string | null, secret: string): boolean {
-  const expected = `Bearer ${secret}`;
-  const given = header ?? '';
-  // Equal-length buffers required; compare lengths first, then constant-time.
-  if (given.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(given), Buffer.from(expected));
 }
 
 async function handlePurge(req: NextRequest) {

@@ -3,9 +3,11 @@ import { NextResponse } from 'next/server';
 // One CSV writer for every admin export (PR7). The injection guard matters:
 // a value starting with = + @ - is a formula in Excel/Sheets, and exports
 // carry customer-typed text (names, reasons). Prefixing a quote makes it text.
+// Tab and CR too (OWASP, audit #18): spreadsheets trim a leading one and then read
+// the `=` behind it as a formula.
 export function csvCell(value: unknown): string {
   let text = value == null ? '' : String(value);
-  if (/^[=+@-]/.test(text)) text = "'" + text;
+  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
   return '"' + text.replaceAll('"', '""') + '"';
 }
 

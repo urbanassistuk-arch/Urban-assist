@@ -11,7 +11,20 @@
 -- Body identical to the live definition (20260904071917) except: target exposes
 -- local_start/local_end in Europe/London, and the weekday, slot times, time_off dates
 -- and day_load all use them. The TS matcher already does this (bookingLocalSlot).
+--
+-- PostGIS schema: live has postgis in `extensions` (relocated outside migrations), a
+-- fresh replay has it in `public` (0001_schema.sql). With search_path '' the calls must
+-- be qualified, so the schema is looked up at apply time and substituted for @postgis@.
+-- Applied live 2026-11-14 with `extensions`; this form yields the identical function.
 
+do $migration$
+declare
+  v_postgis text := (
+    select n.nspname from pg_extension e join pg_namespace n on n.oid = e.extnamespace
+    where e.extname = 'postgis'
+  );
+begin
+execute replace($ddl$
 create or replace function public.get_assignment_candidates(p_booking_id uuid)
 returns table(provider_id uuid, full_name text, email text, rating numeric, completed_jobs bigint, cancellation_rate numeric, last_seen_at timestamp with time zone, earnings_pence bigint, is_available boolean, is_preferred boolean, training_eligible boolean, jobs_today bigint, last_job_ends_at timestamp with time zone, distance_km double precision, travel_radius_miles integer, sku_match boolean, repeat_jobs bigint)
 language sql
@@ -90,9 +103,9 @@ as $function$
     public.provider_is_training_eligible(p.id, t.category_id) as training_eligible,
     coalesce(dl.jobs_today, 0) as jobs_today,
     dl.last_job_ends_at,
-    extensions.st_distancesphere(
-      extensions.st_makepoint(pl.lng, pl.lat),
-      extensions.st_makepoint(t.lng, t.lat)
+    @postgis@.st_distancesphere(
+      @postgis@.st_makepoint(pl.lng, pl.lat),
+      @postgis@.st_makepoint(t.lng, t.lat)
     ) / 1000.0 as distance_km,
     p.travel_radius_miles,
     coalesce(ps.sku_id = t.service_sku_id, false) as sku_match,
@@ -120,4 +133,7 @@ as $function$
     rating desc,
     completed_jobs desc,
     p.id;
-$function$;
+$function$
+$ddl$, '@postgis@', quote_ident(v_postgis));
+end
+$migration$;

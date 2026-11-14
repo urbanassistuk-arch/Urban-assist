@@ -2,6 +2,7 @@ import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { registerToken } from '@urban-assist/integrations/firebase';
+import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { z } from 'zod';
 
 const Schema = z.object({
@@ -13,6 +14,9 @@ export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  // Twin of the customer route (audit #18): bound per-user token rewrite floods.
+  const { success: rlOk } = await writeRateLimit('fcm-token').limit(user.id);
+  if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_fcm_token' }, { status: 400 });
@@ -42,6 +46,9 @@ export async function DELETE(req: NextRequest) {
   if (token) q = q.eq('token', token);
 
   const { error } = await q;
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[fcm-token] delete failed', error.code);
+    return NextResponse.json({ error: 'fcm_token_delete_failed' }, { status: 400 });
+  }
   return NextResponse.json({ ok: true });
 }
