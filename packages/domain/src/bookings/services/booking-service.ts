@@ -277,6 +277,13 @@ export async function createBooking(
   // service-role only since the bookings INSERT grant is revoked. Kept in the
   // signature so the six call sites do not churn.
   void _db;
+  // Same rule as rescheduleBooking (audit #15): the UI disables past windows but the
+  // API took any datetime, so a crafted request booked yesterday and dispatched offers.
+  // ponytail: past-only; the 2-hour London grid stays a UI rule.
+  const when = new Date(input.scheduledAt);
+  if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
+    throw new Error('invalid_time');
+  }
   // Fail fast before creating anything: a card booking with no Stripe key would
   // otherwise insert the booking, dispatch offers, and THEN die at intent
   // creation — leaving ghost pending_match bookings with live provider offers.

@@ -14,7 +14,7 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
   stripe: () => ({ paymentIntents: { retrieve: stripeMock.retrieve, cancel: stripeMock.cancel } }),
 }));
 
-import { cancelBooking, computeNetServicePrice, retryMatching, settleCancelledBookingMoney } from './booking-service';
+import { cancelBooking, computeNetServicePrice, createBooking, retryMatching, settleCancelledBookingMoney } from './booking-service';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { refundPaymentIntent } from '@urban-assist/integrations/stripe';
@@ -360,3 +360,19 @@ describe('cancel money settlement', () => {
   });
 });
 
+
+describe('createBooking time guard (audit #15)', () => {
+  it('refuses a past slot before touching the database', async () => {
+    const admin = { from: vi.fn(), rpc: vi.fn() } as unknown as SupabaseClient;
+    await expect(
+      createBooking(admin, admin, {
+        customerId: CUSTOMER_ID,
+        serviceSkuId: 'sku-1',
+        addressId: 'addr-1',
+        scheduledAt: new Date(Date.now() - 60_000).toISOString(),
+        paymentMethod: 'cash',
+      } as never),
+    ).rejects.toThrow('invalid_time');
+    expect((admin as any).from).not.toHaveBeenCalled();
+  });
+});
