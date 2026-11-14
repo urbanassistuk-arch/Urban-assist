@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
-import { EXPORT_ROW_CAP, csvResponse } from '../../../../lib/csv-export';
+import { csvResponse, fetchAllRows } from '../../../../lib/csv-export';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,17 +17,19 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'invalid_date' }, { status: 400 });
     }
 
-    let q = (db as any)
-      .from('refunds')
-      .select(
-        'id, booking_id, payment_id, amount_pence, reason, stripe_refund_id, ticket_id, actor_user_id, source, created_at, booking:bookings!refunds_booking_id_fkey(short_code, customer_id), actor:profiles!refunds_actor_user_id_fkey(full_name)',
-      )
-      .order('created_at', { ascending: false })
-      .limit(EXPORT_ROW_CAP);
-    if (from) q = q.gte('created_at', `${from}T00:00:00Z`);
-    if (to) q = q.lt('created_at', `${to}T23:59:59.999Z`);
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
+    // Paged: one .limit(EXPORT_ROW_CAP) is silently capped at PostgREST max_rows (audit #8).
+    const data = await fetchAllRows((rangeFrom, rangeTo) => {
+      let q = (db as any)
+        .from('refunds')
+        .select(
+          'id, booking_id, payment_id, amount_pence, reason, stripe_refund_id, ticket_id, actor_user_id, source, created_at, booking:bookings!refunds_booking_id_fkey(short_code, customer_id), actor:profiles!refunds_actor_user_id_fkey(full_name)',
+        )
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+      if (from) q = q.gte('created_at', `${from}T00:00:00Z`);
+      if (to) q = q.lt('created_at', `${to}T23:59:59.999Z`);
+      return q.range(rangeFrom, rangeTo);
+    });
 
     const rows = [
       ['refund_id', 'booking', 'payment_id', 'amount_pence', 'reason', 'stripe_refund_id', 'ticket_id', 'actor', 'source', 'created_at'],

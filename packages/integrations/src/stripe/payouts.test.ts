@@ -60,17 +60,6 @@ function makeDb(claims: Record<string, ClaimScript>, opts: DbOptions = {}) {
               }),
             }),
           };
-        case 'bookings': {
-          const ids = Object.keys(claims);
-          const query: {
-            eq: () => typeof query;
-            order: () => Promise<{ data: Array<{ id: string }>; error: null }>;
-          } = {
-            eq: () => query,
-            order: async () => ({ data: ids.map((id) => ({ id })), error: null }),
-          };
-          return { select: () => query };
-        }
         case 'payouts':
           return {
             update: (patch: Record<string, unknown>) => {
@@ -98,7 +87,13 @@ function makeDb(claims: Record<string, ClaimScript>, opts: DbOptions = {}) {
           throw new Error(`unexpected table: ${table}`);
       }
     },
-    rpc(_fn: string, args: { p_booking_id: string }) {
+    rpc(fn: string, args: { p_booking_id: string; p_provider_id?: string; p_admin_release?: boolean }) {
+      if (fn === 'payout_release_queue') {
+        // The release path asks the payable queue (admin mode, scoped to the provider).
+        expect(args.p_admin_release).toBe(true);
+        expect(args.p_provider_id).toBe(PROVIDER_ID);
+        return Promise.resolve({ data: Object.keys(claims).map((booking_id) => ({ booking_id, provider_id: PROVIDER_ID })), error: null });
+      }
       const script = claims[args.p_booking_id];
       if (script?.error) {
         return Promise.resolve({ data: null, error: script.error });

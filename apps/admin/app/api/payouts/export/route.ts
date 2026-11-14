@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
-import { EXPORT_ROW_CAP, csvResponse } from '../../../../lib/csv-export';
+import { csvResponse, fetchAllRows } from '../../../../lib/csv-export';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,19 +19,21 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'invalid_date' }, { status: 400 });
     }
 
-    let q = (db as any)
-      .from('payouts')
-      .select(
-        'id, booking_id, provider_id, amount_pence, status, stripe_transfer_id, period_start, period_end, failure_reason, created_at, updated_at, provider:profiles!payouts_provider_id_fkey(full_name, email), booking:bookings!payouts_booking_id_fkey(short_code)',
-      )
-      .order('created_at', { ascending: false })
-      .limit(EXPORT_ROW_CAP);
-    if (status) q = q.eq('status', status);
-    if (provider) q = q.eq('provider_id', provider);
-    if (from) q = q.gte('created_at', `${from}T00:00:00Z`);
-    if (to) q = q.lt('created_at', `${to}T23:59:59.999Z`);
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
+    // Paged: one .limit(EXPORT_ROW_CAP) is silently capped at PostgREST max_rows (audit #8).
+    const data = await fetchAllRows((rangeFrom, rangeTo) => {
+      let q = (db as any)
+        .from('payouts')
+        .select(
+          'id, booking_id, provider_id, amount_pence, status, stripe_transfer_id, period_start, period_end, failure_reason, created_at, updated_at, provider:profiles!payouts_provider_id_fkey(full_name, email), booking:bookings!payouts_booking_id_fkey(short_code)',
+        )
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+      if (status) q = q.eq('status', status);
+      if (provider) q = q.eq('provider_id', provider);
+      if (from) q = q.gte('created_at', `${from}T00:00:00Z`);
+      if (to) q = q.lt('created_at', `${to}T23:59:59.999Z`);
+      return q.range(rangeFrom, rangeTo);
+    });
 
     const rows = [
       ['payout_id', 'booking', 'provider', 'provider_email', 'amount_pence', 'status', 'stripe_transfer_id', 'period_start', 'period_end', 'failure_reason', 'created_at', 'updated_at'],

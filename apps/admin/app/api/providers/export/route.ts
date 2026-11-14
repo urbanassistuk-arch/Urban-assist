@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { listAdminProviders, readProviderFilters } from '../../../../lib/admin-providers';
-import { csvResponse } from '../../../../lib/csv-export';
+import { EXPORT_ROW_CAP, csvResponse } from '../../../../lib/csv-export';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const { db, user } = await requireAdminRole(['super_admin', 'ops_admin', 'analyst']);
     const values = Object.fromEntries(new URL(request.url).searchParams.entries());
     const filters = readProviderFilters(values);
-    const { providers } = await listAdminProviders(filters);
+    const { providers } = await listAdminProviders(filters, EXPORT_ROW_CAP);
 
     const rows = [
       ['provider_id', 'full_name', 'email', 'kyc_status', 'is_online', 'is_blocked', 'rating_avg', 'training_incomplete'],

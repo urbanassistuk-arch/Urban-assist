@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { payoutBasisPence } from '@urban-assist/domain/pricing';
 import { BOOKING_PAGE_SIZES, type BookingPageSize, DEFAULT_BOOKING_PAGE_SIZE } from './admin-bookings';
+import { fetchAllRows } from './csv-export';
 
 // Transactions list + per-booking commission breakdown (PR7, module 3).
 // Same PostgREST paging/clamp pattern as admin-bookings.ts so PR8 can drop
@@ -144,16 +145,17 @@ export async function listAdminPayments(
 ): Promise<{ payments: AdminPaymentRow[]; count: number; page: number; pageCount: number }> {
   if (typeof pagingOrLimit === 'number') {
     const n = Math.min(Math.max(pagingOrLimit, 1), 10_000);
-    const { data, error, count } = await applyFilters(
-      db.from('payments').select(PAYMENT_LIST_SELECT, { count: 'exact' }),
-      filters,
-    )
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(n);
-    if (error) throw error;
+    // Paged: a single .limit(n) is silently capped at PostgREST max_rows (audit #8).
+    const data = await fetchAllRows(
+      (from, to) =>
+        applyFilters(db.from('payments').select(PAYMENT_LIST_SELECT), filters)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, to),
+      n,
+    );
     const payments = mapRows(data);
-    return { payments, count: count ?? payments.length, page: 1, pageCount: 1 };
+    return { payments, count: payments.length, page: 1, pageCount: 1 };
   }
 
   const { page: requestedPage, pageSize } = pagingOrLimit;

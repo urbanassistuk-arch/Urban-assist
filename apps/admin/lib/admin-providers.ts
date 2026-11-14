@@ -1,6 +1,7 @@
 import { buildOfferedCategoryTrainingRow } from '@urban-assist/domain/training';
 
 import { requireAdminPermission } from './admin-auth';
+import { fetchAllRows } from './csv-export';
 import {
   providerIdsCoveringCityPostcodes,
   type AdminProviderListFilters,
@@ -36,7 +37,7 @@ export async function listAdminProviders(filters: AdminProviderListFilters = {
   training: null,
   postcode: null,
   city: null,
-}): Promise<{
+}, rowLimit = 50): Promise<{
   providers: AdminProviderListRow[];
   categories: { id: string; name: string }[];
   count: number;
@@ -74,7 +75,9 @@ export async function listAdminProviders(filters: AdminProviderListFilters = {
       allowed = difference(categoryIds ?? new Set(), trainingSets.incomplete);
       if (geoIds) allowed = intersectOrReplace(allowed, geoIds);
     } else {
-      const { data: allProviders } = await adminDb.from('profiles').select('id').eq('role', 'provider');
+      const allProviders = await fetchAllRows((from, to) =>
+        adminDb.from('profiles').select('id').eq('role', 'provider').order('id').range(from, to),
+      );
       const allIds = new Set(
         ((allProviders ?? []) as { id: string }[]).map((row) => row.id),
       );
@@ -83,22 +86,28 @@ export async function listAdminProviders(filters: AdminProviderListFilters = {
     }
   }
 
-  let query = adminDb
-    .from('profiles')
-    .select('id, full_name, email, is_online, is_blocked, kyc_status, rating_avg, created_at')
-    .eq('role', 'provider')
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  if (filters.kyc) query = query.eq('kyc_status', filters.kyc);
-  if (allowed) {
-    if (allowed.size === 0) {
-      return { providers: [], categories: categories ?? [], count: 0 };
-    }
-    query = query.in('id', Array.from(allowed));
+  if (allowed && allowed.size === 0) {
+    return { providers: [], categories: categories ?? [], count: 0 };
   }
-
-  const { data } = await query;
+  const build = () => {
+    let query = adminDb
+      .from('profiles')
+      .select('id, full_name, email, is_online, is_blocked, kyc_status, rating_avg, created_at')
+      .eq('role', 'provider')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
+    if (filters.kyc) query = query.eq('kyc_status', filters.kyc);
+    if (allowed) query = query.in('id', Array.from(allowed));
+    return query;
+  };
+  // The list page shows 50; the CSV export passes its cap and pages, because this
+  // used to be a hard .limit(50) that silently truncated the export (audit #8).
+  // ponytail: `allowed` ids travel in the URL — fine at today's scale; move the
+  // filters into SQL if provider counts reach the thousands.
+  const data =
+    rowLimit <= 50
+      ? (await build().limit(rowLimit)).data
+      : await fetchAllRows((from, to) => build().range(from, to), rowLimit);
   const providers = ((data ?? []) as Omit<AdminProviderListRow, 'training_incomplete'>[]).map(
     (p) => ({
       ...p,

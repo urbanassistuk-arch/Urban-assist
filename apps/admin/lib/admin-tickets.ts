@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { logAdminAction } from './admin-audit';
 import { BOOKING_PAGE_SIZES, type BookingPageSize, DEFAULT_BOOKING_PAGE_SIZE } from './admin-bookings';
+import { fetchAllRows } from './csv-export';
 
 // Support ticket operations (PR9, module 8). Status workflow, assignment,
 // priority/SLA, internal notes and customer replies — every write audited,
@@ -171,10 +172,15 @@ export async function exportTicketRows(
   filters: TicketFilters,
   cap: number,
 ): Promise<AdminTicketRow[]> {
-  const { data, error } = await applyFilters(db.from('support_tickets').select(TICKET_LIST_SELECT), filters, actorId)
-    .order('created_at', { ascending: false })
-    .limit(Math.min(Math.max(cap, 1), 10_000));
-  if (error) throw error;
+  // Paged: a single .limit() is silently capped at PostgREST max_rows (audit #8).
+  const data = await fetchAllRows(
+    (from, to) =>
+      applyFilters(db.from('support_tickets').select(TICKET_LIST_SELECT), filters, actorId)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to),
+    Math.min(Math.max(cap, 1), 10_000),
+  );
   return mapRows(data);
 }
 

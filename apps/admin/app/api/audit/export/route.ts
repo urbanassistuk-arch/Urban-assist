@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { ROLES_BY_PERMISSION } from '../../../../lib/admin-policy';
-import { EXPORT_ROW_CAP, csvResponse } from '../../../../lib/csv-export';
+import { csvResponse, fetchAllRows } from '../../../../lib/csv-export';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,18 +39,21 @@ export async function GET(request: Request) {
       from: value('from'),
       to: value('to'),
     };
-    const { data: rows, error } = await (db as any).rpc('get_admin_action_logs', {
-      p_actor_user_id: user.id,
-      p_action_type: filters.action_type,
-      p_entity_type: filters.entity_type,
-      p_entity_id: filters.entity_id,
-      p_actor_filter: filters.actor,
-      p_from: filters.from ? filters.from + 'T00:00:00' : null,
-      p_to: filters.to ? filters.to + 'T23:59:59.999' : null,
-      p_limit: EXPORT_ROW_CAP,
-      p_offset: 0,
-    });
-    if (error) throw new Error(error.message);
+    // Paged through the RPC's own limit/offset: a set-returning RPC is capped at
+    // PostgREST max_rows too, so p_limit 10_000 used to come back as 1000 (audit #8).
+    const rows = await fetchAllRows((from, to) =>
+      (db as any).rpc('get_admin_action_logs', {
+        p_actor_user_id: user.id,
+        p_action_type: filters.action_type,
+        p_entity_type: filters.entity_type,
+        p_entity_id: filters.entity_id,
+        p_actor_filter: filters.actor,
+        p_from: filters.from ? filters.from + 'T00:00:00' : null,
+        p_to: filters.to ? filters.to + 'T23:59:59.999' : null,
+        p_limit: to - from + 1,
+        p_offset: from,
+      }),
+    );
 
     const csvRows = [
       ['created_at', 'actor_user_id', 'actor_role', 'action_type', 'entity_type', 'entity_id', 'context'],

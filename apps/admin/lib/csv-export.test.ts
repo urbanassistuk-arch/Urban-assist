@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csvCell, csvResponse, toCsv } from './csv-export';
+import { csvCell, csvResponse, fetchAllRows, toCsv } from './csv-export';
 
 describe('csv-export', () => {
   it('quotes, escapes and neutralises formula prefixes', () => {
@@ -21,5 +21,34 @@ describe('csv-export', () => {
     expect(res.headers.get('content-disposition')).toBe('attachment; filename="x.csv"');
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.text()).toBe('"h"\r\n"v"');
+  });
+});
+
+describe('fetchAllRows (audit #8: PostgREST max_rows silently capped exports)', () => {
+  // A fake table of n rows served through a server that caps each response at maxRows.
+  const server = (n: number, maxRows: number) => async (from: number, to: number) => {
+    if (from >= n && n > 0) return { data: null, error: { code: 'PGRST103' } };
+    const end = Math.min(to + 1, n, from + maxRows);
+    return { data: Array.from({ length: Math.max(end - from, 0) }, (_, i) => from + i), error: null };
+  };
+
+  it('reads past a 1000-row server cap, in order, without gaps or repeats', async () => {
+    const rows = await fetchAllRows(server(2500, 1000));
+    expect(rows).toHaveLength(2500);
+    expect(rows).toEqual(Array.from({ length: 2500 }, (_, i) => i));
+  });
+
+  it('works when the server cap is below the page size', async () => {
+    expect(await fetchAllRows(server(1234, 300))).toHaveLength(1234);
+  });
+
+  it('stops at the cap, and on an exact page multiple (PGRST103)', async () => {
+    expect(await fetchAllRows(server(5000, 1000), 1500)).toHaveLength(1500);
+    expect(await fetchAllRows(server(2000, 1000))).toHaveLength(2000);
+    expect(await fetchAllRows(server(0, 1000))).toEqual([]);
+  });
+
+  it('rethrows real errors', async () => {
+    await expect(fetchAllRows(async () => ({ data: null, error: { code: '42501', message: 'denied' } }))).rejects.toMatchObject({ code: '42501' });
   });
 });

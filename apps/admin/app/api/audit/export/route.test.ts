@@ -83,10 +83,12 @@ describe('GET /api/audit/export', () => {
 
     await get('?actor=00000000-0000-4000-8000-000000000099');
 
+    // Paged (audit #8): the RPC is capped at PostgREST max_rows, so one 10k call
+    // returned 1000 rows. Pages of 1000 through its own limit/offset.
     expect(rpc).toHaveBeenNthCalledWith(
       1,
       'get_admin_action_logs',
-      expect.objectContaining({ p_actor_user_id: 'admin-1', p_limit: 10_000 }),
+      expect.objectContaining({ p_actor_user_id: 'admin-1', p_limit: 1000, p_offset: 0 }),
     );
   });
 
@@ -131,15 +133,18 @@ describe('GET /api/audit/export', () => {
     allowed();
     rpc
       .mockResolvedValueOnce({ data: [logRow(), logRow({ entity_id: 'b2' })], error: null })
+      // Next page (offset 2) is empty → paging stops.
+      .mockResolvedValueOnce({ data: [], error: null })
       .mockResolvedValueOnce({ error: null });
 
     const res = await get();
 
     expect(res.headers.get('content-disposition')).toContain('attachment');
+    expect(rpc).toHaveBeenNthCalledWith(2, 'get_admin_action_logs', expect.objectContaining({ p_offset: 2 }));
     expect(rpc).toHaveBeenNthCalledWith(
-      2,
+      3,
       'append_admin_action_log',
-      expect.objectContaining({ p_action_type: 'EXPORT_AUDIT_CSV' }),
+      expect.objectContaining({ p_action_type: 'EXPORT_AUDIT_CSV', p_context: expect.objectContaining({ row_count: 2 }) }),
     );
   });
 });

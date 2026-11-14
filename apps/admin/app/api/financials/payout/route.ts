@@ -35,14 +35,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, ...result });
     }
 
-    const { data: completed, error } = await db
-      .from('bookings')
-      .select('provider_id')
-      .eq('status', 'completed')
-      .not('provider_id', 'is', null);
+    // Providers with something to release, from the payable queue — not every
+    // completed booking, which PostgREST capped at max_rows (audit #8).
+    // ponytail: up to 500 queued bookings per run; "Release all" again picks up the rest.
+    const { data: completed, error } = await (db as any).rpc('payout_release_queue', {
+      p_limit: 500,
+      p_admin_release: true,
+    });
     if (error) throw error;
 
-    const providerIds = [...new Set((completed ?? []).map((booking) => booking.provider_id))].filter(
+    const providerIds = [...new Set(((completed ?? []) as { provider_id: string | null }[]).map((booking) => booking.provider_id))].filter(
       (providerId): providerId is string => Boolean(providerId),
     );
     const processed: Array<

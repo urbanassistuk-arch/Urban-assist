@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { fetchAllRows } from './csv-export';
 
 export type BookingFilterPreset =
   | 'needs_match'
@@ -352,18 +353,17 @@ export async function listAdminBookings(
 ): Promise<{ bookings: AdminBookingRow[]; count: number; page: number; pageCount: number }> {
   if (typeof pagingOrLimit === 'number') {
     const n = Math.min(Math.max(pagingOrLimit, 1), 10_000);
-    const query = applyBookingFilters(
-      db.from('bookings').select(BOOKING_LIST_SELECT, { count: 'exact' }),
-      filters,
-    )
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(n);
-
-    const { data, error, count } = await query;
-    if (error) throw error;
+    // Paged: a single .limit(n) is silently capped at PostgREST max_rows (audit #8).
+    const data = await fetchAllRows(
+      (from, to) =>
+        applyBookingFilters(db.from('bookings').select(BOOKING_LIST_SELECT), filters)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, to),
+      n,
+    );
     const bookings = mapAdminBookingRows(data);
-    return { bookings, count: count ?? bookings.length, page: 1, pageCount: 1 };
+    return { bookings, count: bookings.length, page: 1, pageCount: 1 };
   }
 
   const { page: requestedPage, pageSize, sort, dir } = pagingOrLimit;

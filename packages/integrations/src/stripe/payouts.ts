@@ -222,13 +222,17 @@ export async function releaseProviderEarnings(
 
   await assertConnectPayoutReady(profile.stripe_account_id);
 
-  const { data: bookings, error } = await db
-    .from('bookings')
-    .select('id')
-    .eq('provider_id', providerId)
-    .eq('status', 'completed')
-    .order('completed_at', { ascending: true });
+  // Only what is still payable (+ failed/expired/held in admin mode). The old
+  // "every completed booking" read was capped at PostgREST max_rows, so a provider
+  // past 1000 completed jobs never had their newest ones released (audit #8).
+  // ponytail: 500 per click; a provider with more pending payouts clicks again.
+  const { data: queued, error } = await db.rpc('payout_release_queue', {
+    p_limit: 500,
+    p_provider_id: providerId,
+    p_admin_release: true,
+  });
   if (error) throw error;
+  const bookings = ((queued ?? []) as { booking_id: string }[]).map((row) => ({ id: row.booking_id }));
 
   let released = 0;
   let processing = 0;

@@ -3,7 +3,7 @@ import { orSearchTerm } from '@urban-assist/utils';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { readCustomerListFilters } from '../../../../lib/admin-customer-filters';
-import { EXPORT_ROW_CAP, csvResponse } from '../../../../lib/csv-export';
+import { csvResponse, fetchAllRows } from '../../../../lib/csv-export';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,18 +15,20 @@ export async function GET(request: Request) {
     const values = Object.fromEntries(new URL(request.url).searchParams.entries());
     const filters = readCustomerListFilters(values);
 
-    let q = (db as any)
-      .from('profiles')
-      .select('id, full_name, email, phone, is_blocked, created_at, last_seen_at')
-      .eq('role', 'customer')
-      .order('created_at', { ascending: false })
-      .limit(EXPORT_ROW_CAP);
-    if (filters.q) {
-      const safe = orSearchTerm(filters.q);
-      q = q.or(`full_name.ilike.%${safe}%,email.ilike.%${safe}%`);
-    }
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
+    // Paged: one .limit(EXPORT_ROW_CAP) is silently capped at PostgREST max_rows (audit #8).
+    const data = await fetchAllRows((from, to) => {
+      let q = (db as any)
+        .from('profiles')
+        .select('id, full_name, email, phone, is_blocked, created_at, last_seen_at')
+        .eq('role', 'customer')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+      if (filters.q) {
+        const safe = orSearchTerm(filters.q);
+        q = q.or(`full_name.ilike.%${safe}%,email.ilike.%${safe}%`);
+      }
+      return q.range(from, to);
+    });
 
     const rows = [
       ['customer_id', 'full_name', 'email', 'phone', 'is_blocked', 'created_at', 'last_seen_at'],
