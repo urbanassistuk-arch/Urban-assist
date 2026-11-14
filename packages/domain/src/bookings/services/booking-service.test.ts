@@ -14,7 +14,7 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
   stripe: () => ({ paymentIntents: { retrieve: stripeMock.retrieve, cancel: stripeMock.cancel } }),
 }));
 
-import { cancelBooking, computeNetServicePrice, createBooking, retryMatching, settleCancelledBookingMoney } from './booking-service';
+import { cancelBooking, computeNetServicePrice, confirmCashPayment, createBooking, retryMatching, settleCancelledBookingMoney } from './booking-service';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { refundPaymentIntent } from '@urban-assist/integrations/stripe';
@@ -374,5 +374,49 @@ describe('createBooking time guard (audit #15)', () => {
       } as never),
     ).rejects.toThrow('invalid_time');
     expect((admin as any).from).not.toHaveBeenCalled();
+  });
+});
+
+describe('confirmCashPayment (audit #16)', () => {
+  const PROVIDER = 'prov-1';
+  function clients(bookingStatus: string) {
+    const update = vi.fn(() => ({ eq: () => ({ in: async () => ({ error: null }) }) }));
+    const db = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            single: async () => ({
+              data: {
+                id: 'pay-1',
+                booking_id: BOOKING_ID,
+                method: 'cash',
+                status: 'pending',
+                bookings: { customer_id: CUSTOMER_ID, provider_id: PROVIDER, status: bookingStatus },
+              },
+            }),
+          }),
+        }),
+      }),
+    } as unknown as SupabaseClient;
+    const admin = { from: () => ({ update }) } as unknown as SupabaseClient;
+    return { db, admin, update };
+  }
+
+  it('refuses the customer marking their own cash booking paid', async () => {
+    const { db, admin, update } = clients('completed');
+    await expect(confirmCashPayment(db, admin, { bookingId: BOOKING_ID, userId: CUSTOMER_ID })).rejects.toThrow('forbidden');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('refuses the provider before the job has started', async () => {
+    const { db, admin, update } = clients('confirmed');
+    await expect(confirmCashPayment(db, admin, { bookingId: BOOKING_ID, userId: PROVIDER })).rejects.toThrow('not_started');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('lets the assigned provider record cash once the job is under way', async () => {
+    const { db, admin, update } = clients('in_progress');
+    await confirmCashPayment(db, admin, { bookingId: BOOKING_ID, userId: PROVIDER });
+    expect(update).toHaveBeenCalledTimes(1);
   });
 });

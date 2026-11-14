@@ -567,15 +567,17 @@ export async function confirmCashPayment(
 ): Promise<void> {
   const { data: payment } = await db
     .from('payments')
-    .select('id, booking_id, method, status, bookings!inner(customer_id, provider_id)')
+    .select('id, booking_id, method, status, bookings!inner(customer_id, provider_id, status)')
     .eq('booking_id', input.bookingId)
     .single();
   if (!payment) throw new Error('payment_not_found');
 
   const b = (payment as any).bookings;
-  if (input.userId !== b.customer_id && input.userId !== b.provider_id) {
-    throw new Error('forbidden');
-  }
+  // Only the assigned provider records cash, and only once the job is under way
+  // (audit #16). The customer could mark their own booking paid — the provider then
+  // had no cash and no claim — and a provider could "collect" before arriving.
+  if (!b.provider_id || input.userId !== b.provider_id) throw new Error('forbidden');
+  if (b.status !== 'in_progress' && b.status !== 'completed') throw new Error('not_started');
   if (payment.method !== 'cash') throw new Error('not_cash');
   // Replays from the provider offline outbox (and the customer corroborating)
   // must not move the collection time: the first confirmation wins.

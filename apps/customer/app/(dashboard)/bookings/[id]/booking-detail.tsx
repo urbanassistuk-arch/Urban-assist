@@ -31,7 +31,7 @@ import {
   type PaymentResult,
   type StripePaymentHandle,
 } from '../../../../lib/stripe-payment-ui';
-import { Banknote, Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
+import { Phone, MessageSquare, AlertOctagon, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { mergeMessages, shouldShowThreadSkeleton, type DisplayMessage } from '@urban-assist/domain/chat-thread';
@@ -307,29 +307,6 @@ export function BookingDetail({
     } catch (err: any) {
       setDraft(body);
       toast.error(userFacingError(err, 'Your message could not be sent. Please try again.'));
-    }
-  }
-
-  const [cashOpen, setCashOpen] = React.useState(false);
-  const [cashBusy, setCashBusy] = React.useState(false);
-
-  async function confirmCash() {
-    setCashBusy(true);
-    try {
-      const res = await fetch('/api/cash-confirm', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ booking_id: booking.id }),
-      });
-      if (!res.ok) throw new Error('cash_confirm_failed');
-      setPayment((cur: any) => ({ ...cur, status: 'succeeded' }));
-      setCashOpen(false);
-      toast.success('Thanks — cash payment confirmed.');
-      router.refresh();
-    } catch (e: any) {
-      toast.error(userFacingError(e, 'Could not confirm the cash payment. Please try again.'));
-    } finally {
-      setCashBusy(false);
     }
   }
 
@@ -802,10 +779,12 @@ export function BookingDetail({
             {paymentStatusLabel(payment?.status)}
           </span>
         </div>
+        {/* Only the professional records cash (audit #16): a customer self-confirm
+            marked the job paid with no money changing hands. */}
         {cashDue && (
-          <Button onClick={() => setCashOpen(true)}>
-            <Banknote className="mr-2 h-4 w-4" aria-hidden />I paid in cash
-          </Button>
+          <p className="text-xs text-muted">
+            Pay {pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))} in cash to your professional — they&apos;ll confirm it.
+          </p>
         )}
         {cardPaymentDue && !paySecret && (
           <div className="space-y-2 border-t border-hairline pt-3">
@@ -939,19 +918,10 @@ export function BookingDetail({
         )}
       </Card>
 
-      {needsRate && !cashDue && (
+      {needsRate && (
         <StickyActionBar bottomClassName="above-tabbar">
           <StickyActionMeta label="Feedback" value="Rate your service" />
           <LinkButton href={`/bookings/${booking.id}/rate`} className="min-h-12 px-5">Rate</LinkButton>
-        </StickyActionBar>
-      )}
-
-      {cashDue && (
-        <StickyActionBar bottomClassName="above-tabbar">
-          <StickyActionMeta label="Payment" value="Cash due" />
-          <Button className="min-h-12 px-5" onClick={() => setCashOpen(true)}>
-            <Banknote className="mr-2 h-4 w-4" aria-hidden /> Confirm cash
-          </Button>
         </StickyActionBar>
       )}
 
@@ -1001,26 +971,6 @@ export function BookingDetail({
           </p>
         </div>
       </Dialog>
-
-      <BottomSheet
-        open={cashOpen}
-        onClose={() => setCashOpen(false)}
-        title={`Confirm you paid ${pence(booking.total_pence - (booking.wallet_applied_pence ?? 0))} in cash?`}
-        description="Only confirm once you have handed the cash to your professional."
-        footer={
-          <div className="flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={() => setCashOpen(false)}>
-              Not yet
-            </Button>
-            <Button className="flex-1" onClick={confirmCash} disabled={cashBusy}>
-              {cashBusy && <Spinner />}
-              {cashBusy ? 'Confirming…' : 'Yes, I paid'}
-            </Button>
-          </div>
-        }
-      >
-        {null}
-      </BottomSheet>
 
       <BottomSheet
         open={cancelOpen}
