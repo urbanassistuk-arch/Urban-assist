@@ -87,6 +87,10 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/colorAccent" />
+        <!-- Crashlytics: release builds only (placeholder set per buildType). -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${crashlyticsCollectionEnabled}" />
         <!-- En-route tracking (background-geolocation plugin). The plugin declares
              its foreground service exported; only this app binds to it, so close
              it to other apps. foregroundServiceType=location comes from the plugin. -->

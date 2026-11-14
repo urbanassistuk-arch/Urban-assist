@@ -3,6 +3,10 @@ apply plugin: 'com.android.application'
 // Defensive check: Apply Google Services plugin only when google-services.json is present.
 if (file("google-services.json").exists()) {
     apply plugin: 'com.google.gms.google-services'
+    // Native crash reporting (free on Spark). Same guard: the Crashlytics Gradle plugin
+    // fails the build without the google_app_id that google-services.json provides.
+    // JS errors inside the WebView stay with Sentry; this only sees native-shell crashes.
+    apply plugin: 'com.google.firebase.crashlytics'
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -83,13 +87,14 @@ android {
 
     buildTypes {
         debug {
-            manifestPlaceholders = [cleartextTrafficPermitted: "true"]
+            // Debug builds never report crashes: dev noise would bury real release crashes.
+            manifestPlaceholders = [cleartextTrafficPermitted: "true", crashlyticsCollectionEnabled: "false"]
             applicationIdSuffix ".debug"
             debuggable true
             signingConfig signingConfigs.debug
         }
         release {
-            manifestPlaceholders = [cleartextTrafficPermitted: "false"]
+            manifestPlaceholders = [cleartextTrafficPermitted: "false", crashlyticsCollectionEnabled: "true"]
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -114,6 +119,8 @@ dependencies {
     implementation 'androidx.coordinatorlayout:coordinatorlayout:1.2.0'
     implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'com.google.firebase:firebase-messaging:23.4.1'
+    // Same Firebase BoM generation as firebase-messaging 23.4.1 (BoM 32.7.x).
+    implementation 'com.google.firebase:firebase-crashlytics:18.6.2'
 }
 
 apply from: 'capacitor.build.gradle'
