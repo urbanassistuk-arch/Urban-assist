@@ -1207,13 +1207,24 @@ export function JobDetailClient({
     // ponytail: not queued and not retried — a blind retry could post the
     // message twice (no server dedupe). A deadline stops the send hanging on a
     // dead link; the draft is restored so nothing typed is lost.
-    const res = await netFetch<{ crisis?: boolean }>('/api/messages', {
+    // Show it at once rather than waiting for the realtime echo; replaced by the saved
+    // row (same id as the realtime copy) or removed if the send fails.
+    const tempId = `pending-${Date.now()}`;
+    setMessages((current) =>
+      mergeMessages(current, [
+        { id: tempId, booking_id: id, sender_id: booking?.provider_id, content: body, created_at: new Date().toISOString() },
+      ]),
+    );
+    const dropTemp = (saved?: DisplayMessage) =>
+      setMessages((current) => mergeMessages(current.filter((m) => m.id !== tempId), saved ? [saved] : []));
+    const res = await netFetch<Partial<DisplayMessage> & { crisis?: boolean }>('/api/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ booking_id: id, content: body }),
       timeoutMs: 15_000,
     });
     if (res.kind !== 'ok') {
+      dropTemp();
       setDraft(body);
       setChatError(
         res.kind === 'offline' || res.kind === 'timeout'
@@ -1222,6 +1233,7 @@ export function JobDetailClient({
       );
       return;
     }
+    dropTemp(res.data?.id ? (res.data as DisplayMessage) : undefined);
     if (res.data?.crisis === true) setCrisis(true);
   }
 
@@ -1751,9 +1763,12 @@ export function JobDetailClient({
                     >
                       <span>{m.content}</span>
                       <span className="text-caption text-muted self-end mt-0.5">
+                        {/* London time: these rows are server-rendered too, so a device
+                            timezone here is a hydration mismatch. */}
                         {new Date(m.created_at).toLocaleTimeString('en-GB', {
                           hour: '2-digit',
                           minute: '2-digit',
+                          timeZone: 'Europe/London',
                         })}
                       </span>
                     </li>

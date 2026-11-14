@@ -501,7 +501,12 @@ function ActivationStep({
 }
 
 function greet() {
-  const h = new Date().getHours();
+  // London hour, not the device's: the server renders this too, and a phone set to
+  // another timezone made the two disagree (React hydration error #418) as well as
+  // greeting a UK evening with "Good morning".
+  const h = Number(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' }).format(new Date()),
+  );
   if (h < 12) return 'Good morning';
   if (h < 18) return 'Good afternoon';
   return 'Good evening';

@@ -288,6 +288,16 @@ export function BookingDetail({
     if (!draft.trim()) return;
     const body = draft;
     setDraft('');
+    // Show it at once. The bubble used to wait for the realtime echo, seconds after
+    // the box had already cleared, which read as the message having vanished.
+    const tempId = `pending-${Date.now()}`;
+    setMessages((current) =>
+      mergeMessages(current, [
+        { id: tempId, booking_id: booking.id, sender_id: booking.customer_id, content: body, created_at: new Date().toISOString() },
+      ]),
+    );
+    const dropTemp = (saved?: DisplayMessage) =>
+      setMessages((current) => mergeMessages(current.filter((m) => m.id !== tempId), saved ? [saved] : []));
     // A swallowed failure here silently loses the customer's message — the server
     // legitimately rejects with chat_unavailable until a provider is assigned.
     try {
@@ -304,7 +314,11 @@ export function BookingDetail({
             : 'Your message could not be sent. Please try again.',
         );
       }
+      // Swap in the saved row: same id as the realtime copy, so it cannot double up.
+      const saved = (await res.json().catch(() => null)) as DisplayMessage | null;
+      dropTemp(saved?.id ? saved : undefined);
     } catch (err: any) {
+      dropTemp();
       setDraft(body);
       toast.error(userFacingError(err, 'Your message could not be sent. Please try again.'));
     }
@@ -1025,7 +1039,8 @@ export function BookingDetail({
 }
 
 function hhmm(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  // London time, matching the provider's view of the same thread and the booking times.
+  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
 }
 
 function dayLabel(iso: string) {
