@@ -80,12 +80,16 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
       }
     }
 
-    // No usable intent — issue a fresh one for the same amount.
+    // No usable intent — issue a fresh one for the same amount. Keyed on the row and
+    // the intent it replaces (audit #12): a double click sent two requests that both saw
+    // the cancelled intent and each created one; the row kept the last, and paying the
+    // other charged the card on an intent nothing tracked. Same key → same intent.
     const pi = await createBookingIntent({
       bookingId: booking.id,
       customerId: user.id,
       amountPence: payment.amount_pence,
       description: `Urban Assist booking ${booking.short_code}`,
+      idempotencyKey: `urban-assist:payment:${payment.id}:replaces:${payment.stripe_payment_intent_id ?? 'none'}:${payment.amount_pence}`,
     });
     await admin
       .from('payments')

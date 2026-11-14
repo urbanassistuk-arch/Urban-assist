@@ -121,6 +121,20 @@ describe('POST /api/bookings/[id]/pay intent reuse', () => {
     expect(createBookingIntentMock).not.toHaveBeenCalled();
   });
 
+  it('keys the replacement intent so a double click cannot create two (audit #12)', async () => {
+    stripeMock.mockReturnValue({
+      paymentIntents: { retrieve: async () => ({ status: 'canceled' }) },
+    } as never);
+    createBookingIntentMock.mockResolvedValue({ id: 'pi_new', client_secret: 'cs_new' } as never);
+
+    await post();
+    await post();
+
+    const keys = createBookingIntentMock.mock.calls.map((c) => c[0].idempotencyKey);
+    expect(keys[0]).toMatch(/^urban-assist:payment:/);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
   it('never revives a refunded payment, even though its intent still reads succeeded', async () => {
     paymentRow.status = 'refunded';
     stripeMock.mockReturnValue({

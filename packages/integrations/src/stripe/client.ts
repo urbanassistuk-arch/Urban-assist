@@ -31,6 +31,8 @@ export interface CreateBookingIntentParams {
   customerId: string;
   amountPence: number;
   description: string;
+  /** Same key → Stripe returns the same intent (24h), so a double submit can't mint two. */
+  idempotencyKey?: string;
 }
 
 /** Refund of a payment intent (full or partial). */
@@ -49,16 +51,19 @@ export async function refundPaymentIntent(
 }
 
 export async function createBookingIntent(params: CreateBookingIntentParams) {
-  return stripe().paymentIntents.create({
-    amount: params.amountPence,
-    currency: 'gbp',
-    description: params.description,
-    automatic_payment_methods: { enabled: true },
-    metadata: {
-      booking_id: params.bookingId,
-      customer_profile_id: params.customerId,
+  return stripe().paymentIntents.create(
+    {
+      amount: params.amountPence,
+      currency: 'gbp',
+      description: params.description,
+      automatic_payment_methods: { enabled: true },
+      metadata: {
+        booking_id: params.bookingId,
+        customer_profile_id: params.customerId,
+      },
     },
-  });
+    params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined,
+  );
 }
 
 export async function createTipIntent(params: {
