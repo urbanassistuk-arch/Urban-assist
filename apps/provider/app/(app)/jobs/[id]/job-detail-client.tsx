@@ -261,9 +261,8 @@ function SwipeToConfirm({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full h-14 bg-bg border border-hairline rounded-full flex items-center justify-center select-none overflow-hidden ${
-        disabled ? 'opacity-50 pointer-events-none' : ''
-      }`}
+      className={`relative w-full h-14 bg-bg border border-hairline rounded-full flex items-center justify-center select-none overflow-hidden ${disabled ? 'opacity-50 pointer-events-none' : ''
+        }`}
     >
       <button
         type="button"
@@ -569,32 +568,32 @@ export function JobDetailClient({
   React.useEffect(() => {
     let active = true;
     const stop = keepConnected('[urban-assist] Firebase status stream', async (drop) => {
-        const token = await firebaseToken();
-        if (!token || !active) return undefined;
-        const { subscribeToBookingStatus } = await import(
-          '@urban-assist/integrations/firebase/status-client'
-        );
-        return subscribeToBookingStatus({
-          bookingId: id,
-          customToken: token,
-          participant: 'provider_id',
-          onError: drop,
-          onEvents(events) {
-            const latest = events.at(-1);
-            if (!latest || !active || typeof latest.status !== 'string') return;
-            const target = pendingTargetRef.current;
-            if (target && !isAtOrPastStatus(latest.status, target)) {
-              setBooking((cur: any) => ({ ...(cur ?? {}), queued: true }));
-              return;
-            }
-            pendingTargetRef.current = null;
-            setBooking((current: Record<string, unknown> | null) => ({
-              ...(current ?? {}),
-              status: latest.status,
-              queued: false,
-            }));
-          },
-        });
+      const token = await firebaseToken();
+      if (!token || !active) return undefined;
+      const { subscribeToBookingStatus } = await import(
+        '@urban-assist/integrations/firebase/status-client'
+      );
+      return subscribeToBookingStatus({
+        bookingId: id,
+        customToken: token,
+        participant: 'provider_id',
+        onError: drop,
+        onEvents(events) {
+          const latest = events.at(-1);
+          if (!latest || !active || typeof latest.status !== 'string') return;
+          const target = pendingTargetRef.current;
+          if (target && !isAtOrPastStatus(latest.status, target)) {
+            setBooking((cur: any) => ({ ...(cur ?? {}), queued: true }));
+            return;
+          }
+          pendingTargetRef.current = null;
+          setBooking((current: Record<string, unknown> | null) => ({
+            ...(current ?? {}),
+            status: latest.status,
+            queued: false,
+          }));
+        },
+      });
     });
     return () => {
       active = false;
@@ -606,28 +605,28 @@ export function JobDetailClient({
     let active = true;
     setPending(true);
     const stop = keepConnected('[urban-assist] Firebase chat', async (drop) => {
-        const token = await firebaseToken();
-        if (!token || !active) {
+      const token = await firebaseToken();
+      if (!token || !active) {
+        setPending(false);
+        return undefined;
+      }
+      const { subscribeToBookingChat } = await import(
+        '@urban-assist/integrations/firebase/chat-client'
+      );
+      return subscribeToBookingChat({
+        bookingId: id,
+        customToken: token,
+        participant: 'provider_id',
+        onError: (error) => {
           setPending(false);
-          return undefined;
-        }
-        const { subscribeToBookingChat } = await import(
-          '@urban-assist/integrations/firebase/chat-client'
-        );
-        return subscribeToBookingChat({
-          bookingId: id,
-          customToken: token,
-          participant: 'provider_id',
-          onError: (error) => {
-            setPending(false);
-            drop(error);
-          },
-          onMessages(incoming) {
-            if (!active) return;
-            setPending(false);
-            setMessages((current) => mergeMessages(current, incoming));
-          },
-        });
+          drop(error);
+        },
+        onMessages(incoming) {
+          if (!active) return;
+          setPending(false);
+          setMessages((current) => mergeMessages(current, incoming));
+        },
+      });
     });
     return () => {
       active = false;
@@ -804,11 +803,11 @@ export function JobDetailClient({
               ? 'Too many attempts. Try again later.'
               : error === 'start_code_attempts_exhausted'
                 ? 'Too many wrong codes for this job. Contact support for a new code.'
-              : error === 'invalid_start_code'
-                ? 'Incorrect verification code. Please ask the customer.'
-                : error === 'start_code_required'
-                  ? 'Enter the 4-digit code from the customer.'
-                  : 'Could not start the job. Check the code and try again.',
+                : error === 'invalid_start_code'
+                  ? 'Incorrect verification code. Please ask the customer.'
+                  : error === 'start_code_required'
+                    ? 'Enter the 4-digit code from the customer.'
+                    : 'Could not start the job. Check the code and try again.',
           );
         } else {
           setActionError(
@@ -1245,39 +1244,39 @@ export function JobDetailClient({
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col lg:flex-row overflow-hidden">
       {/* LEFT PANEL / TOP VIEW: Live Routing Map */}
-      <div className="flex-1 min-h-[35vh] lg:min-h-0 relative border-r border-hairline skeleton-shimmer">
-        {showMap && mapUrl ? (
-          <iframe
-            title="Route to the job address"
-            src={mapUrl}
-            className="w-full h-full border-none"
-            loading="lazy"
-            allowFullScreen
-          />
-        ) : jobLat && jobLng ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg p-6 text-center">
-            <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted" />
-            <p className="text-sm font-semibold text-ink">
-              {[booking?.address?.line1, booking?.address?.postcode].filter(Boolean).join(', ') || 'Job address'}
-            </p>
-            <p className="text-xs text-muted">
-              {connectivity.isOnline ? 'Map hidden to save data.' : 'Map needs signal — your maps app works offline.'}
-            </p>
-            <DirectionsLink lat={jobLat} lng={jobLng}>Open in Maps</DirectionsLink>
-          </div>
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg p-6 text-center text-muted">
-            <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted mb-2 motion-safe:animate-pulse" />
-            <p className="text-sm font-semibold text-ink">Routing Map Unavailable</p>
-            <p className="text-xs mt-1">Please enable location services or complete setup.</p>
-          </div>
-        )}
-      </div>
+        <div className="flex-1 min-h-[25vh] lg:min-h-0 relative border-r border-hairline skeleton-shimmer">
+          {showMap && mapUrl ? (
+            <iframe
+              title="Route to the job address"
+              src={mapUrl}
+              className="w-full h-full border-none"
+              loading="lazy"
+              allowFullScreen
+            />
+          ) : jobLat && jobLng ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg p-6 text-center">
+              <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted" />
+              <p className="text-sm font-semibold text-ink">
+                {[booking?.address?.line1, booking?.address?.postcode].filter(Boolean).join(', ') || 'Job address'}
+              </p>
+              <p className="text-xs text-muted">
+                {connectivity.isOnline ? 'Map hidden to save data.' : 'Map needs signal — your maps app works offline.'}
+              </p>
+              <DirectionsLink lat={jobLat} lng={jobLng}>Open in Maps</DirectionsLink>
+            </div>
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg p-6 text-center text-muted">
+              <AnimatedIcon icon={Location01Icon} size={36} variant="bounce" className="text-muted mb-2 motion-safe:animate-pulse" />
+              <p className="text-sm font-semibold text-ink">Routing Map Unavailable</p>
+              <p className="text-xs mt-1">Please enable location services or complete setup.</p>
+            </div>
+          )}
+        </div>
 
-      {/* RIGHT PANEL / DRAWER: Customer details & execution control */}
-      <div
+        {/* RIGHT PANEL / DRAWER: Customer details & execution control */}
+        <div
         className={`w-full lg:w-96 shrink-0 bg-white flex flex-col transition-all duration-300 z-20 ${
-          drawerOpen ? 'h-[65vh] lg:h-full' : 'h-16 lg:h-full'
+          drawerOpen ? 'h-[62vh] max-h-[72%] lg:h-full' : 'h-16 lg:h-full'
         }`}
       >
         {/* Toggle bar for mobile drawer */}
@@ -1310,7 +1309,7 @@ export function JobDetailClient({
 
         {/* Content list */}
         <div
-          className={`flex-1 overflow-y-auto p-5 space-y-5 ${!drawerOpen ? 'hidden lg:block' : ''}`}
+          className={`flex-1 overflow-y-auto p-5 pb-[max(2rem,env(safe-area-inset-bottom)+1.25rem)] space-y-5 ${!drawerOpen ? 'hidden lg:block' : ''}`}
         >
           {/* Header */}
           <div className="hidden lg:flex justify-between items-start">
@@ -1731,9 +1730,8 @@ export function JobDetailClient({
                   return (
                     <li
                       key={m.id}
-                      className={`flex flex-col max-w-[80%] rounded-xl px-3 py-1.5 ${
-                        isSelf ? 'bg-ink text-bg ml-auto' : 'bg-bg text-ink mr-auto'
-                      }`}
+                      className={`flex flex-col max-w-[80%] rounded-xl px-3 py-1.5 ${isSelf ? 'bg-ink text-bg ml-auto' : 'bg-bg text-ink mr-auto'
+                        }`}
                     >
                       <span>{m.content}</span>
                       <span className="text-caption text-muted self-end mt-0.5">
