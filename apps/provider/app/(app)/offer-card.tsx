@@ -172,6 +172,12 @@ export function OfferCard({ offer, onResolved }: { offer: any; onResolved: () =>
               {pence(earnings.gross)} job · {commissionNote(earnings.bps)}
             </p>
           )}
+          {b.payment_method === 'cash' && (
+            <p className="text-body-sm text-muted">
+              Cash job: the customer pays you directly. The platform fee and VAT in what you
+              collect are added to what you owe Urban Assist.
+            </p>
+          )}
         </div>
 
         <dl className="divide-y divide-hairline text-sm">

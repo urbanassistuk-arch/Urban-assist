@@ -37,7 +37,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   const admin = createServiceRole();
-  const [{ data: bookings }, rateFor, { data: payouts }] = await Promise.all([
+  const [{ data: bookings }, rateFor, { data: payouts }, { data: ledger }, { data: setting }] = await Promise.all([
     admin
       .from('bookings')
       .select('id, price_pence, total_pence, category_id, payout_held_at, payments(status, method, refunded_pence, dispute_lost_pence)')
@@ -48,7 +48,17 @@ export async function GET() {
       .from('payouts')
       .select('booking_id, amount_pence, status, lease_expires_at')
       .eq('provider_id', user.id),
+    // Commission accrued on cash jobs (20261116090000). Shown, not yet deducted.
+    // Summed in SQL; the RPC is not in the generated types yet.
+    (admin as any).rpc('provider_ledger_balances', { p_provider_id: user.id }),
+    admin.from('platform_settings').select('value').eq('key', 'cash_commission').maybeSingle(),
   ]);
+  // Share of each card payout that goes toward the cash balance (0 = set-off is off).
+  const setoffBps = Math.min(
+    Math.max(Number((setting?.value as { setoff_bps?: unknown } | null)?.setoff_bps ?? 0) || 0, 0),
+    5000,
+  );
+  const commissionOwed = Number((ledger as Array<{ owed_pence: number }> | null)?.[0]?.owed_pence ?? 0);
 
   // Per-booking commission split for the earnings list (all methods — cash keeps
   // its net too, it just never enters the payable balance below).
@@ -99,6 +109,8 @@ export async function GET() {
 
   return NextResponse.json({
     balance_pence: Math.max(0, releasableNet),
+    commission_owed_pence: Math.max(0, commissionOwed),
+    setoff_bps: setoffBps,
     splits,
   });
 }

@@ -54,6 +54,9 @@ export function EarningsClient({
   // Balance failure is its own state, not loadError: bookings and payouts that
   // loaded fine should stay on screen with an inline retry, not a full-page error.
   const [balanceError, setBalanceError] = React.useState(false);
+  // Commission accrued on cash jobs (provider_ledger). Display only — not deducted.
+  const [commissionOwed, setCommissionOwed] = React.useState(0);
+  const [setoffBps, setSetoffBps] = React.useState(0);
   const loadBalance = React.useCallback(() => {
     setBalanceError(false);
     fetch('/api/earnings/balance', { cache: 'no-store' })
@@ -62,6 +65,8 @@ export function EarningsClient({
         if (typeof data?.balance_pence === 'number') setBalancePending(data.balance_pence);
         else throw new Error('balance missing from response');
         if (data?.splits) setSplits(data.splits);
+        setCommissionOwed(data?.commission_owed_pence ?? 0);
+        setSetoffBps(data?.setoff_bps ?? 0);
       })
       .catch(() => setBalanceError(true));
   }, []);
@@ -171,6 +176,14 @@ export function EarningsClient({
               ) : (
                 <p className="text-xs text-muted mt-1 max-w-[260px]">
                   Card jobs only. Cash jobs are paid to you on site and never enter the balance.
+                </p>
+              )}
+              {commissionOwed > 0 && (
+                <p className="mt-2 text-xs text-ink max-w-[260px]">
+                  <span className="font-mono-utility font-bold tabular-nums">{pence(commissionOwed)}</span>{' '}
+                  owed to Urban Assist from completed cash jobs (platform fee and VAT you collected).
+                  {setoffBps > 0 &&
+                    ` Up to ${setoffBps / 100}% of each card payout goes toward it, so a withdrawal can be lower than the balance shown.`}
                 </p>
               )}
             </div>

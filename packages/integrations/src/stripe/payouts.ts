@@ -366,9 +366,16 @@ export async function reconcilePayoutReversal(
   bookingId: string,
   trigger: string,
 ): Promise<PayoutReversalOutcome> {
+  // Cash-commission set-off (20261116090100): an offset larger than the booking can
+  // still carry goes back on the provider's ledger. Before the status checks on
+  // purpose — a failed or held payout that will never be re-claimed must not keep
+  // debt relief for a job that was refunded. Idempotent.
+  const { error: clampError } = await db.rpc('clamp_payout_offset', { p_booking_id: bookingId });
+  if (clampError) throw clampError;
+
   const { data: payout, error } = await db
     .from('payouts')
-    .select('id, status, amount_pence, stripe_transfer_id')
+    .select('id, status, amount_pence, offset_pence, stripe_transfer_id')
     .eq('booking_id', bookingId)
     .maybeSingle();
   if (error) throw error;
@@ -390,7 +397,7 @@ export async function reconcilePayoutReversal(
   if (!locked?.length) return { status: 'in_flight' };
 
   try {
-    return await reverseLocked(db, bookingId, trigger, payout as { id: string; amount_pence: number; stripe_transfer_id: string });
+    return await reverseLocked(db, bookingId, trigger, payout as { id: string; amount_pence: number; offset_pence: number | null; stripe_transfer_id: string });
   } finally {
     await db.from('payouts').update({ reversal_locked_until: null }).eq('id', payout.id);
   }
@@ -400,8 +407,12 @@ async function reverseLocked(
   db: SupabaseClient,
   bookingId: string,
   trigger: string,
-  payout: { id: string; amount_pence: number; stripe_transfer_id: string },
+  payout: { id: string; amount_pence: number; offset_pence: number | null; stripe_transfer_id: string },
 ): Promise<PayoutReversalOutcome> {
+  // What the provider received for this booking: the transfer plus any cash-commission
+  // debt settled out of it. Comparing the transfer alone against the entitlement would
+  // under-reverse by the offset.
+  const received = payout.amount_pence + (payout.offset_pence ?? 0);
   const { data: owed, error: owedError } = await db.rpc('payout_entitlement_pence', {
     p_booking_id: bookingId,
   });
@@ -411,7 +422,7 @@ async function reverseLocked(
   const alreadyReversed = transfer.amount_reversed ?? 0;
   // Same rule as payoutReversalDeltaPence in @urban-assist/domain/pricing (not
   // imported: domain depends on integrations). paid − owed − already reversed, ≥ 0.
-  const delta = Math.max(payout.amount_pence - Number(owed ?? 0) - alreadyReversed, 0);
+  const delta = Math.max(received - Number(owed ?? 0) - alreadyReversed, 0);
   if (delta <= 0) return { status: 'none' };
 
   const target = alreadyReversed + delta;

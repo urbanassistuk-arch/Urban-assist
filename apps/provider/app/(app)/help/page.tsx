@@ -109,6 +109,10 @@ const FAQ_SECTIONS: { title: string; items: { q: string; a: React.ReactNode }[] 
         q: 'What is the platform commission?',
         a: 'The exact rate is shown on every offer and on each completed job statement, before you accept. Open a job and choose Job statement to see the full breakdown.',
       },
+      {
+        q: 'How do the fee and VAT work on cash jobs?',
+        a: 'You earn the same on a cash job as on a card job. The customer pays you the full amount in cash, which includes the platform fee and VAT. When the job is completed, that fee and VAT are added to a balance you owe Urban Assist, shown on your Earnings page. The balance can be settled by bank transfer or, where your partner terms allow, from your card job payouts. A high unpaid balance can pause new cash job offers until it is brought down; card jobs are not affected.',
+      },
     ],
   },
   {

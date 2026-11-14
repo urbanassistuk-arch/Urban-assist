@@ -154,6 +154,41 @@ export function rankCandidates(
   );
 }
 
+/** Providers over the cash-commission debt cap, given the cap and the balances. Pure. */
+export function overDebtCap(
+  capPence: number,
+  balances: Array<{ provider_id: string; owed_pence: number | string }>,
+): Set<string> {
+  if (!(capPence > 0)) return new Set();
+  return new Set(balances.filter((b) => Number(b.owed_pence) > capPence).map((b) => b.provider_id));
+}
+
+/**
+ * Providers who must not be offered THIS booking because it is a cash job and they
+ * already owe more than platform_settings.cash_commission.debt_cap_pence. Card jobs
+ * are never blocked — with set-off on they are how the debt gets paid down.
+ * Off (empty) while the cap is 0, and fails open: a broken read must not stop matching.
+ */
+async function cashBlockedProviders(db: SupabaseClient, bookingId: string): Promise<Set<string>> {
+  try {
+    const { data: booking } = await db.from('bookings').select('payment_method').eq('id', bookingId).single();
+    if ((booking as { payment_method?: string } | null)?.payment_method !== 'cash') return new Set();
+    const { data: setting } = await db
+      .from('platform_settings')
+      .select('value')
+      .eq('key', 'cash_commission')
+      .maybeSingle();
+    const cap = Number((setting?.value as { debt_cap_pence?: unknown } | null)?.debt_cap_pence ?? 0);
+    if (!(cap > 0)) return new Set();
+    const { data: balances, error } = await db.rpc('provider_ledger_balances');
+    if (error) throw error;
+    return overDebtCap(cap, (balances ?? []) as Array<{ provider_id: string; owed_pence: number }>);
+  } catch (err) {
+    console.error('[matching] cash debt cap check failed, not blocking', bookingId, err instanceof Error ? err.message : err);
+    return new Set();
+  }
+}
+
 export async function findCandidates(
   db: SupabaseClient,
   bookingId: string,
@@ -201,10 +236,13 @@ export async function findCandidates(
     .eq('booking_id', bookingId);
   const seen = new Set(prevOffers?.map((o) => o.provider_id) ?? []);
 
+  const cashBlocked = await cashBlockedProviders(db, bookingId);
+
   const candidates: Candidate[] = [];
   for (const s of services) {
     const p: any = s.profiles;
     if (!online.has(s.provider_id) || p.kyc_status !== 'approved') continue;
+    if (cashBlocked.has(s.provider_id)) continue;
     if (!isLive(p.last_seen_at)) continue; // silent too long: not really online
     if (seen.has(s.provider_id)) continue;
     const loc = locMap.get(s.provider_id);

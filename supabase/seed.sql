@@ -83,6 +83,8 @@ revoke execute on function public.my_profile_phone() from public, anon;
 revoke insert, update, delete, truncate on public.booking_offers from anon, authenticated;
 -- 20261012170000 (PR7): the refunds ledger is service-role only.
 revoke all on public.refunds from anon, authenticated;
+-- 20261116090000: the cash-commission ledger is service-role only.
+revoke all on public.provider_ledger from anon, authenticated;
 
 -- 20261012200000 (PR12): metrics history is service-role only.
 revoke all on public.daily_metrics from anon, authenticated;

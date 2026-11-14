@@ -25,6 +25,8 @@ import { useRouter } from 'next/navigation';
 
 interface FinancialsProps {
   dashboard: AdminFinancialDashboard;
+  /** Providers owing commission on completed cash jobs, largest first. */
+  cashCommission?: Array<{ provider_id: string; full_name: string; owed_pence: number }>;
 }
 
 interface BatchReleaseResponse {
@@ -57,7 +59,7 @@ function StatusBadge({ provider }: { provider: ProviderPayoutSummary }) {
   return <StatusChip tone={tone}>{label}</StatusChip>;
 }
 
-export function FinancialsClient({ dashboard }: FinancialsProps) {
+export function FinancialsClient({ dashboard, cashCommission = [] }: FinancialsProps) {
   const router = useRouter();
   const { metrics, providers } = dashboard;
   const [loadingId, setLoadingId] = React.useState<string | null>(null);
@@ -72,6 +74,39 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
     (provider) => provider.releasable_pence > 0 && !provider.stripe_account_id,
   );
   const blockedPence = blockedProviders.reduce((sum, p) => sum + p.releasable_pence, 0);
+
+  const [settle, setSettle] = React.useState<{ providerId: string; pounds: string; note: string } | null>(null);
+  const [settleBusy, setSettleBusy] = React.useState(false);
+
+  async function handleSettle() {
+    if (!settle) return;
+    setSettleBusy(true);
+    setMessage(null);
+    try {
+      const response = await fetch('/api/financials/ledger-settlement', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          providerId: settle.providerId,
+          amountPence: Math.round(Number(settle.pounds) * 100),
+          note: settle.note,
+        }),
+      });
+      const data = (await response.json()) as { error?: unknown };
+      if (!response.ok) {
+        throw new Error(
+          data.error === 'amount_exceeds_owed' ? 'That is more than this provider owes.' : 'Could not record the payment.',
+        );
+      }
+      setSettle(null);
+      setMessage({ text: 'Payment recorded against the cash commission balance.', type: 'success' });
+      router.refresh();
+    } catch (error) {
+      setMessage({ text: error instanceof Error ? error.message : 'Could not record the payment.', type: 'error' });
+    } finally {
+      setSettleBusy(false);
+    }
+  }
 
   async function handlePay(providerId: string) {
     setLoadingId(providerId);
@@ -241,6 +276,77 @@ export function FinancialsClient({ dashboard }: FinancialsProps) {
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
           )}
           <span>{message.text}</span>
+        </div>
+      )}
+
+      {cashCommission.length > 0 && (
+        <div className="rounded-xl border border-hairline bg-white p-4 text-sm text-ink">
+          <p className="font-bold">
+            Cash commission owed:{' '}
+            <span className="font-mono">
+              {formatPence(cashCommission.reduce((sum, p) => sum + p.owed_pence, 0))}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Commission and VAT held by providers from completed cash jobs. Not counted in platform
+            revenue until settled. When payout set-off is switched on, part of each release goes
+            toward this balance, so a transfer can be lower than the Releasable figure.
+          </p>
+          <ul className="mt-2 space-y-1">
+            {cashCommission.map((p) => (
+              <li key={p.provider_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <span>{p.full_name}</span>
+                <span className="flex items-center gap-3">
+                  <span className="font-mono">{formatPence(p.owed_pence)}</span>
+                  <button
+                    type="button"
+                    className="text-xs font-bold text-ink underline"
+                    onClick={() => setSettle(settle?.providerId === p.provider_id ? null : { providerId: p.provider_id, pounds: '', note: '' })}
+                  >
+                    Record payment
+                  </button>
+                </span>
+                {settle?.providerId === p.provider_id && (
+                  <form
+                    className="flex w-full flex-wrap items-end gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void handleSettle();
+                    }}
+                  >
+                    <label className="text-xs text-muted">
+                      Amount received (£)
+                      <input
+                        type="number"
+                        min="0.01"
+                        max={(p.owed_pence / 100).toFixed(2)}
+                        step="0.01"
+                        required
+                        value={settle.pounds}
+                        onChange={(event) => setSettle({ ...settle, pounds: event.target.value })}
+                        className="mt-1 block w-28 rounded-lg border border-hairline px-2 py-1.5 font-mono text-sm text-ink"
+                      />
+                    </label>
+                    <label className="min-w-[200px] flex-1 text-xs text-muted">
+                      Reference (e.g. bank transfer ref)
+                      <input
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={300}
+                        value={settle.note}
+                        onChange={(event) => setSettle({ ...settle, note: event.target.value })}
+                        className="mt-1 block w-full rounded-lg border border-hairline px-2 py-1.5 text-sm text-ink"
+                      />
+                    </label>
+                    <Button type="submit" disabled={settleBusy}>
+                      {settleBusy ? 'Saving...' : 'Save'}
+                    </Button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

@@ -14,6 +14,8 @@ function chain(data: unknown) {
     eq: vi.fn(function (this: ReturnType<typeof chain>) {
       return this;
     }),
+    // platform_settings read: no row → set-off off.
+    maybeSingle: vi.fn(async () => ({ data: null, error: null })),
     then: (resolve: Resolve) => resolve({ data, error: null }),
   };
   return builder;
@@ -27,11 +29,13 @@ function feed(builder: Builder, data: unknown) {
 
 const bookingsChain = chain([]);
 const payoutsChain = chain([]);
+const ledgerRpc = vi.fn(async (): Promise<{ data: unknown; error: null }> => ({ data: [], error: null }));
 
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
   createServiceRole: vi.fn(() => ({
     from: vi.fn((table: string) => (table === 'bookings' ? bookingsChain : payoutsChain)),
+    rpc: ledgerRpc,
   })),
 }));
 vi.mock('../../../../lib/provider-data', async (importOriginal) => {
@@ -75,6 +79,19 @@ describe('GET /api/earnings/balance', () => {
     getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
     feed(bookingsChain, []);
     feed(payoutsChain, []);
+    ledgerRpc.mockResolvedValue({ data: [], error: null });
+  });
+
+  it('reports the cash commission owed for this provider only, never negative', async () => {
+    ledgerRpc.mockResolvedValue({ data: [{ owed_pence: 1_250 }], error: null });
+    expect((await (await GET()).json()).commission_owed_pence).toBe(1_250);
+    expect(ledgerRpc).toHaveBeenCalledWith('provider_ledger_balances', { p_provider_id: 'provider-1' });
+
+    // Over-settled (credit) and no ledger rows both read as nothing owed.
+    ledgerRpc.mockResolvedValue({ data: [{ owed_pence: -300 }], error: null });
+    expect((await (await GET()).json()).commission_owed_pence).toBe(0);
+    ledgerRpc.mockResolvedValue({ data: [], error: null });
+    expect((await (await GET()).json()).commission_owed_pence).toBe(0);
   });
 
   it('returns 401 without a session', async () => {

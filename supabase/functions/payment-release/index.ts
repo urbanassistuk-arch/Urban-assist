@@ -155,7 +155,12 @@ async function releaseBooking(
 // Inline twin of reconcilePayoutReversal (packages/integrations/src/stripe/payouts.ts):
 // this function cannot import the npm package. Keep the two in step.
 // owed = public.payout_entitlement_pence; already reversed = Stripe's amount_reversed.
-async function reconcileReversal(bookingId: string, payoutId: string, transferId: string, paidPence: number) {
+async function reconcileReversal(bookingId: string, payoutId: string, transferId: string, transferPence: number) {
+  // Cash-commission set-off (20261116090100), same as the npm twin: clamp the offset to
+  // what the booking can still carry, then treat transfer + offset as what was received.
+  const { data: offset, error: clampError } = await db.rpc('clamp_payout_offset', { p_booking_id: bookingId });
+  if (clampError) throw clampError;
+  const paidPence = transferPence + Number(offset ?? 0);
   // Same per-payout lock as the npm twin: a concurrent reconcile (webhook) holds it →
   // skip; the webhook will act on settled numbers.
   const { data: locked, error: lockError } = await db

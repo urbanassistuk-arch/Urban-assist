@@ -8,11 +8,12 @@ vi.mock('./client', () => ({
 
 const { reconcilePayoutReversal } = await import('./payouts');
 
-type Payout = { id: string; status: string; amount_pence: number; stripe_transfer_id: string | null } | null;
+type Payout = { id: string; status: string; amount_pence: number; offset_pence?: number; stripe_transfer_id: string | null } | null;
 
 function fakeDb(payout: Payout, owed: number, { lockAvailable = true } = {}) {
   const audit: Array<Record<string, unknown>> = [];
   const lockWrites: Array<unknown> = [];
+  const rpcCalls: string[] = [];
   const db = {
     from: (table: string) => {
       if (table === 'payouts') {
@@ -37,11 +38,14 @@ function fakeDb(payout: Payout, owed: number, { lockAvailable = true } = {}) {
       throw new Error(`unexpected table ${table}`);
     },
     rpc: async (name: string) => {
+      rpcCalls.push(name);
+      // The SQL clamp is covered by cash-setoff.db.test.ts; here it only has to be called.
+      if (name === 'clamp_payout_offset') return { data: payout?.offset_pence ?? 0, error: null };
       expect(name).toBe('payout_entitlement_pence');
       return { data: owed, error: null };
     },
   };
-  return { db: db as any, audit, lockWrites };
+  return { db: db as any, audit, lockWrites, rpcCalls };
 }
 
 const PAID = { id: 'po_1', status: 'paid', amount_pence: 17500, stripe_transfer_id: 'tr_1' };
@@ -62,6 +66,22 @@ describe('reconcilePayoutReversal', () => {
     const { db } = fakeDb({ ...PAID, status: 'pending' }, 0);
     await expect(reconcilePayoutReversal(db, 'b1', 'refund')).resolves.toEqual({ status: 'in_flight' });
     expect(createReversal).not.toHaveBeenCalled();
+  });
+
+  it('counts cash-commission set-off as received: transfer + offset − owed is reversed', async () => {
+    retrieve.mockResolvedValue({ amount_reversed: 0 });
+    // Entitlement was £175: £145 transferred, £30 settled against cash-commission debt.
+    const { db, rpcCalls } = fakeDb({ ...PAID, amount_pence: 14500, offset_pence: 3000 }, 13125);
+    const out = await reconcilePayoutReversal(db, 'b1', 'refund');
+    // Without the offset this would reverse only 14500 − 13125 = 1375 and leave £30 unrecovered.
+    expect(out).toMatchObject({ status: 'reversed', reversedPence: 4375 });
+    expect(rpcCalls[0]).toBe('clamp_payout_offset');
+  });
+
+  it('clamps the offset even when there is nothing to reverse (failed payout, refunded job)', async () => {
+    const { db, rpcCalls } = fakeDb({ ...PAID, status: 'failed', offset_pence: 3000 }, 0);
+    await expect(reconcilePayoutReversal(db, 'b1', 'refund')).resolves.toEqual({ status: 'none' });
+    expect(rpcCalls).toEqual(['clamp_payout_offset']);
   });
 
   it('reverses paid − owed − already-reversed, keyed by the target total', async () => {
