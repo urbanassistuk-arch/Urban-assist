@@ -22,11 +22,8 @@ export function nativePushEnabled(): boolean {
 }
 
 /** Same-origin path only (`/x`, never `//host` or `/\host`); anything else → fallback. */
-export function safeInternalPath(raw: unknown, fallback = '/'): string {
-  if (typeof raw !== 'string' || !raw.startsWith('/')) return fallback;
-  if (raw.startsWith('//') || raw.startsWith('/\\')) return fallback;
-  return raw;
-}
+import { safeInternalPath } from '@urban-assist/utils';
+export { safeInternalPath };
 
 // Booking ids are uuids; anything else (e.g. `../x`) must not become a path.
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;

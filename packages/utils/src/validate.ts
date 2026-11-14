@@ -53,3 +53,13 @@ export function normaliseMobile(input: string): string | null {
   if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
   return null;
 }
+
+/**
+ * A redirect target that can only stay on this origin (audit #14). Rejects `//host`
+ * and `/\host` (browsers read `\` as `/`), any backslash, and control characters —
+ * browsers strip tab/CR/LF from URLs, so `/\t/evil.com` would become `//evil.com`.
+ */
+export function safeInternalPath(raw: unknown, fallback = '/'): string {
+  if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
+  return /[\\\u0000-\u001f\u007f]/.test(raw) ? fallback : raw;
+}

@@ -45,3 +45,13 @@ describe('pageParams', () => {
     expect(pageParams(sp('limit=10&offset=20'))).toEqual({ limit: 10, offset: 20 });
   });
 });
+
+describe('safeInternalPath', () => {
+  it('keeps same-origin paths and rejects every off-origin shape', async () => {
+    const { safeInternalPath } = await import('./validate');
+    expect(safeInternalPath('/book/abc?x=1')).toBe('/book/abc?x=1');
+    for (const bad of ['//evil.com', '/\\evil.com', '/\t/evil.com', '/\n/evil.com', 'https://evil.com', 'evil.com', '', null]) {
+      expect(safeInternalPath(bad)).toBe('/');
+    }
+  });
+});

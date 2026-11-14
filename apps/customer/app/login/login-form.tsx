@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Skeleton } from 'boneyard-js/react';
 import { Button, Field, Input, Card } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
-import { normaliseMobile, providerAppUrl } from '@urban-assist/utils';
+import { normaliseMobile, providerAppUrl, safeInternalPath } from '@urban-assist/utils';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   PROFESSIONAL_ACCOUNT_MESSAGE,
@@ -58,9 +58,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
 
   // Only same-origin paths are honoured — the param is attacker-controllable.
-  const rawRedirect = searchParams.get('redirect') || '/';
-  const redirectTo =
-    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
+  const redirectTo = safeInternalPath(searchParams.get('redirect'));
   const wrongApp = searchParams.get('error') === 'wrong_app';
   // Middleware lands a banned user here (PR1); the field shows why up front.
   const suspended = searchParams.get('error') === 'suspended';

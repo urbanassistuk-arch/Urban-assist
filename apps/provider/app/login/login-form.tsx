@@ -4,6 +4,7 @@ import { Skeleton } from 'boneyard-js/react';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@urban-assist/ui';
+import { safeInternalPath } from '@urban-assist/utils';
 
 // Admin block (PR1): GoTrue bans the account, so the OTP is refused and the
 // middleware sends an already-signed-in user here with ?error=suspended.
@@ -61,9 +62,7 @@ export function LoginForm() {
 
   // The layout guard redirects here with ?error=wrong_app and ?redirect=…; both were
   // previously sent and silently ignored. Only same-origin paths are honoured.
-  const rawRedirect = params.get('redirect') || '/';
-  const redirectTo =
-    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
+  const redirectTo = safeInternalPath(params.get('redirect'));
   const entryError = params.get('error');
 
   React.useEffect(() => {
