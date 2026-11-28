@@ -1,10 +1,13 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { authCookieName, hasAuthCookie } from '@urban-assist/db/middleware';
 
 export async function GET(request: NextRequest) {
-  const db = await getSupabaseServer();
-  await db.auth.signOut();
+  if (hasAuthCookie(request.cookies.getAll(), authCookieName())) {
+    const db = await getSupabaseServer();
+    await db.auth.signOut();
+  }
 
   const loginUrl = request.nextUrl.clone();
   const redirect = loginUrl.searchParams.get('redirect');

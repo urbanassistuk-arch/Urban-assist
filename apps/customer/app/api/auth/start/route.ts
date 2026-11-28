@@ -1,21 +1,18 @@
 // Start OTP — rate-limited via Upstash if configured.
-import type { NextRequest} from 'next/server';
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { otpIpRateLimit, otpPhoneRateLimit } from '@urban-assist/integrations/redis';
+import {
+  otpIpRateLimit,
+  otpPhoneDailyRateLimit,
+  otpPhoneRateLimit,
+  rateLimited,
+} from '@urban-assist/integrations/redis';
 import { getClientIp, inPhoneE164, normaliseMobile, ukPhoneE164 } from '@urban-assist/utils';
 import { z } from 'zod';
 import { isCustomerRoleAllowed } from '../../../../lib/auth-login';
 
-// Built per call rather than cloned from a module-scope response: clone() tees the original's
-// body stream and the original lives for the whole function instance, so a flood of 429s
-// leaks memory.
-function tooManyAttempts() {
-  return NextResponse.json(
-    { error: 'Too many attempts — try again in a few minutes.' },
-    { status: 429 },
-  );
-}
+const TOO_MANY_ATTEMPTS = 'Too many attempts — try again in a few minutes.';
 
 export async function POST(req: NextRequest) {
   // Keyed on trusted proxy headers only. This was the raw X-Forwarded-For header, which a
@@ -34,8 +31,8 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
   if (ip) {
     const ipLimiter = otpIpRateLimit();
-    const { success } = await ipLimiter.limit(`ip:${ip}`);
-    if (!success) return tooManyAttempts();
+    const ipRes = await ipLimiter.limit(`ip:${ip}`);
+    if (!ipRes.success) return rateLimited(ipRes, TOO_MANY_ATTEMPTS);
   }
 
   const { mode, value, referralCode: rawReferralCode } = (await req.json()) as {
@@ -68,6 +65,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Keyed on the target E.164 number and checked before role_for_phone so a bombed number
+  // is rejected at Redis and never touches Postgres or Twilio. Checked after validation so
+  // mistyped numbers cannot burn a real number's allowance.
+  const phoneKey = `phone:${phone}`;
+  const phoneRes = await otpPhoneRateLimit().limit(phoneKey);
+  if (!phoneRes.success) return rateLimited(phoneRes, TOO_MANY_ATTEMPTS);
+
+  const dailyRes = await otpPhoneDailyRateLimit().limit(phoneKey);
+  if (!dailyRes.success) return rateLimited(dailyRes, TOO_MANY_ATTEMPTS, 86_400);
+
   // Role lives against auth.users.phone (digits-only), not profiles.phone —
   // profile phones drift in format AND value, so an .eq() there misses accounts.
   const admin = createServiceRole();
@@ -86,14 +93,6 @@ export async function POST(req: NextRequest) {
   if (!isCustomerRoleAllowed(existingRole)) {
     return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
   }
-
-  // Keyed on the target number, and this is the tight one (5 per 15 minutes): it bounds cost
-  // and nuisance against a single number even when the caller rotates addresses. Checked
-  // after validation, so mistyping a number cannot burn the real number's allowance.
-  // normaliseMobile has already canonicalised to E.164, so formatting cannot split buckets.
-  const phoneLimiter = otpPhoneRateLimit();
-  const { success: phoneOk } = await phoneLimiter.limit(`phone:${phone}`);
-  if (!phoneOk) return tooManyAttempts();
 
   const db = await getSupabaseServer();
   const { error } = await db.auth.signInWithOtp({

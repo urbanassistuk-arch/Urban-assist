@@ -13,7 +13,11 @@ vi.mock('@urban-assist/db/server', () => ({
 vi.mock('@urban-assist/domain', () => ({ applyProviderJobEvent }));
 vi.mock('@urban-assist/integrations/firebase', () => ({ appendBookingStatus }));
 vi.mock('@urban-assist/integrations/redis', () => ({
-  otpPhoneRateLimit: vi.fn(() => ({ limit })),
+  jobStartCodeRateLimit: vi.fn(() => ({ limit })),
+  rateLimited: (res: { reset?: number } | undefined, error = 'too_many_requests', fallback = 60) => {
+    const secs = res?.reset ? Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) : fallback;
+    return Response.json({ error }, { status: 429, headers: { 'Retry-After': String(secs) } });
+  },
 }));
 
 const { PATCH } = await import('./route');
@@ -168,11 +172,12 @@ describe('offline outbox idempotency', () => {
   });
 
   it('rate limits start-code guesses before the RPC', async () => {
-    limit.mockResolvedValueOnce({ success: false });
+    limit.mockResolvedValueOnce({ success: false, reset: Date.now() + 30_000 });
 
     const res = await patch({ status: 'in_progress', start_code: '1234' });
 
     expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     expect(applyProviderJobEvent).not.toHaveBeenCalled();
   });
 });

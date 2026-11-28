@@ -32,3 +32,25 @@ export function authCookieName(): string | undefined {
   const appId = process.env.NEXT_PUBLIC_APP_ID;
   return appId ? `sb-${appId}-auth` : undefined;
 }
+
+const GENERIC_AUTH_COOKIE_RE = /^sb-[a-z0-9_-]+-auth(?:-token)?(?:\.\d+)?$/i;
+
+/**
+ * Checks for a non-empty Supabase session cookie (base or chunked `.0`, `.1`)
+ * without parsing JWTs. Avoids instantiating Supabase Auth on anonymous hits.
+ */
+export function hasAuthCookie(
+  cookies: ReadonlyArray<{ name: string; value?: string }>,
+  cookieName: string | undefined,
+): boolean {
+  const present = cookies.filter((c) => c.value === undefined || c.value.length > 0);
+  if (cookieName) {
+    const chunkPrefix = `${cookieName}.`;
+    return present.some(
+      (c) =>
+        c.name === cookieName ||
+        (c.name.startsWith(chunkPrefix) && /^\d+$/.test(c.name.slice(chunkPrefix.length))),
+    );
+  }
+  return present.some((c) => GENERIC_AUTH_COOKIE_RE.test(c.name));
+}

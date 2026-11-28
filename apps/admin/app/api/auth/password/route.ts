@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createClient } from '@supabase/supabase-js';
 
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { adminPasswordRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { ROLE_OPTIONS } from '../../../../lib/admin-policy';
@@ -25,6 +26,11 @@ export async function POST(request: Request) {
     const message = e?.message ?? 'unauthorized';
     const status = message === 'forbidden' ? 403 : 401;
     return NextResponse.json({ error: message }, { status });
+  }
+
+  const rlRes = await adminPasswordRateLimit().limit(actor.id);
+  if (!rlRes.success) {
+    return rateLimited(rlRes, 'Too many attempts — try again in a few minutes.');
   }
 
   const parsed = BodySchema.safeParse(await request.json().catch(() => null));

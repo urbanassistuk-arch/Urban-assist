@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireAdminRole = vi.fn();
 const rpc = vi.fn();
+const limitExport = vi.fn();
 
 vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../../lib/admin-auth')>();
@@ -9,6 +10,13 @@ vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
 });
 vi.mock('../../../../lib/request-context', () => ({
   getRequestContext: () => ({ ipAddress: '203.0.113.1', userAgent: 'vitest' }),
+}));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  adminExportRateLimit: () => ({ limit: limitExport }),
+  rateLimited: (res: { reset?: number } | undefined, error = 'too_many_requests', fallback = 60) => {
+    const secs = res?.reset ? Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) : fallback;
+    return Response.json({ error }, { status: 429, headers: { 'Retry-After': String(secs) } });
+  },
 }));
 
 const { GET } = await import('./route');
@@ -37,6 +45,18 @@ const logRow = (over: Record<string, unknown> = {}) => ({
 describe('GET /api/audit/export', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    limitExport.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
+  });
+
+  it('returns 429 with Retry-After when adminExportRateLimit triggers', async () => {
+    allowed();
+    limitExport.mockResolvedValueOnce({ success: false, reset: Date.now() + 120_000 });
+
+    const res = await get();
+
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it('returns 401 without a session and reads no logs', async () => {

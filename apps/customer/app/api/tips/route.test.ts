@@ -11,6 +11,10 @@ vi.mock('@urban-assist/db/server', () => ({
 vi.mock('@urban-assist/integrations/stripe', () => ({ createTipIntent }));
 vi.mock('@urban-assist/integrations/redis', () => ({
   paymentIntentRateLimit: () => ({ limit }),
+  rateLimited: (res: { reset?: number } | undefined, error = 'too_many_requests', fallback = 60) => {
+    const secs = res?.reset ? Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) : fallback;
+    return Response.json({ error }, { status: 429, headers: { 'Retry-After': String(secs) } });
+  },
 }));
 
 const { POST } = await import('./route');
@@ -52,8 +56,18 @@ describe('POST /api/tips boundary', () => {
     vi.clearAllMocks();
     tables.clear();
     getUser.mockResolvedValue({ data: { user: { id: 'customer-1' } } });
-    limit.mockResolvedValue({ success: true });
+    limit.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
     createTipIntent.mockResolvedValue({ id: 'pi_1', client_secret: 'secret' });
+  });
+
+  it('returns 429 with Retry-After when rate limited', async () => {
+    limit.mockResolvedValueOnce({ success: false, reset: Date.now() + 120_000 });
+
+    const res = await post({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 });
+
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+    expect(createTipIntent).not.toHaveBeenCalled();
   });
 
   it('returns 401 without a session and never reaches Stripe', async () => {

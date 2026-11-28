@@ -1,5 +1,25 @@
-import { describe, expect, it } from 'vitest';
-import { getProtectedRedirectParams, markPrivate } from './middleware';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
+
+const { getUser, createServerClient } = vi.hoisted(() => {
+  const getUser = vi.fn();
+  const createServerClient = vi.fn(() => ({
+    auth: {
+      getUser,
+      mfa: { getAuthenticatorAssuranceLevel: vi.fn() },
+    },
+  }));
+  return { getUser, createServerClient };
+});
+
+vi.mock('@supabase/ssr', () => ({ createServerClient }));
+
+import {
+  getProtectedRedirectParams,
+  hasAuthCookie,
+  markPrivate,
+  updateSupabaseSession,
+} from './middleware';
 
 describe('protected-route redirect params', () => {
   it('keeps user query state but removes the flight marker from redirect', () => {
@@ -40,6 +60,75 @@ describe('markPrivate', () => {
 
   it('overrides a cacheable value already present', () => {
     const res = markPrivate(new Response(null, { headers: { 'Cache-Control': 's-maxage=31536000' } }));
+    expect(res.headers.get('Cache-Control')).toContain('no-store');
+  });
+});
+
+describe('hasAuthCookie', () => {
+  it('matches the configured cookie name and numeric chunks', () => {
+    expect(hasAuthCookie([{ name: 'sb-customer-auth', value: 'tok' }], 'sb-customer-auth')).toBe(true);
+    expect(hasAuthCookie([{ name: 'sb-customer-auth.0', value: 'tok' }], 'sb-customer-auth')).toBe(true);
+    expect(hasAuthCookie([{ name: 'sb-provider-auth', value: 'tok' }], 'sb-customer-auth')).toBe(false);
+    expect(hasAuthCookie([{ name: 'sb-customer-auth-code-verifier', value: 'x' }], 'sb-customer-auth')).toBe(false);
+    expect(hasAuthCookie([{ name: 'sb-customer-auth', value: '' }], 'sb-customer-auth')).toBe(false);
+  });
+
+  it('matches both sb-<app>-auth and default sb-*-auth-token formats when app id is unset', () => {
+    expect(hasAuthCookie([{ name: 'sb-customer-auth', value: 'tok' }], undefined)).toBe(true);
+    expect(hasAuthCookie([{ name: 'sb-customer-auth.1', value: 'tok' }], undefined)).toBe(true);
+    expect(hasAuthCookie([{ name: 'sb-projref-auth-token', value: 'tok' }], undefined)).toBe(true);
+    expect(hasAuthCookie([{ name: 'sb-projref-auth-token.0', value: 'tok' }], undefined)).toBe(true);
+    expect(hasAuthCookie([{ name: 'sb-customer-auth-code-verifier', value: 'x' }], undefined)).toBe(false);
+  });
+});
+
+describe('updateSupabaseSession', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon-key');
+    vi.stubEnv('NEXT_PUBLIC_APP_ID', 'customer');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('makes zero Supabase calls when an anonymous visitor hits a public route', async () => {
+    const req = new NextRequest('https://www.urbanassist.co.uk/services');
+
+    const res = await updateSupabaseSession(req, { isProtectedRoute: false });
+
+    expect(res.status).toBe(200);
+    expect(createServerClient).not.toHaveBeenCalled();
+    expect(getUser).not.toHaveBeenCalled();
+  });
+
+  it('redirects an anonymous visitor from a protected route without calling getUser', async () => {
+    const req = new NextRequest('https://www.urbanassist.co.uk/bookings?status=upcoming&_rsc=flight1');
+
+    const res = await updateSupabaseSession(req, { isProtectedRoute: true });
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'https://www.urbanassist.co.uk/login?redirect=%2Fbookings%3Fstatus%3Dupcoming&_rsc=flight1',
+    );
+    expect(res.headers.get('Cache-Control')).toContain('no-store');
+    expect(createServerClient).not.toHaveBeenCalled();
+    expect(getUser).not.toHaveBeenCalled();
+  });
+
+  it('checks Supabase Auth as before when the base or chunked auth cookie is present', async () => {
+    getUser.mockResolvedValueOnce({ data: { user: { id: 'cust-1' } }, error: null });
+    const req = new NextRequest('https://www.urbanassist.co.uk/bookings', {
+      headers: { cookie: 'sb-customer-auth.0=chunk0; sb-customer-auth.1=chunk1' },
+    });
+
+    const res = await updateSupabaseSession(req, { isProtectedRoute: true });
+
+    expect(res.status).toBe(200);
+    expect(createServerClient).toHaveBeenCalledTimes(1);
+    expect(getUser).toHaveBeenCalledTimes(1);
     expect(res.headers.get('Cache-Control')).toContain('no-store');
   });
 });

@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
-import { lookupRateLimit, setCached, providerLocKey, TTL } from '@urban-assist/integrations/redis';
+import {
+  providerLocationRateLimit,
+  rateLimited,
+  setCached,
+  providerLocKey,
+  TTL,
+} from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
@@ -19,11 +25,10 @@ export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
   const { user, denied } = await getRouteUser(db);
   if (!user) return denied;
-  // Heartbeat endpoint (mobile posts every ~30s while online): lookup budget
-  // 60/15m per user bounds a runaway client without touching normal use.
-  // ponytail: limits where abuse costs money or data; the rest are read-only or admin aal2.
-  const { success: rlOk } = await lookupRateLimit().limit(user.id);
-  if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
+  // Heartbeat endpoint (mobile posts every ~15-30s while online + reconnect bursts):
+  // dedicated 120/15m per user bounds runaway clients without colliding with lookupRateLimit.
+  const rlRes = await providerLocationRateLimit().limit(user.id);
+  if (!rlRes.success) return rateLimited(rlRes);
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const base = {

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
+import { payoutRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { userFacingError } from '@urban-assist/utils';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
@@ -19,6 +20,9 @@ export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
   const { user, denied } = await getRouteUser(db);
   if (!user) return denied;
+
+  const rlRes = await payoutRateLimit().limit(user.id);
+  if (!rlRes.success) return rateLimited(rlRes, 'too_many_requests', 3600);
 
   try {
     Schema.parse(await req.json().catch(() => ({})));

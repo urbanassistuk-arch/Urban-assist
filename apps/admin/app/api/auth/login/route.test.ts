@@ -14,8 +14,14 @@ vi.mock('@urban-assist/db/server', () => ({
 }));
 vi.mock('@urban-assist/integrations/redis', () => ({
   adminLoginRateLimit: () => ({ limit: limitLogin }),
+  adminLoginIpRateLimit: () => ({ limit: limitLoginIp }),
+  rateLimited: (res: { reset?: number } | undefined, error = 'too_many_requests', fallback = 60) => {
+    const secs = res?.reset ? Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) : fallback;
+    return Response.json({ error }, { status: 429, headers: { 'Retry-After': String(secs) } });
+  },
 }));
-const limitLogin = vi.fn(async () => ({ success: true }));
+const limitLogin = vi.fn(async () => ({ success: true, reset: Date.now() + 60_000 }));
+const limitLoginIp = vi.fn(async () => ({ success: true, reset: Date.now() + 60_000 }));
 vi.mock('@urban-assist/utils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@urban-assist/utils')>()),
   getClientIp: () => '203.0.113.7',
@@ -38,7 +44,8 @@ function post(body: unknown) {
 describe('POST /api/auth/login', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    limitLogin.mockResolvedValue({ success: true });
+    limitLogin.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
+    limitLoginIp.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
     getAdminMembership.mockResolvedValue({ role: 'super_admin' });
     listFactors.mockResolvedValue({
       data: { all: [], totp: [] },
@@ -137,11 +144,22 @@ describe('POST /api/auth/login', () => {
   });
 
   it('returns 429 when the login rate limit is hit, before touching Supabase auth', async () => {
-    limitLogin.mockResolvedValueOnce({ success: false });
+    limitLogin.mockResolvedValueOnce({ success: false, reset: Date.now() + 45_000 });
 
     const res = await post({ email: 'a@b.co', password: 'x' });
 
     expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+    expect(signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it('returns 429 on per-IP password spraying before touching Supabase auth', async () => {
+    limitLoginIp.mockResolvedValueOnce({ success: false, reset: Date.now() + 120_000 });
+
+    const res = await post({ email: 'victim@b.co', password: 'guess' });
+
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     expect(signInWithPassword).not.toHaveBeenCalled();
   });
 });

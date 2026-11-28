@@ -1,6 +1,8 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { authCookieName, readPublicEnv } from './env';
+import { authCookieName, hasAuthCookie, readPublicEnv } from './env';
+
+export { authCookieName, hasAuthCookie };
 
 export interface SessionMiddlewareOptions {
   isProtectedRoute: boolean;
@@ -54,6 +56,28 @@ export function markPrivate<T extends { headers: Headers }>(response: T): T {
   return response;
 }
 
+function redirectToLogin(
+  request: NextRequest,
+  response: NextResponse,
+  options: SessionMiddlewareOptions,
+  reason?: 'suspended',
+) {
+  const loginUrl = request.nextUrl.clone();
+  const { requestedPath, flightMarker } = getProtectedRedirectParams(
+    request.nextUrl.pathname,
+    request.nextUrl.searchParams,
+  );
+  loginUrl.pathname = options.loginPath ?? '/login';
+  loginUrl.search = '';
+  if (reason === 'suspended') {
+    loginUrl.searchParams.set('error', 'suspended');
+    return markPrivate(copySessionCookies(response, NextResponse.redirect(loginUrl)));
+  }
+  loginUrl.searchParams.set('redirect', requestedPath);
+  if (flightMarker) loginUrl.searchParams.set('_rsc', flightMarker);
+  return markPrivate(copySessionCookies(response, NextResponse.redirect(loginUrl)));
+}
+
 export async function updateSupabaseSession(
   request: NextRequest,
   options: SessionMiddlewareOptions,
@@ -62,8 +86,15 @@ export async function updateSupabaseSession(
   requestHeaders.set('x-next-pathname', request.nextUrl.pathname);
 
   let response = NextResponse.next({ request: { headers: requestHeaders } });
-  const { url, anon } = readPublicEnv();
   const name = authCookieName();
+
+  if (!hasAuthCookie(request.cookies.getAll(), name)) {
+    return options.isProtectedRoute
+      ? redirectToLogin(request, response, options)
+      : response;
+  }
+
+  const { url, anon } = readPublicEnv();
   // Matches server.ts: lax, Secure only over https, no httpOnly, no maxAge
   // (see the comment there).
   const cookieOptions = {
@@ -99,23 +130,15 @@ export async function updateSupabaseSession(
   } = await db.auth.getUser();
 
   if (!user && options.isProtectedRoute) {
-    const loginUrl = request.nextUrl.clone();
-    const { requestedPath, flightMarker } = getProtectedRedirectParams(
-      request.nextUrl.pathname,
-      request.nextUrl.searchParams,
-    );
-    loginUrl.pathname = options.loginPath ?? '/login';
-    loginUrl.search = '';
     // A banned user (admin block, PR1) is told why instead of being offered a
     // sign-in that GoTrue will refuse. Any other getUser failure is a plain
     // signed-out redirect.
-    if (userError?.code === 'user_banned') {
-      loginUrl.searchParams.set('error', 'suspended');
-      return markPrivate(copySessionCookies(response, NextResponse.redirect(loginUrl)));
-    }
-    loginUrl.searchParams.set('redirect', requestedPath);
-    if (flightMarker) loginUrl.searchParams.set('_rsc', flightMarker);
-    return markPrivate(copySessionCookies(response, NextResponse.redirect(loginUrl)));
+    return redirectToLogin(
+      request,
+      response,
+      options,
+      userError?.code === 'user_banned' ? 'suspended' : undefined,
+    );
   }
 
   if (user && options.isProtectedRoute && options.requireAdmin) {

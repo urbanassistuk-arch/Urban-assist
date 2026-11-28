@@ -39,6 +39,12 @@ export function decideAppStatus(
 }
 
 const POLL_MS = 60_000;
+export const VISIBILITY_COOLDOWN_MS = 30_000;
+
+/** Debounces tab-visibility polling so rapid tab switching does not burst /api/platform-status. */
+export function shouldCheckOnVisible(lastCheckedAt: number, now: number = Date.now()): boolean {
+  return now - lastCheckedAt >= VISIBILITY_COOLDOWN_MS;
+}
 
 export function AppStatus({
   buildTime,
@@ -53,7 +59,9 @@ export function AppStatus({
 
   React.useEffect(() => {
     let cancelled = false;
+    let lastCheckedAt = 0;
     const check = async () => {
+      lastCheckedAt = Date.now();
       try {
         const res = await fetch(endpoint, { cache: 'no-store' });
         if (!res.ok) return;
@@ -66,7 +74,9 @@ export function AppStatus({
     void check();
     const timer = setInterval(check, POLL_MS);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void check();
+      if (document.visibilityState === 'visible' && shouldCheckOnVisible(lastCheckedAt)) {
+        void check();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {

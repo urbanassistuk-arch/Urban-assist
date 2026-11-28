@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { adminExportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { ROLES_BY_PERMISSION } from '../../../../lib/admin-policy';
@@ -13,6 +14,8 @@ const UuidSchema = z.string().uuid();
 export async function GET(request: Request) {
   try {
     const { db, user } = await requireAdminRole(ROLES_BY_PERMISSION.can_view_audit_log);
+    const rlRes = await adminExportRateLimit().limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
     const params = new URL(request.url).searchParams;
     const value = (key: string) => params.get(key)?.trim() || null;
 

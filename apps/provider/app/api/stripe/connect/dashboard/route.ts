@@ -1,11 +1,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { createDashboardLoginLink, createPayoutOnboardingLink } from '@urban-assist/integrations/stripe';
+import { rateLimited, stripeConnectRateLimit } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export async function POST(req: NextRequest) {
   const { user, denied } = await getRouteUser(await getSupabaseServer());
   if (!user) return denied;
+
+  const rlRes = await stripeConnectRateLimit().limit(user.id);
+  if (!rlRes.success) return rateLimited(rlRes);
 
   try {
     const result = await createDashboardLoginLink(await getSupabaseServer(), user.id);

@@ -6,64 +6,175 @@ import type { Duration } from '@upstash/ratelimit';
 export type RateLimitResult = { success: boolean; reset: number; remaining?: number };
 export type RateLimiter = { limit: (key: string) => Promise<RateLimitResult> };
 
+export const MAX_MEMORY_BUCKETS = 10_000;
+export const REDIS_LIMIT_TIMEOUT_MS = 400;
+
 function windowToSeconds(window: Duration): number {
-  const m = String(window).trim().match(/^(\d+)\s*(ms|s|m|h|d)$/);
+  const m = String(window)
+    .trim()
+    .match(/^(\d+)\s*(ms|s|m|h|d)$/);
   if (!m) return 900;
   const n = Number(m[1]);
   switch (m[2]) {
-    case 'ms': return Math.max(1, Math.ceil(n / 1000));
-    case 's': return n;
-    case 'm': return n * 60;
-    case 'h': return n * 3600;
-    case 'd': return n * 86400;
-    default: return 900;
+    case 'ms':
+      return Math.max(1, Math.ceil(n / 1000));
+    case 's':
+      return n;
+    case 'm':
+      return n * 60;
+    case 'h':
+      return n * 3600;
+    case 'd':
+      return n * 86400;
+    default:
+      return 900;
   }
 }
 
-// ponytail: per-instance memory limiter; set UPSTASH_* for a shared one.
-// The Upstash Ratelimit sliding window needs Lua scripts the in-memory shim
-// cannot run, so when Redis is absent we fall back to a local sliding window
-// with the same { limit(key) -> { success, reset } } shape. Memory fallback is
-// local/CI only; on Vercel limiter() throws (fail closed) — see below.
 const memoryBuckets = new Map<string, number[]>();
+const memoryLimiterCache = new Map<string, RateLimiter>();
+const ephemeralCache = new Map<string, number>();
+const remoteLimiterCache = new WeakMap<Redis, Map<string, RateLimiter>>();
+
+function trimEphemeralCache() {
+  while (ephemeralCache.size >= MAX_MEMORY_BUCKETS) {
+    const oldest = ephemeralCache.keys().next().value;
+    if (oldest === undefined) break;
+    ephemeralCache.delete(oldest);
+  }
+}
 
 function memoryLimiter(prefix: string, max: number, window: Duration): RateLimiter {
+  const cacheKey = `${prefix}:${max}:${window}`;
+  const existing = memoryLimiterCache.get(cacheKey);
+  if (existing) return existing;
+
   const windowSec = windowToSeconds(window);
   const windowMs = windowSec * 1000;
-  return {
+  const instance: RateLimiter = {
     async limit(key: string): Promise<RateLimitResult> {
       const now = Date.now();
       const bucket = `${prefix}:${key}`;
       const cutoff = now - windowMs;
       const hits = (memoryBuckets.get(bucket) ?? []).filter((t) => t > cutoff);
       if (hits.length >= max) {
+        if (hits.length > 0) {
+          memoryBuckets.delete(bucket);
+          memoryBuckets.set(bucket, hits);
+        }
         const oldest = hits[0] ?? now;
         return { success: false, reset: oldest + windowMs, remaining: 0 };
       }
       hits.push(now);
+      if (memoryBuckets.has(bucket)) {
+        memoryBuckets.delete(bucket);
+      } else {
+        while (memoryBuckets.size >= MAX_MEMORY_BUCKETS) {
+          const oldest = memoryBuckets.keys().next().value;
+          if (oldest === undefined) break;
+          memoryBuckets.delete(oldest);
+        }
+      }
       memoryBuckets.set(bucket, hits);
       return { success: true, reset: now + windowMs, remaining: max - hits.length };
     },
   };
+  memoryLimiterCache.set(cacheKey, instance);
+  return instance;
 }
 
 export function _clearMemoryRateLimitsForTests() {
   memoryBuckets.clear();
+  ephemeralCache.clear();
+}
+
+export function _memoryBucketCountForTests(): number {
+  return memoryBuckets.size;
+}
+
+function buildRemoteLimiter(
+  r: Redis,
+  prefix: string,
+  max: number,
+  window: Duration,
+  fallback: RateLimiter,
+): RateLimiter {
+  let byPolicy = remoteLimiterCache.get(r);
+  if (!byPolicy) {
+    byPolicy = new Map();
+    remoteLimiterCache.set(r, byPolicy);
+  }
+  const cacheKey = `${prefix}:${max}:${window}`;
+  const cached = byPolicy.get(cacheKey);
+  if (cached) return cached;
+
+  const upstash = new Ratelimit({
+    redis: r,
+    limiter: Ratelimit.slidingWindow(max, window),
+    prefix,
+    ephemeralCache,
+  });
+
+  const wrapped: RateLimiter = {
+    async limit(key: string): Promise<RateLimitResult> {
+      trimEphemeralCache();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const res = await Promise.race([
+          upstash.limit(key),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error('rate_limit_timeout')),
+              REDIS_LIMIT_TIMEOUT_MS,
+            );
+          }),
+        ]);
+        return { success: res.success, reset: res.reset, remaining: res.remaining };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.warn('[rate-limit] redis unavailable, using local fallback:', prefix, message);
+        return fallback.limit(key);
+      } finally {
+        if (timer !== undefined) clearTimeout(timer);
+      }
+    },
+  };
+
+  byPolicy.set(cacheKey, wrapped);
+  return wrapped;
 }
 
 function limiter(prefix: string, max: number, window: Duration): RateLimiter {
   const r = redis();
+  const fallback = memoryLimiter(prefix, max, window);
   if (r instanceof Redis) {
-    return new Ratelimit({ redis: r, limiter: Ratelimit.slidingWindow(max, window), prefix }) as unknown as RateLimiter;
+    return buildRemoteLimiter(r, prefix, max, window, fallback);
   }
-  // ponytail: VERCEL_ENV is the hosted signal (CI e2e runs `next start` without Upstash
-  // against local Supabase and must keep the memory fallback). Throwing here fails every
-  // limited route closed with a 500 Sentry can see, instead of silently multiplying
-  // budgets per instance.
+  // VERCEL_ENV is the hosted signal (CI e2e runs `next start` without Upstash
+  // against local Supabase and keeps memory fallback). Throwing fails closed on Vercel.
   if (process.env.VERCEL_ENV) {
     throw new Error('shared_rate_limiter_unavailable: set UPSTASH_REDIS_REST_URL/TOKEN');
   }
-  return memoryLimiter(prefix, max, window);
+  return fallback;
+}
+
+/** Formats a standard 429 JSON response with Retry-After in whole seconds (>= 1). */
+export function rateLimited(
+  result?: Partial<RateLimitResult> | null,
+  error = 'too_many_requests',
+  fallbackSeconds = 60,
+): Response {
+  const reset =
+    typeof result?.reset === 'number' && Number.isFinite(result.reset) ? result.reset : 0;
+  const retryAfter =
+    reset > 0 ? Math.max(1, Math.ceil((reset - Date.now()) / 1000)) : Math.max(1, fallbackSeconds);
+  return Response.json(
+    { error },
+    {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    },
+  );
 }
 
 /** True when Upstash is configured and budgets are shared across instances. */
@@ -80,58 +191,77 @@ export function offerRespondRateLimit() {
 }
 
 export function paymentIntentRateLimit() {
-  return limiter('rl:payment:intent', 5, '1 h');
+  return limiter('rl:payment:intent', 10, '15 m');
 }
 
-// Sentry tunnel (apps/*/app/api/monitoring/route.ts). Unauthenticated by design — the
-// browser posts error envelopes to our own origin so ad blockers cannot drop them, and the
-// public DSN needed to craft one ships in the client bundle. The route pins the destination
-// to our own project, so the residual risk is quota exhaustion rather than relaying: burn
-// the quota and real errors stop being recorded.
-//
-// Generous on purpose. One page load legitimately sends several envelopes (an error, a
-// pageload transaction, web vitals), so this is meant to stop abuse, not shape normal
-// traffic.
+export function chefBookingRateLimit() {
+  return limiter('rl:chef:create', 5, '1 h');
+}
+
+export function payoutRateLimit() {
+  return limiter('rl:stripe:payout', 5, '1 h');
+}
+
+export function stripeConnectRateLimit() {
+  return limiter('rl:stripe:connect', 10, '15 m');
+}
+
+export function photoUploadRateLimit() {
+  return limiter('rl:provider:photo', 20, '1 h');
+}
+
 export function sentryTunnelRateLimit() {
   return limiter('rl:sentry:tunnel', 120, '1 m');
 }
 
-// OTP sends, keyed on the CLIENT IP. Separate from the per-phone budget below because they
-// guard different things and cannot share one number: this one bounds enumeration across
-// many numbers, so it has to tolerate a real person mistyping their number a few times, and
-// it has to tolerate carrier CGNAT where thousands of mobile subscribers share one egress
-// address. otpRateLimit()'s 5-per-15-minutes is far too tight for that.
 export function otpIpRateLimit() {
   return limiter('rl:otp:ip', 30, '15 m');
 }
 
-// OTP sends, keyed on the TARGET phone number. This is where cost abuse actually lives: it
-// caps how many messages any single number can be sent regardless of where the requests come
-// from, so rotating IP addresses does not help an attacker.
 export function otpPhoneRateLimit() {
   return limiter('rl:otp:phone', 5, '15 m');
 }
 
-// Admin email+password login: 10 attempts per 15m per ip+email. Generous enough for
-// mistypes, tight enough that credential stuffing needs a botnet.
+export function otpPhoneDailyRateLimit() {
+  return limiter('rl:otp:phone:daily', 12, '24 h');
+}
+
 export function adminLoginRateLimit() {
   return limiter('rl:admin:login', 10, '15 m');
 }
 
-// Admin TOTP verify: 5 attempts per 15m per user. A 6-digit code has 1M possibilities;
-// 5 guesses per window makes brute force infeasible while a real admin who mistypes
-// twice is unaffected.
+export function adminLoginIpRateLimit() {
+  return limiter('rl:admin:login:ip', 20, '15 m');
+}
+
 export function adminMfaRateLimit() {
   return limiter('rl:admin:mfa', 5, '15 m');
 }
 
-// Authenticated write endpoints (reviews, support, messages, quote): 30 per 15m per
-// user. Stops spam/flood without touching normal use.
+export function adminPasswordRateLimit() {
+  return limiter('rl:admin:password', 5, '15 m');
+}
+
+export function adminExportRateLimit() {
+  return limiter('rl:admin:export', 10, '15 m');
+}
+
 export function writeRateLimit(name: string) {
   return limiter(`rl:write:${name}`, 30, '15 m');
 }
 
-// Cheap public lookups (postcode): 60 per 15m per ip. Bounds enumeration/scraping.
+export function accountExportRateLimit() {
+  return limiter('rl:account:export', 3, '1 h');
+}
+
 export function lookupRateLimit() {
   return limiter('rl:lookup', 60, '15 m');
+}
+
+export function providerLocationRateLimit() {
+  return limiter('rl:provider:location', 120, '15 m');
+}
+
+export function jobStartCodeRateLimit() {
+  return limiter('rl:job:start-code', 5, '15 m');
 }

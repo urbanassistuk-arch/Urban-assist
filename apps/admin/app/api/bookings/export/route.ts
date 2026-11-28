@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { adminExportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { listAdminBookings, readBookingFilters } from '../../../../lib/admin-bookings';
@@ -14,6 +15,8 @@ export async function GET(request: Request) {
       'finance_admin',
       'analyst',
     ]);
+    const rlRes = await adminExportRateLimit().limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
     const values = Object.fromEntries(new URL(request.url).searchParams.entries());
     const filters = readBookingFilters(values);
     const { bookings } = await listAdminBookings(db as any, filters, EXPORT_ROW_CAP);

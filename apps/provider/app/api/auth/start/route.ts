@@ -2,7 +2,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { otpIpRateLimit, otpPhoneRateLimit } from '@urban-assist/integrations/redis';
+import {
+  otpIpRateLimit,
+  otpPhoneDailyRateLimit,
+  otpPhoneRateLimit,
+  rateLimited,
+} from '@urban-assist/integrations/redis';
 import { getClientIp, normaliseMobile } from '@urban-assist/utils';
 import { isProviderRoleAllowed } from '../../../../lib/auth-login';
 
@@ -13,12 +18,7 @@ const Schema = z.object({
   phone: z.string().trim().min(1).max(32),
 });
 
-function tooManyAttempts() {
-  return NextResponse.json(
-    { error: 'Too many attempts — try again in a few minutes.' },
-    { status: 429 },
-  );
-}
+const TOO_MANY_ATTEMPTS = 'Too many attempts — try again in a few minutes.';
 
 export async function POST(req: NextRequest) {
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
@@ -37,13 +37,22 @@ export async function POST(req: NextRequest) {
   }
 
   // Two buckets, mirroring the customer flow: a loose per-IP budget bounds
-  // enumeration across many numbers (tolerates CGNAT), and a tight per-number
-  // budget bounds SMS cost abuse even when the caller rotates IPs.
+  // enumeration across many numbers (tolerates CGNAT), and tight per-number
+  // buckets bound SMS cost abuse even when the caller rotates IPs.
   const ip = getClientIp(req.headers);
   if (ip) {
-    const { success } = await otpIpRateLimit().limit(`ip:${ip}`);
-    if (!success) return tooManyAttempts();
+    const ipRes = await otpIpRateLimit().limit(`ip:${ip}`);
+    if (!ipRes.success) return rateLimited(ipRes, TOO_MANY_ATTEMPTS);
   }
+
+  // Checked before role_for_phone so a bombed number stops at Redis without
+  // hitting Postgres or Twilio.
+  const phoneKey = `phone:${phone}`;
+  const phoneRes = await otpPhoneRateLimit().limit(phoneKey);
+  if (!phoneRes.success) return rateLimited(phoneRes, TOO_MANY_ATTEMPTS);
+
+  const dailyRes = await otpPhoneDailyRateLimit().limit(phoneKey);
+  if (!dailyRes.success) return rateLimited(dailyRes, TOO_MANY_ATTEMPTS, 86_400);
 
   // Mirror of the customer app's pre-OTP gate: a number that already belongs to a
   // customer account must not be able to pull provider OTPs, otherwise the login
@@ -64,11 +73,6 @@ export async function POST(req: NextRequest) {
   if (!isProviderRoleAllowed(existingRole)) {
     return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
   }
-
-  // Tight per-number budget, checked after validation so mistyping cannot burn the
-  // real number's allowance. normaliseMobile already canonicalised to E.164.
-  const { success: phoneOk } = await otpPhoneRateLimit().limit(`phone:${phone}`);
-  if (!phoneOk) return tooManyAttempts();
 
   const db = await getSupabaseServer();
   const { error } = await db.auth.signInWithOtp({

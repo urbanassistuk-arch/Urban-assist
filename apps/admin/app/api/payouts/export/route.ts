@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { adminExportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { csvResponse, fetchAllRows } from '../../../../lib/csv-export';
@@ -10,6 +11,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export async function GET(request: Request) {
   try {
     const { db, user } = await requireAdminRole(['super_admin', 'finance_admin', 'analyst']);
+    const rlRes = await adminExportRateLimit().limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
     const params = new URL(request.url).searchParams;
     const status = params.get('status')?.trim() || null;
     const from = params.get('from')?.trim() || null;

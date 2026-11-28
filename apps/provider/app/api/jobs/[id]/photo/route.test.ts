@@ -5,6 +5,7 @@ const from = vi.fn();
 const upload = vi.fn();
 const remove = vi.fn();
 const update = vi.fn();
+const limitPhoto = vi.fn();
 
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
@@ -12,6 +13,13 @@ vi.mock('@urban-assist/db/server', () => ({
     from,
     storage: { from: vi.fn(() => ({ upload, remove })) },
   })),
+}));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  photoUploadRateLimit: () => ({ limit: limitPhoto }),
+  rateLimited: (res: { reset?: number } | undefined, error = 'too_many_requests', fallback = 60) => {
+    const secs = res?.reset ? Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) : fallback;
+    return Response.json({ error }, { status: 429, headers: { 'Retry-After': String(secs) } });
+  },
 }));
 
 const { POST } = await import('./route');
@@ -39,6 +47,7 @@ function formWith(photo: File | null = new File(['x'], 'job.jpg', { type: 'image
 beforeEach(() => {
   vi.clearAllMocks();
   getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
+  limitPhoto.mockResolvedValue({ success: true, reset: Date.now() + 3600_000 });
   row = {
     id: JOB_ID,
     provider_id: 'provider-1',
@@ -120,5 +129,16 @@ describe('POST /api/jobs/[id]/photo', () => {
     upload.mockResolvedValueOnce({ error: { statusCode: '500', message: 'boom' } });
     expect((await post(formWith())).status).toBe(502);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it('returns 429 with Retry-After when photoUploadRateLimit triggers', async () => {
+    limitPhoto.mockResolvedValueOnce({ success: false, reset: Date.now() + 600_000 });
+
+    const res = await post(formWith());
+
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+    expect(from).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
   });
 });

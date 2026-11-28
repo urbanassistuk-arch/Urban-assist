@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
+import { photoUploadRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 /**
@@ -46,6 +47,9 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   const { user, denied } = await getRouteUser(await getSupabaseServer());
   if (!user) return denied;
+
+  const rlRes = await photoUploadRateLimit().limit(user.id);
+  if (!rlRes.success) return rateLimited(rlRes, 'too_many_requests', 3600);
 
   let form: FormData;
   try {

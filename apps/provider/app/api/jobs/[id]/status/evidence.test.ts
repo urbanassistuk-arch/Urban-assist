@@ -27,7 +27,10 @@ vi.mock('@urban-assist/db/server', () => ({
 }));
 vi.mock('@urban-assist/domain', () => ({ applyProviderJobEvent }));
 vi.mock('@urban-assist/integrations/firebase', () => ({ appendBookingStatus: vi.fn() }));
-vi.mock('@urban-assist/integrations/redis', () => ({ otpPhoneRateLimit: () => ({ limit: async () => ({ success: true }) }) }));
+vi.mock('@urban-assist/integrations/redis', () => ({
+  jobStartCodeRateLimit: () => ({ limit: async () => ({ success: true }) }),
+  rateLimited: () => Response.json({ error: 'too_many_attempts' }, { status: 429 }),
+}));
 
 const { PATCH } = await import('./route');
 

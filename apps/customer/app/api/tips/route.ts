@@ -1,9 +1,9 @@
-import type { NextRequest} from 'next/server';
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { createTipIntent } from '@urban-assist/integrations/stripe';
-import { paymentIntentRateLimit } from '@urban-assist/integrations/redis';
+import { paymentIntentRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
@@ -18,8 +18,8 @@ export async function POST(req: NextRequest) {
     if (!user) return denied;
 
     const rl = paymentIntentRateLimit();
-    const { success } = await rl.limit(user.id);
-    if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
+    const rlRes = await rl.limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
 
     const parsed = Schema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { adminExportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { orSearchTerm } from '@urban-assist/utils';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
@@ -12,6 +13,8 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   try {
     const { db, user } = await requireAdminRole(['super_admin', 'support_agent', 'analyst']);
+    const rlRes = await adminExportRateLimit().limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
     const values = Object.fromEntries(new URL(request.url).searchParams.entries());
     const filters = readCustomerListFilters(values);
 

@@ -14,11 +14,16 @@ vi.mock('@urban-assist/db/server', () => ({
     }),
   })),
 }));
+const limitLocation = vi.fn(async () => ({ success: true, reset: Date.now() + 60_000 }));
 vi.mock('@urban-assist/integrations/redis', () => ({
   setCached,
   providerLocKey: (id: string) => `provider:loc:${id}`,
   TTL: { PROVIDER_LOC: 300 },
-  lookupRateLimit: vi.fn(() => ({ limit: vi.fn(async () => ({ success: true })) })),
+  providerLocationRateLimit: vi.fn(() => ({ limit: limitLocation })),
+  rateLimited: (res: { reset?: number } | undefined, error = 'too_many_requests', fallback = 60) => {
+    const secs = res?.reset ? Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)) : fallback;
+    return Response.json({ error }, { status: 429, headers: { 'Retry-After': String(secs) } });
+  },
 }));
 
 const { POST } = await import('./route');
@@ -39,6 +44,7 @@ describe('POST /api/provider location', () => {
     getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
     upsert.mockResolvedValue({ error: null });
     setCached.mockResolvedValue(undefined);
+    limitLocation.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
     stored.current = null;
   });
 
@@ -104,6 +110,16 @@ describe('POST /api/provider location', () => {
     stored.current = { recorded_at: new Date().toISOString() };
     const res = await post({ lat: 51.5, lng: -0.12, timestamp: Date.now() - 600_000 });
     await expect(res.json()).resolves.toEqual({ ok: true, stale: true });
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('returns 429 with Retry-After when providerLocationRateLimit triggers', async () => {
+    limitLocation.mockResolvedValueOnce({ success: false, reset: Date.now() + 45_000 });
+
+    const res = await post({ lat: 51.5, lng: -0.12 });
+
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     expect(upsert).not.toHaveBeenCalled();
   });
 });

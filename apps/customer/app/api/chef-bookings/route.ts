@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { runChefTriage } from '@urban-assist/domain/chef';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { chefBookingRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
   event_type: z.enum(['dinner_party', 'birthday', 'corporate', 'wedding', 'meal_prep', 'other']),
@@ -34,6 +35,10 @@ export async function POST(req: NextRequest) {
   if (parsed.data.event_date < new Date().toISOString().slice(0, 10)) {
     return NextResponse.json({ error: 'event_date_past' }, { status: 400 });
   }
+
+  // After validation: a rejected form submit must not spend the 5-per-hour budget.
+  const rlRes = await chefBookingRateLimit().limit(user.id);
+  if (!rlRes.success) return rateLimited(rlRes, 'too_many_requests', 3600);
 
   const { data, error } = await db
     .from('chef_bookings')

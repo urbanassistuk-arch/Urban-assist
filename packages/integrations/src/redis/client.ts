@@ -52,7 +52,7 @@ export function redis(): Redis | Shim {
     }
     _redis = memoryShim();
   } else {
-    _redis = new Redis({ url, token });
+    _redis = new Redis({ url, token, retry: { retries: 1, backoff: () => 50 } });
   }
   return _redis;
 }

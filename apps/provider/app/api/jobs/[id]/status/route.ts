@@ -6,7 +6,7 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { applyProviderJobEvent, settleCancelledBookingMoney } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
-import { otpPhoneRateLimit } from '@urban-assist/integrations/redis';
+import { jobStartCodeRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
@@ -132,8 +132,8 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     }
     // 4-digit start codes have 10k possibilities: bound guesses per
     // provider+job even when Upstash is unconfigured (memory fallback).
-    const { success } = await otpPhoneRateLimit().limit(`job-start:${user.id}:${params.id}`);
-    if (!success) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 });
+    const rlRes = await jobStartCodeRateLimit().limit(`job-start:${user.id}:${params.id}`);
+    if (!rlRes.success) return rateLimited(rlRes, 'too_many_attempts');
   }
 
   try {

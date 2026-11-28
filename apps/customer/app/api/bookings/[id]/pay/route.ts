@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { createBookingIntent, stripe, stripeConfigured } from '@urban-assist/integrations/stripe';
+import { paymentIntentRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 /**
@@ -18,6 +19,9 @@ export async function POST(_req: Request, props: { params: Promise<{ id: string 
   if (!isUuid(params.id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const { user, denied } = await getRouteUser(await getSupabaseServer());
   if (!user) return denied;
+
+  const rlRes = await paymentIntentRateLimit().limit(user.id);
+  if (!rlRes.success) return rateLimited(rlRes);
 
   const admin = createServiceRole();
   const { data: booking } = await admin
