@@ -9,6 +9,9 @@ import { MapPin, ChevronDown } from 'lucide-react';
 import { PostcodeGate } from './postcode-gate';
 import { ServiceSearch, type ServiceSearchItem } from './services/service-search';
 import { Logo, cn } from '@urban-assist/ui';
+import { formatOperatingCityList } from '@urban-assist/utils';
+
+const ACTIVE_CITIES = formatOperatingCityList();
 
 // Mirrors the `nav` array in app/(dashboard)/layout.tsx, which drives the
 // lg:hidden tab bar. The two must stay in step: while this list was the shorter
@@ -133,6 +136,9 @@ export function SiteHeader({
                   setLocOpen(false);
                 }}
               />
+              <p className="mt-2 text-caption text-muted">
+                Operating in {ACTIVE_CITIES}.
+              </p>
             </div>
           )}
         </div>

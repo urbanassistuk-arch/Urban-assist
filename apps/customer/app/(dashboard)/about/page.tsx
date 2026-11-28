@@ -1,7 +1,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button } from '@urban-assist/ui';
+import { formatOperatingCityList } from '@urban-assist/utils';
 import { ArrowLeft, ShieldCheck, BadgePoundSterling, MapPin, Briefcase } from 'lucide-react';
+
+const ACTIVE_CITIES = formatOperatingCityList();
 
 // Honest-V1: the page deliberately promises the model (vetting, fixed prices,
 // where we actually operate) rather than the job/rating/city counts it used to
@@ -107,7 +110,7 @@ export default function AboutPage() {
             <div>
               <div className="font-display text-sm font-extrabold text-ink">London &amp; the South East</div>
               <p className="text-xs text-muted mt-1 leading-relaxed">
-                That&rsquo;s where we operate today. We&rsquo;d rather do one region properly than promise the map.
+                Operating across {ACTIVE_CITIES}. We&rsquo;d rather cover our areas properly than promise the map.
               </p>
             </div>
           </Card>

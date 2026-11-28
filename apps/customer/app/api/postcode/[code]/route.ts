@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { lookupPostcode } from '@urban-assist/integrations/postcode';
 import { lookupRateLimit } from '@urban-assist/integrations/redis';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { rateLimitKey } from '@urban-assist/utils';
+import { findOperatingCityByPostcode, rateLimitKey } from '@urban-assist/utils';
 
 export async function GET(req: Request, props: { params: Promise<{ code: string }> }) {
   const { success } = await lookupRateLimit().limit(rateLimitKey(req.headers));
@@ -21,5 +21,11 @@ export async function GET(req: Request, props: { params: Promise<{ code: string 
   } catch {
     covered = false;
   }
-  return NextResponse.json({ ...result, covered });
+  const operatingCity = findOperatingCityByPostcode(result.postcode);
+  return NextResponse.json({
+    ...result,
+    covered,
+    operating_city: operatingCity?.name ?? null,
+    operating_region: operatingCity?.region ?? null,
+  });
 }

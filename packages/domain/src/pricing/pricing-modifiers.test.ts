@@ -35,6 +35,24 @@ describe('pricingModifierMatches', () => {
     ).toBe(false);
   });
 
+  it('respects UK district boundaries for Hampshire postcodes', () => {
+    const portsmouth = baseRule({ postcode_prefix: 'PO1' });
+    expect(
+      pricingModifierMatches(portsmouth, { postcode: 'PO1 1AA', hour: 12, categoryId: null }),
+    ).toBe(true);
+    expect(
+      pricingModifierMatches(portsmouth, { postcode: 'PO14 1AA', hour: 12, categoryId: null }),
+    ).toBe(false);
+
+    const winchester = baseRule({ postcode_prefix: 'SO21' });
+    expect(
+      pricingModifierMatches(winchester, { postcode: 'SO21 1AA', hour: 12, categoryId: null }),
+    ).toBe(true);
+    expect(
+      pricingModifierMatches(winchester, { postcode: 'SO22 5AA', hour: 12, categoryId: null }),
+    ).toBe(false);
+  });
+
   it('matches daytime window', () => {
     const rule = baseRule({ start_hour: 17, end_hour: 21 });
     expect(

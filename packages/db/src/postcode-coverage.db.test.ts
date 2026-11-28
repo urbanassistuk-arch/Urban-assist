@@ -1,11 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { localSupabaseEnv, localSupabaseUrl } from '../../../test-support/local-supabase';
+import fixtures from '../../utils/src/postcode-fixtures.json';
 
-// PR4: pins public.is_postcode_covered (20260905181500) to seeded reality and
-// to get_assignment_candidates, so the funnel gate can never disagree with the
-// matcher. Seed truth (supabase/seed.sql):
-//   - approved provider a0…01 covers N1 (cleaning); pending-KYC a0…02 covers SW9.
+// PR4 + boundary-safe matching (20261128120000): pins public.postcode_matches_pattern
+// and public.is_postcode_covered to seeded reality and to get_assignment_candidates,
+// so the funnel gate can never disagree with the matcher. Seed truth (supabase/seed.sql):
+//   - approved provider a0…01 covers N1, PO1, PO14 (cleaning); pending-KYC a0…02 covers SW9.
 //   - address c1…01 is N1 0PQ; c1…02 is SW9 6DE.
 const LOCAL_URL = localSupabaseUrl();
 const ANON_KEY = localSupabaseEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
@@ -109,5 +110,54 @@ describe.skipIf(!reachable)('is_postcode_covered', () => {
     });
     if (sw9Err) throw sw9Err;
     expect(sw9Rows ?? []).toEqual([]);
+  });
+
+  it('matches the shared TS/SQL postcode fixture table verbatim', async () => {
+    for (const { postcode, pattern, expected } of fixtures) {
+      const { data, error } = await service.rpc('postcode_matches_pattern', {
+        p_postcode: postcode as string,
+        p_pattern: pattern as string,
+      });
+      if (error) throw error;
+      expect(data, `SQL postcode_matches_pattern(${JSON.stringify(postcode)}, ${JSON.stringify(pattern)})`).toBe(expected);
+    }
+  });
+
+  it('covers seeded Portsmouth (PO1) and Fareham (PO14) without prefix bleed', async () => {
+    for (const [postcode, expected] of [
+      ['PO1 2AB', true],
+      ['PO14 1AA', true],
+      ['PO11 0AA', false],
+      ['PO19 1AA', false],
+    ] as const) {
+      const { data, error } = await anon.rpc('is_postcode_covered', { p_postcode: postcode });
+      if (error) throw error;
+      expect(data, `is_postcode_covered(${postcode})`).toBe(expected);
+    }
+  });
+
+  it('does not bleed PO3 (Portsmouth) into PO30 (Isle of Wight)', async () => {
+    const { data: inserted, error: insErr } = await service
+      .from('provider_service_areas')
+      .insert({
+        provider_id: 'a0000000-0000-4000-8000-000000000001',
+        category_id: cleaningId,
+        postcode_pattern: 'PO3',
+      })
+      .select('id')
+      .single();
+    if (insErr) throw insErr;
+
+    try {
+      const { data: po3, error: po3Err } = await anon.rpc('is_postcode_covered', { p_postcode: 'PO3 5AA' });
+      if (po3Err) throw po3Err;
+      expect(po3).toBe(true);
+
+      const { data: po30, error: po30Err } = await anon.rpc('is_postcode_covered', { p_postcode: 'PO30 1AA' });
+      if (po30Err) throw po30Err;
+      expect(po30).toBe(false);
+    } finally {
+      await service.from('provider_service_areas').delete().eq('id', inserted.id);
+    }
   });
 });

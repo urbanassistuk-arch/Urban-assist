@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getAdminProviderDetail } from '../../../../lib/admin-providers';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, isValidPostcodePattern } from '@urban-assist/utils';
 import { requireAdminRole } from '../../../../lib/admin-auth';
 import { setAuthBan } from '../../../../lib/admin-ban';
 import { logAdminAction } from '../../../../lib/admin-audit';
@@ -41,7 +41,15 @@ const MutationSchema = z.discriminatedUnion('action', [
     categoryIds: z.array(z.string().uuid()).max(50),
     serviceAreas: z.array(z.object({
       categoryId: z.string().uuid().nullable(),
-      postcodePattern: z.string().trim().min(2).max(8),
+      postcodePattern: z
+        .string()
+        .trim()
+        .min(2)
+        .max(8)
+        .refine(
+          isValidPostcodePattern,
+          'Enter a valid UK postcode area, district, or postcode (e.g. PO1, SO23, SW1A).',
+        ),
     })).max(100),
   }),
 ]);

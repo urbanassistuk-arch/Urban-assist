@@ -260,6 +260,7 @@ export const ENQUIRY_TYPES = [
 
 export const LOCATIONS = [
   'Greater London',
+  'Hampshire',
   'Essex',
   'Kent',
   'Surrey',

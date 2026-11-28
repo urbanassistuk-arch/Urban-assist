@@ -7,3 +7,5 @@ export * from './format';
 export * from './constants';
 export * from './validate';
 export * from './image';
+export * from './postcode';
+export * from './operating-areas';

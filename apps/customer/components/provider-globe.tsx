@@ -6,7 +6,15 @@
 
 import * as React from 'react';
 import createGlobe, { type COBEOptions } from 'cobe';
+import { OPERATING_CITIES } from '@urban-assist/utils';
 import { cn } from '@/lib/utils';
+
+const CITY_MARKER_SIZES: Record<string, number> = {
+  london: 0.11,
+  portsmouth: 0.06,
+  winchester: 0.05,
+  fareham: 0.05,
+};
 
 const GLOBE_CONFIG: COBEOptions = {
   width: 800,
@@ -28,7 +36,10 @@ const GLOBE_CONFIG: COBEOptions = {
   // New York / Paris / Mumbai / Tokyo pins would tell a professional we
   // operate worldwide, which is a scale claim this business cannot make.
   markers: [
-    { location: [51.5074, -0.1278], size: 0.11 }, // London
+    ...OPERATING_CITIES.map((city) => ({
+      location: [city.lat, city.lng] as [number, number],
+      size: CITY_MARKER_SIZES[city.slug] ?? 0.05,
+    })),
     { location: [51.4543, -0.9781], size: 0.05 }, // Reading
     { location: [50.8225, -0.1372], size: 0.05 }, // Brighton
     { location: [51.752, -1.2577], size: 0.05 }, // Oxford

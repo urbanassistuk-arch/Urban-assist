@@ -11,7 +11,7 @@ import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 import { ChefLanding } from './chef-landing';
 import { StickyCta } from './sticky-cta';
 import { FAQS } from './data';
-import { customerAppUrl } from '@urban-assist/utils';
+import { customerAppUrl, OPERATING_CITIES } from '@urban-assist/utils';
 
 export const metadata: Metadata = {
   // The root layout template already appends ' — Urban Assist'; the old title
@@ -51,7 +51,8 @@ export default async function ChefOnDemandPage() {
       'Private chef hire for parties, birthdays and dinners — hand-matched chefs cook and serve in your kitchen across London and the South East. Menu and price fixed on a free callback.',
     provider: { '@type': 'Organization', name: 'Urban Assist' },
     areaServed: [
-      { '@type': 'City', name: 'London' },
+      ...OPERATING_CITIES.map((city) => ({ '@type': 'City', name: city.name })),
+      { '@type': 'AdministrativeArea', name: 'Hampshire' },
       { '@type': 'AdministrativeArea', name: 'South East England' },
     ],
     url: `${base}/services/chef-on-demand`,

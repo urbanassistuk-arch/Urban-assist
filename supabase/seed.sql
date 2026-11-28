@@ -238,6 +238,9 @@ grant execute on function public.chef_social_proof() to anon, authenticated;
 -- Coverage gate (mirrors 20260905181500_is_postcode_covered.sql — the seed
 -- re-grants after migrations; an unmirrored grant silently diverges locally)
 grant execute on function public.is_postcode_covered(text, uuid) to anon, authenticated;
+-- Boundary-safe postcode matcher (mirrors 20261128120000_postcode_boundary_matching.sql)
+revoke all on function public.postcode_matches_pattern(text, text) from public, anon, authenticated;
+grant execute on function public.postcode_matches_pattern(text, text) to service_role;
 -- Policy helpers for bookings/addresses (and so, transitively, payments). Evaluated as the
 -- calling role, so authenticated needs EXECUTE or every read of those tables 42501s.
 grant execute on function public.user_has_offer_on_booking(uuid) to authenticated;
@@ -621,6 +624,39 @@ insert into public.addresses (id, profile_id, label, line1, city, postcode, lat,
   51.4039,
   0.0154,
   true
+),
+(
+  'c1000000-0000-4000-8000-000000000009',
+  'a0000000-0000-4000-8000-000000000003',
+  'Portsmouth',
+  '10 Commercial Road',
+  'Portsmouth',
+  'PO1 2AB',
+  50.7989,
+  -1.0912,
+  false
+),
+(
+  'c1000000-0000-4000-8000-00000000000a',
+  'a0000000-0000-4000-8000-000000000004',
+  'Winchester',
+  '15 High Street',
+  'Winchester',
+  'SO23 9BE',
+  51.0632,
+  -1.3080,
+  false
+),
+(
+  'c1000000-0000-4000-8000-00000000000b',
+  'a0000000-0000-4000-8000-000000000005',
+  'Fareham',
+  '28 West Street',
+  'Fareham',
+  'PO16 7EB',
+  50.8548,
+  -1.1786,
+  false
 )
 on conflict do nothing;
 
@@ -705,8 +741,9 @@ insert into public.provider_service_areas (provider_id, category_id, postcode_pa
 select
   'a0000000-0000-4000-8000-000000000001'::uuid,
   c.id,
-  'N1'
+  p.pattern
 from public.service_categories c
+cross join (values ('N1'), ('PO1'), ('PO14')) as p(pattern)
 where c.slug = 'cleaning'
 on conflict do nothing;
 

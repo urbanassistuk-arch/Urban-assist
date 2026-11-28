@@ -2,6 +2,7 @@
  * Region / time-of-day / category percent adjustments on platform SKU price.
  * Stacked: matching rules' percents are summed, then capped, then applied.
  */
+import { matchesPostcodePattern, normalizePostcode } from '@urban-assist/utils';
 
 export type PricingModifierRule = {
   id?: string;
@@ -23,7 +24,7 @@ export type PricingModifierContext = {
 };
 
 export function normalizePostcodePrefix(value: string | null | undefined): string {
-  return (value ?? '').toUpperCase().replace(/\s+/g, '');
+  return normalizePostcode(value);
 }
 
 /** Hour of `iso` in Europe/London (0–23). */
@@ -49,9 +50,7 @@ export function pricingModifierMatches(
   if (rule.category_id && rule.category_id !== ctx.categoryId) return false;
 
   if (rule.postcode_prefix) {
-    const prefix = normalizePostcodePrefix(rule.postcode_prefix);
-    const postcode = normalizePostcodePrefix(ctx.postcode);
-    if (!prefix || !postcode.startsWith(prefix)) return false;
+    if (!matchesPostcodePattern(ctx.postcode, rule.postcode_prefix)) return false;
   }
 
   if (rule.start_hour != null && rule.end_hour != null) {

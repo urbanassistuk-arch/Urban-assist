@@ -1,0 +1,54 @@
+[
+  { "postcode": "PO1 1AA", "pattern": "PO1", "expected": true },
+  { "postcode": "po1 2ab", "pattern": "po1", "expected": true },
+  { "postcode": "PO14 1AA", "pattern": "PO1", "expected": false },
+  { "postcode": "PO11 0AA", "pattern": "PO1", "expected": false },
+  { "postcode": "PO19 1AA", "pattern": "PO1", "expected": false },
+
+  { "postcode": "PO2 7AA", "pattern": "PO2", "expected": true },
+  { "postcode": "PO20 0AA", "pattern": "PO2", "expected": false },
+
+  { "postcode": "PO3 5AA", "pattern": "PO3", "expected": true },
+  { "postcode": "PO30 1AA", "pattern": "PO3", "expected": false },
+
+  { "postcode": "PO14 1AA", "pattern": "PO14", "expected": true },
+  { "postcode": "PO15 5AA", "pattern": "PO15", "expected": true },
+  { "postcode": "PO16 7EB", "pattern": "PO16", "expected": true },
+  { "postcode": "PO17 5AA", "pattern": "PO17", "expected": true },
+  { "postcode": "PO1 1AA", "pattern": "PO14", "expected": false },
+  { "postcode": "PO6 1AA", "pattern": "PO16", "expected": false },
+
+  { "postcode": "SO21 1AA", "pattern": "SO21", "expected": true },
+  { "postcode": "SO22 5AA", "pattern": "SO22", "expected": true },
+  { "postcode": "SO23 9BE", "pattern": "SO23", "expected": true },
+  { "postcode": "SO20 6AA", "pattern": "SO21", "expected": false },
+  { "postcode": "SO24 9AA", "pattern": "SO23", "expected": false },
+  { "postcode": "SO14 7AA", "pattern": "SO21", "expected": false },
+
+  { "postcode": "SW1A 1AA", "pattern": "SW1", "expected": true },
+  { "postcode": "SW10 0AA", "pattern": "SW1", "expected": false },
+  { "postcode": "SW1A 1AA", "pattern": "SW1A", "expected": true },
+  { "postcode": "SW1E 5ND", "pattern": "SW1A", "expected": false },
+
+  { "postcode": "N1 0PQ", "pattern": "N1", "expected": true },
+  { "postcode": "N1C 4AG", "pattern": "N1", "expected": true },
+  { "postcode": "N10 1AA", "pattern": "N1", "expected": false },
+
+  { "postcode": "SW1A 1AA", "pattern": "SW", "expected": true },
+  { "postcode": "SW1A", "pattern": "SW", "expected": true },
+  { "postcode": "SE1 9SG", "pattern": "SW", "expected": false },
+  { "postcode": "E1 6AN", "pattern": "E", "expected": true },
+  { "postcode": "EC1A 1BB", "pattern": "E", "expected": false },
+
+  { "postcode": "SW1A 1AA", "pattern": "SW1A1AA", "expected": true },
+  { "postcode": "SW1A 2AA", "pattern": "SW1A1AA", "expected": false },
+  { "postcode": "EC1A 1BB", "pattern": "EC1A 1BB", "expected": true },
+
+  { "postcode": "700001", "pattern": "700", "expected": false },
+  { "postcode": "SW1A 1AA", "pattern": "700", "expected": false },
+  { "postcode": "SW1A 1AA", "pattern": "SW1A1", "expected": false },
+  { "postcode": "", "pattern": "PO1", "expected": false },
+  { "postcode": "PO1 1AA", "pattern": "", "expected": false },
+  { "postcode": null, "pattern": "PO1", "expected": false },
+  { "postcode": "PO1 1AA", "pattern": null, "expected": false }
+]

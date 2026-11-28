@@ -13,7 +13,7 @@ import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { sortProsByDistance } from '@/lib/top-pros';
-import { customerAppUrl } from '@urban-assist/utils';
+import { customerAppUrl, OPERATING_CITIES } from '@urban-assist/utils';
 
 async function getCustomerLocation() {
   const db = await getSupabaseServer();
@@ -96,18 +96,19 @@ export default async function LandingPage() {
       addressCountry: 'GB',
     },
     areaServed: [
-      { '@type': 'City', name: 'London' },
+      ...OPERATING_CITIES.map((city) => ({ '@type': 'City', name: city.name })),
+      { '@type': 'AdministrativeArea', name: 'Hampshire' },
       { '@type': 'AdministrativeArea', name: 'South East England' },
     ],
     ...(hasRealReviews
       ? {
-          review: data.reviews.slice(0, 8).map((r) => ({
-            '@type': 'Review',
-            reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
-            author: { '@type': 'Person', name: r.authorName },
-            reviewBody: r.comment,
-          })),
-        }
+        review: data.reviews.slice(0, 8).map((r) => ({
+          '@type': 'Review',
+          reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
+          author: { '@type': 'Person', name: r.authorName },
+          reviewBody: r.comment,
+        })),
+      }
       : {}),
   };
 

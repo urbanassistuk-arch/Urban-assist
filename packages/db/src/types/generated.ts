@@ -3235,6 +3235,10 @@ export type Database = {
         Args: { p_day: string }
         Returns: Record<string, unknown>
       }
+      postcode_matches_pattern: {
+        Args: { p_pattern: string; p_postcode: string }
+        Returns: boolean
+      }
       promo_discount_pence: {
         Args: {
           p_subtotal_pence: number

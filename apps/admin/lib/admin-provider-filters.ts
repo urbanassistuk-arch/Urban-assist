@@ -1,3 +1,9 @@
+import {
+  findOperatingCityByName,
+  matchesPostcodePattern,
+  postcodePatternsOverlap,
+} from '@urban-assist/utils';
+
 export type AdminProviderListFilters = {
   kyc: 'pending' | 'approved' | 'rejected' | null;
   categoryId: string | null;
@@ -30,23 +36,37 @@ export function readProviderFilters(
   return { kyc, categoryId, training, postcode, city };
 }
 
-/** Providers whose area pattern is a prefix of any postcode known in the city. */
+/** Providers whose area pattern covers any postcode known in the city. */
 export function providerIdsCoveringCityPostcodes(
   areas: { provider_id: string; postcode_pattern: string }[],
   cityPostcodes: string[],
 ): Set<string> {
   const ids = new Set<string>();
-  const normalized = cityPostcodes
-    .map((pc) => pc.toUpperCase().replace(/\s+/g, ''))
-    .filter(Boolean);
-  if (normalized.length === 0) return ids;
+  const validPostcodes = cityPostcodes.filter(Boolean);
+  if (validPostcodes.length === 0) return ids;
 
   for (const area of areas) {
-    const pattern = area.postcode_pattern.toUpperCase().replace(/\s+/g, '');
-    if (!pattern) continue;
-    if (normalized.some((pc) => pc.startsWith(pattern))) {
-      ids.add(area.provider_id);
+      if (validPostcodes.some((pc) => matchesPostcodePattern(pc, area.postcode_pattern))) {
+        ids.add(area.provider_id);
+      }
     }
+    return ids;
   }
-  return ids;
-}
+
+  /** Providers whose service areas overlap the configured postcode districts of a named city/region. */
+  export function providerIdsMatchingCityPatterns(
+    areas: { provider_id: string; postcode_pattern: string }[],
+    city: string,
+  ): Set<string> {
+    const ids = new Set<string>();
+    const cities = findOperatingCityByName(city);
+    if (cities.length === 0) return ids;
+
+    const cityPatterns = cities.flatMap((c) => c.patterns);
+    for (const area of areas) {
+      if (cityPatterns.some((pattern) => postcodePatternsOverlap(area.postcode_pattern, pattern))) {
+        ids.add(area.provider_id);
+      }
+    }
+    return ids;
+  }

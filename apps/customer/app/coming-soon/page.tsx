@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
-import { SUPPORT_EMAIL } from '@urban-assist/utils';
+import { formatOperatingCityList, SUPPORT_EMAIL } from '@urban-assist/utils';
+
+const ACTIVE_CITIES = formatOperatingCityList();
 
 export const metadata = {
   title: 'Coming Soon',
@@ -27,8 +29,8 @@ export default async function ComingSoonPage(props: Props) {
           one route that works, and it is the primary action. */}
       <p className="mt-2 max-w-sm text-sm text-muted">
         {postcode
-          ? `We're London and the South East for now. Email ${SUPPORT_EMAIL} and we'll tell you the moment we launch in your area.`
-          : "We're working hard to bring this feature to life. Check back soon."}
+            ? `We currently cover ${ACTIVE_CITIES}. Email ${SUPPORT_EMAIL} and we'll tell you the moment we launch in your area.`
+            : "We're working hard to bring this feature to life. Check back soon."}
       </p>
 
       <div className="mt-8 flex w-full max-w-sm flex-col gap-3">

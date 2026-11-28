@@ -3,9 +3,18 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2 } from 'lucide-react';
+import {
+  isValidPostcodePattern,
+  normalizePostcode,
+  OPERATING_CITIES,
+  type OperatingCity,
+} from '@urban-assist/utils';
 
 type Category = { id: string; name: string };
 type ServiceArea = { id?: string; category_id: string | null; postcode_pattern: string };
+
+const CITY_PRESETS = OPERATING_CITIES.filter((city) => city.slug !== 'london');
+const MAX_SERVICE_AREAS = 100;
 
 type SessionRow = { id: string; label: string; ip: string | null; at: string };
 type DeviceRow = { token: string; device: string | null };
@@ -43,6 +52,7 @@ export function ProviderOperations({
   const [msgBody, setMsgBody] = React.useState('');
   const [categoryIds, setCategoryIds] = React.useState(selectedCategoryIds);
   const [serviceAreas, setServiceAreas] = React.useState<ServiceArea[]>(initialServiceAreas);
+  const [presetCategoryId, setPresetCategoryId] = React.useState<string | null>(null);
 
   async function mutate(body: Record<string, unknown>, operation: string) {
     setBusy(operation);
@@ -69,11 +79,32 @@ export function ProviderOperations({
     setCategoryIds((current) => {
       if (current.includes(categoryId)) {
         setServiceAreas((areas) => areas.filter((area) => area.category_id !== categoryId));
+        if (presetCategoryId === categoryId) setPresetCategoryId(null);
         return current.filter((id) => id !== categoryId);
       }
       return [...current, categoryId];
     });
   }
+
+  function addCityPreset(city: OperatingCity) {
+    setServiceAreas((current) => {
+      const existing = new Set(
+        current
+          .filter((area) => area.category_id === presetCategoryId)
+          .map((area) => normalizePostcode(area.postcode_pattern)),
+      );
+      const missing = city.patterns
+        .filter((pattern) => !existing.has(normalizePostcode(pattern)))
+        .map((postcode_pattern) => ({ category_id: presetCategoryId, postcode_pattern }));
+      if (missing.length === 0) return current;
+      const room = Math.max(0, MAX_SERVICE_AREAS - current.length);
+      return [...current, ...missing.slice(0, room)];
+    });
+  }
+
+  const hasInvalidArea = serviceAreas.some(
+    (area) => !isValidPostcodePattern(area.postcode_pattern),
+  );
 
   function updateArea(index: number, patch: Partial<ServiceArea>) {
     setServiceAreas((current) => current.map((area, areaIndex) =>
@@ -110,45 +141,85 @@ export function ProviderOperations({
             <button
               type="button"
               className="btn-secondary inline-flex items-center gap-1"
+              disabled={serviceAreas.length >= MAX_SERVICE_AREAS}
               onClick={() => setServiceAreas((current) => [...current, { category_id: null, postcode_pattern: '' }])}
             >
               <Plus className="h-3.5 w-3.5" /> Add area
             </button>
           </div>
-          {serviceAreas.length === 0 && <p className="rounded-lg bg-bg/50 p-3 text-xs text-muted">No coverage configured; this provider will not appear as eligible.</p>}
-          {serviceAreas.map((area, index) => (
-            <div key={area.id ?? index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-              <select
-                className="input"
-                value={area.category_id ?? ''}
-                onChange={(event) => updateArea(index, { category_id: event.target.value || null })}
-              >
-                <option value="">All active categories</option>
-                {categories.filter((category) => categoryIds.includes(category.id)).map((category) => (
-                  <option key={category.id} value={category.id}>{category.name}</option>
-                ))}
-              </select>
-              <input
-                className="input uppercase"
-                value={area.postcode_pattern}
-                maxLength={8}
-                placeholder="SW1"
-                onChange={(event) => updateArea(index, { postcode_pattern: event.target.value.toUpperCase() })}
-              />
-              <button
-                type="button"
-                aria-label="Remove service area"
-                className="tap rounded-lg border border-hairline p-2 text-muted hover:text-danger"
-                onClick={() => setServiceAreas((current) => current.filter((_, areaIndex) => areaIndex !== index))}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-hairline bg-bg/50 p-2.5">
+                <span className="text-xs font-medium text-muted">Quick-add city:</span>
+                <select
+                  aria-label="Category scope for city preset"
+                  className="input h-8 py-1 text-xs"
+                  value={presetCategoryId ?? ''}
+                  onChange={(event) => setPresetCategoryId(event.target.value || null)}
+                >
+                  <option value="">All active categories</option>
+                  {categories.filter((category) => categoryIds.includes(category.id)).map((category) => (
+                    <option key={category.id} value={category.id}>{category.name}</option>
+                  ))}
+                </select>
+                {CITY_PRESETS.map((city) => (
+                  <button
+                    key={city.slug}
+                    type="button"
+                    disabled={busy !== null || serviceAreas.length >= MAX_SERVICE_AREAS}
+                    onClick={() => addCityPreset(city)}
+                    className="tap inline-flex items-center gap-1 rounded-lg border border-hairline bg-white px-2.5 py-1 text-xs font-semibold text-ink transition-colors hover:bg-bg disabled:opacity-50"
+                  >
+                    <Plus className="h-3 w-3 text-accent-deep" aria-hidden />
+                    {city.name} ({city.patterns[0]}–{city.patterns[city.patterns.length - 1]})
+                  </button>
+            ))}
             </div>
-          ))}
+          { serviceAreas.length === 0 && <p className="rounded-lg bg-bg/50 p-3 text-xs text-muted">No coverage configured; this provider will not appear as eligible.</p> }
+          {
+              serviceAreas.map((area, index) => {
+                const invalid = area.postcode_pattern.trim() !== '' && !isValidPostcodePattern(area.postcode_pattern);
+                return (
+                  <div key={area.id ?? index} className="space-y-1">
+                    <div className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                      <select
+                        className="input"
+                        value={area.category_id ?? ''}
+                        onChange={(event) => updateArea(index, { category_id: event.target.value || null })}
+                      >
+                        <option value="">All active categories</option>
+                        {categories.filter((category) => categoryIds.includes(category.id)).map((category) => (
+                          <option key={category.id} value={category.id}>{category.name}</option>
+                        ))}
+                      </select>
+                      <input
+                        className={`input uppercase ${invalid ? 'border-danger text-danger' : ''}`}
+                        value={area.postcode_pattern}
+                        maxLength={8}
+                        placeholder="PO1"
+                        aria-invalid={invalid || undefined}
+                        onChange={(event) => updateArea(index, { postcode_pattern: event.target.value.toUpperCase() })}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Remove service area"
+                        className="tap rounded-lg border border-hairline p-2 text-muted hover:text-danger"
+                        onClick={() => setServiceAreas((current) => current.filter((_, areaIndex) => areaIndex !== index))}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {invalid && (
+                      <p role="alert" className="text-xs text-danger">
+                        Invalid UK postcode pattern (use an area, district, or full postcode like PO1, SO23, or SW1A) — fix or remove before saving.
+                      </p>
+                    )}
+                  </div>
+                );
+              })
+            }
         </div>
         <button
           className="btn-primary"
-          disabled={busy !== null || serviceAreas.some((area) => area.postcode_pattern.replace(/\s/g, '').length < 2)}
+          disabled={busy !== null || hasInvalidArea}
           onClick={() => void mutate({
             action: 'configure',
             categoryIds,
