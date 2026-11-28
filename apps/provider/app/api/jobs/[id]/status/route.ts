@@ -7,6 +7,7 @@ import { applyProviderJobEvent, settleCancelledBookingMoney } from '@urban-assis
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { otpPhoneRateLimit } from '@urban-assist/integrations/redis';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   status: z.enum(['on_the_way', 'arrived', 'in_progress', 'cancelled']),
@@ -113,10 +114,8 @@ function errorStatus(message: string): number {
 export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
-  const {
-    data: { user },
-  } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

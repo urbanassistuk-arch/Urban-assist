@@ -1,0 +1,27 @@
+calls	total_ms	mean_ms	max_ms	rows	q
+14018	6516.1	0.46	43.3	14018	WITH pgrst_source AS (SELECT "pgrst_call".* FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_provider_id" FROM json_to_record(pgrst_payload.json_data) AS _("p_provider_id" uuid) LIMIT $4) pgrst_body , LATE
+76639	2094.6	0.03	5.7	76639	select set_config('search_path', $1, true), set_config($2, $3, true), set_config($4, $5, true), set_config('role', $6, true), set_config('request.jwt.claims', $7, true), set_config('request.method', $8, true), set_config
+15632	1074.9	0.07	5.5	15632	WITH pgrst_source AS ( SELECT "public"."bookings"."id", "public"."bookings"."price_pence", "public"."bookings"."total_pence", "public"."bookings"."category_id", "public"."bookings"."payout_held_at", COALESCE( "bookings_p
+15630	543.6	0.03	3.8	15630	WITH pgrst_source AS ( SELECT "public"."platform_settings"."value" FROM "public"."platform_settings" WHERE "public"."platform_settings"."key" = $1 LIMIT $2 OFFSET $3 ) SELECT $4::bigint AS total_result_set, pg_catalog.co
+15835	539.3	0.03	7.4	15835	SELECT users.aud, users.banned_until, users.confirmation_sent_at, users.confirmation_token, users.confirmed_at, users.created_at, users.deleted_at, users.email, users.email_change, users.email_change_confirm_status, user
+15853	461.9	0.03	3.9	31656	SELECT identities.created_at, identities.email, identities.id, identities.identity_data, identities.last_sign_in_at, identities.provider, identities.provider_id, identities.updated_at, identities.user_id FROM identities 
+15633	457.9	0.03	5.5	15633	WITH pgrst_source AS ( SELECT "public"."commission_rules"."category_id", "public"."commission_rules"."rate_bps" FROM "public"."commission_rules" LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.coun
+15632	367.9	0.02	3.3	15632	WITH pgrst_source AS ( SELECT "public"."payouts"."booking_id", "public"."payouts"."amount_pence", "public"."payouts"."status", "public"."payouts"."lease_expires_at" FROM "public"."payouts" WHERE "public"."payouts"."provi
+15820	345.5	0.02	5.3	15820	SELECT sessions.aal, sessions.created_at, sessions.factor_id, sessions.id, sessions.ip, sessions.not_after, sessions.oauth_client_id, sessions.refresh_token_counter, sessions.refresh_token_hmac_key, sessions.refreshed_at
+15820	269.5	0.02	4.2	15830	SELECT mfa_amr_claims.authentication_method, mfa_amr_claims.created_at, mfa_amr_claims.id, mfa_amr_claims.session_id, mfa_amr_claims.updated_at FROM mfa_amr_claims AS mfa_amr_claims WHERE session_id = $1
+15853	245.5	0.02	2.2	31	SELECT mfa_factors.created_at, mfa_factors.factor_type, mfa_factors.friendly_name, mfa_factors.id, mfa_factors.last_challenged_at, mfa_factors.last_webauthn_challenge_data, mfa_factors.phone, mfa_factors.secret, mfa_fact
+13	46.2	3.56	7.1	13	DELETE FROM "users" AS users WHERE users.id = $1
+13	11.6	0.90	1.9	4	select * from storage.search($1,$2,$3,$4,$5,$6,$7,$8)
+4	6.2	1.55	2.4	4	select public.invoke_scheduled_edge_function($1)
+1	4.0	4.03	4.0	1	WITH pgrst_source AS (INSERT INTO "public"."bookings"("address_id", "base_price_pence", "cancel_refund_manual", "category_id", "customer_id", "discount_pence", "duration_mins", "ends_at", "id", "notes", "payment_method",
+2	4.0	2.01	4.0	2	WITH pgrst_source AS (DELETE FROM "public"."bookings" WHERE "public"."bookings"."id" = ANY ($1) RETURNING $2) SELECT $3 AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, array[]::text[] AS header, $4::te
+63	3.1	0.05	0.3	63	INSERT INTO "audit_log_entries" ("created_at", "id", "instance_id", "ip_address", "payload") VALUES ($1, $2, $3, $4, $5)
+13	3.0	0.23	0.5	13	INSERT INTO "users" ("aud", "banned_until", "confirmation_sent_at", "confirmation_token", "created_at", "deleted_at", "email", "email_change", "email_change_confirm_status", "email_change_sent_at", "email_change_token_cu
+1	2.4	2.38	2.4	1	WITH pgrst_source AS (INSERT INTO "public"."reviews"("author_id", "booking_id", "comment", "direction", "id", "rating", "target_id") SELECT "pgrst_body"."author_id", "pgrst_body"."booking_id", "pgrst_body"."comment", "pg
+2	1.9	0.93	1.9	2	WITH pgrst_source AS (DELETE FROM "public"."service_skus" WHERE "public"."service_skus"."id" = $1 RETURNING $2) SELECT $3 AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, array[]::text[] AS header, $4::
+1	1.7	1.68	1.7	1	WITH pgrst_source AS (INSERT INTO "public"."profiles"("acceptance_rate", "bg_consent", "bio", "business_name", "dbs_verified_until", "email", "full_name", "id", "is_blocked", "is_online", "kyc_decided_at", "kyc_status", 
+1	1.7	1.65	1.7	1	WITH pgrst_source AS (INSERT INTO "public"."provider_services"("category_id", "duration_mins", "id", "is_active", "price_pence", "provider_id", "sku_id", "title") SELECT "pgrst_body"."category_id", "pgrst_body"."duration
+13	1.6	0.12	0.3	13	INSERT INTO "sessions" ("aal", "created_at", "factor_id", "id", "ip", "not_after", "oauth_client_id", "refresh_token_counter", "refresh_token_hmac_key", "refreshed_at", "scopes", "tag", "updated_at", "user_agent", "user_
+18	1.5	0.09	0.2	18	INSERT INTO "refresh_tokens" ("created_at", "instance_id", "parent", "revoked", "session_id", "token", "updated_at", "user_id") VALUES ($1, $2, $3, $4, $5, $6, $7, $8) returning id
+20	1.4	0.07	0.1	20	INSERT INTO "identities" ("created_at", "id", "identity_data", "last_sign_in_at", "provider", "provider_id", "updated_at", "user_id") VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+(25 rows)

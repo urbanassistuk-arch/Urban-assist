@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { exportUserData } from '@urban-assist/domain';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   // Full-data export is the heaviest read on the account surface — bound
   // per-user export scrapes.

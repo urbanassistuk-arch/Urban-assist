@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { getOrCreateReferralCode } from '../../../../lib/referrals';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,10 +9,8 @@ export const dynamic = 'force-dynamic';
 // SELECT-only under RLS, so creation runs with the service role.
 export async function POST() {
   const db = await getSupabaseServer();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   try {
     return NextResponse.json({ code: await getOrCreateReferralCode(user.id) });

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +11,8 @@ const EmailSchema = z.object({ email: z.string().email() });
 // written with the service role behind a session-validated route.
 export async function POST(req: Request) {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const parsed = EmailSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: 'invalid_email' }, { status: 400 });

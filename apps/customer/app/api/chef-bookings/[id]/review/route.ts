@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { isUuid } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   rating: z.number().int().min(1).max(5),
@@ -17,8 +18,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   if (!isUuid(id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const { success } = await writeRateLimit('reviews').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });

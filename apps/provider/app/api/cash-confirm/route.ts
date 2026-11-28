@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { confirmCashPayment } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 // occurred_at: the provider offline outbox replays a cash confirmation later;
 // record when it was tapped (clamped like job events), not when it arrived.
@@ -21,8 +22,8 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

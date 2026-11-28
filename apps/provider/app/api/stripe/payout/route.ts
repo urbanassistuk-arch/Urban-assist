@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
 import { userFacingError } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 // Release amounts are derived from completed bookings and settled payments.
 // A legacy amountPence value in the request body is parsed (so malformed
@@ -16,8 +17,8 @@ const Schema = z
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   try {
     Schema.parse(await req.json().catch(() => ({})));

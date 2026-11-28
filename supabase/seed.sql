@@ -218,11 +218,17 @@ revoke execute on function public.booking_customer_name(uuid) from anon;
 -- wallet_balance: authenticated + service_role, anon revoked
 grant execute on function public.wallet_balance(uuid) to authenticated, service_role;
 revoke execute on function public.wallet_balance(uuid) from anon;
--- RLS helpers must be executable by the calling role (anon and authenticated both hit RLS)
-grant execute on function public.user_role() to anon, authenticated, service_role;
-grant execute on function public.is_admin_user(uuid) to anon, authenticated, service_role;
-grant execute on function public.has_admin_role(uuid, text) to anon, authenticated, service_role;
-grant execute on function public.admin_has_permission(text) to anon, authenticated, service_role;
+-- RLS helpers must be executable by the calling role. 20261128090200 moved every
+-- helper-calling policy to TO authenticated (anon policies no longer call them), and
+-- revoked anon/PUBLIC. Mirror that here: seed runs after migrations and would re-open it.
+grant execute on function public.user_role() to authenticated, service_role;
+grant execute on function public.is_admin_user(uuid) to authenticated, service_role;
+grant execute on function public.has_admin_role(uuid, text) to authenticated, service_role;
+grant execute on function public.admin_has_permission(text) to authenticated, service_role;
+revoke execute on function public.user_role() from public, anon;
+revoke execute on function public.is_admin_user(uuid) from public, anon;
+revoke execute on function public.has_admin_role(uuid, text) from public, anon;
+revoke execute on function public.admin_has_permission(text) from public, anon;
 -- 20261114090000: role→permission mapping split out of admin_has_permission (which now
 -- also requires aal2). Authenticated-only: it reveals the caller's own permissions and
 -- the admin-permission parity DB test calls it directly.

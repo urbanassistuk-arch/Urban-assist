@@ -5,6 +5,7 @@ import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { sendBookingMessage } from '@urban-assist/domain/messages';
 import { detectCrisis } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   booking_id: z.string().uuid(),
@@ -12,10 +13,8 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const {
-    data: { user },
-  } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const { success } = await writeRateLimit('messages').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });

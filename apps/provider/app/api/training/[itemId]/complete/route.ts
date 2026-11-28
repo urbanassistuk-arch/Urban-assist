@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   completed: z.boolean(),
@@ -22,10 +23,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ itemId: 
   const params = await props.params;
   if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 // Either a status change ({ online }) or a liveness heartbeat ({ heartbeat: true }).
 // The heartbeat (P3b) only refreshes last_seen_at: matching treats a provider
@@ -13,8 +14,8 @@ const Schema = z.union([
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
   const parsed = Schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_online_status' }, { status: 400 });

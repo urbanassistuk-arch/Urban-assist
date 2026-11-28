@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { exportUserData } from '@urban-assist/domain';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   // Twin of the customer route (audit #18): heaviest account read — bound export scrapes.
   const { success: rlOk } = await writeRateLimit('account-export').limit(user.id);

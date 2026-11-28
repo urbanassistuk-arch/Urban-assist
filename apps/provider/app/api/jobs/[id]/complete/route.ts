@@ -5,6 +5,7 @@ import { applyProviderJobEvent } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { isUuid } from '@urban-assist/utils';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -49,10 +50,8 @@ function isAlreadyUploaded(error: { statusCode?: string | number; status?: numbe
 export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
-  const {
-    data: { user },
-  } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   let uploadedPath: string | null = null;
   let createdUpload = false;

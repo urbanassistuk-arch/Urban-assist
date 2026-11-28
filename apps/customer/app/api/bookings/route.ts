@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 import { createBooking } from '@urban-assist/domain';
 import { bookingCreateRateLimit } from '@urban-assist/integrations/redis';
 import { userFacingError } from '@urban-assist/utils';
@@ -60,11 +61,11 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const user = await (await getSupabaseServer()).auth.getUser();
-  if (!user.data.user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const rl = bookingCreateRateLimit();
-  const { success } = await rl.limit(user.data.user.id);
+  const { success } = await rl.limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
   const parsed = Schema.safeParse(await req.json());
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const result = await createBooking(await getSupabaseServer(), createServiceRole(), {
-      customerId: user.data.user.id,
+      customerId: user.id,
       providerServiceId: body.provider_service_id,
       serviceSkuId: body.service_sku_id,
       addressId: body.address_id,

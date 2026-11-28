@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 /**
  * Proof-of-work photo, decoupled from completion (P4 of the provider offline
@@ -43,10 +44,8 @@ function parseReport(raw: unknown): Record<string, unknown> {
 export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
-  const {
-    data: { user },
-  } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   let form: FormData;
   try {

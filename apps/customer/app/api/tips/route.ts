@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { createTipIntent } from '@urban-assist/integrations/stripe';
 import { paymentIntentRateLimit } from '@urban-assist/integrations/redis';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   booking_id: z.string().uuid(),
@@ -13,8 +14,8 @@ const Schema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const db = await getSupabaseServer();
-    const { data: { user } } = await db.auth.getUser();
-    if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+    const { user, denied } = await getRouteUser(db);
+    if (!user) return denied;
 
     const rl = paymentIntentRateLimit();
     const { success } = await rl.limit(user.id);

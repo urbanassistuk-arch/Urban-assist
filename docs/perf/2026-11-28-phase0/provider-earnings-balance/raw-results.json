@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "date": "2026-11-28",
+    "startedAt": "2026-11-28T08:45:53.877Z",
+    "finishedAt": "2026-11-28T08:47:32.030Z",
+    "autocannonVersion": "8.0.0",
+    "nodeVersion": "v25.6.0",
+    "steps": [
+      50,
+      100,
+      200,
+      350,
+      500
+    ],
+    "stepDuration": 15,
+    "cooldown": 5,
+    "supabaseUrl": "http://127.0.0.1:54321",
+    "targets": {
+      "customer": "http://127.0.0.1:3000",
+      "provider": "http://127.0.0.1:3001",
+      "admin": "http://127.0.0.1:3002"
+    },
+    "totalManifestRoutes": 103
+  },
+  "endpoints": [
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/earnings/balance",
+      "templatePath": "/api/earnings/balance",
+      "authRole": "provider",
+      "category": "read",
+      "expectedSuccessStatus": 200,
+      "singleShot": false,
+      "rateLimited": null,
+      "maxSafeConcurrency": 350,
+      "peakReqPerSec": 232.67,
+      "peakAnyStepReqPerSec": 232.67,
+      "safeP99Ms": 4579,
+      "worstP99Ms": 7012,
+      "breakpointConcurrency": 500,
+      "failureMode": "401/403 auth failure",
+      "steps": [
+        {
+          "connections": 50,
+          "durationSec": 15.07,
+          "requestsAvg": 199.47,
+          "totalSent": 3042,
+          "totalResponses": 2992,
+          "expectedCount": 2992,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 217,
+            "p90": 399,
+            "p99": 569,
+            "max": 655
+          },
+          "statusCodes": {
+            "200": 2992
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 13.2,
+          "serverRssMb": 505.2,
+          "harnessHeapMb": 20.8,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 100,
+          "durationSec": 15.11,
+          "requestsAvg": 174.74,
+          "totalSent": 2721,
+          "totalResponses": 2621,
+          "expectedCount": 2621,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 494,
+            "p90": 910,
+            "p99": 1546,
+            "max": 2666
+          },
+          "statusCodes": {
+            "200": 2621
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 57.3,
+          "serverRssMb": 511.9,
+          "harnessHeapMb": 24.2,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 200,
+          "durationSec": 15.11,
+          "requestsAvg": 194.2,
+          "totalSent": 3113,
+          "totalResponses": 2913,
+          "expectedCount": 2913,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 953,
+            "p90": 1788,
+            "p99": 2476,
+            "max": 2944
+          },
+          "statusCodes": {
+            "200": 2913
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 30.9,
+          "serverRssMb": 635.5,
+          "harnessHeapMb": 24.6,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 350,
+          "durationSec": 15.11,
+          "requestsAvg": 232.67,
+          "totalSent": 3840,
+          "totalResponses": 3490,
+          "expectedCount": 3321,
+          "unexpectedResponses": 169,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 4.84,
+          "latencyMs": {
+            "p50": 1106,
+            "p90": 2609,
+            "p99": 4579,
+            "max": 5707
+          },
+          "statusCodes": {
+            "200": 3321,
+            "401": 169
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 365.8,
+          "serverRssMb": 708.4,
+          "harnessHeapMb": 26.4,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 500,
+          "durationSec": 15.11,
+          "requestsAvg": 197.6,
+          "totalSent": 3475,
+          "totalResponses": 2964,
+          "expectedCount": 2751,
+          "unexpectedResponses": 213,
+          "errors": 11,
+          "timeouts": 11,
+          "errorRatePct": 0.37,
+          "nonExpectedRatePct": 7.53,
+          "latencyMs": {
+            "p50": 1633,
+            "p90": 4815,
+            "p99": 7012,
+            "max": 7128
+          },
+          "statusCodes": {
+            "200": 2751,
+            "401": 213
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 853.9,
+          "serverRssMb": 795.4,
+          "harnessHeapMb": 32.8,
+          "breakpoint": true,
+          "failureMode": "401/403 auth failure"
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}

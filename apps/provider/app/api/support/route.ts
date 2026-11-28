@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { emailSupportTicket } from '@urban-assist/domain/notifications';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   booking_id: z.string().uuid().optional().nullable(),
@@ -18,8 +19,8 @@ const Schema = z.object({
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const { success } = await writeRateLimit('support').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });

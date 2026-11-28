@@ -6,6 +6,7 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { lookupPostcode } from '@urban-assist/integrations/postcode';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { rateLimitKey, UK_POSTCODE_RE } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const NINO_RE = /^[A-CEGHJ-PR-TW-Z]{2}\d{6}[A-D]$/i;
 
@@ -50,8 +51,8 @@ export async function POST(req: NextRequest) {
   const { success: rlOk } = await writeRateLimit('register').limit(rateLimitKey(req.headers));
   if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   // Role eligibility gate. Registration completes onboarding for a profile that
   // was ALREADY created as a provider (handle_new_user assigns the role from OTP

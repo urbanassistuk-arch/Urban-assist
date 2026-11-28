@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "date": "2026-11-28",
+    "startedAt": "2026-11-28T08:43:42.875Z",
+    "finishedAt": "2026-11-28T08:44:59.437Z",
+    "autocannonVersion": "8.0.0",
+    "nodeVersion": "v25.6.0",
+    "steps": [
+      25,
+      50,
+      100,
+      200,
+      350
+    ],
+    "stepDuration": 15,
+    "cooldown": 5,
+    "supabaseUrl": "http://127.0.0.1:54321",
+    "targets": {
+      "customer": "http://127.0.0.1:3000",
+      "provider": "http://127.0.0.1:3001",
+      "admin": "http://127.0.0.1:3002"
+    },
+    "totalManifestRoutes": 103
+  },
+  "endpoints": [
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/audit/export",
+      "templatePath": "/api/audit/export",
+      "authRole": "admin",
+      "category": "read",
+      "expectedSuccessStatus": 200,
+      "singleShot": false,
+      "rateLimited": null,
+      "maxSafeConcurrency": 100,
+      "peakReqPerSec": 98.4,
+      "peakAnyStepReqPerSec": 98.4,
+      "safeP99Ms": 2892,
+      "worstP99Ms": 9624,
+      "breakpointConcurrency": 200,
+      "failureMode": "latency > 5s",
+      "steps": [
+        {
+          "connections": 25,
+          "durationSec": 15.08,
+          "requestsAvg": 98.4,
+          "totalSent": 1501,
+          "totalResponses": 1476,
+          "expectedCount": 1476,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 253,
+            "p90": 361,
+            "p99": 494,
+            "max": 564
+          },
+          "statusCodes": {
+            "200": 1476
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 6.3,
+          "serverRssMb": 546,
+          "harnessHeapMb": 18,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 50,
+          "durationSec": 15.07,
+          "requestsAvg": 63.14,
+          "totalSent": 997,
+          "totalResponses": 947,
+          "expectedCount": 947,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 741,
+            "p90": 981,
+            "p99": 1103,
+            "max": 1215
+          },
+          "statusCodes": {
+            "200": 947
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 36.7,
+          "serverRssMb": 703.8,
+          "harnessHeapMb": 18.9,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 100,
+          "durationSec": 15.07,
+          "requestsAvg": 50.47,
+          "totalSent": 857,
+          "totalResponses": 757,
+          "expectedCount": 757,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 1784,
+            "p90": 2357,
+            "p99": 2892,
+            "max": 3212
+          },
+          "statusCodes": {
+            "200": 757
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 7.9,
+          "serverRssMb": 842.3,
+          "harnessHeapMb": 20.4,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 200,
+          "durationSec": 15.1,
+          "requestsAvg": 25.74,
+          "totalSent": 596,
+          "totalResponses": 386,
+          "expectedCount": 386,
+          "unexpectedResponses": 0,
+          "errors": 10,
+          "timeouts": 10,
+          "errorRatePct": 2.53,
+          "nonExpectedRatePct": 2.53,
+          "latencyMs": {
+            "p50": 4375,
+            "p90": 6783,
+            "p99": 9624,
+            "max": 9975
+          },
+          "statusCodes": {
+            "200": 386
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 9.2,
+          "serverRssMb": 1105.9,
+          "harnessHeapMb": 22.5,
+          "breakpoint": true,
+          "failureMode": "latency > 5s"
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}

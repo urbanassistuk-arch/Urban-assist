@@ -1,0 +1,3 @@
+db_total_ms|db_calls
+6598|109710
+(1 row)

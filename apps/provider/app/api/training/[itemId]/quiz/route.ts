@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { scoreQuizAttempt, track } from '@urban-assist/domain';
 import { isUuid } from '@urban-assist/utils';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const AnswerSchema = z.object({
   questionId: z.string().uuid(),
@@ -19,10 +20,8 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ itemId: 
   const params = await props.params;
   if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const admin = createServiceRole();
   const { data: item } = await admin
@@ -64,10 +63,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ itemId: 
   const params = await props.params;
   if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const parsed = SubmitSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {

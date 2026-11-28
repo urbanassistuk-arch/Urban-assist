@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { createBookingIntent, stripe, stripeConfigured } from '@urban-assist/integrations/stripe';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 /**
  * Recover an interrupted card payment. The booking flow creates the booking
@@ -15,10 +16,8 @@ import { createBookingIntent, stripe, stripeConfigured } from '@urban-assist/int
 export async function POST(_req: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  const {
-    data: { user },
-  } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const admin = createServiceRole();
   const { data: booking } = await admin

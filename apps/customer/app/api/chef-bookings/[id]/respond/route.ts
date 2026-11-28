@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { runChefTriage } from '@urban-assist/domain/chef';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   action: z.enum(['accept', 'discuss', 'cancel']),
@@ -25,8 +26,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   if (!isUuid(id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const parsed = Schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

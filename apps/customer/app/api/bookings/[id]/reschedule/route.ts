@@ -4,14 +4,15 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { isUuid } from '@urban-assist/utils';
 import { rescheduleBooking } from '@urban-assist/domain';
 import { z } from 'zod';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({ scheduled_at: z.string().datetime() });
 
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
-  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const parsed = Schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) {

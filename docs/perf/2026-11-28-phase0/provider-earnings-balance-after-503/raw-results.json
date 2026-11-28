@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "date": "2026-11-28",
+    "startedAt": "2026-11-28T08:55:14.013Z",
+    "finishedAt": "2026-11-28T08:55:50.466Z",
+    "autocannonVersion": "8.0.0",
+    "nodeVersion": "v25.6.0",
+    "steps": [
+      200,
+      350,
+      500
+    ],
+    "stepDuration": 15,
+    "cooldown": 5,
+    "supabaseUrl": "http://127.0.0.1:54321",
+    "targets": {
+      "customer": "http://127.0.0.1:3000",
+      "provider": "http://127.0.0.1:3001",
+      "admin": "http://127.0.0.1:3002"
+    },
+    "totalManifestRoutes": 103
+  },
+  "endpoints": [
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/earnings/balance",
+      "templatePath": "/api/earnings/balance",
+      "authRole": "provider",
+      "category": "read",
+      "expectedSuccessStatus": 200,
+      "singleShot": false,
+      "rateLimited": null,
+      "maxSafeConcurrency": 200,
+      "peakReqPerSec": 215.94,
+      "peakAnyStepReqPerSec": 249.67,
+      "safeP99Ms": 2701,
+      "worstP99Ms": 3025,
+      "breakpointConcurrency": 350,
+      "failureMode": "500 DB/pool",
+      "steps": [
+        {
+          "connections": 200,
+          "durationSec": 15.09,
+          "requestsAvg": 215.94,
+          "totalSent": 3439,
+          "totalResponses": 3239,
+          "expectedCount": 3239,
+          "unexpectedResponses": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 0,
+          "latencyMs": {
+            "p50": 786,
+            "p90": 1584,
+            "p99": 2701,
+            "max": 3029
+          },
+          "statusCodes": {
+            "200": 3239
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 38.7,
+          "serverRssMb": 641.3,
+          "harnessHeapMb": 23.3,
+          "breakpoint": false,
+          "failureMode": null
+        },
+        {
+          "connections": 350,
+          "durationSec": 15.12,
+          "requestsAvg": 249.67,
+          "totalSent": 4095,
+          "totalResponses": 3745,
+          "expectedCount": 3532,
+          "unexpectedResponses": 213,
+          "errors": 0,
+          "timeouts": 0,
+          "errorRatePct": 0,
+          "nonExpectedRatePct": 5.69,
+          "latencyMs": {
+            "p50": 1141,
+            "p90": 2469,
+            "p99": 3025,
+            "max": 5905
+          },
+          "statusCodes": {
+            "200": 3532,
+            "503": 213
+          },
+          "postHealthOk": true,
+          "postHealthLatencyMs": 364.7,
+          "serverRssMb": 680,
+          "harnessHeapMb": 26,
+          "breakpoint": true,
+          "failureMode": "500 DB/pool"
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}

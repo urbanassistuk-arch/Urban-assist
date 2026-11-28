@@ -4,6 +4,7 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { registerToken } from '@urban-assist/integrations/firebase';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { z } from 'zod';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   token: z.string().trim().min(1).max(4096),
@@ -12,8 +13,8 @@ const Schema = z.object({
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
   // Twin of the customer route (audit #18): bound per-user token rewrite floods.
   const { success: rlOk } = await writeRateLimit('fcm-token').limit(user.id);
   if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
@@ -36,8 +37,8 @@ export async function POST(req: NextRequest) {
  */
 export async function DELETE(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return denied;
 
   const { token } = await req.json().catch(() => ({ token: null }));
 

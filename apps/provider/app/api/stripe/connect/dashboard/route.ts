@@ -1,10 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { createDashboardLoginLink, createPayoutOnboardingLink } from '@urban-assist/integrations/stripe';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export async function POST(req: NextRequest) {
-  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   try {
     const result = await createDashboardLoginLink(await getSupabaseServer(), user.id);

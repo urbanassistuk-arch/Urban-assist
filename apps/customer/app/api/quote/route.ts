@@ -4,6 +4,7 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { computeNetServicePrice } from '@urban-assist/domain';
 import { SelectionsSchema, toSkuSelections } from '../../../lib/booking-selections';
+import { getRouteUser } from '@urban-assist/db/route-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,8 +23,8 @@ const Schema = z.object({
  * client-side via quote() on top of net_pence — identical to the server path.
  */
 export async function POST(req: Request) {
-  const { data: { user } } = await (await getSupabaseServer()).auth.getUser();
-  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  if (!user) return denied;
 
   const { success } = await writeRateLimit('quote').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
