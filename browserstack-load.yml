@@ -1,0 +1,94 @@
+# =============================
+# Set Credentials and Identity
+# =============================
+userName: BROWSERSTACK_USERNAME
+accessKey: BROWSERSTACK_ACCESS_KEY
+
+projectName: Default Project # Tests under the same projectName will be grouped together.
+testName: Default Test # Test runs with the same testName will be grouped together.
+
+# =========================================
+# Set Configuration for Hybrid Load Tests (Required) 
+# =========================================
+
+tests:
+  - testType: Playwright
+    browserLoadPercent: 10 #vus split between browser and API parts
+
+    language: nodejs # Programming language used in your project
+
+    files:
+      dependencies:
+        # Example: 'pom.xml' for Java, 'package.json' for Node.js
+        - ./package.json
+      testConfigs:
+        # Example: 'playwright.config.js', 'testng.xml', 'wdio.conf.js'
+        - ./playwright.config.js
+  - testType: JMeter
+    apiLoadPercent: 90 #vus split between browser and API parts
+
+    files:
+      testScripts:
+        - path/to/jmx_file.jmx
+
+# ======================
+# Set Load Configuration
+# ======================
+# Add Mandatory values for a test run (vus, duration, regions)
+vus: 3 # Virtual user count
+
+duration: 4m # Example: '2m', '3m40s'
+
+regions:
+  # Percent should total 100 across all loadzones
+  - loadzone: us-east-1
+    percent: 50
+  - loadzone: us-west-1
+    percent: 50
+
+# Refer to the Load Testing documentation to add advanced features to your test: https://www.browserstack.com/docs/load-testing
+
+# To run an open-model arrival-rate test (PLU only — k6, JMeter, Gatling, Locust),
+# uncomment the block below. The engine maintains the target RPS and auto-scales
+# VUs up to `max-vus` to hold the rate. See: https://www.browserstack.com/docs/load-testing
+#
+# loadProfile:
+#   type: throughput
+#   rps: 5000
+#   duration: 15m
+#   max-vus: 800
+#   rate-unit: tps    # optional, k6 only: rps = requests/s (default), tps = script iterations/s
+#   time-unit: 1m     # optional, tps only: period the targets count over, 1s to 24h (1s default, e.g. 3m)
+#
+# To ramp the target rate over time instead (k6 only), replace `rps` and
+# `duration` with `stages`. Each stage ramps linearly from the previous target
+# (or `start-rps`, default 0) to its own `rps`; repeat a value to hold it. The
+# test duration is the sum of the stage durations (1-30 stages, at least 10s).
+#
+# loadProfile:
+#   type: throughput
+#   max-vus: 800
+#   start-rps: 0
+#   stages:
+#     - rps: 200
+#       duration: 5m
+#     - rps: 200
+#       duration: 10m
+#     - rps: 800
+#       duration: 5m
+#     - rps: 0
+#       duration: 2m
+
+# To point one or more hostnames at a chosen IP for this run (DNS override),
+# uncomment the block below. The script and hostname stay unchanged — only DNS
+# resolution changes, so the Host header, TLS SNI, and cookies are preserved.
+# Works for API (PLU), Browser (BLU), and Hybrid tests. Use an exact hostname
+# (no wildcards, no port). Target IPs must be publicly routable — private/internal
+# ranges (10.x, 172.16-31.x, 192.168.x) are rejected for security.
+# See: https://www.browserstack.com/docs/load-testing
+#
+# dnsOverrides:
+#   - host: api.example.com
+#     ip: 203.0.113.10
+#   - host: auth.example.com
+#     ip: 203.0.113.11

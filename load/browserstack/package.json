@@ -1,0 +1,9 @@
+{
+  "name": "urban-assist-browserstack-load",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Isolated BrowserStack Load Testing bundle for Urban Assist deployed apps",
+  "dependencies": {
+    "@playwright/test": "^1.65.0"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-11-27T10:48:52.292Z",
+  "results": [
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/chef-bookings",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "durationMs": 50.2,
+      "passed": true,
+      "error": null,
+      "bodySnippet": ""
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/chef-bookings/99990000-0000-4000-8000-000000000601/respond",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "durationMs": 27.7,
+      "passed": true,
+      "error": null,
+      "bodySnippet": ""
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/chef-bookings/99990000-0000-4000-8000-000000000602/review",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "durationMs": 39.5,
+      "passed": true,
+      "error": null,
+      "bodySnippet": ""
+    }
+  ]
+}

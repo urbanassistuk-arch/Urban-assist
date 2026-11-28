@@ -1,179 +1,187 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "agents-md": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/agents-md/SKILL.md",
-      "computedHash": "cb8762f32057215819cd1fd213d4ad606b77daf06e0a7d15b9039a261481d5f3"
+      "computedHash": "bdbf286bbd18b88533f295852e98aabf5577593b74c623a669d4f9985db7e226"
     },
     "blog-writing-guide": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/blog-writing-guide/SKILL.md",
-      "computedHash": "b9a6d5585a901191cd159575eea1a192285055fef17294975fbe42019cf060d3"
+      "computedHash": "4c43315124124847eda7ecb53727a64200cf1976259bc0f021042990de62fd1e"
     },
     "brand-guidelines": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/brand-guidelines/SKILL.md",
-      "computedHash": "e3dde75f975a9b17fe2ccffe4dde5c143e424000ac8fef12125dedb76026495c"
+      "computedHash": "aec858eed7ab40444dd066d9c325d2c7b0d13d1ab92c9e104a20b1ff0fb8cfa3"
     },
     "claude-settings-audit": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/claude-settings-audit/SKILL.md",
-      "computedHash": "1a940409cce72cb773866328171be49cdc6cd48961c4c682d91e8665cc9f4101"
+      "computedHash": "128a20eae9e07b2b58e6a56e402fe135584a9ddf21ef93bca2fe0af2543f9996"
     },
     "code-review": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/code-review/SKILL.md",
-      "computedHash": "26dfc1f30bda2b34a9329204bfe21905e6e41e2c8b74252bc7295b944ca745a9"
+      "computedHash": "e2be8ab4ce217593fed7953de72064b9f596c3671f7f6458257d4aefb3dc96e0"
     },
     "code-simplifier": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/code-simplifier/SKILL.md",
-      "computedHash": "2b379a3226c7223ca300845aec488d0ae7d6c8a24a78d234ca405fbeb9078ea6"
+      "computedHash": "5d7c3f26d04fda382c378cbf1447037ef53a3ef929dd4e09d72005861d8e6a59"
     },
     "commit": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/commit/SKILL.md",
-      "computedHash": "2c2dd9fe4f122576242c2eee91df49c6d5275edf522a40b9320c68cc3fecf57e"
+      "computedHash": "e4c49f7803cbaaab777c68815650f6459b8208d99c67e0981c9844ea043d3ab6"
     },
     "create-branch": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/create-branch/SKILL.md",
-      "computedHash": "21c708d57ec608cc7a309aa93eb50e4f4d80c528277d74ace91b7e8c5b38ad2c"
+      "computedHash": "f09a7d1ff47304d306622fe661f69748d8e3cd26be95644080127d7dd4891506"
     },
     "django-access-review": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/django-access-review/SKILL.md",
-      "computedHash": "34c9bb3b78fdaec3dcee3171490ff3a34f21694f347559377594b80a1453d4ea"
+      "computedHash": "973d9498afe38a2588d90228bb10d84e2b2b6749e43900eef905dad859806424"
     },
     "django-perf-review": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/django-perf-review/SKILL.md",
-      "computedHash": "b1d1255806ea3cec9843ded6d32ed70313edfb87d3d76b88bc3b2041c4139a59"
+      "computedHash": "3bd959bf276ff28a43d5819f4ea105cf275b013bc1a6839bc62851b5430d0b3b"
     },
     "doc-coauthoring": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/doc-coauthoring/SKILL.md",
-      "computedHash": "6916eada9ead39b6625741ed4c91d94573639f5383085f5ca8529bd4a105e841"
+      "computedHash": "7db5219c38778e8ac68c760834bbc03bdf067131c95d6e2dfbfbdea4dfaaeb23"
     },
     "document-api-endpoint": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/document-api-endpoint/SKILL.md",
-      "computedHash": "74ffa4b1547ceb912e03d854b31e862344c4d6590df43cd9a8415019b155bbcf"
+      "computedHash": "145f5002383ed939e3caea0e8955466a1d61ea31e87d1788796aa868bea04b94"
     },
     "find-bugs": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/find-bugs/SKILL.md",
-      "computedHash": "58b6a1bdc071068e031e6bb7e48a3ece07ba427b117e3bd50858a62c217e397c"
+      "computedHash": "bc847a0fed89a1855a12ad20fc5046f455fadd9951d2ac6ec440e053db71ba52"
     },
     "gh-review-requests": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/gh-review-requests/SKILL.md",
-      "computedHash": "cc2efd8c3f2790dae4a0ef8af1b1a91fd74ce5dd9d0121c8e9531180645f52b1"
+      "computedHash": "e195bfdfdc402fb5c22957941daa2882b3ec329f21184b13326c3284451d0001"
     },
     "gha-security-review": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/gha-security-review/SKILL.md",
-      "computedHash": "51b4eb325c9537d7196a21648ca229968d403562f7a0334e3297edaedbfc66d1"
+      "computedHash": "d422e6f4391abed5dd70ba0ab6f76175684b702b8a27e5b82ea99b3bd294cf0c"
     },
     "iterate-pr": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/iterate-pr/SKILL.md",
-      "computedHash": "05aa787e2eece38ff852c2a49f4087dffff5fea158fd099152df14866f918067"
+      "computedHash": "219e0c88ad43d0c65ed02f9bfcbe7c5703105642ad56febec374372a22dca954"
     },
     "pr-link-issue": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/pr-link-issue/SKILL.md",
-      "computedHash": "97b4e3ee44171de9e6bd178c572eb700fc78b6d8fd1c24b91c822c91dad1dfe0"
+      "computedHash": "9edb414dbd42fd4801c4b6c083b2153a81a70c05b3713f4d21bbb0757df52da0"
     },
     "pr-writer": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/pr-writer/SKILL.md",
-      "computedHash": "2128b6dec65d58a730efdce73228f724713258d44cedd610ffc2a020937cf12b"
+      "computedHash": "458e8554dc4c6f43360b48873b3fc67bb103848aa5d3f86e64e275df5f336ae7"
     },
     "presentation-creator": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/presentation-creator/SKILL.md",
-      "computedHash": "2d3051c45a29e1f40bdbbe706d1d2ce265e840e100e5fd96ca048ed359ba8e75"
+      "computedHash": "691db80e1fb68f0c52caace7c691615fc7fc2c47e5d12e5eae256e364ba718f1"
     },
     "prompt-optimizer": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/prompt-optimizer/SKILL.md",
-      "computedHash": "4499dc4905ea8df581fa462c2c2675192de48a8808be5b89329c97a46927099c"
+      "computedHash": "34f63bb0591d1a1f70a210c72f035f6c1601282322fe87a3dc75a45d0d0b719f"
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
       "skillPath": "skills/security-audit/SKILL.md",
-      "computedHash": "e6b2e317de75da97e9de18d842982994803f3a67a4a6d8154a82323dc3de8528"
+      "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5"
     },
     "security-review": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/security-review/SKILL.md",
-      "computedHash": "1eee1e41aa0a0e75dbbe0cac387e3d61bedf51af1888f184301a173731e6973e"
+      "computedHash": "fbb41eb16f6f3342d6885d179e543401ce69588a64965211d2093ea4bf59dafb"
     },
     "skill-scanner": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/skill-scanner/SKILL.md",
-      "computedHash": "1562055373d169503b3c09291d7fffc38b7f14d53b98252ef4d95a2817764207"
+      "computedHash": "94f681897a36cedcd66a8953ac454387f355ac9272543de81212b6ea56febf2a"
     },
     "skill-writer": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/skill-writer/SKILL.md",
-      "computedHash": "a906c43d5fa29935fb17e7b59809696c967d9b2e519a3f04bc08cccee5f93184"
+      "computedHash": "2e510c33713ff7dc23122dc6dbe45f46dd53e58cfc4b90322aef6e76bc371281"
     },
     "sred-project-organizer": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/sred-project-organizer/SKILL.md",
-      "computedHash": "912f774660ece5d86f1b754e748e4c54a81e217c35408d688b186ab101dc632d"
+      "computedHash": "0df3b4c739d9310ac84f1abef3ead7b7f65b293a740cd9de35f1eb6922c97e72"
     },
     "sred-work-summary": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/sred-work-summary/SKILL.md",
-      "computedHash": "508ccdb1bd2050aec63b3c5cec15d17199d57d739ceb3b747f941abc9afa0688"
+      "computedHash": "b1f46206d16778bdbe6cc35e7d5b541677a9504a8a823e308e9b962143d33a01"
     },
     "supabase": {
       "source": "supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "sourceType": "github",
       "skillPath": "skills/supabase/SKILL.md",
-      "computedHash": "c4cbf2d313f6afb1ff810623b732961752bb64638f648c7a355449eb6aac9530"
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1"
+    },
+    "supabase-postgres-best-practices": {
+      "source": "supabase/agent-skills",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "sourceType": "github",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505"
     },
     "triage-frontend-issues": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/triage-frontend-issues/SKILL.md",
-      "computedHash": "de6a916994851ff091afdb0c6b8ace26bded8226fa84106d081e03670e2abf5d"
+      "computedHash": "16fd50a0f71d362505c230cd25020bda9cd8549062c3511a9420d7201154de57"
     },
     "typing-exclusion-worker": {
       "source": "getsentry/skills",
       "sourceType": "github",
       "skillPath": "skills/typing-exclusion-worker/SKILL.md",
-      "computedHash": "339f875284e6b957d3dbbfe2cbb98bc9fd6bbd6e4dafb14f452cde6750180fb2"
+      "computedHash": "54d172900253c5346462f86a5ba59d42c66875c5429be79ba8dc7740ff9dd013"
     }
   }
 }

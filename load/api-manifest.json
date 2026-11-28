@@ -1,0 +1,1449 @@
+{
+  "version": 1,
+  "generatedFrom": "apps/{customer,provider,admin}/app/api/**/route.ts",
+  "fixturesNamespace": "99990000-0000-4000-8000-*",
+  "routes": [
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/account/delete",
+      "templatePath": "/api/account/delete",
+      "authRole": "customer",
+      "authScope": "customerDelete",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "rateLimited": "30/15m",
+      "notes": "Deletes the dedicated disposable customerDelete auth account via service role; request #2+ with deleted user JWT returns 401/409."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/account/email",
+      "templatePath": "/api/account/email",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "email": "load.customer@example.com"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/account/export",
+      "templatePath": "/api/account/export",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "read",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/auth/start",
+      "templatePath": "/api/auth/start",
+      "authRole": "anonymous",
+      "category": "auth",
+      "samplePayload": {
+        "mode": "phone",
+        "value": "+447700900003"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "IP 30/15m, phone 5/15m",
+      "notes": "Uses local config.toml test_otp phone +447700900003 so GoTrue never contacts Twilio."
+    },
+    {
+      "app": "customer",
+      "method": "GET",
+      "path": "/api/auth/wrong-app",
+      "templatePath": "/api/auth/wrong-app",
+      "authRole": "anonymous",
+      "category": "auth",
+      "samplePayload": null,
+      "expectedSuccessStatus": 307
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/bookings",
+      "templatePath": "/api/bookings",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "service_sku_id": "b2000000-0000-4000-8000-000000000001",
+        "address_id": "99990000-0000-4000-8000-000000000201",
+        "scheduled_at": "2027-06-15T10:00:00.000Z",
+        "payment_method": "cash",
+        "notes": "Load test cash booking"
+      },
+      "expectedSuccessStatus": 200,
+      "dynamicMode": "futureBookingTime",
+      "rateLimited": "10/1h",
+      "notes": "Uses cash payment_method to avoid calling Stripe PaymentIntent creation."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000403/cancel",
+      "templatePath": "/api/bookings/[id]/cancel",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "reason": "Load test cancel"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000402/pay",
+      "templatePath": "/api/bookings/[id]/pay",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "payment",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe paymentIntents API; STRIPE_SECRET_KEY disabled locally to satisfy hard safety rule 3 (no live payments)."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000402/reschedule",
+      "templatePath": "/api/bookings/[id]/reschedule",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "scheduled_at": "2027-07-01T14:00:00.000Z"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000401/retry",
+      "templatePath": "/api/bookings/[id]/retry",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "notes": "Uses unmatched moving-services booking (no providers seeded in category) so retry succeeds idempotently without external push."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/chef-bookings",
+      "templatePath": "/api/chef-bookings",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "event_type": "dinner_party",
+        "event_date": "2027-06-20",
+        "time_slot": "dinner",
+        "guest_count": 6,
+        "cuisine": [
+          "British"
+        ],
+        "dishes_count": 3,
+        "venue_type": "home_kitchen",
+        "helpers_count": 1,
+        "address": "14 Upper Street, London, N1 0PQ",
+        "notes": "Load test chef lead"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/chef-bookings/99990000-0000-4000-8000-000000000601/respond",
+      "templatePath": "/api/chef-bookings/[id]/respond",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "action": "discuss",
+        "message": "Load test discussion note"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/chef-bookings/99990000-0000-4000-8000-000000000602/review",
+      "templatePath": "/api/chef-bookings/[id]/review",
+      "authRole": "customer",
+      "authScope": "customerChefReview",
+      "category": "write",
+      "samplePayload": {
+        "rating": 5,
+        "comment": "Load test chef review"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "rateLimited": "30/15m",
+      "notes": "Unique (chef_booking_id); request #2 returns 409 already_reviewed."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/csp-report",
+      "templatePath": "/api/csp-report",
+      "authRole": "anonymous",
+      "category": "write",
+      "samplePayload": {
+        "csp-report": {
+          "violated-directive": "script-src",
+          "blocked-uri": "https://example.com"
+        }
+      },
+      "expectedSuccessStatus": 204
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/fcm-token",
+      "templatePath": "/api/fcm-token",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "token": "load-cust-fcm-token-1",
+        "device": "load-harness"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/firebase/token",
+      "templatePath": "/api/firebase/token",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "auth",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "skipReason": "Requires FIREBASE_SERVICE_ACCOUNT_JSON; Firebase disabled locally to guarantee zero live FCM/Firestore traffic."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/messages",
+      "templatePath": "/api/messages",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "booking_id": "99990000-0000-4000-8000-000000000404",
+        "content": "Load test customer message"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/monitoring",
+      "templatePath": "/api/monitoring",
+      "authRole": "anonymous",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 204,
+      "notes": "Returns 204 immediately when SENTRY_DSN/NEXT_PUBLIC_SENTRY_DSN is unset."
+    },
+    {
+      "app": "customer",
+      "method": "GET",
+      "path": "/api/platform-status",
+      "templatePath": "/api/platform-status",
+      "authRole": "anonymous",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "GET",
+      "path": "/api/postcode/N10PQ",
+      "templatePath": "/api/postcode/[code]",
+      "authRole": "anonymous",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200,
+      "rateLimited": "60/15m"
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/quote",
+      "templatePath": "/api/quote",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "read",
+      "samplePayload": {
+        "service_sku_id": "b2000000-0000-4000-8000-000000000001",
+        "address_id": "99990000-0000-4000-8000-000000000201",
+        "scheduled_at": "2027-06-15T10:00:00.000Z"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/referrals/code",
+      "templatePath": "/api/referrals/code",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/report",
+      "templatePath": "/api/report",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "target_type": "profile",
+        "target_id": "99990000-0000-4000-8000-000000000102",
+        "reason": "Load test report submission"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "rateLimited": "30/15m",
+      "notes": "Unique open report per (reporter_id, target); request #2 returns 409 already_reported."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/revalidate",
+      "templatePath": "/api/revalidate",
+      "authRole": "cron",
+      "authScope": "revalidateBearer",
+      "category": "write",
+      "samplePayload": {
+        "tags": [
+          "catalog-tree"
+        ]
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/reviews",
+      "templatePath": "/api/reviews",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "booking_id": "99990000-0000-4000-8000-000000000405",
+        "rating": 5,
+        "comment": "Load test customer review"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "rateLimited": "30/15m",
+      "notes": "Unique (booking_id, author_id, direction); request #2 returns 409 review_already_submitted."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/stripe/webhook",
+      "templatePath": "/api/stripe/webhook",
+      "authRole": "webhook",
+      "authScope": "stripeWebhook",
+      "category": "webhook",
+      "samplePayload": {
+        "id": "evt_load_template",
+        "type": "payment_intent.processing",
+        "data": {
+          "object": {
+            "id": "pi_load_1",
+            "amount": 4500,
+            "metadata": {}
+          }
+        }
+      },
+      "expectedSuccessStatus": 200,
+      "dynamicMode": "stripeWebhook",
+      "notes": "Signed locally via Stripe SDK generateTestHeaderString + local STRIPE_WEBHOOK_SECRET; zero external Stripe HTTP calls."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/support",
+      "templatePath": "/api/support",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "write",
+      "samplePayload": {
+        "category": "general",
+        "description": "Load test support ticket from customer"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/tips",
+      "templatePath": "/api/tips",
+      "authRole": "customer",
+      "authScope": "customer",
+      "category": "payment",
+      "samplePayload": {
+        "booking_id": "99990000-0000-4000-8000-000000000405",
+        "amount_pence": 500
+      },
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe createTipIntent API; STRIPE_SECRET_KEY disabled locally to satisfy hard safety rule 3."
+    },
+    {
+      "app": "customer",
+      "method": "POST",
+      "path": "/api/voice/inbound",
+      "templatePath": "/api/voice/inbound",
+      "authRole": "webhook",
+      "authScope": "twilioVoice",
+      "category": "webhook",
+      "contentType": "application/x-www-form-urlencoded",
+      "samplePayload": {
+        "From": "+447700990001",
+        "To": "+447700900999",
+        "CallSid": "CA00000000000000000000000000000001"
+      },
+      "expectedSuccessStatus": 200,
+      "notes": "Signed locally via HMAC-SHA1 X-Twilio-Signature against local TWILIO_AUTH_TOKEN; returns TwiML XML locally."
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/account/delete",
+      "templatePath": "/api/account/delete",
+      "authRole": "provider",
+      "authScope": "providerDelete",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "rateLimited": "30/15m",
+      "notes": "Deletes the dedicated disposable providerDelete auth account; request #2+ returns 401/409."
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/account/export",
+      "templatePath": "/api/account/export",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "read",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/auth/start",
+      "templatePath": "/api/auth/start",
+      "authRole": "anonymous",
+      "category": "auth",
+      "samplePayload": {
+        "phone": "+447700900001"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "IP 30/15m, phone 5/15m",
+      "notes": "Uses local config.toml test_otp phone +447700900001 so GoTrue never contacts Twilio."
+    },
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/auth/wrong-app",
+      "templatePath": "/api/auth/wrong-app",
+      "authRole": "anonymous",
+      "category": "auth",
+      "samplePayload": null,
+      "expectedSuccessStatus": 307
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/cash-confirm",
+      "templatePath": "/api/cash-confirm",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "booking_id": "99990000-0000-4000-8000-000000000409"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/csp-report",
+      "templatePath": "/api/csp-report",
+      "authRole": "anonymous",
+      "category": "write",
+      "samplePayload": {
+        "csp-report": {
+          "violated-directive": "script-src",
+          "blocked-uri": "https://example.com"
+        }
+      },
+      "expectedSuccessStatus": 204
+    },
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/earnings/balance",
+      "templatePath": "/api/earnings/balance",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/fcm-token",
+      "templatePath": "/api/fcm-token",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "token": "load-prov-fcm-token-1",
+        "device": "load-harness"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "provider",
+      "method": "DELETE",
+      "path": "/api/fcm-token",
+      "templatePath": "/api/fcm-token",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "token": "load-prov-fcm-token-delete-missing"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/firebase/token",
+      "templatePath": "/api/firebase/token",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "auth",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "skipReason": "Requires FIREBASE_SERVICE_ACCOUNT_JSON; Firebase disabled locally to guarantee zero live FCM/Firestore traffic."
+    },
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/health",
+      "templatePath": "/api/health",
+      "authRole": "anonymous",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/jobs/99990000-0000-4000-8000-000000000407/complete",
+      "templatePath": "/api/jobs/[id]/complete",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "contentType": "multipart/form-data",
+      "samplePayload": {
+        "notes": "Load test job completion report",
+        "client_event_id": "99990000-0000-4000-8000-00000000e102"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/jobs/99990000-0000-4000-8000-000000000408/photo",
+      "templatePath": "/api/jobs/[id]/photo",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "contentType": "multipart/form-data",
+      "samplePayload": {
+        "client_event_id": "99990000-0000-4000-8000-00000000e103",
+        "photo": "__PNG_1X1__"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "PATCH",
+      "path": "/api/jobs/99990000-0000-4000-8000-000000000406/status",
+      "templatePath": "/api/jobs/[id]/status",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "status": "on_the_way",
+        "client_event_id": "99990000-0000-4000-8000-00000000e101"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/kyc/verify",
+      "templatePath": "/api/kyc/verify",
+      "authRole": "provider",
+      "authScope": "providerKyc",
+      "category": "write",
+      "samplePayload": {
+        "bg_consent": true
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/location",
+      "templatePath": "/api/location",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "lat": 51.538,
+        "lng": -0.1025,
+        "accuracy": 10,
+        "source": "gps"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "60/15m"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/messages",
+      "templatePath": "/api/messages",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "booking_id": "99990000-0000-4000-8000-000000000404",
+        "content": "Load test provider message"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/monitoring",
+      "templatePath": "/api/monitoring",
+      "authRole": "anonymous",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 204,
+      "notes": "Returns 204 immediately when SENTRY_DSN/NEXT_PUBLIC_SENTRY_DSN is unset."
+    },
+    {
+      "app": "provider",
+      "method": "PATCH",
+      "path": "/api/offers/99990000-0000-4000-8000-000000000501",
+      "templatePath": "/api/offers/[id]",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "accept": true
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "20/1h"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/offers/99990000-0000-4000-8000-000000000502/expire",
+      "templatePath": "/api/offers/[id]/expire",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/online",
+      "templatePath": "/api/online",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "heartbeat": true
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/platform-status",
+      "templatePath": "/api/platform-status",
+      "authRole": "anonymous",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/register",
+      "templatePath": "/api/register",
+      "authRole": "provider",
+      "authScope": "providerRegister",
+      "category": "write",
+      "samplePayload": {
+        "full_name": "Load Provider Register",
+        "email": "load.provider.register@example.com",
+        "date_of_birth": "1990-05-15",
+        "business_name": "Load Cleaning Services",
+        "nino": "AB123456C",
+        "years_experience": 5,
+        "bio": "Experienced load test service provider.",
+        "postcode": "N1 0PQ",
+        "travel_radius_miles": 10,
+        "bank_account_holder_name": "Load Provider Register",
+        "bank_sort_code": "123456",
+        "bank_account_number": "12345678"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/reviews",
+      "templatePath": "/api/reviews",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "booking_id": "99990000-0000-4000-8000-000000000405",
+        "rating": 5,
+        "comment": "Load test provider review"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "rateLimited": "30/15m",
+      "notes": "Unique (booking_id, author_id, direction); request #2 returns 409 review_already_submitted."
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/stripe/connect/dashboard",
+      "templatePath": "/api/stripe/connect/dashboard",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "payment",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe Connect accounts.createLoginLink API; STRIPE_SECRET_KEY disabled locally."
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/stripe/connect/onboard",
+      "templatePath": "/api/stripe/connect/onboard",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "payment",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe Connect accountLinks/accounts API; STRIPE_SECRET_KEY disabled locally."
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/stripe/payout",
+      "templatePath": "/api/stripe/payout",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "payment",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe Connect transfer API; STRIPE_SECRET_KEY disabled locally."
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/support",
+      "templatePath": "/api/support",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "category": "general",
+        "description": "Load test support ticket from provider"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "30/15m"
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/training/40d561aa-d20d-4c54-a421-2b5f5ce48267/complete",
+      "templatePath": "/api/training/[itemId]/complete",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "completed": true
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "GET",
+      "path": "/api/training/acf31e49-f95e-46a2-86ac-6d9609484b2c/quiz",
+      "templatePath": "/api/training/[itemId]/quiz",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "provider",
+      "method": "POST",
+      "path": "/api/training/acf31e49-f95e-46a2-86ac-6d9609484b2c/quiz",
+      "templatePath": "/api/training/[itemId]/quiz",
+      "authRole": "provider",
+      "authScope": "provider",
+      "category": "write",
+      "samplePayload": {
+        "answers": [
+          {
+            "questionId": "01a8779f-38d1-49bd-9896-8455b649a0d6",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "7d119131-bc93-4b1d-97ab-cccc37d66ffa",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "bc212b3f-940b-4867-a0b9-e0fa997fc75b",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "390b9923-7987-49e4-8577-18b70cab94a9",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "148148a4-86ec-4b8e-9eff-97ac7f83a9a9",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "1da635b2-e619-4b89-af21-68f337fe1568",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "0366f169-2795-4d2b-8a46-11016bdb82c0",
+            "selectedIndex": 0
+          },
+          {
+            "questionId": "c9312d6e-1169-4e3d-8eb5-951e06fa73a8",
+            "selectedIndex": 0
+          }
+        ]
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/audit/export",
+      "templatePath": "/api/audit/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "templatePath": "/api/auth/login",
+      "authRole": "anonymous",
+      "authScope": "anonymous",
+      "category": "auth",
+      "samplePayload": {
+        "email": "load.admin.login@example.com",
+        "password": "LoadTestAdminPass!2026"
+      },
+      "expectedSuccessStatus": 200,
+      "rateLimited": "10/15m"
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "templatePath": "/api/auth/logout",
+      "authRole": "admin",
+      "authScope": "adminLogout",
+      "category": "auth",
+      "samplePayload": {},
+      "expectedSuccessStatus": 307
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "templatePath": "/api/auth/mfa/verify",
+      "authRole": "admin",
+      "authScope": "adminMfa",
+      "category": "auth",
+      "samplePayload": {
+        "factor_id": "__ADMIN_MFA_FACTOR_ID__",
+        "code": "__ADMIN_MFA_TOTP__"
+      },
+      "expectedSuccessStatus": 200,
+      "dynamicMode": "totp",
+      "rateLimited": "5/15m"
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/auth/password",
+      "templatePath": "/api/auth/password",
+      "authRole": "admin",
+      "authScope": "adminPassword",
+      "category": "auth",
+      "samplePayload": {
+        "currentPassword": "LoadTestAdminPass!2026",
+        "newPassword": "LoadTestAdminPass!2027"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "skipReason": "Blocked at c=1 dry-run by pre-existing app bug: apps/admin/app/api/auth/password/route.ts:69 calls throwaway.auth.signOut() (global scope) which revokes the caller session before sessionDb.auth.updateUser() on line 71, returning 400 {\"error\":\"Auth session missing!\"}."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/bookings/export",
+      "templatePath": "/api/bookings/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000412/assign",
+      "templatePath": "/api/bookings/[id]/assign",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "provider_id": "99990000-0000-4000-8000-000000000102",
+        "strategy": "manual_admin",
+        "reason": "Load test admin assignment"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "notes": "Assigns provider on dedicated pending_match booking; request #2 returns 409 already assigned."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000402/assignment-options",
+      "templatePath": "/api/bookings/[id]/assignment-options",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000415/payout-hold",
+      "templatePath": "/api/bookings/[id]/payout-hold",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "hold": true,
+        "reason": "Load test payout hold"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000413/reschedule",
+      "templatePath": "/api/bookings/[id]/reschedule",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "scheduled_at": "2027-07-05T11:00:00.000Z",
+        "reason": "Load test admin reschedule"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/bookings/99990000-0000-4000-8000-000000000414/status",
+      "templatePath": "/api/bookings/[id]/status",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "status": "completed",
+        "reason": "Load test status override"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "notes": "Transitions in_progress booking -> completed; request #2 returns 400/409 invalid transition."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/cron/aggregate",
+      "templatePath": "/api/cron/aggregate",
+      "authRole": "cron",
+      "authScope": "cronBearer",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/cron/aggregate",
+      "templatePath": "/api/cron/aggregate",
+      "authRole": "cron",
+      "authScope": "cronBearer",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/cron/backfill-metrics?from=2026-11-26&to=2026-11-26",
+      "templatePath": "/api/cron/backfill-metrics",
+      "authRole": "cron",
+      "authScope": "cronBearer",
+      "category": "write",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/cron/purge-dbs-scans",
+      "templatePath": "/api/cron/purge-dbs-scans",
+      "authRole": "cron",
+      "authScope": "cronBearer",
+      "category": "write",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/cron/purge-dbs-scans",
+      "templatePath": "/api/cron/purge-dbs-scans",
+      "authRole": "cron",
+      "authScope": "cronBearer",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/csp-report",
+      "templatePath": "/api/csp-report",
+      "authRole": "anonymous",
+      "category": "write",
+      "samplePayload": {
+        "csp-report": {
+          "violated-directive": "script-src",
+          "blocked-uri": "https://example.com"
+        }
+      },
+      "expectedSuccessStatus": 204
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/customers/export",
+      "templatePath": "/api/customers/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/financials/connect-link",
+      "templatePath": "/api/financials/connect-link",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "payment",
+      "samplePayload": {
+        "providerId": "99990000-0000-4000-8000-000000000102"
+      },
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe Connect accountLinks API; STRIPE_SECRET_KEY disabled locally."
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/financials/ledger-settlement",
+      "templatePath": "/api/financials/ledger-settlement",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "providerId": "99990000-0000-4000-8000-000000000102",
+        "amountPence": 1,
+        "note": "Load test settlement"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/financials/payout",
+      "templatePath": "/api/financials/payout",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "payment",
+      "samplePayload": {
+        "bookingId": "99990000-0000-4000-8000-000000000405"
+      },
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe Connect transfer API; STRIPE_SECRET_KEY disabled locally."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/kyc",
+      "templatePath": "/api/kyc",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/kyc/99990000-0000-4000-8000-000000000105",
+      "templatePath": "/api/kyc/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/kyc/99990000-0000-4000-8000-000000000105",
+      "templatePath": "/api/kyc/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "action": "request_documents",
+        "reason": "Load test KYC review"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/moderation/reports/99990000-0000-4000-8000-000000000901",
+      "templatePath": "/api/moderation/reports/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "outcome": "dismissed",
+        "resolution": "Load test report resolved"
+      },
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "notes": "Resolves open report once; request #2 returns 409 already_resolved."
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/monitoring",
+      "templatePath": "/api/monitoring",
+      "authRole": "anonymous",
+      "category": "write",
+      "samplePayload": {},
+      "expectedSuccessStatus": 204,
+      "notes": "Returns 204 immediately when SENTRY_DSN/NEXT_PUBLIC_SENTRY_DSN is unset."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/payments/export",
+      "templatePath": "/api/payments/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/payments/99990000-0000-4000-8000-000000000f01/refund",
+      "templatePath": "/api/payments/[id]/refund",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "payment",
+      "samplePayload": {
+        "reason": "Load test refund"
+      },
+      "expectedSuccessStatus": 200,
+      "skipReason": "Calls external Stripe refund API; STRIPE_SECRET_KEY disabled locally."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/payouts/export",
+      "templatePath": "/api/payouts/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/providers/export",
+      "templatePath": "/api/providers/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/providers/99990000-0000-4000-8000-000000000102",
+      "templatePath": "/api/providers/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "PATCH",
+      "path": "/api/providers/99990000-0000-4000-8000-000000000102",
+      "templatePath": "/api/providers/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "action": "note",
+        "note": "Load test provider note"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/ratings/actions",
+      "templatePath": "/api/ratings/actions",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "action": "warn",
+        "reviewId": "99990000-0000-4000-8000-000000000701",
+        "note": "Load test warning note"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/refunds/export",
+      "templatePath": "/api/refunds/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/services/media",
+      "templatePath": "/api/services/media",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "contentType": "multipart/form-data",
+      "samplePayload": {
+        "kind": "sku",
+        "id": "99990000-0000-4000-8000-000000000c03",
+        "file": "__PNG_1X1__"
+      },
+      "expectedSuccessStatus": 200,
+      "skipReason": "Blocked in local HTTP Supabase: Postgres constraint service_skus_image_url_check requires image_url LIKE 'https://%', rejecting local Storage URLs (http://127.0.0.1:54341/...). Also note apps/admin/lib/admin-catalog.ts:239 uses ${Date.now()}.${ext} with upsert:false, causing same-ms Storage upload collisions on HTTPS staging."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/staff",
+      "templatePath": "/api/staff",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/staff",
+      "templatePath": "/api/staff",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "email": "load.staff.template@example.com",
+        "full_name": "Load Test Staff",
+        "roles": [
+          "analyst"
+        ]
+      },
+      "expectedSuccessStatus": 200,
+      "dynamicMode": "uniqueStaffEmail",
+      "notes": "Omit password to use non-blocking throwaway+reset link path; generates unique email per request and cleaned up afterwards."
+    },
+    {
+      "app": "admin",
+      "method": "PATCH",
+      "path": "/api/staff",
+      "templatePath": "/api/staff",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "profile_id": "99990000-0000-4000-8000-000000000112",
+        "roles": [
+          "analyst"
+        ]
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/staff/99990000-0000-4000-8000-000000000112",
+      "templatePath": "/api/staff/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "action": "reset_link"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "DELETE",
+      "path": "/api/staff/99990000-0000-4000-8000-000000000113",
+      "templatePath": "/api/staff/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200,
+      "singleShot": true,
+      "notes": "Deactivates dedicated disposable staffDelete admin once; request #2 returns 404/409."
+    },
+    {
+      "app": "admin",
+      "method": "GET",
+      "path": "/api/tickets/export",
+      "templatePath": "/api/tickets/export",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "read",
+      "samplePayload": null,
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "PATCH",
+      "path": "/api/tickets/99990000-0000-4000-8000-000000000801",
+      "templatePath": "/api/tickets/[id]",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "priority": "normal"
+      },
+      "expectedSuccessStatus": 200
+    },
+    {
+      "app": "admin",
+      "method": "POST",
+      "path": "/api/tickets/99990000-0000-4000-8000-000000000801/actions",
+      "templatePath": "/api/tickets/[id]/actions",
+      "authRole": "admin",
+      "authScope": "admin",
+      "category": "write",
+      "samplePayload": {
+        "action": "note",
+        "content": "Load test internal ticket note"
+      },
+      "expectedSuccessStatus": 200
+    }
+  ]
+}

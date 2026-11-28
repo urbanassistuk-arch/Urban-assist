@@ -1,0 +1,20 @@
+userName: BROWSERSTACK_USERNAME
+accessKey: BROWSERSTACK_ACCESS_KEY
+
+projectName: Urban Assist
+testName: Urban Assist 3-App London 1M API Load Test
+
+testType: JMeter
+files:
+  testScripts:
+    - ./urban-assist-load.jmx
+
+loadProfile:
+  type: throughput
+  rps: 1667
+  duration: 10m
+  max-vus: 800
+
+regions:
+  - loadzone: eu-west-2
+    percent: 100
