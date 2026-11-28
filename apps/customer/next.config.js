@@ -17,8 +17,9 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders() },
-      // API responses are per-user or mutations; never cacheable at the edge.
-      { source: '/api/(.*)', headers: noStoreHeaders() },
+      // API responses are per-user or mutations; never cacheable at the edge
+      // (except public non-PII /api/platform-status which sets its own 30s s-maxage).
+      { source: '/api/((?!platform-status$).*)', headers: noStoreHeaders() },
     ];
   },
   async redirects() {

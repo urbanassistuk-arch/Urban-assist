@@ -59,7 +59,7 @@ export function parsePlatformSettings(rows: Row[] | null | undefined): PlatformS
 export const getPlatformSettings = unstable_cache(
   async (): Promise<PlatformSettings> => {
     try {
-      const db = createAnonServer();
+      const db = createAnonServer({ timeoutMs: 3000 });
       const { data, error } = await db
         .from('platform_settings')
         .select('key, value')

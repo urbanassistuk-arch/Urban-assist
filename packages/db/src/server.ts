@@ -107,25 +107,48 @@ export const getSupabaseServer = cache(async () => {
   return client;
 });
 
+type ServerClientOptions = {
+  /** Abort slow best-effort queries (e.g. cached public pages) so fallbacks trigger fast. */
+  timeoutMs?: number;
+};
+
+function timeoutFetchOptions(opts?: ServerClientOptions): { global?: { fetch: typeof fetch } } {
+  const timeoutMs = opts?.timeoutMs;
+  if (!timeoutMs) return {};
+  return {
+    global: {
+      fetch: (input, init) => {
+        const timeoutSignal = AbortSignal.timeout(timeoutMs);
+        const signal = init?.signal
+          ? AbortSignal.any([init.signal, timeoutSignal])
+          : timeoutSignal;
+        return fetch(input, { ...init, signal });
+      },
+    },
+  };
+}
+
 /**
  * Cookie-less anonymous client for public data. Safe inside `unstable_cache`
  * (which forbids cookies()); sees exactly what a logged-out visitor sees.
  */
-export function createAnonServer() {
-  const { url, anon } = readPublicEnv();
-  return createClient(url, anon, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+  export function createAnonServer(opts?: ServerClientOptions) {
+    const { url, anon } = readPublicEnv();
+    return createClient(url, anon, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      ...timeoutFetchOptions(opts),
+    });
+  }
 
-/**
- * Creates a Supabase admin client that bypasses RLS.
- * Only use inside trusted server code (webhooks, matching engine, admin actions).
- */
-export function createServiceRole() {
-  const { url, service } = readServerEnv();
-  return createClient(url, service, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+  /**
+   * Creates a Supabase admin client that bypasses RLS.
+   * Only use inside trusted server code (webhooks, matching engine, admin actions).
+   */
+    export function createServiceRole(opts?: ServerClientOptions) {
+      const { url, service } = readServerEnv();
+      return createClient(url, service, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        ...timeoutFetchOptions(opts),
+      });
+    }
 

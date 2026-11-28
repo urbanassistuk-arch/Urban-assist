@@ -21,7 +21,7 @@ export const DEFAULT_CATEGORY_COLOR = '#004E72';
 // call per request.
 const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
   try {
-    const db = createAnonServer();
+    const db = createAnonServer({ timeoutMs: 3000 });
     // is_customer_visible=false is provider-side only (chef-on-demand). RLS
     // cannot filter columns and `categories public read` is using(true), so
     // this query is the gate: the tree feeds the grid, /browse, the sitemap
@@ -31,11 +31,18 @@ const fetchCatalogTree = unstable_cache(async (): Promise<Category[]> => {
     const [categoriesRes, { data: subcategories }, { data: skus }, { data: variants }, { data: addOns }] = await Promise.all([
       db
         .from('service_categories')
-        .select('*')
+        .select('id, slug, name, description, icon, min_price_pence, max_price_pence, sort_order, color, image_url')
         .eq('is_customer_visible', true)
         .order('sort_order'),
-      db.from('service_subcategories').select('*').order('sort_order'),
-      db.from('service_skus').select('*').eq('is_active', true).order('sort_order'),
+      db
+        .from('service_subcategories')
+        .select('id, category_id, slug, name, description, icon, sort_order, is_active, image_url')
+        .order('sort_order'),
+      db
+        .from('service_skus')
+        .select('id, subcategory_id, slug, name, description, min_price_pence, max_price_pence, duration_mins, is_popular, inclusions, exclusions, image_url')
+        .eq('is_active', true)
+        .order('sort_order'),
       // Catalogue L4 (20261030120000). A query error just means no options shown.
       db.from('service_sku_variants').select('id, sku_id, name, price_pence, duration_mins').eq('is_active', true).order('sort_order'),
       db.from('service_sku_addons').select('id, sku_id, name, price_pence, duration_mins, max_quantity').eq('is_active', true).order('sort_order'),

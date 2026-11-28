@@ -136,10 +136,11 @@ async function fetchCategories(): Promise<HomepageCategory[]> {
     that mixed one real "Test U." with seven fallback authors presented the
     fallbacks as genuine — the sets are never combined. */
 const MIN_REAL_REVIEWS = 3;
+const HOMEPAGE_DB_TIMEOUT_MS = 3000;
 
 async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolean }> {
   try {
-    const db = createAnonServer();
+    const db = createAnonServer({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS });
     const { data } = await db
       .from('reviews')
       .select('id, rating, comment, author_id, target_id, created_at')
@@ -161,7 +162,7 @@ async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolea
       // reaches the page payload.
       // NB: profiles has no city column — the old select named one, so the
       // whole lookup errored and every author fell back to the generic label.
-      const { data: profiles } = await createServiceRole()
+      const { data: profiles } = await createServiceRole({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS })
         .from('profiles')
         .select('id, full_name, avatar_url')
         .in('id', authorIds);
@@ -230,167 +231,151 @@ function toHomepageService(
   };
 }
 
-async function fetchTrending(): Promise<HomepageService[]> {
-  try {
-    const db = createAnonServer();
-    const [{ data }, links] = await Promise.all([
-      db
-        .from('provider_services')
-        .select('id, title, price_pence, sku_id, duration_mins, is_active, category_id, categories:category_id(slug,name,icon)')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(8),
-      skuLinks(),
-    ]);
+  async function fetchServiceHighlights(): Promise<{
+    trending: HomepageService[];
+    mostBooked: HomepageService[];
+  }> {
+    try {
+      const db = createAnonServer({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS });
+      const [{ data }, links] = await Promise.all([
+        db
+          .from('provider_services')
+          .select('id, title, price_pence, sku_id, category_id, categories:category_id(slug,name,icon)')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .limit(8),
+        skuLinks(),
+      ]);
 
-    if (data && data.length > 0) {
-      const dbTrending = data
-        .map((s) => toHomepageService(s as ProviderServiceRow, links))
-        .filter((s) => s.categorySlug !== CHEF_SLUG);
+      if (data && data.length > 0) {
+        const mapped = data
+          .map((s) => toHomepageService(s as ProviderServiceRow, links))
+          .filter((s) => s.categorySlug !== CHEF_SLUG);
 
-      // ponytail: same service from several providers arrives as duplicate titles;
-      // dedupe here or the pad-to-8 below counts rows the card grid will collapse.
-      const unique = dbTrending.filter(
-        (s, i, a) => a.findIndex((o) => o.title.trim().toLowerCase() === s.title.trim().toLowerCase()) === i,
-      );
+        // ponytail: same service from several providers arrives as duplicate titles;
+        // dedupe here or the pad-to-8 below counts rows the card grid will collapse.
+      const unique = mapped.filter(
+          (s, i, a) => a.findIndex((o) => o.title.trim().toLowerCase() === s.title.trim().toLowerCase()) === i,
+        );
 
-      if (unique.length < 8) {
-        const seenCategories = new Set(unique.map((s) => s.categorySlug));
-        const extras = FALLBACK_TRENDING.filter((f) => !seenCategories.has(f.categorySlug));
-        return [...unique, ...extras].slice(0, 8);
+        let trending = unique;
+        if (unique.length < 8) {
+          const seenCategories = new Set(unique.map((s) => s.categorySlug));
+          const extras = FALLBACK_TRENDING.filter((f) => !seenCategories.has(f.categorySlug));
+          trending = [...unique, ...extras].slice(0, 8);
+        }
+
+        const mostBooked = data
+          .slice(0, 6)
+          .map((s) => toHomepageService(s as ProviderServiceRow, links))
+          .filter((s) => s.categorySlug !== CHEF_SLUG);
+
+        return { trending, mostBooked };
       }
-
-      return unique;
+    } catch {
+      // fallback
     }
-  } catch {
-    // fallback
+    return { trending: FALLBACK_TRENDING, mostBooked: FALLBACK_MOST_BOOKED };
   }
-  return FALLBACK_TRENDING;
-}
 
-async function fetchMostBooked(): Promise<HomepageService[]> {
-  try {
-    const db = createAnonServer();
-    const [{ data }, links] = await Promise.all([
-      db
-        .from('provider_services')
-        .select('id, title, price_pence, sku_id, category_id, categories:category_id(slug,name,icon)')
+  async function fetchTopPros(): Promise<HomepagePro[]> {
+    // Real providers only — no fallback list. The section renders nothing until
+    // approved pros with reviews exist; a fabricated pro on a trust surface is
+    // worse than an absent section.
+    try {
+      // Service role: #97 revoked anon SELECT on provider_location (a pro's live
+      // lat/lng is not a pre-auth surface), and an embedded join against a
+      // revoked table fails the whole query rather than returning nulls.
+      const db = createServiceRole({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS });
+      const { data } = await db
+        .from('profiles')
+        .select('id, full_name, avatar_url, rating_avg, rating_count, dbs_verified_until, location:provider_location(lat,lng)')
+        .eq('role', 'provider')
+        .eq('kyc_status', 'approved')
+        .gt('rating_count', 0)
+        .order('rating_avg', { ascending: false })
+        .order('rating_count', { ascending: false })
+        .limit(6);
+
+      if (data && data.length > 0) {
+        return data.map((p) => ({
+          id: p.id,
+          name: p.full_name ?? 'Urban Assist pro',
+          avatarUrl: p.avatar_url ?? undefined,
+          ratingAvg: Number(p.rating_avg) || 0,
+          ratingCount: p.rating_count ?? 0,
+          dbsChecked: Boolean(
+            p.dbs_verified_until && p.dbs_verified_until >= new Date().toISOString().slice(0, 10),
+          ),
+          location: Array.isArray(p.location) ? p.location[0] ?? undefined : p.location ?? undefined,
+        }));
+      }
+    } catch {
+      // section hides itself
+    }
+    return [];
+  }
+
+  async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
+    try {
+      // Service role, not anon: #95 revoked anon SELECT on promo_codes so codes
+      // can't be enumerated from the browser. This runs server-side only and
+      // reads just the banner fields.
+      const db = createServiceRole({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS });
+      // PR11: admin-curated (show_on_home), active, inside its window; newest wins.
+      const now = new Date().toISOString();
+      const { data } = await (db as any)
+        .from('promo_codes')
+        .select('code, discount_type, discount_value')
         .eq('is_active', true)
+        .eq('show_on_home', true)
+        .or(`starts_at.is.null,starts_at.lte.${now}`)
+        .or(`expires_at.is.null,expires_at.gt.${now}`)
         .order('created_at', { ascending: false })
-        .limit(6),
-      skuLinks(),
-    ]);
+        .limit(1)
+        .maybeSingle();
 
-    if (data && data.length > 0) {
-      return data
-        .map((s) => toHomepageService(s as ProviderServiceRow, links))
-        .filter((s) => s.categorySlug !== CHEF_SLUG);
+      if (data) {
+        return {
+          code: data.code,
+          discountType: data.discount_type,
+          discountValue: data.discount_value,
+        };
+      }
+    } catch {
+      // fallback
     }
-  } catch {
-    // fallback
+    return null;
   }
-  return FALLBACK_MOST_BOOKED;
-}
 
-async function fetchTopPros(): Promise<HomepagePro[]> {
-  // Real providers only — no fallback list. The section renders nothing until
-  // approved pros with reviews exist; a fabricated pro on a trust surface is
-  // worse than an absent section.
-  try {
-    // Service role: #97 revoked anon SELECT on provider_location (a pro's live
-    // lat/lng is not a pre-auth surface), and an embedded join against a
-    // revoked table fails the whole query rather than returning nulls.
-    const db = createServiceRole();
-    const { data } = await db
-      .from('profiles')
-      .select('id, full_name, avatar_url, rating_avg, rating_count, dbs_verified_until, location:provider_location(lat,lng)')
-      .eq('role', 'provider')
-      .eq('kyc_status', 'approved')
-      .gt('rating_count', 0)
-      .order('rating_avg', { ascending: false })
-      .order('rating_count', { ascending: false })
-      .limit(6);
+  /* ── Public API ─────────────────────────────────────────── */
 
-    if (data && data.length > 0) {
-      return data.map((p) => ({
-        id: p.id,
-        name: p.full_name ?? 'Urban Assist pro',
-        avatarUrl: p.avatar_url ?? undefined,
-        ratingAvg: Number(p.rating_avg) || 0,
-        ratingCount: p.rating_count ?? 0,
-        dbsChecked: Boolean(
-          p.dbs_verified_until && p.dbs_verified_until >= new Date().toISOString().slice(0, 10),
-        ),
-        location: Array.isArray(p.location) ? p.location[0] ?? undefined : p.location ?? undefined,
-      }));
-    }
-  } catch {
-    // section hides itself
-  }
-  return [];
-}
+  // All six sections are public (anon-readable RLS) and none are user-specific,
+  // so the whole bundle sits in the Next data cache for 5 minutes instead of
+  // hitting the DB on every home visit.
+  export const getHomepageData = unstable_cache(
+    async (): Promise<HomepageData> => {
+    const [categories, reviewSet, highlights, topPros, promoCode] = await Promise.all([
+        fetchCategories(),
+        fetchReviews(),
+        fetchServiceHighlights(),
+        fetchTopPros(),
+        fetchPromoCode(),
+      ]);
 
-async function fetchPromoCode(): Promise<HomepageData['promoCode']> {
-  try {
-    // Service role, not anon: #95 revoked anon SELECT on promo_codes so codes
-    // can't be enumerated from the browser. This runs server-side only and
-    // reads just the banner fields.
-    const db = createServiceRole();
-    // PR11: admin-curated (show_on_home), active, inside its window; newest wins.
-    const now = new Date().toISOString();
-    const { data } = await (db as any)
-      .from('promo_codes')
-      .select('code, discount_type, discount_value')
-      .eq('is_active', true)
-      .eq('show_on_home', true)
-      .or(`starts_at.is.null,starts_at.lte.${now}`)
-      .or(`expires_at.is.null,expires_at.gt.${now}`)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (data) {
       return {
-        code: data.code,
-        discountType: data.discount_type,
-        discountValue: data.discount_value,
+        categories,
+        reviews: reviewSet.reviews,
+        // The list is either all-DB or all-fallback (never mixed); only the
+        // former is presented as genuine and goes into JSON-LD.
+        reviewsAreReal: reviewSet.real,
+        trending: highlights.trending,
+        mostBooked: highlights.mostBooked,
+        topPros,
+        promoCode,
       };
-    }
-  } catch {
-    // fallback
-  }
-  return null;
-}
-
-/* ── Public API ─────────────────────────────────────────── */
-
-// All six sections are public (anon-readable RLS) and none are user-specific,
-// so the whole bundle sits in the Next data cache for 5 minutes instead of
-// hitting the DB on every home visit.
-export const getHomepageData = unstable_cache(
-  async (): Promise<HomepageData> => {
-    const [categories, reviewSet, trending, mostBooked, topPros, promoCode] = await Promise.all([
-      fetchCategories(),
-      fetchReviews(),
-      fetchTrending(),
-      fetchMostBooked(),
-      fetchTopPros(),
-      fetchPromoCode(),
-    ]);
-
-    return {
-      categories,
-      reviews: reviewSet.reviews,
-      // The list is either all-DB or all-fallback (never mixed); only the
-      // former is presented as genuine and goes into JSON-LD.
-      reviewsAreReal: reviewSet.real,
-      trending,
-      mostBooked,
-      topPros,
-      promoCode,
-    };
-  },
-  ['homepage-data'],
-  // Tagged so the admin app can flush it after a promo/catalogue write (PR3).
-  { revalidate: 300, tags: ['homepage-data'] },
-);
+    },
+    ['homepage-data'],
+    // Tagged so the admin app can flush it after a promo/catalogue write (PR3).
+    { revalidate: 300, tags: ['homepage-data'] },
+  );

@@ -8,5 +8,10 @@ export const dynamic = 'force-dynamic';
 // behind it is cached 30 s server-side, so this costs no DB round-trip per poll.
 export async function GET() {
   const settings = await getPlatformSettings();
-  return NextResponse.json(appStatusFor(settings, 'provider'));
+  return NextResponse.json(appStatusFor(settings, 'provider'), {
+    headers: {
+      'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+      'CDN-Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+    },
+  });
 }
