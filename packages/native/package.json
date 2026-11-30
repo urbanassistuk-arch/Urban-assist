@@ -24,7 +24,7 @@
     "@capacitor/push-notifications": "^6.0.2"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "2.119.0",
+    "@supabase/supabase-js": "2.119.2",
     "typescript": "^5.4.5"
   }
 }
