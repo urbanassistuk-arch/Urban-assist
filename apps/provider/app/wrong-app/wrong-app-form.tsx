@@ -22,7 +22,7 @@ export function WrongAppForm({
   }, []);
 
   return (
-    <div className="min-h-dvh bg-bg flex items-center justify-center px-5 py-10">
+    <main className="min-h-dvh bg-bg flex items-center justify-center px-5 py-10">
       <div className="w-full max-w-md rounded-xl border border-hairline bg-white p-6 shadow-card space-y-4">
         <h1 className="font-display text-xl font-bold text-ink">Switching account</h1>
         <p className="text-sm text-muted">{description}</p>
@@ -38,6 +38,6 @@ export function WrongAppForm({
           </Button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

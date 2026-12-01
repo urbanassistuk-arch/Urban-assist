@@ -16,7 +16,7 @@ export default function Page() {
           className="absolute inset-0 w-full h-full object-contain p-12"
         />
       </div>
-      <div className="mx-auto flex w-full max-w-md flex-col justify-center px-6 py-12 pb-28 lg:pb-12">
+      <main className="mx-auto flex w-full max-w-md flex-col justify-center px-6 py-12 pb-28 lg:pb-12">
         <div className="mb-8">
           <div className="flex items-center gap-2">
             <Logo className="h-7 w-7" />
@@ -43,7 +43,7 @@ export default function Page() {
           </a>
           .
         </p>
-      </div>
+      </main>
     </div>
   );
 }

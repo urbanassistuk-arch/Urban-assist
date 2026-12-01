@@ -34,7 +34,6 @@ export function ChefMobileHeader() {
           <Link
             href="/"
             className="flex min-h-[44px] items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] rounded-lg"
-            aria-label="Urban Assist Home"
           >
             <div className="h-8 w-8 shrink-0">
               <Logo alt="" className="h-8 w-8 rounded-lg object-contain" />
