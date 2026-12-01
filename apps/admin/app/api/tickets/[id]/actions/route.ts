@@ -7,7 +7,8 @@ import { permissionsFromRoles } from '../../../../../lib/admin-policy';
 import { issueRefund } from '../../../../../lib/admin-refunds';
 import { addTicketMessage } from '../../../../../lib/admin-tickets';
 import { WALLET_GRANT_MAX_PENCE } from '../../../../../lib/admin-wallet';
-import { isUuid } from '@urban-assist/utils';
+import { extractErrorMessage, isUuid, readJson, safeRouteError } from '@urban-assist/utils';
+import { adminActionRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,8 +47,12 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   if (!isUuid(params.id)) return NextResponse.json({ error: 'ticket_not_found' }, { status: 404 });
   try {
     const { db: admin, user, roles } = await requireAdminPermission('can_manage_tickets');
+    const rlRes = await adminActionRateLimit('ticket-action', 30, '15 m').limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
 
-    const parsed = ActionSchema.safeParse(await req.json());
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = ActionSchema.safeParse(json.body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
@@ -88,7 +93,11 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         cancelBooking: body.cancel_booking,
         request: req,
       });
-      if (!refund.ok) return NextResponse.json({ error: refund.error }, { status: refund.status });
+      if (!refund.ok) {
+        const error = safeRouteError(refund.error, 'refund_failed');
+        if (error === 'refund_failed') console.error('[admin/tickets/actions/refund]', refund.error);
+        return NextResponse.json({ error }, { status: refund.status });
+      }
 
       // Ticket timeline entry (the detail page merges analytics_events).
       await admin.from('analytics_events').insert({
@@ -203,18 +212,24 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         body: body.content,
         request: req,
       });
-      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      if (!r.ok) {
+        const error = safeRouteError(r.error, 'ticket_action_failed');
+        if (error === 'ticket_action_failed') console.error('[admin/tickets/actions]', r.error);
+        return NextResponse.json({ error }, { status: r.status });
+      }
       return NextResponse.json({ ok: true, messageId: r.id });
     }
 
     return NextResponse.json({ error: 'invalid_action' }, { status: 400 });
-  } catch (e: any) {
+  } catch (e: unknown) {
+    const raw = extractErrorMessage(e).trim();
     const status =
-      e.message === 'unauthorized' || e.message === 'mfa_required'
+      raw === 'unauthorized' || raw === 'mfa_required'
         ? 401
-        : e.message === 'forbidden'
+        : raw === 'forbidden'
           ? 403
           : 500;
-    return NextResponse.json({ error: e.message }, { status });
+    if (status === 500) console.error('[admin/tickets/actions] failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'ticket_action_failed') }, { status });
   }
 }

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { lookupPostcode } from '@urban-assist/integrations/postcode';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
-import { rateLimitKey, UK_POSTCODE_RE } from '@urban-assist/utils';
+import { rateLimitKey, readJson, UK_POSTCODE_RE } from '@urban-assist/utils';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const NINO_RE = /^[A-CEGHJ-PR-TW-Z]{2}\d{6}[A-D]$/i;
@@ -73,7 +73,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
   }
 
-  const parsed = Schema.safeParse(await req.json().catch(() => ({})));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
@@ -104,7 +106,8 @@ export async function POST(req: NextRequest) {
     .select('id')
     .maybeSingle();
   if (profileErr) {
-    return NextResponse.json({ error: profileErr.message }, { status: 400 });
+    console.error('[provider/register] profile update failed:', profileErr.code);
+    return NextResponse.json({ error: 'registration_failed' }, { status: 400 });
   }
   if (!profileUpdated) {
     return NextResponse.json({ error: 'wrong_app' }, { status: 403 });
@@ -126,7 +129,8 @@ export async function POST(req: NextRequest) {
       { onConflict: 'provider_id' },
     );
   if (sensitiveErr) {
-    return NextResponse.json({ error: sensitiveErr.message }, { status: 400 });
+    console.error('[provider/register] sensitive details upsert failed:', sensitiveErr.code);
+    return NextResponse.json({ error: 'registration_failed' }, { status: 400 });
   }
 
   const { error: locErr } = await admin
@@ -136,7 +140,8 @@ export async function POST(req: NextRequest) {
       { onConflict: 'provider_id' },
     );
   if (locErr) {
-    return NextResponse.json({ error: locErr.message }, { status: 400 });
+    console.error('[provider/register] location upsert failed:', locErr.code);
+    return NextResponse.json({ error: 'registration_failed' }, { status: 400 });
   }
 
   return NextResponse.json({ ok: true });

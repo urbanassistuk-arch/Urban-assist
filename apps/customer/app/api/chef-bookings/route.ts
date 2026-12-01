@@ -7,8 +7,9 @@ import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { runChefTriage } from '@urban-assist/domain/chef';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
 import { chefBookingRateLimit, rateLimited } from '@urban-assist/integrations/redis';
+import { readJson } from '@urban-assist/utils';
 
 const Schema = z.object({
   event_type: z.enum(['dinner_party', 'birthday', 'corporate', 'wedding', 'meal_prep', 'other']),
@@ -26,10 +27,12 @@ const Schema = z.object({
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'customer');
   if (!user) return denied;
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   if (parsed.data.event_date < new Date().toISOString().slice(0, 10)) {
@@ -59,7 +62,10 @@ export async function POST(req: NextRequest) {
     .select('id')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[chef-bookings] insert failed:', error);
+    return NextResponse.json({ error: 'chef_booking_failed' }, { status: 400 });
+  }
 
   // Triage runs AFTER the response is out. This route is on the booking path:
   // the customer's POST latency and response shape are unchanged, and a model

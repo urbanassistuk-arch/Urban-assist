@@ -31,10 +31,10 @@ export function MarkCompleteButton({
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(
-          body.error === 'score_required'
-            ? 'A quiz score is required for this module.'
-            : body.error === 'score_below_pass'
-              ? 'Score is below the pass mark.'
+          body.error === 'quiz_required'
+            ? 'This module is completed by passing its quiz.'
+            : body.error === 'quiz_not_ready'
+              ? 'The quiz for this module is not available yet.'
               : 'Could not save. Try again.',
         );
       }

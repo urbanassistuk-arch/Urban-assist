@@ -2,7 +2,7 @@ import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, safeRouteError } from '@urban-assist/utils';
 import { retryMatching } from '@urban-assist/domain';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
@@ -18,7 +18,9 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
       userId: user.id,
     });
     return NextResponse.json({ ok: true });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? 'failed_to_retry' }, { status: 400 });
+  } catch (e: unknown) {
+    const message = safeRouteError(e, 'failed_to_retry');
+    if (message === 'failed_to_retry') console.error('[customer/bookings/retry] failed:', e);
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

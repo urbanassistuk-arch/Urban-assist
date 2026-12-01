@@ -25,7 +25,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Privacy notice"
-      updated="7 September 2026"
+      updated="1 December 2026"
       intro="This notice explains what personal data Urban Assist collects when you book home services, why we hold it, how long we keep it, and the rights you have over it under the UK GDPR and the Data Protection Act 2018."
     >
       <Section title="Who we are">
@@ -107,8 +107,19 @@ export default function Privacy() {
             <Link href="/dpa">DPA</Link> for transfers.
           </li>
           <li>
-            <strong>Twilio</strong> — delivers one-time SMS codes for sign-in.
-            Twilio sees the phone number you enter and delivery metadata.
+            <strong>Twilio</strong> — delivers one-time SMS codes for sign-in and bridges masked
+            voice calls between customers and assigned professionals without exposing real phone
+            numbers. Twilio sees the phone numbers involved and delivery/call metadata.
+          </li>
+          <li>
+            <strong>Resend</strong> — delivers transactional service, booking, and support emails
+            (such as booking updates and ticket notifications). Resend processes recipient email
+            addresses and email content.
+          </li>
+          <li>
+            <strong>Upstash Redis</strong> — provides rate limiting and short-lived operational caches
+            (such as postcode lookups, matching locks, and ephemeral provider availability). Keys
+            may include account IDs or request IP metadata for abuse prevention.
           </li>
           <li>
             <strong>Sentry</strong> — error monitoring for the apps. Error reports are scrubbed of
@@ -133,8 +144,9 @@ export default function Privacy() {
       <Section title="How long we keep it">
         <p>
           Booking, payment and VAT records are kept for six years after the end of the relevant tax
-          year, as UK tax law requires. Messages and reviews attached to a booking are kept as long
-          as that booking record. Everything else is deleted when you close your account.
+          year, as UK tax law requires. Anonymised reviews attached to a booking are kept as long as
+          that booking record. Everything else — including your profile, addresses, uploaded
+          documents and chat messages — is deleted when you close your account.
         </p>
       </Section>
 
@@ -144,8 +156,9 @@ export default function Privacy() {
           we use it, and to receive it in a portable format. Two of these are built into the app:
           from <Link href="/account">your account</Link> you can download everything we hold about
           you, and you can permanently delete your account. Deletion removes your profile,
-          addresses, messages and reviews; it does not remove the financial records we are legally
-          required to keep, which are retained without your contact details attached.
+          addresses, login credentials, uploaded documents and messages; it does not remove booking,
+          anonymised review and financial ledger records we are required to keep for six years (tax,
+          VAT and audit requirements), which are retained without your contact details attached.
         </p>
         <p>
           To exercise any other right, email{' '}

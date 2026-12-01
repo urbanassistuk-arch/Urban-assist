@@ -46,12 +46,13 @@ type Promo = {
   max_discount_pence: number | null;
   category_id: string | null;
   show_on_home: boolean;
+  is_public: boolean;
 };
 
 const PromoIdSchema = z.object({ id: z.string().uuid() });
 
 const PROMO_SELECT =
-  'id, code, discount_type, discount_value, max_redemptions, redemption_count, expires_at, name, is_active, starts_at, per_user_limit, first_booking_only, min_order_pence, max_discount_pence, category_id, show_on_home';
+  'id, code, discount_type, discount_value, max_redemptions, redemption_count, expires_at, name, is_active, starts_at, per_user_limit, first_booking_only, min_order_pence, max_discount_pence, category_id, show_on_home, is_public';
 
 function fail(reason: string) {
   redirect(`/promotions?error=${encodeURIComponent(reason)}`);
@@ -74,6 +75,7 @@ async function createPromo(formData: FormData) {
     category_id: formData.get('category_id'),
     first_booking_only: formData.get('first_booking_only'),
     show_on_home: formData.get('show_on_home'),
+    is_public: formData.get('is_public'),
   });
   if (!parsed.success) fail(parsed.error.issues[0]?.message ?? 'Check the form');
   const row = promoRowFromInput(parsed.data!, user.id);
@@ -160,6 +162,29 @@ async function setPromoHome(formData: FormData) {
     context: { show_on_home },
   });
   void revalidateCustomer(['homepage-data']);
+  revalidatePath('/promotions');
+}
+
+async function setPromoPublic(formData: FormData) {
+  'use server';
+  const { db, user } = await requireAdminPermission('can_manage_promo_codes');
+  const parsed = PromoIdSchema.extend({ is_public: z.enum(['0', '1']) }).safeParse({
+    id: formData.get('id'),
+    is_public: formData.get('is_public'),
+  });
+  if (!parsed.success) return;
+  const is_public = parsed.data.is_public === '1';
+  const { error } = await (db as any).from('promo_codes').update({ is_public }).eq('id', parsed.data.id);
+  if (error) {
+    console.error('[promotions] setPromoPublic failed:', error);
+    return;
+  }
+  await logAdminAction(db, user, {
+    action: 'PROMO_UPDATE',
+    entityType: 'promo_code',
+    entityId: parsed.data.id,
+    context: { is_public },
+  });
   revalidatePath('/promotions');
 }
 
@@ -315,6 +340,10 @@ export default async function PromotionsPage(props: {
             <input type="checkbox" name="show_on_home" className="h-4 w-4 rounded border-hairline accent-accent" />
             Show on home banner
           </label>
+          <label className="col-span-2 flex items-center gap-2 text-xs font-semibold text-ink">
+            <input type="checkbox" name="is_public" className="h-4 w-4 rounded border-hairline accent-accent" />
+            Public (list on account page)
+          </label>
           <Button type="submit" className="col-span-2 font-semibold sm:col-span-6">
             Create code
           </Button>
@@ -367,6 +396,7 @@ export default async function PromotionsPage(props: {
                       p.min_order_pence != null && `min £${(p.min_order_pence / 100).toFixed(0)}`,
                       p.max_discount_pence != null && `cap £${(p.max_discount_pence / 100).toFixed(0)}`,
                       p.category_id && (categoryName.get(p.category_id) ?? 'one category'),
+                      p.is_public ? 'public on account' : 'private code',
                       p.show_on_home && 'on home banner',
                     ]
                       .filter(Boolean)
@@ -418,6 +448,13 @@ export default async function PromotionsPage(props: {
                         <input type="hidden" name="show" value={p.show_on_home ? '0' : '1'} />
                         <Button type="submit" variant="ghost" size="sm" className="w-full">
                           {p.show_on_home ? 'Remove from home banner' : 'Show on home banner'}
+                        </Button>
+                      </form>
+                      <form action={setPromoPublic}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="is_public" value={p.is_public ? '0' : '1'} />
+                        <Button type="submit" variant="ghost" size="sm" className="w-full">
+                          {p.is_public ? 'Hide from account page' : 'List on account page'}
                         </Button>
                       </form>
                       <form action={setPromoActive}>

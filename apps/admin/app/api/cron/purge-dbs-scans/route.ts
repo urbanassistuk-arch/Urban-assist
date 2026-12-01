@@ -1,5 +1,6 @@
 // Build-time guard: this route reads CRON_SECRET — never import from client code.
 import 'server-only';
+import { safeRouteError } from '@urban-assist/utils';
 import { bearerMatches } from '@urban-assist/utils/bearer';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -90,7 +91,8 @@ async function handlePurge(req: NextRequest) {
     if (updateErr) throw updateErr;
 
     return NextResponse.json({ ok: true, purged: paths.length, firestore });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message, firestore }, { status: 500 });
+  } catch (e: unknown) {
+    console.error('[cron/purge-dbs-scans] failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'purge_failed'), firestore }, { status: 500 });
   }
 }

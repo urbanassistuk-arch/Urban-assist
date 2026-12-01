@@ -53,48 +53,45 @@ export async function exportUserData(db: SupabaseClient, userId: string) {
 
 /**
  * Right-to-erasure (Article 17). Blocks deletion while the user has open
- * obligations, then removes the auth user — profiles and every child row
- * cascade from the auth.users FK (0001_schema.sql:28). `admin` must be a
+ * obligations, atomically anonymises contact details in Postgres while retaining
+ * six-year tax/VAT/booking/review records (without contact details), cleans up
+ * personal storage files, and removes the auth user. `admin` must be a
  * service-role client.
  */
 export async function deleteUserAccount(
-  db: SupabaseClient,
+  _db: SupabaseClient,
   admin: SupabaseClient,
   userId: string,
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
-  // Active jobs on either side block deletion.
-  const { count: activeAsCustomer } = await db
-    .from('bookings')
-    .select('id', { count: 'exact', head: true })
-    .eq('customer_id', userId)
-    .in('status', ACTIVE_BOOKING_STATUSES);
-  const { count: activeAsProvider } = await db
-    .from('bookings')
-    .select('id', { count: 'exact', head: true })
-    .eq('provider_id', userId)
-    .in('status', ACTIVE_BOOKING_STATUSES);
-  if ((activeAsCustomer ?? 0) > 0 || (activeAsProvider ?? 0) > 0) {
-    return { ok: false, reason: 'You have an active booking. It must finish before you can delete your account.' };
+  const { data, error: rpcError } = await (admin as any).rpc('anonymise_user_account', {
+    p_user_id: userId,
+  });
+  if (rpcError) {
+    console.error('[account] anonymise_user_account failed:', rpcError);
+    return { ok: false, reason: 'Account cannot be deleted right now. Please contact support.' };
   }
 
-  // A positive wallet balance is money owed to the user.
-  const { data: ledger } = await db
-    .from('wallet_ledger')
-    .select('amount_pence')
-    .eq('profile_id', userId);
-  const walletBalance = (ledger ?? []).reduce((sum, row) => sum + (row.amount_pence ?? 0), 0);
-  if (walletBalance > 0) {
-    return { ok: false, reason: 'Your wallet still holds a balance. Spend or withdraw it before deleting your account.' };
+  const outcome = data as { ok?: boolean; reason?: string } | null;
+  if (!outcome?.ok) {
+    return {
+      ok: false,
+      reason: outcome?.reason ?? 'Account cannot be deleted right now.',
+    };
   }
 
-  // Unpaid provider earnings block deletion.
-  const { count: pendingPayouts } = await db
-    .from('payouts')
-    .select('id', { count: 'exact', head: true })
-    .eq('provider_id', userId)
-    .eq('status', 'pending');
-  if ((pendingPayouts ?? 0) > 0) {
-    return { ok: false, reason: 'You have a pending payout. Wait for it to settle before deleting your account.' };
+  for (const bucket of ['avatars', 'provider_documents'] as const) {
+    try {
+      const { data: objects } = await admin.storage.from(bucket).list(userId, { limit: 100 });
+      const paths = (objects ?? [])
+        .map((obj: { name?: string }) => obj.name)
+        .filter((name: string | undefined): name is string => Boolean(name))
+        .map((name) => `${userId}/${name}`);
+      if (paths.length > 0) {
+        await admin.storage.from(bucket).remove(paths);
+      }
+    } catch {
+      // Best-effort storage cleanup; auth deletion must proceed once DB PII is scrubbed.
+    }
   }
 
   const { error } = await admin.auth.admin.deleteUser(userId);

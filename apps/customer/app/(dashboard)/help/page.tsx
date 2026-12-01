@@ -3,7 +3,7 @@ import HelpClient from './help-client';
 // Shared with help-client.tsx so the JSON-LD below is built from the exact
 // array the page renders — see the note in faqs.ts.
 import { FAQS } from './faqs';
-import { customerAppUrl } from '@urban-assist/utils';
+import { customerAppUrl, safeJsonLd } from '@urban-assist/utils';
 
 export const metadata: Metadata = {
   title: 'Help & Support',
@@ -42,11 +42,11 @@ export default function HelpPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       <HelpClient />
     </>

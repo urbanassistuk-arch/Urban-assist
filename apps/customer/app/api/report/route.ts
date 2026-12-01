@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { readJson } from '@urban-assist/utils';
 
 // Report a review, message or profile (PR9, moderation). The row is written
 // as the signed-in user (RLS: reporter_id must be auth.uid()); the admin
@@ -23,7 +24,9 @@ export async function POST(req: NextRequest) {
   const { success } = await writeRateLimit('report').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   const { error } = await db.from('user_reports').insert({

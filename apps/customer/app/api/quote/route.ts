@@ -4,7 +4,8 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { computeNetServicePrice } from '@urban-assist/domain';
 import { SelectionsSchema, toSkuSelections } from '../../../lib/booking-selections';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
+import { readJson, safeRouteError } from '@urban-assist/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,13 +24,15 @@ const Schema = z.object({
  * client-side via quote() on top of net_pence — identical to the server path.
  */
 export async function POST(req: Request) {
-  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  const { user, denied } = await getRouteRole(await getSupabaseServer(), 'customer');
   if (!user) return denied;
 
   const { success } = await writeRateLimit('quote').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   if (!parsed.data.provider_service_id && !parsed.data.service_sku_id) {
     return NextResponse.json({ error: 'service_required' }, { status: 400 });
@@ -46,7 +49,8 @@ export async function POST(req: Request) {
       selections: toSkuSelections(parsed.data.selections),
     });
     return NextResponse.json({ base_pence: basePence, net_pence: netPence });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 400 });
+  } catch (e: unknown) {
+    console.error('[quote] failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'quote_failed') }, { status: 400 });
   }
 }

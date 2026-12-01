@@ -4,14 +4,27 @@ const getUser = vi.fn();
 const upsert = vi.fn();
 const setCached = vi.fn();
 const stored: { current: { recorded_at: string } | null } = { current: null };
+let userRole: string | null = 'provider';
 
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(async () => ({
     auth: { getUser },
-    from: () => ({
-      upsert,
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: stored.current }) }) }),
-    }),
+    from: (table: string) =>
+      table === 'profiles'
+        ? {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: userRole ? { role: userRole } : null,
+                  error: null,
+                }),
+              }),
+            }),
+          }
+        : {
+            upsert,
+            select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: stored.current }) }) }),
+          },
   })),
 }));
 const limitLocation = vi.fn(async () => ({ success: true, reset: Date.now() + 60_000 }));
@@ -41,11 +54,36 @@ function post(body: unknown) {
 describe('POST /api/provider location', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    userRole = 'provider';
     getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
     upsert.mockResolvedValue({ error: null });
     setCached.mockResolvedValue(undefined);
     limitLocation.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
     stored.current = null;
+  });
+
+  it('returns 403 for a customer session and writes nothing', async () => {
+    userRole = 'customer';
+
+    const res = await post({ lat: 51.5, lng: -0.12 });
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 on malformed JSON', async () => {
+    const res = await POST(
+      new Request('http://local/api/location', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+    );
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+    expect(upsert).not.toHaveBeenCalled();
   });
 
   it('returns 401 without a session and writes nothing', async () => {

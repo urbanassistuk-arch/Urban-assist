@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./constants": "./src/constants.ts",
+    "./env": "./src/env-schema.ts",
     "./sentry-scrub": "./src/sentry-scrub.ts",
     "./bearer": "./src/bearer.ts"
   },

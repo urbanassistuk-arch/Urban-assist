@@ -1,5 +1,6 @@
 // Build-time guard: this route reads CRON_SECRET — never import from client code.
 import 'server-only';
+import { safeRouteError } from '@urban-assist/utils';
 import { bearerMatches } from '@urban-assist/utils/bearer';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
     const { error } = await db.rpc('compute_daily_metrics', { p_day: day });
     if (error) {
       console.error('[backfill-metrics] failed', day, error.message);
-      return NextResponse.json({ error: error.message, day, computed }, { status: 500 });
+      return NextResponse.json({ error: safeRouteError(error, 'backfill_failed'), day, computed }, { status: 500 });
     }
     computed += 1;
   }

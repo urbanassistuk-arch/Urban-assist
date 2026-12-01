@@ -17,6 +17,7 @@ type StaffMember = {
   profile_id: string;
   profile?: { full_name?: string | null; email?: string | null } | null;
   roles: RoleCode[];
+  mfa_enrolled?: boolean | null;
   workload?: { open_tickets: number; actions_7d: number };
 };
 
@@ -201,7 +202,14 @@ export default function StaffRolesPage() {
             {staff.map((member) => (
               <tr key={member.profile_id} className="text-sm hover:bg-hairline/10">
                 <td className="px-5 py-4">
-                  <div className="font-medium text-ink">{member.profile?.full_name || 'Unnamed admin'}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-ink">{member.profile?.full_name || 'Unnamed admin'}</span>
+                    {member.mfa_enrolled === false && (
+                      <span className="rounded bg-amber/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-deep">
+                        No TOTP enrolled
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-muted">{member.profile?.email}</div>
                 </td>
                 <td className="px-5 py-4">

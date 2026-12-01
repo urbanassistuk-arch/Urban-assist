@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 type Filter = [string, string, unknown];
 
 const state = vi.hoisted(() => ({
+  role: 'customer' as string | null,
   row: null as Record<string, unknown> | null,
   updated: [] as Array<{ id: string }>,
   lastUpdate: null as null | { payload: Record<string, unknown>; filters: Filter[] },
@@ -14,19 +15,31 @@ const state = vi.hoisted(() => ({
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'cust-1' } } }) },
-    from: () => ({
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.row }) }) }),
-      update(payload: Record<string, unknown>) {
-        const filters: Filter[] = [];
-        state.lastUpdate = { payload, filters };
-        const chain = {
-          eq: (col: string, v: unknown) => (filters.push(['eq', col, v]), chain),
-          in: (col: string, v: unknown) => (filters.push(['in', col, v]), chain),
-          select: async () => ({ data: state.updated, error: null }),
-        };
-        return chain;
-      },
-    }),
+    from: (table: string) =>
+      table === 'profiles'
+        ? {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: state.role ? { role: state.role } : null,
+                  error: null,
+                }),
+              }),
+            }),
+          }
+        : {
+            select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.row }) }) }),
+            update(payload: Record<string, unknown>) {
+              const filters: Filter[] = [];
+              state.lastUpdate = { payload, filters };
+              const chain = {
+                eq: (col: string, v: unknown) => (filters.push(['eq', col, v]), chain),
+                in: (col: string, v: unknown) => (filters.push(['in', col, v]), chain),
+                select: async () => ({ data: state.updated, error: null }),
+              };
+              return chain;
+            },
+          },
   }),
 }));
 vi.mock('@urban-assist/domain/chef', () => ({ runChefTriage: vi.fn() }));
@@ -46,12 +59,32 @@ function post(body: unknown) {
 }
 
 beforeEach(() => {
+  state.role = 'customer';
   state.row = { id: ID, status: 'quoted', notes: null, quoted_price_pence: 45000 };
   state.updated = [{ id: ID }];
   state.lastUpdate = null;
 });
 
 describe('POST /api/chef-bookings/[id]/respond accept', () => {
+  it('returns 403 for a provider session', async () => {
+    state.role = 'provider';
+    const res = await post({ action: 'accept', quoted_price_pence: 45000 });
+    expect(res.status).toBe(403);
+    expect(state.lastUpdate).toBeNull();
+  });
+
+  it('returns 400 on malformed JSON', async () => {
+    const res = await POST(
+      new Request(`http://local/api/chef-bookings/${ID}/respond`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+      { params: Promise.resolve({ id: ID }) },
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+  });
   it('confirms with status and the displayed price pinned in the same statement', async () => {
     const res = await post({ action: 'accept', quoted_price_pence: 45000 });
 

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { sendBookingMessage } from '@urban-assist/domain/messages';
-import { detectCrisis } from '@urban-assist/utils';
+import { detectCrisis, extractErrorMessage, readJson, safeRouteError } from '@urban-assist/utils';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
@@ -19,7 +19,9 @@ export async function POST(req: NextRequest) {
   const { success } = await writeRateLimit('messages').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   try {
@@ -47,8 +49,10 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ ...message, crisis });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'message_send_failed';
-    const status = message === 'forbidden' ? 403 : message === 'booking_not_found' ? 404 : 400;
+    const raw = extractErrorMessage(error).trim();
+    const status = raw === 'forbidden' ? 403 : raw === 'booking_not_found' ? 404 : 400;
+    const message = safeRouteError(error, 'message_send_failed');
+    if (message === 'message_send_failed') console.error('[provider/messages] failed:', error);
     return NextResponse.json({ error: message }, { status });
   }
 }

@@ -1508,6 +1508,7 @@ export type Database = {
           first_booking_only: boolean
           id: string
           is_active: boolean
+          is_public: boolean
           max_discount_pence: number | null
           max_redemptions: number | null
           min_order_pence: number | null
@@ -1529,6 +1530,7 @@ export type Database = {
           first_booking_only?: boolean
           id?: string
           is_active?: boolean
+          is_public?: boolean
           max_discount_pence?: number | null
           max_redemptions?: number | null
           min_order_pence?: number | null
@@ -1550,6 +1552,7 @@ export type Database = {
           first_booking_only?: boolean
           id?: string
           is_active?: boolean
+          is_public?: boolean
           max_discount_pence?: number | null
           max_redemptions?: number | null
           min_order_pence?: number | null

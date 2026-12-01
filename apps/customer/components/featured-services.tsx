@@ -1,7 +1,7 @@
 import type { HomepageService } from '../lib/homepage-data';
 import { serviceHref } from '../lib/service-href';
 import { TrendingRail } from './trending-rail';
-import { customerAppUrl } from '@urban-assist/utils';
+import { customerAppUrl, safeJsonLd } from '@urban-assist/utils';
 
 interface FeaturedServicesProps {
   trending: HomepageService[];
@@ -56,7 +56,7 @@ export function FeaturedServices({ trending }: FeaturedServicesProps) {
       {itemListJson && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJson) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJson) }}
         />
       )}
       <div className="mx-auto max-w-page px-6">

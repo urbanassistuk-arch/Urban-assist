@@ -3,9 +3,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const getUser = vi.fn();
 const upsert = vi.fn();
 const rpc = vi.fn();
+let userRole: string | null = 'provider';
 
 vi.mock('@urban-assist/db/server', () => ({
-  getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
+  getSupabaseServer: vi.fn(async () => ({
+    auth: { getUser },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({
+            data: userRole ? { role: userRole } : null,
+            error: null,
+          }),
+        }),
+      }),
+    }),
+  })),
   createServiceRole: vi.fn(() => ({
     from: fromTable,
     upsert,
@@ -65,12 +78,32 @@ function activeItem() {
 beforeEach(() => {
   vi.clearAllMocks();
   tables.clear();
+  userRole = 'provider';
   getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
   upsert.mockResolvedValue({ error: null });
   rpc.mockResolvedValue({ error: null });
 });
 
 describe('provider training quiz', () => {
+  it('returns 403 for a customer session on GET and POST', async () => {
+    userRole = 'customer';
+
+    const getRes = await GET(new Request('http://local/x') as any, {
+      params: Promise.resolve({ itemId: ITEM_ID }),
+    });
+    expect(getRes.status).toBe(403);
+
+    const postRes = await POST(
+      new Request('http://local/x', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ answers: [] }),
+      }) as any,
+      { params: Promise.resolve({ itemId: ITEM_ID }) },
+    );
+    expect(postRes.status).toBe(403);
+    expect(upsert).not.toHaveBeenCalled();
+  });
   it('GET serves questions without ever leaking correct_index', async () => {
     tables.set('training_items', [activeItem()]);
     tables.set('training_quiz_questions', [

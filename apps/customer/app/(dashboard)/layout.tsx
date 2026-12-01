@@ -113,7 +113,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ]);
   // Non-customers may still view the public browse pages; the wrong-app
   // bounce only applies to customer-only surfaces.
-  if (profile?.role !== 'customer' && !isPublicPath(pathname)) redirect('/api/auth/wrong-app');
+  if (profile?.role !== 'customer' && !isPublicPath(pathname)) redirect('/wrong-app');
 
   return (
     <AppShell

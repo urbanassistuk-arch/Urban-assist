@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { adminPasswordRateLimit, rateLimited } from '@urban-assist/integrations/redis';
+import { readJson, safeRouteError, userFacingError } from '@urban-assist/utils';
 import { requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { ROLE_OPTIONS } from '../../../../lib/admin-policy';
@@ -22,8 +23,8 @@ export async function POST(request: Request) {
   try {
     const { user } = await requireAdminRole(ROLE_OPTIONS.map((r) => r.code));
     actor = user;
-  } catch (e: any) {
-    const message = e?.message ?? 'unauthorized';
+  } catch (e: unknown) {
+    const message = safeRouteError(e, 'unauthorized');
     const status = message === 'forbidden' ? 403 : 401;
     return NextResponse.json({ error: message }, { status });
   }
@@ -33,7 +34,9 @@ export async function POST(request: Request) {
     return rateLimited(rlRes, 'Too many attempts — try again in a few minutes.');
   }
 
-  const parsed = BodySchema.safeParse(await request.json().catch(() => null));
+  const json = await readJson(request);
+  if (!json.ok) return json.response;
+  const parsed = BodySchema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'New password must be at least 12 characters.' },
@@ -76,8 +79,9 @@ export async function POST(request: Request) {
 
   const { error: updateError } = await sessionDb.auth.updateUser({ password: newPassword });
   if (updateError) {
+    console.error('[admin/auth/password] update failed:', updateError);
     return NextResponse.json(
-      { error: updateError.message || 'Unable to update password.' },
+      { error: userFacingError(updateError, 'Unable to update password.') },
       { status: 400 },
     );
   }

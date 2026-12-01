@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson, safeRouteError } from '@urban-assist/utils';
+import { adminActionRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../../lib/admin-auth';
 import { issueRefund } from '../../../../../lib/admin-refunds';
 
@@ -19,7 +20,11 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   try {
     const { db, user } = await requireAdminPermission('can_manage_payments');
-    const parsed = Schema.safeParse(await req.json().catch(() => null));
+    const rlRes = await adminActionRateLimit('refund', 20, '15 m').limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = Schema.safeParse(json.body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     const result = await issueRefund(db, user, {
       bookingId: params.id,
@@ -28,10 +33,15 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       cancelBooking: parsed.data.cancel_booking,
       request: req,
     });
-    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+    if (!result.ok) {
+      const error = safeRouteError(result.error, 'refund_failed');
+      if (error === 'refund_failed') console.error('[admin/payments/refund]', result.error);
+      return NextResponse.json({ error }, { status: result.status });
+    }
     return NextResponse.json(result);
-  } catch (error: any) {
+  } catch (error: unknown) {
     const status = getAuthErrorStatus(error) ?? 500;
-    return NextResponse.json({ error: error?.message ?? 'refund_failed' }, { status });
+    if (status === 500) console.error('[admin/payments/refund] failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'refund_failed') }, { status });
   }
 }

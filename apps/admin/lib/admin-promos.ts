@@ -30,6 +30,7 @@ export const PromoCreateInput = z
     category_id: z.preprocess((v) => (v == null || String(v).trim() === '' ? null : v), z.nullable(z.string().uuid())),
     first_booking_only: checkbox,
     show_on_home: checkbox,
+    is_public: checkbox,
   })
   .superRefine((v, ctx) => {
     if (v.discount_type === 'percent' && (v.discount_value <= 0 || v.discount_value > 100)) {
@@ -61,6 +62,7 @@ export function promoRowFromInput(v: PromoCreate, createdBy: string) {
     category_id: v.category_id,
     first_booking_only: v.first_booking_only,
     show_on_home: v.show_on_home,
+    is_public: v.is_public,
     is_active: true,
     created_by: createdBy,
   };

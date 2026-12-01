@@ -44,6 +44,7 @@ export default defineConfig({
       'apps/**/app/api/**/*.test.tsx',
       'apps/customer/__tests__/**/*.ts',
       'load/**/*.test.ts',
+      'supabase/functions/**/*.test.ts',
     ],
     coverage: {
       provider: 'v8',

@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
 import { payoutRateLimit, rateLimited } from '@urban-assist/integrations/redis';
-import { userFacingError } from '@urban-assist/utils';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { readOptionalJson, userFacingError } from '@urban-assist/utils';
+import { getRouteRole } from '@urban-assist/db/route-auth';
 
 // Release amounts are derived from completed bookings and settled payments.
 // A legacy amountPence value in the request body is parsed (so malformed
@@ -18,14 +18,17 @@ const Schema = z
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
 
   const rlRes = await payoutRateLimit().limit(user.id);
   if (!rlRes.success) return rateLimited(rlRes, 'too_many_requests', 3600);
 
+  const json = await readOptionalJson(req);
+  if (!json.ok) return json.response;
+
   try {
-    Schema.parse(await req.json().catch(() => ({})));
+    Schema.parse(json.body);
     const result = await releaseProviderEarnings(createServiceRole(), user.id);
     return NextResponse.json(result);
   } catch (error: unknown) {

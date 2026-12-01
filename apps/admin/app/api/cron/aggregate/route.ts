@@ -1,5 +1,6 @@
 // Build-time guard: this route reads CRON_SECRET — never import from client code.
 import 'server-only';
+import { safeRouteError } from '@urban-assist/utils';
 import { bearerMatches } from '@urban-assist/utils/bearer';
 import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
@@ -31,7 +32,8 @@ async function handleAggregation(req: NextRequest) {
   try {
     const stats = await aggregateDashboardStats(createServiceRole());
     return NextResponse.json({ ok: true, stats });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    console.error('[cron/aggregate] failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'aggregation_failed') }, { status: 500 });
   }
 }

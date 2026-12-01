@@ -47,12 +47,17 @@ export function redis(): Redis | Shim {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' && !process.env.VITEST) {
       console.warn('[homeease] Upstash Redis env missing — using in-memory shim');
     }
     _redis = memoryShim();
   } else {
-    _redis = new Redis({ url, token, retry: { retries: 1, backoff: () => 50 } });
+    _redis = new Redis({
+      url,
+      token,
+      signal: () => AbortSignal.timeout(5_000),
+      retry: { retries: 1, backoff: () => 50 },
+    });
   }
   return _redis;
 }

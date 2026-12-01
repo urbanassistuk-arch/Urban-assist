@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { isUuid } from '@urban-assist/utils';
+import { extractErrorMessage, isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { rescheduleBooking } from '@urban-assist/domain';
 import { z } from 'zod';
 import { getRouteUser } from '@urban-assist/db/route-auth';
@@ -14,7 +14,9 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   const { user, denied } = await getRouteUser(await getSupabaseServer());
   if (!user) return denied;
 
-  const parsed = Schema.safeParse(await req.json().catch(() => ({})));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_time' }, { status: 400 });
   }
@@ -26,8 +28,11 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
       scheduledAt: parsed.data.scheduled_at,
     });
     return NextResponse.json({ ok: true });
-  } catch (e: any) {
-    const status = e.message === 'forbidden' ? 403 : e.message === 'booking_not_found' ? 404 : 400;
-    return NextResponse.json({ error: e.message ?? 'failed_to_reschedule' }, { status });
+  } catch (e: unknown) {
+    const raw = extractErrorMessage(e).trim();
+    const status = raw === 'forbidden' ? 403 : raw === 'booking_not_found' ? 404 : 400;
+    const message = safeRouteError(e, 'failed_to_reschedule');
+    if (message === 'failed_to_reschedule') console.error('[customer/bookings/reschedule] failed:', e);
+    return NextResponse.json({ error: message }, { status });
   }
 }

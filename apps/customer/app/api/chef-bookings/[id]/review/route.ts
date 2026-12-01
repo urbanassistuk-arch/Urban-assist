@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson } from '@urban-assist/utils';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
@@ -24,7 +24,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { success } = await writeRateLimit('reviews').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   const { data: row } = await db.from('chef_bookings').select('id, status, customer_id').eq('id', id).maybeSingle();

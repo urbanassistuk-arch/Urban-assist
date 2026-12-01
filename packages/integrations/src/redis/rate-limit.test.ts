@@ -6,6 +6,8 @@ import {
   _clearMemoryRateLimitsForTests,
   _memoryBucketCountForTests,
   adminMfaRateLimit,
+  adminActionRateLimit,
+  cspReportRateLimit,
   otpPhoneDailyRateLimit,
   rateLimited,
   writeRateLimit,
@@ -77,6 +79,21 @@ describe('memory rate-limit fallback (no Upstash)', () => {
     const fallback = rateLimited({ success: false }, 'too_many_requests', 90);
     expect(fallback.status).toBe(429);
     expect(fallback.headers.get('Retry-After')).toBe('90');
+  });
+
+  it('bounds cspReportRateLimit and adminActionRateLimit per key', async () => {
+    const csp = cspReportRateLimit();
+    for (let i = 0; i < 30; i++) {
+      expect((await csp.limit('ip:1.2.3.4')).success).toBe(true);
+    }
+    expect((await csp.limit('ip:1.2.3.4')).success).toBe(false);
+
+    const adminRl = adminActionRateLimit('refund', 5, '15 m');
+    for (let i = 0; i < 5; i++) {
+      expect((await adminRl.limit('admin-1')).success).toBe(true);
+    }
+    expect((await adminRl.limit('admin-1')).success).toBe(false);
+    expect((await adminRl.limit('admin-2')).success).toBe(true);
   });
 });
 

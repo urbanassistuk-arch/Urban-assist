@@ -153,7 +153,13 @@ async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolea
       .limit(8);
 
     if (data && data.length > 0) {
-      const authorIds = [...new Set(data.map((r) => r.author_id))];
+      const authorIds = [
+        ...new Set(
+          data
+            .map((r) => r.author_id)
+            .filter((id): id is string => typeof id === 'string' && id.length > 0),
+        ),
+      ];
       // Review authors are customers, and anon RLS only exposes provider
       // profiles — the anon lookup returns nothing and every review rendered
       // as "Verified Customer · UK". Service role reads the display fields;
@@ -162,10 +168,12 @@ async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolea
       // reaches the page payload.
       // NB: profiles has no city column — the old select named one, so the
       // whole lookup errored and every author fell back to the generic label.
-      const { data: profiles } = await createServiceRole({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS })
-        .from('profiles')
-        .select('id, full_name, avatar_url')
-        .in('id', authorIds);
+      const { data: profiles } = authorIds.length
+        ? await createServiceRole({ timeoutMs: HOMEPAGE_DB_TIMEOUT_MS })
+            .from('profiles')
+            .select('id, full_name, avatar_url')
+            .in('id', authorIds)
+        : { data: [] };
 
       const profileMap = new Map(
         (profiles ?? []).map((p) => [
@@ -178,7 +186,7 @@ async function fetchReviews(): Promise<{ reviews: HomepageReview[]; real: boolea
       );
 
       const reviewsFromDb: HomepageReview[] = data.map((r) => {
-        const author = profileMap.get(r.author_id);
+        const author = r.author_id ? profileMap.get(r.author_id) : undefined;
         return {
           id: r.id,
           authorName: author?.name ?? 'Verified customer',

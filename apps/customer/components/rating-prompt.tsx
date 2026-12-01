@@ -36,12 +36,17 @@ export function RatingPrompt({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
+  const tipKeyRef = React.useRef<string | null>(null);
   // Tips stay on the legacy Card Element by design (not migrated to the shared
   // Payment Element): createTipIntent uses a Connect destination charge
   // (transfer_data.destination), and wallet/redirect method support for that
   // setup is unverified. Revisit only after confirming Dashboard-enabled
   // methods settle correctly for destination charges.
   const [cardElement, setCardElement] = React.useState<any>(null);
+
+  React.useEffect(() => {
+    tipKeyRef.current = null;
+  }, [booking.id, selectedTip, customTip]);
 
   React.useEffect(() => {
     if (!selectedTip || typeof window === 'undefined') {
@@ -117,9 +122,18 @@ export function RatingPrompt({
         const stripe = await getStripe();
         if (!stripe) throw new Error('Stripe failed to load');
 
+        if (!tipKeyRef.current) {
+          tipKeyRef.current =
+            typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        }
         const tipRes = await fetch('/api/tips', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: {
+            'content-type': 'application/json',
+            'Idempotency-Key': tipKeyRef.current,
+          },
           body: JSON.stringify({
             booking_id: booking.id,
             amount_pence: tipAmount,
@@ -136,6 +150,7 @@ export function RatingPrompt({
           if (payErr) {
             throw new Error(payErr.message ?? 'Tip payment failed');
           }
+          tipKeyRef.current = null;
         }
       }
 

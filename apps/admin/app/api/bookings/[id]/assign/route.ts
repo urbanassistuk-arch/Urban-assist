@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isUuid } from '@urban-assist/utils';
+import { extractErrorMessage, isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { appendBookingStatus, sendPush } from '@urban-assist/integrations/firebase';
 import { createServiceRole } from '@urban-assist/db/server';
 import { emailBookingAssigned } from '@urban-assist/domain/notifications';
@@ -23,7 +23,9 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   try {
     const { db, user, roles } = await requireAdminPermission('can_manage_bookings');
-    const parsed = Schema.safeParse(await req.json());
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = Schema.safeParse(json.body);
     if (!parsed.success)
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
@@ -66,11 +68,8 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
     }
 
     return NextResponse.json(assigned);
-  } catch (error: any) {
-    const raw = String(error?.message ?? 'assignment_failed');
-    const message = raw.includes('preference_override_reason_required')
-      ? 'Override reason required when assigning someone other than the customer’s preferred pro (min 3 characters).'
-      : raw;
+  } catch (error: unknown) {
+    const raw = extractErrorMessage(error).trim();
     const status = raw === 'unauthorized'
       ? 401
       : raw === 'mfa_required'
@@ -80,6 +79,12 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
         : raw.includes('already') || raw.includes('not_assignable')
           ? 409
           : 400;
+    const message = raw.includes('preference_override_reason_required')
+      ? 'Override reason required when assigning someone other than the customer’s preferred pro (min 3 characters).'
+      : safeRouteError(error, 'assignment_failed');
+    if (status >= 500 || message === 'assignment_failed') {
+      console.error('[admin/bookings/assign] failed:', error);
+    }
     return NextResponse.json({ error: message }, { status });
   }
 }

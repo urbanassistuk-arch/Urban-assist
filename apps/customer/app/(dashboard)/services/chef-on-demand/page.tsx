@@ -11,7 +11,7 @@ import { BOOKING_MANAGER_PHONE, HAS_BOOKING_MANAGER_PHONE } from '@/lib/chef';
 import { ChefLanding } from './chef-landing';
 import { StickyCta } from './sticky-cta';
 import { FAQS } from './data';
-import { customerAppUrl, OPERATING_CITIES } from '@urban-assist/utils';
+import { customerAppUrl, OPERATING_CITIES, safeJsonLd } from '@urban-assist/utils';
 
 export const metadata: Metadata = {
   // The root layout template already appends ' — Urban Assist'; the old title
@@ -71,9 +71,9 @@ export default async function ChefOnDemandPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(serviceJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }} />
 
       <ChefLanding />
 

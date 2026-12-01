@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, safeRouteError } from '@urban-assist/utils';
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../lib/admin-auth';
 import {
   CATALOG_KINDS,
@@ -31,10 +31,15 @@ export async function POST(req: Request) {
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const result = await uploadServiceMedia(db, user, kind as CatalogKind, id, bytes);
-    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+    if (!result.ok) {
+      const error = safeRouteError(result.error, 'media_upload_failed');
+      if (error === 'media_upload_failed') console.error('[admin/services/media]', result.error);
+      return NextResponse.json({ error }, { status: result.status });
+    }
     return NextResponse.json({ url: result.url });
-  } catch (error: any) {
+  } catch (error: unknown) {
     const status = getAuthErrorStatus(error) ?? 500;
-    return NextResponse.json({ error: error?.message ?? 'upload_failed' }, { status });
+    if (status === 500) console.error('[admin/services/media] failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'upload_failed') }, { status });
   }
 }

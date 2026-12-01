@@ -5,6 +5,7 @@ import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { submitReview } from '@urban-assist/domain';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { extractErrorMessage, readJson, safeRouteError } from '@urban-assist/utils';
 
 const Schema = z.object({
   booking_id: z.string().uuid(),
@@ -19,7 +20,9 @@ export async function POST(req: NextRequest) {
   const { success } = await writeRateLimit('reviews').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const body = parsed.data;
 
@@ -32,8 +35,10 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'review_submission_failed';
-    const status = message === 'review_already_submitted' ? 409 : 400;
+    const raw = extractErrorMessage(error).trim();
+    const status = raw === 'review_already_submitted' ? 409 : 400;
+    const message = safeRouteError(error, 'review_submission_failed');
+    if (message === 'review_submission_failed') console.error('[customer/reviews] failed:', error);
     return NextResponse.json({ error: message }, { status });
   }
 }

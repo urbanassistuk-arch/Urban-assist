@@ -22,6 +22,8 @@ export interface PostcodeResult {
   addresses?: PostcodeAddress[];
 }
 
+const POSTCODE_TIMEOUT_MS = 5_000;
+
 export async function lookupPostcode(raw: string): Promise<PostcodeResult | null> {
   const pc = raw.replace(/\s+/g, '').toUpperCase();
   if (!UK_POSTCODE_RE.test(pc)) return null;
@@ -30,10 +32,18 @@ export async function lookupPostcode(raw: string): Promise<PostcodeResult | null
   const cached = await getCached<PostcodeResult>(cacheKey);
   if (cached) return cached;
 
-  const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`);
-  if (!r.ok) return null;
-  const j = await r.json();
-  const d = j.result;
+  let d: any = null;
+  try {
+    const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`, {
+      signal: AbortSignal.timeout(POSTCODE_TIMEOUT_MS),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    d = j.result;
+  } catch (err) {
+    console.warn('[postcode] lookup failed:', err instanceof Error ? err.name : 'request_failed');
+    return null;
+  }
   if (!d) return null;
 
   const base: PostcodeResult = {
@@ -50,6 +60,7 @@ export async function lookupPostcode(raw: string): Promise<PostcodeResult | null
     try {
       const ar = await fetch(
         `https://api.getAddress.io/find/${encodeURIComponent(pc)}?api-key=${key}&expand=true`,
+        { signal: AbortSignal.timeout(POSTCODE_TIMEOUT_MS) },
       );
       if (ar.ok) {
         const aj = await ar.json();

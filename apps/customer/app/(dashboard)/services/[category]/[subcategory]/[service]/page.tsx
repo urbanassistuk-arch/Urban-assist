@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight, Clock, CheckCircle2, XCircle, ShieldCheck, BadgePoundSterling, CalendarCheck } from 'lucide-react';
-import { CANCELLATION_POLICY, formatDuration, penceCompact } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, formatDuration, penceCompact, safeJsonLd } from '@urban-assist/utils';
 import { getCategoryBySlug, getServiceBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -81,7 +81,7 @@ export default async function ServiceDetailPage(
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(graph) }}
       />
       <div className="mx-auto max-w-page px-4 pb-32 pt-6 lg:px-6 lg:pb-16">
         {/* Breadcrumb — same pattern as the category page: a nav landmark,

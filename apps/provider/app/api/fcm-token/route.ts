@@ -5,10 +5,15 @@ import { registerToken } from '@urban-assist/integrations/firebase';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { z } from 'zod';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { readJson, readOptionalJson } from '@urban-assist/utils';
 
 const Schema = z.object({
   token: z.string().trim().min(1).max(4096),
   device: z.string().trim().max(100).optional(),
+});
+
+const DeleteSchema = z.object({
+  token: z.string().trim().min(1).max(4096).optional().nullable(),
 });
 
 export async function POST(req: NextRequest) {
@@ -18,7 +23,9 @@ export async function POST(req: NextRequest) {
   // Twin of the customer route (audit #18): bound per-user token rewrite floods.
   const { success: rlOk } = await writeRateLimit('fcm-token').limit(user.id);
   if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
-  const parsed = Schema.safeParse(await req.json().catch(() => ({})));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_fcm_token' }, { status: 400 });
   }
@@ -40,7 +47,13 @@ export async function DELETE(req: NextRequest) {
   const { user, denied } = await getRouteUser(db);
   if (!user) return denied;
 
-  const { token } = await req.json().catch(() => ({ token: null }));
+  const json = await readOptionalJson(req);
+  if (!json.ok) return json.response;
+  const parsed = DeleteSchema.safeParse(json.body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'invalid_fcm_token' }, { status: 400 });
+  }
+  const token = parsed.data.token ?? null;
 
   let q = db.from('fcm_tokens').delete().eq('profile_id', user.id);
   // No token supplied: the caller is turning push off everywhere for this account.

@@ -19,6 +19,7 @@ export type SendEmailResult =
   | { ok: false; error: string };
 
 const ENDPOINT = 'https://api.resend.com/emails';
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM);
@@ -46,6 +47,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
         ...(input.text ? { text: input.text } : {}),
         ...(input.replyTo ? { reply_to: input.replyTo } : {}),
       }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
     const body = (await res.json().catch(() => null)) as
@@ -58,6 +60,9 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     }
     return { ok: true, id: body?.id ?? null };
   } catch (err) {
+    if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      return { ok: false, error: 'resend_timeout' };
+    }
     return { ok: false, error: err instanceof Error ? err.message : 'resend_request_failed' };
   }
 }

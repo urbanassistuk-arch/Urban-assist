@@ -37,8 +37,12 @@ export default async function AssignBookingPage(
 
   const [categoryRes, addressRes, customerRes, providerRes, preferredRes] = await Promise.all([
     db.from('service_categories').select('name').eq('id', booking.category_id).single(),
-    db.from('addresses').select('postcode, city').eq('id', booking.address_id).single(),
-    db.from('profiles').select('full_name, email').eq('id', booking.customer_id).single(),
+    booking.address_id
+      ? db.from('addresses').select('postcode, city').eq('id', booking.address_id).single()
+      : Promise.resolve({ data: null }),
+    booking.customer_id
+      ? db.from('profiles').select('full_name, email').eq('id', booking.customer_id).single()
+      : Promise.resolve({ data: null }),
     booking.provider_id
       ? db.from('profiles').select('full_name, email').eq('id', booking.provider_id).single()
       : Promise.resolve({ data: null }),

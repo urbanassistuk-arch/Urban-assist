@@ -33,12 +33,26 @@ describe('userFacingError', () => {
     );
   });
 
-  it.each([[undefined], [null], [''], ['   '], [{}]])('falls back for %s', (v) => {
+  it.each([[undefined], [null], [''], ['   '], [{}], [{ message: 123 }]])('falls back for %s', (v) => {
     expect(userFacingError(v, FALLBACK)).toBe(FALLBACK);
   });
 
-  it('never shows Stripe key errors', () => {
+  it('handles plain { message } objects consistently with Error instances', () => {
+    expect(userFacingError({ message: 'Pick a date before continuing.' }, FALLBACK)).toBe(
+      'Pick a date before continuing.',
+    );
+    expect(userFacingError({ message: 'Too many requests' }, FALLBACK)).toMatch(/too many/i);
+    expect(
+      userFacingError({ message: 'column "internal_fee_bps" does not exist' }, FALLBACK),
+    ).toBe(FALLBACK);
+  });
+
+  it('never shows Stripe key or internal Stripe/runtime/DB errors', () => {
     expect(userFacingError(new Error('Expired API Key provided: sk_test_***8HWPg8'), FALLBACK)).toBe(FALLBACK);
+    expect(userFacingError(new Error('No such account: acct_internal_123'), FALLBACK)).toBe(FALLBACK);
+    expect(userFacingError(new Error('No such payment_intent: pi_123'), FALLBACK)).toBe(FALLBACK);
+    expect(userFacingError(new Error("Cannot read properties of null (reading 'id')"), FALLBACK)).toBe(FALLBACK);
+    expect(userFacingError(new Error('deadlock detected'), FALLBACK)).toBe(FALLBACK);
   });
 
   // A long message is database-shaped even without a keyword hit.

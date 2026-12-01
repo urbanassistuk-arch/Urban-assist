@@ -47,11 +47,29 @@ describe('sendEmail', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://api.resend.com/emails');
     expect(init.headers.Authorization).toBe('Bearer re_test_key');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(JSON.parse(init.body)).toEqual({
       from: 'Urban Assist <hello@example.com>',
       to: ['a@example.com'],
       subject: 'hi',
       html: '<p>hi</p>',
+    });
+  });
+
+  it('maps AbortError and TimeoutError to resend_timeout', async () => {
+    configure();
+    const timeoutErr = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(timeoutErr));
+    await expect(sendEmail({ to: 'a@example.com', subject: 'hi', text: 'hi' })).resolves.toEqual({
+      ok: false,
+      error: 'resend_timeout',
+    });
+
+    const abortErr = Object.assign(new Error('aborted'), { name: 'AbortError' });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(abortErr));
+    await expect(sendEmail({ to: 'a@example.com', subject: 'hi', text: 'hi' })).resolves.toEqual({
+      ok: false,
+      error: 'resend_timeout',
     });
   });
 

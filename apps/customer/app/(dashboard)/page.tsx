@@ -13,7 +13,7 @@ import { BookAgain } from '@/components/book-again';
 import { isMobileUA } from '@/lib/device';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { sortProsByDistance } from '@/lib/top-pros';
-import { customerAppUrl, OPERATING_CITIES } from '@urban-assist/utils';
+import { customerAppUrl, OPERATING_CITIES, safeJsonLd } from '@urban-assist/utils';
 
 async function getCustomerLocation() {
   const db = await getSupabaseServer();
@@ -115,7 +115,7 @@ export default async function LandingPage() {
   const jsonLdScript = (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJson) }}
+      dangerouslySetInnerHTML={{ __html: safeJsonLd(businessJson) }}
     />
   );
 

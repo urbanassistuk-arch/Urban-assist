@@ -4,6 +4,7 @@ const getUser = vi.fn();
 const insert = vi.fn();
 const runChefTriage = vi.fn();
 const limitChef = vi.fn();
+let userRole: string | null = 'customer';
 
 vi.mock('next/server', async (importOriginal) => {
   const actual = await importOriginal<typeof import('next/server')>();
@@ -12,12 +13,24 @@ vi.mock('next/server', async (importOriginal) => {
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(async () => ({
     auth: { getUser },
-    from: () => ({
-      insert: (payload: unknown) => {
-        insert(payload);
-        return { select: () => ({ single: async () => ({ data: { id: 'chef-1' }, error: null }) }) };
-      },
-    }),
+    from: (table: string) =>
+      table === 'profiles'
+        ? {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: userRole ? { role: userRole } : null,
+                  error: null,
+                }),
+              }),
+            }),
+          }
+        : {
+            insert: (payload: unknown) => {
+              insert(payload);
+              return { select: () => ({ single: async () => ({ data: { id: 'chef-1' }, error: null }) }) };
+            },
+          },
   })),
 }));
 vi.mock('@urban-assist/domain/chef', () => ({ runChefTriage }));
@@ -56,8 +69,32 @@ const VALID = {
 describe('POST /api/chef-bookings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    userRole = 'customer';
     getUser.mockResolvedValue({ data: { user: { id: 'customer-1' } } });
     limitChef.mockResolvedValue({ success: true, reset: Date.now() + 3600_000 });
+  });
+
+  it('returns 403 for a provider session and writes nothing', async () => {
+    userRole = 'provider';
+
+    const res = await post(VALID);
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 on malformed JSON', async () => {
+    const res = await POST(
+      new Request('http://local/api/chef-bookings', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+    );
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
   });
 
   it('returns 401 without a session and skips triage', async () => {

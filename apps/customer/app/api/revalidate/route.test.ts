@@ -44,6 +44,19 @@ describe('POST /api/revalidate', () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
+  it('400s with invalid_json on malformed JSON', async () => {
+    const res = await POST(
+      new Request('http://local/api/revalidate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer s3cret' },
+        body: '{bad',
+      }),
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
   it('revalidates each known tag once', async () => {
     const res = await post({ tags: ['catalog-tree', 'homepage-data', 'catalog-tree'] }, 'Bearer s3cret');
     expect(res.status).toBe(200);

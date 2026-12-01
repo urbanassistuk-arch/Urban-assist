@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
+import { readJson } from '@urban-assist/utils';
 
 // Either a status change ({ online }) or a liveness heartbeat ({ heartbeat: true }).
 // The heartbeat (P3b) only refreshes last_seen_at: matching treats a provider
@@ -14,9 +15,11 @@ const Schema = z.union([
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_online_status' }, { status: 400 });
   }
@@ -31,6 +34,9 @@ export async function POST(req: NextRequest) {
     .from('profiles')
     .update(patch)
     .eq('id', user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[online] update failed:', error);
+    return NextResponse.json({ error: 'online_update_failed' }, { status: 400 });
+  }
   return NextResponse.json('online' in parsed.data ? { ok: true, online: parsed.data.online } : { ok: true });
 }

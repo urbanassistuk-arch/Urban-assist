@@ -27,6 +27,7 @@ describe('PromoCreateInput', () => {
         category_id: '',
         first_booking_only: 'on',
         show_on_home: undefined,
+        is_public: 'on',
       }),
       'admin-1',
     );
@@ -40,9 +41,14 @@ describe('PromoCreateInput', () => {
       category_id: null,
       first_booking_only: true,
       show_on_home: false,
+      is_public: true,
       is_active: true,
       created_by: 'admin-1',
     });
+
+    const defaults = PromoCreateInput.parse({ code: 'priv', discount_type: 'percent', discount_value: '10' });
+    expect(defaults.is_public).toBe(false);
+    expect(defaults.show_on_home).toBe(false);
   });
 });
 

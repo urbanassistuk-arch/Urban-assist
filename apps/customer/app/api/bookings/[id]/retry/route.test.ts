@@ -53,4 +53,13 @@ describe('customer booking retry boundary', () => {
     expect(res.status).toBe(400);
     await expect(res.json()).resolves.toEqual({ error: 'booking_not_found' });
   });
+
+  it('scrubs raw database errors to failed_to_retry', async () => {
+    retryMatching.mockRejectedValueOnce(new Error('column "x" of relation "bookings" does not exist'));
+
+    const res = await post('b0000000-0000-4000-8000-000000000009');
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'failed_to_retry' });
+  });
 });

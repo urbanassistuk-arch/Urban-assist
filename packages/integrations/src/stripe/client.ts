@@ -10,6 +10,9 @@ export function stripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 }
 
+export const STRIPE_TIMEOUT_MS = 20_000;
+export const STRIPE_MAX_NETWORK_RETRIES = 2;
+
 export function stripe(): Stripe {
   if (_stripe) return _stripe;
   const key = process.env.STRIPE_SECRET_KEY?.trim();
@@ -22,6 +25,8 @@ export function stripe(): Stripe {
     // automatic_payment_methods, which remains supported by Endive.
     apiVersion: '2026-10-28.endive',
     typescript: true,
+    timeout: STRIPE_TIMEOUT_MS,
+    maxNetworkRetries: STRIPE_MAX_NETWORK_RETRIES,
   });
   return _stripe;
 }
@@ -71,20 +76,28 @@ export async function createTipIntent(params: {
   customerId: string;
   providerStripeAccountId: string;
   amountPence: number;
+  /** Same key → Stripe returns the same intent (24h), stopping double-tip charges on retries. */
+  idempotencyKey?: string;
 }) {
-  return stripe().paymentIntents.create({
-    amount: params.amountPence,
-    currency: 'gbp',
-    description: `Tip for booking #${params.bookingId}`,
-    automatic_payment_methods: { enabled: true },
-    application_fee_amount: 0,
-    transfer_data: {
-      destination: params.providerStripeAccountId,
+  const idempotencyKey =
+    params.idempotencyKey ??
+    `urban-assist:tip:${params.bookingId}:${params.customerId}:${params.amountPence}:${params.providerStripeAccountId}`;
+  return stripe().paymentIntents.create(
+    {
+      amount: params.amountPence,
+      currency: 'gbp',
+      description: `Tip for booking #${params.bookingId}`,
+      automatic_payment_methods: { enabled: true },
+      application_fee_amount: 0,
+      transfer_data: {
+        destination: params.providerStripeAccountId,
+      },
+      metadata: {
+        booking_id: params.bookingId,
+        customer_profile_id: params.customerId,
+        is_tip: 'true',
+      },
     },
-    metadata: {
-      booking_id: params.bookingId,
-      customer_profile_id: params.customerId,
-      is_tip: 'true',
-    },
-  });
+    { idempotencyKey },
+  );
 }

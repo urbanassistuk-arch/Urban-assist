@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { payoutBasisPence } from '@urban-assist/domain/pricing';
 import { loadCommissionRates, splitCommission } from '../../../../lib/provider-data';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,7 @@ interface PayoutRow {
  *     releaseProviderEarnings answers "processing" for those and transfers nothing.
  */
 export async function GET() {
-  const { user, denied } = await getRouteUser(await getSupabaseServer());
+  const { user, denied } = await getRouteRole(await getSupabaseServer(), 'provider');
   if (!user) return denied;
 
   const admin = createServiceRole();

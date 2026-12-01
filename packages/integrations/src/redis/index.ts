@@ -29,7 +29,10 @@ export {
   lookupRateLimit,
   providerLocationRateLimit,
   jobStartCodeRateLimit,
+  cspReportRateLimit,
+  adminActionRateLimit,
   rateLimited,
   hasSharedRateLimit,
+  _clearMemoryRateLimitsForTests,
 } from './rate-limit';
 export type { RateLimitResult, RateLimiter } from './rate-limit';

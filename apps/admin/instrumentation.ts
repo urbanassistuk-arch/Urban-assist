@@ -5,9 +5,13 @@
 // wrapping covers route handlers, pages and layouts, but a throw inside a `'use server'`
 // action only reaches Sentry through this hook. Every admin mutation is a Server Action.
 import * as Sentry from '@sentry/nextjs';
+import { validateRuntimeEnv } from '@urban-assist/utils/env';
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    if (process.env.NEXT_PHASE !== 'phase-production-build') {
+      validateRuntimeEnv(process.env, { app: 'admin' });
+    }
     await import('./sentry.server.config');
   }
   if (process.env.NEXT_RUNTIME === 'edge') {

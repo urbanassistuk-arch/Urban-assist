@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { ServiceImage } from '@urban-assist/ui';
 import { pence } from '@urban-assist/lib';
+import { safeJsonLd } from '@urban-assist/utils';
 import { getCategoryBySlug } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryIcon } from '@/components/subcategory-icon';
@@ -37,7 +38,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: safeJsonLd(
             breadcrumbJsonLd([
               { name: 'Home', path: '/' },
               { name: 'Services', path: '/services' },

@@ -36,7 +36,9 @@ export default async function BookingDetailPage(
 
   const [customerRes, providerRes, preferredRes, addressRes, categoryRes, paymentsRes, statusLogsRes, itemsRes] =
     await Promise.all([
-      db.from('profiles').select('id, full_name, email, phone, created_at').eq('id', booking.customer_id).single(),
+      booking.customer_id
+        ? db.from('profiles').select('id, full_name, email, phone, created_at').eq('id', booking.customer_id).single()
+        : Promise.resolve({ data: null }),
       booking.provider_id
         ? db.from('profiles').select('id, full_name, email, phone, rating_avg').eq('id', booking.provider_id).single()
         : Promise.resolve({ data: null }),
@@ -47,7 +49,9 @@ export default async function BookingDetailPage(
             .eq('id', booking.preferred_provider_id)
             .single()
         : Promise.resolve({ data: null }),
-      db.from('addresses').select('*').eq('id', booking.address_id).single(),
+      booking.address_id
+        ? db.from('addresses').select('*').eq('id', booking.address_id).single()
+        : Promise.resolve({ data: null }),
       db.from('service_categories').select('*').eq('id', booking.category_id).single(),
       db.from('payments').select('*').eq('booking_id', booking.id).order('created_at', { ascending: false }),
       (db as any)

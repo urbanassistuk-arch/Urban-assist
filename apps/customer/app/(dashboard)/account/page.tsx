@@ -3,6 +3,7 @@ import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
 import type { Json } from '@urban-assist/db';
 import { AccountClient, type AccountPromo } from './account-client';
+import { ACCOUNT_PROMO_SELECT, filterAvailableAccountPromos, type AccountPromoRow } from '../../../lib/account-promos';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,11 +24,13 @@ export default async function AccountPage() {
     // every provider's) — the own-account render reads them as service role.
     createServiceRole().from('profiles').select(`${OWN_PROFILE_COLUMNS}, phone, email`).eq('id', user.id).single(),
     // Service role: authenticated can no longer enumerate promo_codes (PR1 —
-    // it only sees codes it has redeemed). Explicit columns, same as above.
+    // it only sees codes it has redeemed). Only explicitly public codes are
+    // surfaced on /account; targeted/VIP codes stay private until entered at checkout.
     (createServiceRole() as any)
       .from('promo_codes')
-      .select('id,code,discount_type,discount_value,expires_at,max_redemptions,redemption_count,is_active,starts_at')
-      .eq('is_active', true),
+      .select(ACCOUNT_PROMO_SELECT)
+      .eq('is_active', true)
+      .eq('is_public', true),
     db
       .from('bookings')
       .select('promo_code_id,promo:promo_codes(id,code,discount_type,discount_value,expires_at)')
@@ -42,18 +45,11 @@ export default async function AccountPage() {
     if (!promo) continue;
     redeemed.set(promo.id, { ...promo, status: 'redeemed' });
   }
-  const available: AccountPromo[] = ((promoResult.data ?? []) as any[])
-    .filter(
-      (promo) =>
-        !redeemed.has(promo.id) &&
-        (!promo.starts_at || promo.starts_at <= now) &&
-        (!promo.expires_at || promo.expires_at > now) &&
-        (promo.max_redemptions == null || promo.redemption_count < promo.max_redemptions),
-    )
-    .map(({ max_redemptions: _max, redemption_count: _count, is_active: _active, starts_at: _starts, ...promo }) => ({
-      ...promo,
-      status: 'available' as const,
-    }));
+  const available: AccountPromo[] = filterAvailableAccountPromos(
+    (promoResult.data ?? []) as AccountPromoRow[],
+    new Set(redeemed.keys()),
+    now,
+  );
 
   return (
     <AccountClient

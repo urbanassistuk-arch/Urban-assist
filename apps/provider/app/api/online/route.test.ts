@@ -2,9 +2,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getUser = vi.fn();
 const update = vi.fn();
+let userRole: string | null = 'provider';
 
 vi.mock('@urban-assist/db/server', () => ({
-  getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
+  getSupabaseServer: vi.fn(async () => ({
+    auth: { getUser },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({
+            data: userRole ? { role: userRole } : null,
+            error: null,
+          }),
+        }),
+      }),
+    }),
+  })),
   createServiceRole: vi.fn(() => ({
     from: () => ({
       update,
@@ -17,6 +30,7 @@ const { POST } = await import('./route');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  userRole = 'provider';
   getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
   update.mockReturnValue({
     eq: () => Promise.resolve({ error: null }),
@@ -24,6 +38,21 @@ beforeEach(() => {
 });
 
 describe('POST /api/provider online', () => {
+  it('returns 403 for a customer session and writes nothing', async () => {
+    userRole = 'customer';
+
+    const res = await POST(
+      new Request('http://local/x', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ online: true }),
+      }) as any,
+    );
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
+    expect(update).not.toHaveBeenCalled();
+  });
   it('returns 401 without a session and writes nothing', async () => {
     getUser.mockResolvedValueOnce({ data: { user: null } });
 

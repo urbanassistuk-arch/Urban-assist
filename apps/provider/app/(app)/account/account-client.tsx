@@ -217,7 +217,7 @@ export function AccountClient({
     const ok = await confirm({
       title: 'Delete your account permanently?',
       description:
-        'This erases your profile, addresses and booking history. It cannot be undone, and you will need to register again to use Urban Assist.',
+        'This erases your profile, addresses, uploaded documents and messages. Financial, booking and anonymised review records required by law are retained without your contact details.',
       confirmLabel: 'Delete permanently',
       destructive: true,
     });

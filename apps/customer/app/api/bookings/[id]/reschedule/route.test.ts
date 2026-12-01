@@ -36,4 +36,36 @@ describe('customer reschedule authorization boundary', () => {
     expect(res.status).toBe(401);
     expect(rescheduleBooking).not.toHaveBeenCalled();
   });
+
+  it('returns 400 invalid_json on malformed JSON', async () => {
+    const res = await POST(
+      new Request('http://local/api/bookings/b0000000-0000-4000-8000-000000000001/reschedule', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+      { params: Promise.resolve({ id: 'b0000000-0000-4000-8000-000000000001' }) },
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+  });
+
+  it('scrubs raw database errors to failed_to_reschedule', async () => {
+    rescheduleBooking.mockRejectedValueOnce(new Error('duplicate key value violates unique constraint'));
+    const res = await post();
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'failed_to_reschedule' });
+  });
+
+  it('preserves 403 and 404 status mapping for plain { message } error objects', async () => {
+    rescheduleBooking.mockRejectedValueOnce({ message: 'forbidden' });
+    const denied = await post();
+    expect(denied.status).toBe(403);
+    await expect(denied.json()).resolves.toEqual({ error: 'forbidden' });
+
+    rescheduleBooking.mockRejectedValueOnce({ message: 'booking_not_found' });
+    const missing = await post();
+    expect(missing.status).toBe(404);
+    await expect(missing.json()).resolves.toEqual({ error: 'booking_not_found' });
+  });
 });

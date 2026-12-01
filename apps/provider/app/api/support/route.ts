@@ -9,6 +9,7 @@ import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { emailSupportTicket } from '@urban-assist/domain/notifications';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { readJson, safeRouteError } from '@urban-assist/utils';
 
 const Schema = z.object({
   booking_id: z.string().uuid().optional().nullable(),
@@ -25,7 +26,9 @@ export async function POST(req: NextRequest) {
   const { success } = await writeRateLimit('support').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   if (parsed.data.booking_id) {
@@ -52,7 +55,10 @@ export async function POST(req: NextRequest) {
     .select('id, booking_id, category, description, evidence_url, status, created_at')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[provider/support] insert failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'support_ticket_failed') }, { status: 400 });
+  }
 
   // Ops notification. Best-effort and after the insert — see the customer twin
   // for why this is intended to replace the pg_net webhook rather than add to it.

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { _clearMemoryRateLimitsForTests } from '@urban-assist/integrations/redis';
 
 const { POST } = await import('./route');
 
@@ -12,6 +13,7 @@ describe('POST /api/csp-report (public by design)', () => {
   let warn: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
+    _clearMemoryRateLimitsForTests();
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
@@ -78,5 +80,28 @@ describe('POST /api/csp-report (public by design)', () => {
     expect(logged).not.toContain('token=secret');
     expect(logged).not.toContain('secret-id');
     expect(logged).not.toContain('document');
+  });
+
+  it('rate limits bursts per trusted client IP and stops logging', async () => {
+    const headers = { 'content-type': 'application/json', 'x-real-ip': '203.0.113.10' };
+    for (let i = 0; i < 30; i++) {
+      const okRes = await post(headers, '{}');
+      expect(okRes.status).toBe(204);
+    }
+    warn.mockClear();
+
+    const blocked = await post(headers, '{}');
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('ignores JSON null and array containing null with 204', async () => {
+    const headers = { 'content-type': 'application/json', 'x-real-ip': '203.0.113.20' };
+    const rNull = await post(headers, 'null');
+    expect(rNull.status).toBe(204);
+    const rArr = await post(headers, JSON.stringify([{ body: null }]));
+    expect(rArr.status).toBe(204);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

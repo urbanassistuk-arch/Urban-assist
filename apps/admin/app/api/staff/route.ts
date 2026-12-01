@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
+import { adminActionRateLimit, rateLimited } from '@urban-assist/integrations/redis';
+import { readJson, safeRouteError } from '@urban-assist/utils';
 import { logAdminAction } from '../../../lib/admin-audit';
 import { permissionsFromRoles } from '../../../lib/admin-policy';
 import { generateAdminResetLink, randomPassword } from '../../../lib/admin-staff';
@@ -93,6 +95,8 @@ export async function GET() {
     if (!isSuper) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
+    const rlRes = await adminActionRateLimit('staff-read', 30, '15 m').limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
 
     const db = createServiceRole();
     const { data: memberships, error } = await (db as any)
@@ -118,7 +122,8 @@ export async function GET() {
     // public.audit_log never saw service-role actions, so it under-counted.
     const ids = Array.from(staff.keys());
     const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-    const [assigned, actions] = await Promise.all([
+    const mfaAdmin = (db as any).auth?.admin?.mfa;
+    const [assigned, actions, mfaEntries] = await Promise.all([
       db
         .from('support_tickets')
         .select('assigned_to')
@@ -126,7 +131,24 @@ export async function GET() {
         .in('status', ['open', 'in_review']),
       // ponytail: one call capped at 10k rows/7d; a per-actor count RPC if the team outgrows it.
       (db as any).rpc('get_admin_action_logs', { p_actor_user_id: user.id, p_from: since, p_limit: 10_000 }),
+      Promise.all(
+        ids.map(async (id): Promise<[string, boolean | null]> => {
+          if (typeof mfaAdmin?.listFactors !== 'function') return [id, null];
+          try {
+            const { data, error: mfaErr } = await mfaAdmin.listFactors({ userId: id });
+            if (mfaErr) return [id, null];
+            const verified = (data?.factors ?? []).some(
+              (f: { factor_type?: string; status?: string }) =>
+                f.factor_type === 'totp' && f.status === 'verified',
+            );
+            return [id, verified];
+          } catch {
+            return [id, null];
+          }
+        }),
+      ),
     ]);
+    const mfaEnrolled = new Map<string, boolean | null>(mfaEntries);
     const openTickets = new Map<string, number>();
     for (const row of assigned.data ?? []) {
       if (row.assigned_to) openTickets.set(row.assigned_to, (openTickets.get(row.assigned_to) ?? 0) + 1);
@@ -140,14 +162,16 @@ export async function GET() {
       Array.from(staff.values()).map((entry) => ({
         ...entry,
         ...permissionsFromRoles(entry.roles),
+        mfa_enrolled: mfaEnrolled.get(entry.profile_id) ?? null,
         workload: {
           open_tickets: openTickets.get(entry.profile_id) ?? 0,
           actions_7d: recentActions.get(entry.profile_id) ?? 0,
         },
       })),
     );
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 400 });
+  } catch (e: unknown) {
+    console.error('[admin/staff] GET failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'staff_load_failed') }, { status: 400 });
   }
 }
 
@@ -160,8 +184,12 @@ export async function POST(req: Request) {
     if (!isSuper) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
+    const rlRes = await adminActionRateLimit('staff-write', 20, '15 m').limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
 
-    const parsed = PostSchema.safeParse(await req.json().catch(() => null));
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = PostSchema.safeParse(json.body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
@@ -228,8 +256,9 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ profile_id: authUser.user.id, roles: assignedRoles, invite_link });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 400 });
+  } catch (e: unknown) {
+    console.error('[admin/staff] POST failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'staff_create_failed') }, { status: 400 });
   }
 }
 
@@ -242,8 +271,12 @@ export async function PATCH(req: Request) {
     if (!isSuper) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
+    const rlRes = await adminActionRateLimit('staff-write', 20, '15 m').limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
 
-    const parsed = PatchSchema.safeParse(await req.json().catch(() => null));
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = PatchSchema.safeParse(json.body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
@@ -258,7 +291,8 @@ export async function PATCH(req: Request) {
 
     if (error) throw error;
     return NextResponse.json(updated);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 400 });
+  } catch (e: unknown) {
+    console.error('[admin/staff] PATCH failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'staff_update_failed') }, { status: 400 });
   }
 }

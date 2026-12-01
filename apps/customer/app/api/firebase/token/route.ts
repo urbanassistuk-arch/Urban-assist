@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { createFirebaseCustomToken } from '@urban-assist/integrations/firebase';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { safeRouteError } from '@urban-assist/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ export async function POST() {
   try {
     return NextResponse.json({ token: await createFirebaseCustomToken(user.id) });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'firebase_token_failed';
-    return NextResponse.json({ error: message }, { status: 503 });
+    console.error('[customer/firebase/token] failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'firebase_token_failed') }, { status: 503 });
   }
 }

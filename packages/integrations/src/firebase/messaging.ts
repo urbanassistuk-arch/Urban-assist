@@ -48,6 +48,8 @@ function mintJwt(sa: ServiceAccount): string {
   return `${header}.${claims}.${b64url(signature)}`;
 }
 
+const FCM_TIMEOUT_MS = 10_000;
+
 let cachedToken: { token: string; expiresAt: number } | null = null;
 
 async function getAccessToken(sa: ServiceAccount): Promise<string> {
@@ -59,6 +61,7 @@ async function getAccessToken(sa: ServiceAccount): Promise<string> {
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
       assertion: mintJwt(sa),
     }),
+    signal: AbortSignal.timeout(FCM_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`fcm_oauth_failed: ${res.status} ${await res.text()}`);
   const json = (await res.json()) as { access_token: string; expires_in: number };
@@ -95,32 +98,38 @@ export async function sendPush(
   const link = notification.data?.link;
   let delivered = 0;
   for (const { token } of tokens) {
-    const res = await fetch(
-      `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: {
-            token,
-            notification: { title: notification.title, body: notification.body },
-            data: notification.data ?? {},
-            ...(link ? { webpush: { fcm_options: { link } } } : {}),
+    try {
+      const res = await fetch(
+        `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
           },
-        }),
-      },
-    );
-    if (res.ok) {
-      delivered++;
-    } else if (res.status === 404 || res.status === 400) {
-      // UNREGISTERED / INVALID_ARGUMENT — token is dead, prune it
-      await db.from('fcm_tokens').delete().eq('token', token);
-    } else {
-      // Status only: the response body can echo the device token.
-      console.warn(`[urban-assist] FCM send failed: ${res.status}`);
+          body: JSON.stringify({
+            message: {
+              token,
+              notification: { title: notification.title, body: notification.body },
+              data: notification.data ?? {},
+              ...(link ? { webpush: { fcm_options: { link } } } : {}),
+            },
+          }),
+          signal: AbortSignal.timeout(FCM_TIMEOUT_MS),
+        },
+      );
+      if (res.ok) {
+        delivered++;
+      } else if (res.status === 404 || res.status === 400) {
+        // UNREGISTERED / INVALID_ARGUMENT — token is dead, prune it
+        await db.from('fcm_tokens').delete().eq('token', token);
+      } else {
+        // Status only: the response body can echo the device token.
+        console.warn(`[urban-assist] FCM send failed: ${res.status}`);
+      }
+    } catch (err) {
+      const reason = err instanceof Error ? err.name : 'request_failed';
+      console.warn(`[urban-assist] FCM send error: ${reason}`);
     }
   }
   return delivered;

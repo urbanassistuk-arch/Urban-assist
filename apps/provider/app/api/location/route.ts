@@ -9,7 +9,8 @@ import {
   providerLocKey,
   TTL,
 } from '@urban-assist/integrations/redis';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
+import { readJson } from '@urban-assist/utils';
 
 const Schema = z.object({
   lat: z.number().min(-90).max(90),
@@ -23,13 +24,15 @@ const Schema = z.object({
 
 export async function POST(req: NextRequest) {
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
   // Heartbeat endpoint (mobile posts every ~15-30s while online + reconnect bursts):
   // dedicated 120/15m per user bounds runaway clients without colliding with lookupRateLimit.
   const rlRes = await providerLocationRateLimit().limit(user.id);
   if (!rlRes.success) return rateLimited(rlRes);
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const base = {
     provider_id: user.id,
@@ -64,7 +67,10 @@ export async function POST(req: NextRequest) {
     // always existed still keep the customer's live map moving.
     ({ error } = await db.from('provider_location').upsert(base, { onConflict: 'provider_id' }));
   }
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[location] upsert failed:', error);
+    return NextResponse.json({ error: 'location_update_failed' }, { status: 400 });
+  }
 
   // Update Redis high-frequency cache to bypass DB in match cascade
   try {

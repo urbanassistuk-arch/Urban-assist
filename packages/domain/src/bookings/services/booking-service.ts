@@ -477,6 +477,7 @@ export async function createBooking(
         customerId: input.customerId,
         amountPence: amountDue,
         description: `Urban Assist booking ${booking.short_code}`,
+        idempotencyKey: `urban-assist:booking:${booking.id}:initial-intent:${amountDue}`,
       }).catch((stripeErr: unknown) => {
         console.error('[booking] Stripe PaymentIntent create failed:', stripeErr);
         throw new Error('payment_setup_failed');

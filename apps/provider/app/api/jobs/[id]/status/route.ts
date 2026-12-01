@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { applyProviderJobEvent, settleCancelledBookingMoney } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
@@ -100,7 +100,9 @@ async function recordEvidence(
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'status_update_failed';
+  const msg = safeRouteError(error, 'status_update_failed');
+  if (msg === 'status_update_failed') console.error('[provider/jobs/status] failed:', error);
+  return msg;
 }
 
 function errorStatus(message: string): number {
@@ -117,7 +119,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const { user, denied } = await getRouteUser(await getSupabaseServer());
   if (!user) return denied;
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   if (parsed.data.status === 'cancelled') {

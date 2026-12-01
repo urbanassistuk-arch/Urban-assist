@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { scoreQuizAttempt, track } from '@urban-assist/domain';
-import { isUuid } from '@urban-assist/utils';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { isUuid, readJson } from '@urban-assist/utils';
+import { getRouteRole } from '@urban-assist/db/route-auth';
 
 const AnswerSchema = z.object({
   questionId: z.string().uuid(),
@@ -20,7 +20,7 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ itemId: 
   const params = await props.params;
   if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
 
   const admin = createServiceRole();
@@ -63,10 +63,12 @@ export async function POST(req: NextRequest, props: { params: Promise<{ itemId: 
   const params = await props.params;
   if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
 
-  const parsed = SubmitSchema.safeParse(await req.json().catch(() => ({})));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = SubmitSchema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
@@ -133,7 +135,10 @@ export async function POST(req: NextRequest, props: { params: Promise<{ itemId: 
       },
       { onConflict: 'provider_id,item_id' },
     );
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      console.error('[training/quiz] completion upsert failed:', error);
+      return NextResponse.json({ error: 'training_update_failed' }, { status: 400 });
+    }
 
     await admin.rpc('refresh_provider_training_eligibility', {
       p_provider_id: user.id,

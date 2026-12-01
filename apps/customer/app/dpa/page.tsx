@@ -17,7 +17,7 @@ export default function DPA() {
   return (
     <LegalPage
       title="Data Processing Agreement"
-      updated="7 September 2026"
+      updated="1 December 2026"
       intro="This Data Processing Agreement (DPA) forms part of our Terms of use and Privacy notice. It sets out how Urban Assist Services Ltd processes personal data on behalf of customers and professionals in line with UK GDPR Article 28."
     >
       <Section title="Who this is for">
@@ -74,8 +74,12 @@ export default function DPA() {
             device data (session token, postcode preference, and push token only if enabled).
           </li>
           <li>
-            <strong>Special category data:</strong> not intentionally processed. Do not include it in
-            booking notes or messages.
+            <strong>Special category data:</strong> not required for standard bookings — do not
+            include health, medical, or other special category details in booking notes or messages.
+            Where customers voluntarily provide dietary or allergy requirements on bespoke Chef on
+            Demand bookings (UK GDPR Article 9 health-adjacent information), those details are kept
+            restricted to booking handling and are never forwarded to external AI triage processors
+            without explicit DPA acknowledgement.
           </li>
         </ul>
       </Section>
@@ -123,9 +127,21 @@ export default function DPA() {
               </tr>
               <tr>
                 <td className="py-3 pr-4 font-medium">Twilio</td>
-                <td className="py-3 pr-4">SMS delivery for one-time codes</td>
-                <td className="py-3 pr-4">Phone number, delivery metadata</td>
+                <td className="py-3 pr-4">SMS delivery and masked voice bridging</td>
+                <td className="py-3 pr-4">Phone numbers, delivery and call metadata</td>
                 <td className="py-3">US / EEA (SCCs + IDTA)</td>
+              </tr>
+              <tr>
+                <td className="py-3 pr-4 font-medium">Resend</td>
+                <td className="py-3 pr-4">Transactional email delivery</td>
+                <td className="py-3 pr-4">Recipient email address, booking/support email content</td>
+                <td className="py-3">US / EEA (SCCs + IDTA)</td>
+              </tr>
+              <tr>
+                <td className="py-3 pr-4 font-medium">Upstash Redis</td>
+                <td className="py-3 pr-4">Rate limiting and ephemeral matching cache</td>
+                <td className="py-3 pr-4">Rate-limit identifiers (user ID / IP hash), cached postcode and short-lived matching state</td>
+                <td className="py-3">EEA / US (SCCs + IDTA)</td>
               </tr>
               <tr>
                 <td className="py-3 pr-4 font-medium">Stripe</td>

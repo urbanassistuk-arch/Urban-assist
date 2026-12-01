@@ -2,13 +2,11 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
-import { isUuid } from '@urban-assist/utils';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { isUuid, readJson } from '@urban-assist/utils';
+import { getRouteRole } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   completed: z.boolean(),
-  /** Optional score when a quiz is attached later. */
-  score: z.number().min(0).max(100).optional(),
 });
 
 /**
@@ -23,10 +21,12 @@ export async function POST(req: NextRequest, props: { params: Promise<{ itemId: 
   const params = await props.params;
   if (!isUuid(params.itemId)) return NextResponse.json({ error: 'item_not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
 
-  const parsed = Schema.safeParse(await req.json().catch(() => ({})));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
@@ -43,42 +43,45 @@ export async function POST(req: NextRequest, props: { params: Promise<{ itemId: 
 
   if (parsed.data.completed) {
     // Quiz modules cannot be self-attested — must go through /quiz.
+    // Even if active questions have not been published yet, pass_score != null
+    // means this module requires passing a quiz and must never self-certify.
     if (item.pass_score != null) {
       const { count } = await admin
         .from('training_quiz_questions')
         .select('id', { count: 'exact', head: true })
         .eq('item_id', params.itemId)
         .eq('is_active', true);
-      if ((count ?? 0) > 0) {
-        return NextResponse.json({ error: 'quiz_required' }, { status: 400 });
-      }
-      if (parsed.data.score == null) {
-        return NextResponse.json({ error: 'score_required' }, { status: 400 });
-      }
-      if (parsed.data.score < item.pass_score) {
-        return NextResponse.json({ error: 'score_below_pass' }, { status: 400 });
-      }
+      return NextResponse.json(
+        { error: (count ?? 0) > 0 ? 'quiz_required' : 'quiz_not_ready' },
+        { status: 400 },
+      );
     }
 
     const { error } = await admin.from('provider_training_completions').upsert(
       {
         provider_id: user.id,
         item_id: params.itemId,
-        score: parsed.data.score ?? null,
-        source: item.pass_score != null ? 'quiz' : 'self_attested',
+        score: null,
+        source: 'self_attested',
         completed_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'provider_id,item_id' },
     );
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      console.error('[training/complete] upsert failed:', error);
+      return NextResponse.json({ error: 'training_update_failed' }, { status: 400 });
+    }
   } else {
     const { error } = await admin
       .from('provider_training_completions')
       .delete()
       .eq('provider_id', user.id)
       .eq('item_id', params.itemId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      console.error('[training/complete] delete failed:', error);
+      return NextResponse.json({ error: 'training_update_failed' }, { status: 400 });
+    }
   }
 
   // Refresh soft eligibility snapshot (no hard job gating yet).

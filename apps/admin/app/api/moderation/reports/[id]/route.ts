@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../../lib/admin-auth';
 import { REPORT_OUTCOMES, resolveUserReport } from '../../../../../lib/admin-moderation';
 
@@ -18,7 +18,9 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
   if (!isUuid(params.id)) return NextResponse.json({ error: 'report_not_found' }, { status: 404 });
   try {
     const { db, user } = await requireAdminPermission('can_manage_users');
-    const parsed = Schema.safeParse(await req.json().catch(() => null));
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = Schema.safeParse(json.body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     const r = await resolveUserReport(db, user, {
       reportId: params.id,
@@ -26,10 +28,15 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       resolution: parsed.data.resolution,
       request: req,
     });
-    if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+    if (!r.ok) {
+      const error = safeRouteError(r.error, 'report_resolution_failed');
+      if (error === 'report_resolution_failed') console.error('[admin/moderation/reports]', r.error);
+      return NextResponse.json({ error }, { status: r.status });
+    }
     return NextResponse.json({ ok: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     const status = getAuthErrorStatus(error) ?? 500;
-    return NextResponse.json({ error: error?.message ?? 'resolve_failed' }, { status });
+    if (status === 500) console.error('[admin/moderation/reports] failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'resolve_failed') }, { status });
   }
 }

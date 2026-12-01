@@ -9,3 +9,5 @@ export * from './validate';
 export * from './image';
 export * from './postcode';
 export * from './operating-areas';
+export * from './json-ld';
+export * from './http';

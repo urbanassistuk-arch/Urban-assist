@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { adminExportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
-import { orSearchTerm } from '@urban-assist/utils';
+import { orSearchTerm, safeRouteError } from '@urban-assist/utils';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 import { readCustomerListFilters } from '../../../../lib/admin-customer-filters';
@@ -44,8 +44,10 @@ export async function GET(request: Request) {
       request,
     });
     return csvResponse('customers.csv', rows);
-  } catch (error: any) {
+  } catch (error: unknown) {
     const status = getAuthErrorStatus(error) ?? 403;
-    return NextResponse.json({ error: error?.message ?? 'export_failed' }, { status });
+    const message = safeRouteError(error, 'export_failed');
+    if (message === 'export_failed') console.error('[admin/customers/export] failed:', error);
+    return NextResponse.json({ error: message }, { status });
   }
 }

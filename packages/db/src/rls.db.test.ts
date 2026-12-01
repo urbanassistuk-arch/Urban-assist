@@ -516,6 +516,15 @@ describe.skipIf(!reachable)('bookings isolation (local Supabase)', () => {
     const { error } = await customerA.rpc('wallet_balance', { p_profile_id: bUser.user!.id });
     expect(error).not.toBeNull();
   });
+
+  it('customer CANNOT insert/update own provider_location row (role must be provider)', async () => {
+    const { error } = await customerA.from('provider_location').insert({
+      provider_id: aId,
+      lat: 51.5074,
+      lng: -0.1278,
+    });
+    expect(error?.code).toBe('42501');
+  });
 });
 
 if (!reachable) {

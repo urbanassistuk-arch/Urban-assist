@@ -78,7 +78,9 @@ export function LoginForm() {
     if (!valid) return;
     setErr(null);
     setNotice(null);
-    if (entryError === 'wrong_app') router.replace('/login');
+    if (entryError === 'wrong_app') {
+      router.replace(redirectTo !== '/' ? `/login?redirect=${encodeURIComponent(redirectTo)}` : '/login');
+    }
     setBusy(true);
     try {
       const res = await fetch('/api/auth/start', {
@@ -141,9 +143,20 @@ export function LoginForm() {
       // onboarding — registration would then flip its role server-side. Sign out
       // via the wrong-app route, which lands back here with the banner showing.
       if (profile?.role && profile.role !== 'provider') {
+        const safeRedirect = safeInternalPath(redirectTo, '/');
+        await fetch('/api/auth/wrong-app', {
+          method: 'POST',
+          redirect: 'manual',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ redirect: safeRedirect }),
+        }).catch(() => {});
+        await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+        setPhase('phone');
+        setOtp('');
         router.replace(
-          `/api/auth/wrong-app?redirect=${encodeURIComponent(redirectTo)}`,
+          `/login?error=wrong_app&redirect=${encodeURIComponent(safeRedirect)}`,
         );
+        router.refresh();
         return;
       }
       router.replace(profile?.registration_completed ? redirectTo : '/register');

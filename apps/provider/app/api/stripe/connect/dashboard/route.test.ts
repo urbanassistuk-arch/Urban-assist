@@ -5,9 +5,22 @@ const getUser = vi.fn();
 const createDashboardLoginLink = vi.fn();
 const createPayoutOnboardingLink = vi.fn();
 const limitConnect = vi.fn();
+let userRole: string | null = 'provider';
 
 vi.mock('@urban-assist/db/server', () => ({
-  getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
+  getSupabaseServer: vi.fn(async () => ({
+    auth: { getUser },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({
+            data: userRole ? { role: userRole } : null,
+            error: null,
+          }),
+        }),
+      }),
+    }),
+  })),
   createServiceRole: vi.fn(() => ({})),
 }));
 vi.mock('@urban-assist/integrations/stripe', () => ({
@@ -31,9 +44,20 @@ function post() {
 describe('POST /api/stripe/connect/dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    userRole = 'provider';
     getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
     limitConnect.mockResolvedValue({ success: true, reset: Date.now() + 60_000 });
     createDashboardLoginLink.mockResolvedValue({ url: 'https://connect.stripe.com/express' });
+  });
+
+  it('returns 403 for a customer session', async () => {
+    userRole = 'customer';
+
+    const res = await post();
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
+    expect(createDashboardLoginLink).not.toHaveBeenCalled();
   });
 
   it('returns 429 with Retry-After when Connect limit is exceeded', async () => {

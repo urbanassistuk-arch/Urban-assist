@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { safeRouteError } from '@urban-assist/utils';
 import { adminExportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getAuthErrorStatus, requireAdminRole } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
@@ -78,8 +79,10 @@ export async function GET(request: Request) {
     });
 
     return csvResponse('audit-log.csv', csvRows);
-  } catch (error: any) {
+  } catch (error: unknown) {
     const status = getAuthErrorStatus(error) ?? 403;
-    return NextResponse.json({ error: error?.message ?? 'export_failed' }, { status });
+    const message = safeRouteError(error, 'export_failed');
+    if (message === 'export_failed') console.error('[admin/audit/export] failed:', error);
+    return NextResponse.json({ error: message }, { status });
   }
 }

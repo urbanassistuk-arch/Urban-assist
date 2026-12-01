@@ -65,6 +65,20 @@ describe('POST /api/chef-bookings/[id]/review', () => {
     expect(state.inserted).toBeNull();
   });
 
+  it('400s with invalid_json on malformed JSON', async () => {
+    const res = await POST(
+      new Request(`http://local/api/chef-bookings/${ID}/review`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+      { params: Promise.resolve({ id: ID }) },
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+    expect(state.inserted).toBeNull();
+  });
+
   it("404s when RLS hides the booking (someone else's)", async () => {
     state.row = null;
     expect((await post({ rating: 4 })).status).toBe(404);

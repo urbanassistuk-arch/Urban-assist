@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { releaseProviderEarnings } from '@urban-assist/integrations/stripe';
+import { adminActionRateLimit, rateLimited } from '@urban-assist/integrations/redis';
+import { extractErrorMessage, readJson, safeRouteError } from '@urban-assist/utils';
 import { requireAdminPermission } from '../../../../lib/admin-auth';
 import { logAdminAction } from '../../../../lib/admin-audit';
 
@@ -18,7 +20,11 @@ const Schema = z
 export async function POST(req: Request) {
   try {
     const { db, user } = await requireAdminPermission('can_manage_payments');
-    const parsed = Schema.safeParse(await req.json());
+    const rlRes = await adminActionRateLimit('payout', 10, '15 m').limit(user.id);
+    if (!rlRes.success) return rateLimited(rlRes);
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = Schema.safeParse(json.body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
@@ -65,7 +71,7 @@ export async function POST(req: Request) {
           alreadyPaid: 0,
           failed: 0,
           held: 0,
-          error: providerError instanceof Error ? providerError.message : 'release_failed',
+          error: safeRouteError(providerError, 'release_failed', { allowProse: true }),
         });
       }
     }
@@ -79,13 +85,14 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ success: true, processed });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'internal_server_error';
+    const raw = extractErrorMessage(error).trim();
     const status =
-      message === 'unauthorized' || message === 'mfa_required'
+      raw === 'unauthorized' || raw === 'mfa_required'
         ? 401
-        : message === 'forbidden'
+        : raw === 'forbidden'
           ? 403
           : 500;
-    return NextResponse.json({ error: message }, { status });
+    if (status === 500) console.error('[admin/financials/payout] failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'internal_server_error') }, { status });
   }
 }

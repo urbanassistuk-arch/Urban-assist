@@ -11,9 +11,9 @@
  *     bypass the profiles/chef_bookings column grants when they run under the
  *     service role, and leak new columns by default. Threshold = today's count.
  *  2. route-guards — every app api route handler must show evidence of an
- *     auth/verify/rate-limit boundary (getUser(, requireAdmin, Stripe
- *     constructEvent, Twilio signature, CRON_SECRET, or a rate limiter), or be
- *     on the explicit allowlist below with a reason. The api subtree is
+ *     auth/verify/rate-limit boundary (getUser(, getRouteUser(, getRouteRole(,
+ *     requireAdmin, Stripe constructEvent, Twilio signature, CRON_SECRET, or a
+ *     rate limiter), or be on the explicit allowlist below with a reason. The api subtree is
  *     excluded from every app's middleware matcher, so a new unguarded route
  *     is reachable without a session on day one.
  *  3. service-role-in-client — createServiceRole( inside a 'use client' module
@@ -52,7 +52,7 @@ const SELECT_STAR_THRESHOLDS = {
 
 // Evidence of a per-route boundary. Case-insensitive on purpose: the limiter
 // factories are PascalCase-suffixed (writeRateLimit, bookingCreateRateLimit).
-const GUARD_RE = /getUser\(|requireAdmin|constructEvent|verifyTwilioSignature|CRON_SECRET|REVALIDATE_SECRET|ratelimit/i;
+const GUARD_RE = /getUser\(|getRouteUser\(|getRouteRole\(|requireAdmin|constructEvent|verifyTwilioSignature|CRON_SECRET|REVALIDATE_SECRET|ratelimit/i;
 
 // Intentionally public or out-of-band-authenticated routes. Each entry names
 // its compensating control — add here only with a reason, never to make CI pass.

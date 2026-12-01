@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { expireOfferIfStale } from '@urban-assist/domain/matching';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, safeRouteError } from '@urban-assist/utils';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
 const IdSchema = z.string().uuid();
@@ -34,7 +34,9 @@ export async function POST(_req: NextRequest, props: { params: Promise<{ id: str
 
     const result = await expireOfferIfStale(admin, id.data);
     return NextResponse.json(result);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? 'failed_to_expire_offer' }, { status: 400 });
+  } catch (e: unknown) {
+    const message = safeRouteError(e, 'failed_to_expire_offer');
+    if (message === 'failed_to_expire_offer') console.error('[provider/offers/expire] failed:', e);
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

@@ -40,8 +40,9 @@ export async function POST(req: NextRequest) {
   let event;
   try {
     event = stripe().webhooks.constructEvent(body, sig, secret);
-  } catch (err: any) {
-    return NextResponse.json({ error: `Invalid signature: ${err.message}` }, { status: 400 });
+  } catch (err: unknown) {
+    console.warn('[stripe/webhook] invalid signature:', err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'invalid_signature' }, { status: 400 });
   }
 
   const db = createServiceRole();

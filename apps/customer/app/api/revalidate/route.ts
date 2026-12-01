@@ -2,6 +2,7 @@
 import 'server-only';
 import { bearerMatches } from '@urban-assist/utils/bearer';
 import { NextResponse } from 'next/server';
+import { readJson } from '@urban-assist/utils';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
 
@@ -21,7 +22,9 @@ export async function POST(req: Request) {
   if (!bearerMatches(req.headers.get('authorization'), secret)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_tags' }, { status: 400 });
 
   const tags = Array.from(new Set(parsed.data.tags));

@@ -324,6 +324,7 @@ async function loadProviderIdsCoveringPostcode(
     const cancelled = bookings.filter((booking: any) => booking.status === 'cancelled');
     const customerCounts = new Map<string, number>();
     for (const booking of completed) {
+      if (!booking.customer_id) continue;
       customerCounts.set(booking.customer_id, (customerCounts.get(booking.customer_id) ?? 0) + 1);
     }
     const repeatCustomers = Array.from(customerCounts.values()).filter((count) => count > 1).length;

@@ -84,7 +84,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       .eq('provider_id', user.id),
   ]);
   if (!profile) redirect('/register');
-  if (profile.role !== 'provider') redirect('/api/auth/wrong-app');
+  if (profile.role !== 'provider') redirect('/wrong-app');
 
   // Onboarding walls — /register and /onboarding/* live outside this route
   // group, so no loop. Order: register → identity documents → services.

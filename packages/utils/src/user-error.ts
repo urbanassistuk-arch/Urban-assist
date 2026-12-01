@@ -14,7 +14,7 @@
 // Anything that looks like it came out of the database layer rather than out of
 // our own `throw new Error('Pick a date first')`.
 const DB_SHAPED =
-  /row-level security|violates|constraint|relation |column |duplicate key|permission denied|JWT|PGRST|supabase|postgres|syntax error|null value in|api key|sk_(test|live)_|stripe/i;
+  /row-level security|violates|constraint|relation |column |duplicate key|permission denied|does not exist|invalid input|schema cache|unexpected token|unexpected end of|econnrefused|econnreset|etimedout|enotfound|eai_again|socket hang up|sqlstate|JWT|PGRST|supabase|postgres|syntax error|null value in|deadlock|statement timeout|could not serialize|value too long for type|invalid byte sequence|division by zero|cannot read propert|is not a function|\b(?:TypeError|ReferenceError|RangeError|SyntaxError):|api key|sk_(test|live)_|stripe|no such (?:account|customer|payment_intent|transfer|charge|refund|setup_intent|payout|bank_account)|insufficient funds|\b(?:acct|pi|pm|re|tr|ch|cs|ca|ba|card|cus)_[A-Za-z0-9]+/i;
 
 /** Causes worth naming, because the user can act on them. */
 function knownCause(message: string): string | null {
@@ -30,9 +30,22 @@ function knownCause(message: string): string | null {
   return null;
 }
 
+export function extractErrorMessage(reason: unknown): string {
+  if (reason instanceof Error) return reason.message;
+  if (
+    typeof reason === 'object' &&
+    reason !== null &&
+    'message' in reason &&
+    typeof (reason as { message?: unknown }).message === 'string'
+  ) {
+    return (reason as { message: string }).message;
+  }
+  if (typeof reason === 'string') return reason;
+  return '';
+}
+
 export function userFacingError(reason: unknown, fallback: string): string {
-  const message =
-    reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : '';
+  const message = extractErrorMessage(reason);
   if (!message.trim()) return fallback;
 
   const known = knownCause(message);

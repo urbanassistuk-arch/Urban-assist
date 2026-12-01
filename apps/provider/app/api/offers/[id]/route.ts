@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { respondToOffer, track } from '@urban-assist/domain';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { offerRespondRateLimit } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
@@ -22,7 +22,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const { success } = await rl.limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   const admin = createServiceRole();
@@ -38,8 +40,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       payload: { booking_id: result.bookingId, provider_id: user.id },
     });
     return NextResponse.json(result);
-  } catch (e: any) {
-    const message = e.message ?? 'failed';
+  } catch (e: unknown) {
+    const message = safeRouteError(e, 'failed', { allowProse: true });
+    if (message === 'failed') console.error('[provider/offers] respond failed:', e);
     if (parsed.data.accept && /training|Complete /i.test(message)) {
       // Best-effort instrumentation for blocked accepts.
       const { data: offerRow } = await admin

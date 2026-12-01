@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
-import { detectCrisis } from '@urban-assist/utils';
+import { detectCrisis, readJson, safeRouteError } from '@urban-assist/utils';
 import { emailSupportTicket } from '@urban-assist/domain/notifications';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
@@ -24,7 +24,9 @@ export async function POST(req: NextRequest) {
   const { success } = await writeRateLimit('support').limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   if (parsed.data.booking_id) {
@@ -51,7 +53,10 @@ export async function POST(req: NextRequest) {
     .select('id, booking_id, category, description, evidence_url, status, created_at')
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[customer/support] insert failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'support_ticket_failed') }, { status: 400 });
+  }
 
   // Crisis language never blocks the ticket — detection only adds a
   // safeguarding ticket for the admin inbox and a flag for the client.

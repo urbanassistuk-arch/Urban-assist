@@ -61,4 +61,38 @@ describe('customer messages crisis flag', () => {
     expect(payload.crisis).toBe(false);
     expect(flagInsert).not.toHaveBeenCalled();
   });
+
+  it('returns 400 invalid_json on malformed JSON', async () => {
+    const res = await POST(
+      new Request('http://local/api/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+  });
+
+  it('scrubs raw database errors to message_send_failed while preserving forbidden', async () => {
+    sendBookingMessage.mockRejectedValueOnce(new Error('relation "booking_messages" violates check constraint'));
+    const dbErr = await post({ booking_id: BOOKING_ID, content: 'hello' });
+    expect(dbErr.status).toBe(400);
+    await expect(dbErr.json()).resolves.toEqual({ error: 'message_send_failed' });
+
+    sendBookingMessage.mockRejectedValueOnce(new Error('forbidden'));
+    const forbidden = await post({ booking_id: BOOKING_ID, content: 'hello' });
+    expect(forbidden.status).toBe(403);
+    await expect(forbidden.json()).resolves.toEqual({ error: 'forbidden' });
+
+    sendBookingMessage.mockRejectedValueOnce({ message: 'forbidden' });
+    const objForbidden = await post({ booking_id: BOOKING_ID, content: 'hello' });
+    expect(objForbidden.status).toBe(403);
+    await expect(objForbidden.json()).resolves.toEqual({ error: 'forbidden' });
+
+    sendBookingMessage.mockRejectedValueOnce({ message: 'booking_not_found' });
+    const objNotFound = await post({ booking_id: BOOKING_ID, content: 'hello' });
+    expect(objNotFound.status).toBe(404);
+    await expect(objNotFound.json()).resolves.toEqual({ error: 'booking_not_found' });
+  });
 });

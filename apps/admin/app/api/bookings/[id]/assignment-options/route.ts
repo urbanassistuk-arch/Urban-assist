@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isUuid } from '@urban-assist/utils';
+import { extractErrorMessage, isUuid, safeRouteError } from '@urban-assist/utils';
 import { requireAdminPermission } from '../../../../../lib/admin-auth';
 
 import { AssignmentEngine, resolveAssignmentStrategy } from '../../../../../lib/assignment-engine';
@@ -35,13 +35,18 @@ export async function GET(req: Request, props: { params: Promise<{ id: string }>
     const providers = await engine.getCandidates(params.id);
 
     return NextResponse.json({ providers });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const raw = extractErrorMessage(error).trim();
     const status =
-      error.message === 'unauthorized' || error.message === 'mfa_required'
+      raw === 'unauthorized' || raw === 'mfa_required'
         ? 401
-        : error.message === 'forbidden'
+        : raw === 'forbidden'
           ? 403
           : 400;
-    return NextResponse.json({ error: error.message }, { status });
+    const message = safeRouteError(error, 'assignment_options_failed');
+    if (message === 'assignment_options_failed') {
+      console.error('[admin/bookings/assignment-options] failed:', error);
+    }
+    return NextResponse.json({ error: message }, { status });
   }
 }

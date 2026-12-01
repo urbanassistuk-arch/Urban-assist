@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { applyProviderJobEvent } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, safeRouteError } from '@urban-assist/utils';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 
@@ -21,7 +21,9 @@ const FormSchema = z.object({
 });
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'completion_failed';
+  const msg = safeRouteError(error, 'completion_failed');
+  if (msg === 'completion_failed') console.error('[provider/jobs/complete] failed:', error);
+  return msg;
 }
 
 function errorStatus(message: string): number {

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../../lib/admin-auth';
 import { setPayoutHold } from '../../../../../lib/admin-booking-ops';
 
@@ -18,7 +18,9 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
   if (!isUuid(params.id)) return NextResponse.json({ error: 'booking_not_found' }, { status: 404 });
   try {
     const { db, user } = await requireAdminPermission('can_manage_payments');
-    const parsed = Schema.safeParse(await req.json().catch(() => null));
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = Schema.safeParse(json.body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     const result = await setPayoutHold(db, user, {
       bookingId: params.id,
@@ -26,10 +28,15 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       reason: parsed.data.reason,
       request: req,
     });
-    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+    if (!result.ok) {
+      const error = safeRouteError(result.error, 'payout_hold_failed');
+      if (error === 'payout_hold_failed') console.error('[admin/bookings/payout-hold]', result.error);
+      return NextResponse.json({ error }, { status: result.status });
+    }
     return NextResponse.json({ ok: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     const status = getAuthErrorStatus(error) ?? 500;
-    return NextResponse.json({ error: error?.message ?? 'payout_hold_failed' }, { status });
+    if (status === 500) console.error('[admin/bookings/payout-hold] failed:', error);
+    return NextResponse.json({ error: safeRouteError(error, 'payout_hold_failed') }, { status });
   }
 }

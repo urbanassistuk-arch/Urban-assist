@@ -338,7 +338,7 @@ export function AccountClient({
     const ok = await confirm({
       title: 'Delete account?',
       description:
-        'This deletes your profile, addresses and booking history. You will need to create a new account to use Urban Assist again.',
+        'This permanently deletes your account, profile, addresses and messages. Financial, booking and anonymised review records required by law are retained without your contact details.',
       confirmLabel: 'Delete account',
       destructive: true,
     });

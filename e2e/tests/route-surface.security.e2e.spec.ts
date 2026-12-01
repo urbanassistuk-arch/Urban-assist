@@ -91,16 +91,16 @@ const ALLOWLIST: AllowEntry[] = [
   {
     app: 'customer',
     path: '/api/auth/wrong-app',
-    method: 'GET',
-    reason: 'Redirect helper that signs out and bounces to /login; probes do not follow redirects, so the 307 itself is asserted.',
-    expect: [200, 302, 307, 308],
+    method: 'POST',
+    reason: 'POST sign-out helper that clears the wrong-app session and 303-redirects to /login; GET is rejected (405).',
+    expect: [200, 302, 303, 307, 308],
   },
   {
     app: 'customer',
     path: '/api/csp-report',
     method: 'POST',
-    reason: 'Browsers post violation reports unauthenticated; nothing is persisted, always 204.',
-    expect: [200, 204],
+    reason: 'Browsers post violation reports unauthenticated; nothing is persisted, 204 (or 429 on burst rate limit).',
+    expect: [200, 204, 429],
   },
   {
     app: 'customer',
@@ -145,9 +145,9 @@ const ALLOWLIST: AllowEntry[] = [
   {
     app: 'provider',
     path: '/api/auth/wrong-app',
-    method: 'GET',
-    reason: 'Redirect helper that signs out and bounces to /login; probes do not follow redirects, so the 307 itself is asserted.',
-    expect: [200, 302, 307, 308],
+    method: 'POST',
+    reason: 'POST sign-out helper that clears the wrong-app session and 303-redirects to /login; GET is rejected (405).',
+    expect: [200, 302, 303, 307, 308],
   },
   {
     app: 'provider',
@@ -168,8 +168,8 @@ const ALLOWLIST: AllowEntry[] = [
     app: 'provider',
     path: '/api/csp-report',
     method: 'POST',
-    reason: 'Browsers post violation reports unauthenticated; nothing is persisted, always 204.',
-    expect: [200, 204],
+    reason: 'Browsers post violation reports unauthenticated; nothing is persisted, 204 (or 429 on burst rate limit).',
+    expect: [200, 204, 429],
   },
   {
     app: 'provider',
@@ -221,8 +221,8 @@ const ALLOWLIST: AllowEntry[] = [
     app: 'admin',
     path: '/api/csp-report',
     method: 'POST',
-    reason: 'Browsers post violation reports unauthenticated; nothing is persisted, always 204.',
-    expect: [200, 204],
+    reason: 'Browsers post violation reports unauthenticated; nothing is persisted, 204 (or 429 on burst rate limit).',
+    expect: [200, 204, 429],
   },
   {
     app: 'admin',

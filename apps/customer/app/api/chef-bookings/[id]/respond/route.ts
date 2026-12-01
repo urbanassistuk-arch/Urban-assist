@@ -9,9 +9,9 @@ import type { NextRequest } from 'next/server';
 import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
-import { isUuid } from '@urban-assist/utils';
+import { isUuid, readJson } from '@urban-assist/utils';
 import { runChefTriage } from '@urban-assist/domain/chef';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
 
 const Schema = z.object({
   action: z.enum(['accept', 'discuss', 'cancel']),
@@ -26,10 +26,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   if (!isUuid(id)) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'customer');
   if (!user) return denied;
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   const { data: row } = await db
@@ -52,7 +54,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     let q = db.from('chef_bookings').update({ status: 'confirmed' }).eq('id', id).eq('status', 'quoted');
     if (parsed.data.quoted_price_pence != null) q = q.eq('quoted_price_pence', parsed.data.quoted_price_pence);
     const { data, error } = await q.select('id');
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      console.error('[chef-bookings/respond] accept failed:', error);
+      return NextResponse.json({ error: 'chef_booking_failed' }, { status: 400 });
+    }
     if (!data?.length) return NextResponse.json({ error: 'quote_changed' }, { status: 409 });
     return NextResponse.json({ ok: true, status: 'confirmed' });
   }
@@ -67,7 +72,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
       .eq('id', id)
       .in('status', ['requested', 'quoted'])
       .select('id');
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      console.error('[chef-bookings/respond] cancel failed:', error);
+      return NextResponse.json({ error: 'chef_booking_failed' }, { status: 400 });
+    }
     if (!data?.length) return NextResponse.json({ error: 'not_cancellable' }, { status: 409 });
     return NextResponse.json({ ok: true, status: 'cancelled' });
   }
@@ -84,7 +92,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     .eq('id', id)
     .eq('status', 'quoted')
     .select('id');
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    console.error('[chef-bookings/respond] discuss failed:', error);
+    return NextResponse.json({ error: 'chef_booking_failed' }, { status: 400 });
+  }
   if (!data?.length) return NextResponse.json({ error: 'not_quoted' }, { status: 409 });
 
   // Re-run triage: "actually my son has a peanut allergy" arrives on exactly

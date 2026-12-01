@@ -1,5 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { cspReportRateLimit, rateLimited } from '@urban-assist/integrations/redis';
+import { rateLimitKey } from '@urban-assist/utils';
 
 export const runtime = 'nodejs';
 
@@ -25,6 +27,9 @@ export async function POST(req: NextRequest) {
     return new NextResponse(null, { status: 204 });
   }
 
+  const rlRes = await cspReportRateLimit().limit(rateLimitKey(req.headers));
+  if (!rlRes.success) return rateLimited(rlRes);
+
   const text = await req.text();
   if (text.length > MAX_BODY_BYTES) {
     return new NextResponse(null, { status: 204 });
@@ -45,6 +50,7 @@ export async function POST(req: NextRequest) {
     : [(body as any)?.['csp-report'] ?? body];
 
   for (const entry of entries) {
+    if (typeof entry !== 'object' || entry === null) continue;
     const e = entry as Record<string, unknown>;
     // documentURL is the authenticated page the user was on — never logged.
     // blockedURL is reduced to its host: enough to identify the offender.

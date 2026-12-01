@@ -47,6 +47,11 @@ regexes = [
   '''whsec_bbbbbbbbbbbb''',
   '''pi_1A2b3C_secret_9Z8y7X''',
   '''pi_1A_secret_9Z''',
+  # Placeholder key in load/stress-all-apis.mjs: only signs synthetic webhook payloads, never
+  # reaches Stripe. Exact value, so a real key added to the harness still fails.
+  '''sk_test_placeholder''',
+  # Fake FCM device token in the admin provider-safety route test.
+  '''tok-12345678''',
   # Runbook docs show curl -u "$STRIPE_SECRET_KEY:" — a shell variable, not a key. The
   # curl-auth-user rule captures the -u value as the secret; allow that exact variable name.
   '''\$STRIPE_SECRET_KEY''',

@@ -67,4 +67,14 @@ describe('POST /api/provider offers/[id]/expire', () => {
     await expect(res.json()).resolves.toEqual({ changed: true });
     expect(expireOfferIfStale).toHaveBeenCalledWith(expect.anything(), OFFER_ID);
   });
+
+  it('scrubs raw database errors to failed_to_expire_offer', async () => {
+    offers = [{ id: OFFER_ID, provider_id: 'provider-1' }];
+    expireOfferIfStale.mockRejectedValueOnce(new Error('relation "booking_offers" deadlock detected'));
+
+    const res = await post(OFFER_ID);
+
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'failed_to_expire_offer' });
+  });
 });

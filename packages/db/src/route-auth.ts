@@ -2,10 +2,30 @@
 // '@urban-assist/db/server' keep working with this real implementation on top.
 import { isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
 
+export type AppRole = 'customer' | 'provider' | 'admin';
+
 type AuthGetUser = {
   auth: {
     getUser: () => Promise<{ data: { user: User | null }; error?: { status?: number } | null }>;
   };
+};
+
+type ProfileQueryBuilder = {
+  select: (columns: 'role') => {
+    eq: (column: 'id', value: string) => {
+      maybeSingle: () => PromiseLike<{
+        data: { role?: string | null } | null;
+        error?: unknown;
+      }>;
+    };
+  };
+};
+
+// Keep the public parameter type shallow (returning `unknown` from `from`) so
+// passing a real `SupabaseClient<Database>` doesn't trigger TS2589 on deep
+// PostgREST filter generics across apps while still requiring a `.from` client.
+type AuthAndProfileDb = AuthGetUser & {
+  from: (table: 'profiles') => unknown;
 };
 
 /**
@@ -26,4 +46,39 @@ export async function getRouteUser(db: AuthGetUser) {
     ? Response.json({ error: 'auth_unavailable' }, { status: 503, headers: { 'Retry-After': '2' } })
     : Response.json({ error: 'unauthorized' }, { status: 401 });
   return { user: null, denied } as const;
+}
+
+/**
+ * Resolves the signed-in user and enforces their `profiles.role`.
+ *
+ * Signed out → `401`. Auth or profile DB check unreachable → `503` + Retry-After.
+ * Missing profile or wrong role → `403 { error: 'forbidden' }`.
+ */
+export async function getRouteRole(db: AuthAndProfileDb, expectedRole: AppRole) {
+  const { user, denied } = await getRouteUser(db);
+  if (!user) return { user: null, denied } as const;
+
+  const { data, error } = await (db.from('profiles') as ProfileQueryBuilder)
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    return {
+      user: null,
+      denied: Response.json(
+        { error: 'auth_unavailable' },
+        { status: 503, headers: { 'Retry-After': '2' } },
+      ),
+    } as const;
+  }
+
+  if (!data || data.role !== expectedRole) {
+    return {
+      user: null,
+      denied: Response.json({ error: 'forbidden' }, { status: 403 }),
+    } as const;
+  }
+
+  return { user, denied: null } as const;
 }

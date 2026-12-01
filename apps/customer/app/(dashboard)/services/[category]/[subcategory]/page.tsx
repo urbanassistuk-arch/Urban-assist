@@ -6,7 +6,7 @@ import {
 } from '@/lib/catalog';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SubcategoryClient } from './subcategory-client';
-import { CANCELLATION_POLICY } from '@urban-assist/utils';
+import { CANCELLATION_POLICY, safeJsonLd } from '@urban-assist/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -129,7 +129,7 @@ export default async function SubcategoryPage(
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: safeJsonLd(
             breadcrumbJsonLd([
               { name: 'Home', path: '/' },
               { name: 'Services', path: '/services' },
@@ -144,7 +144,7 @@ export default async function SubcategoryPage(
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
       <SubcategoryClient
         category={{

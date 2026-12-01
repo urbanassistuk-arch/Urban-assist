@@ -25,7 +25,7 @@ export default async function RegisterPage() {
     .single();
   // Server-side mirror of the /api/register gate: only profiles already holding
   // the provider role may sit on this page. Anything else goes through sign-out.
-  if (!profile || profile.role !== 'provider') redirect('/api/auth/wrong-app');
+  if (!profile || profile.role !== 'provider') redirect('/wrong-app');
   if (profile.registration_completed) redirect('/');
 
   return (

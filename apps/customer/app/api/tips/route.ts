@@ -5,11 +5,14 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { createTipIntent } from '@urban-assist/integrations/stripe';
 import { paymentIntentRateLimit, rateLimited } from '@urban-assist/integrations/redis';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { readJson, safeRouteError } from '@urban-assist/utils';
 
 const Schema = z.object({
   booking_id: z.string().uuid(),
   amount_pence: z.number().int().min(100).max(50_000), // min £1, max £500 per tip
 });
+
+const CLIENT_IDEMPOTENCY_RE = /^[A-Za-z0-9:_-]{8,128}$/;
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,7 +24,9 @@ export async function POST(req: NextRequest) {
     const rlRes = await rl.limit(user.id);
     if (!rlRes.success) return rateLimited(rlRes);
 
-    const parsed = Schema.safeParse(await req.json());
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = Schema.safeParse(json.body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     const { booking_id, amount_pence } = parsed.data;
 
@@ -60,19 +65,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'provider_not_setup_for_payouts' }, { status: 400 });
     }
 
+    const rawHeaderKey = req.headers.get('idempotency-key')?.trim();
+    const clientKey = rawHeaderKey && CLIENT_IDEMPOTENCY_RE.test(rawHeaderKey) ? rawHeaderKey : null;
+    const idempotencyKey = clientKey
+      ? `urban-assist:tip:${booking.id}:${user.id}:${clientKey}`
+      : `urban-assist:tip:${booking.id}:${user.id}:${amount_pence}:${providerStripeAccountId}`;
+
     // Create the Connect-routed tip payment intent
     const intent = await createTipIntent({
       bookingId: booking.id,
       customerId: user.id,
       providerStripeAccountId,
       amountPence: amount_pence,
+      idempotencyKey,
     });
 
     return NextResponse.json({
       clientSecret: intent.client_secret,
       paymentIntentId: intent.id,
     });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    if (
+      typeof e === 'object' &&
+      e !== null &&
+      ((e as { type?: unknown }).type === 'StripeIdempotencyError' ||
+        (e as { code?: unknown }).code === 'idempotency_key_in_use')
+    ) {
+      return NextResponse.json({ error: 'idempotency_key_reused' }, { status: 409 });
+    }
+    console.error('[customer/tips] failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'tip_failed') }, { status: 500 });
   }
 }

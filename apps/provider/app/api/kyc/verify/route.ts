@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
 import { writeRateLimit } from '@urban-assist/integrations/redis';
 import { submitProviderDocumentsForReview } from '@urban-assist/domain/providers';
-import { getRouteUser } from '@urban-assist/db/route-auth';
+import { getRouteRole } from '@urban-assist/db/route-auth';
+import { readJson, safeRouteError } from '@urban-assist/utils';
 
 const Schema = z.object({
   bg_consent: z.boolean(),
@@ -11,7 +12,7 @@ const Schema = z.object({
 
 export async function POST(req: Request) {
   const db = await getSupabaseServer();
-  const { user, denied } = await getRouteUser(db);
+  const { user, denied } = await getRouteRole(db, 'provider');
   if (!user) return denied;
 
   // KYC submissions trigger document review work — bound resubmission floods.
@@ -19,7 +20,9 @@ export async function POST(req: Request) {
   const { success: rlOk } = await writeRateLimit('kyc-verify').limit(user.id);
   if (!rlOk) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
@@ -34,8 +37,9 @@ export async function POST(req: Request) {
 
     const result = await submitProviderDocumentsForReview(db, admin, user.id);
     return NextResponse.json(result);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? 'verification_failed' }, { status: 400 });
+  } catch (e: unknown) {
+    console.error('[kyc/verify] failed:', e);
+    return NextResponse.json({ error: safeRouteError(e, 'verification_failed') }, { status: 400 });
   }
 }
 

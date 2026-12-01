@@ -6,7 +6,7 @@ import { createServiceRole } from '@urban-assist/db/server';
 import { getRouteUser } from '@urban-assist/db/route-auth';
 import { createBooking } from '@urban-assist/domain';
 import { bookingCreateRateLimit } from '@urban-assist/integrations/redis';
-import { userFacingError } from '@urban-assist/utils';
+import { extractErrorMessage, readJson, userFacingError } from '@urban-assist/utils';
 import { SelectionsSchema, toSkuSelections } from '../../../lib/booking-selections';
 
 /**
@@ -35,7 +35,7 @@ const KNOWN_CODES: Record<string, { status: number; message: string }> = {
 const GENERIC_MESSAGE = 'We could not create your booking. Please try again.';
 
 function mapBookingError(e: unknown): { status: number; code: string; message: string } {
-  const raw = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
+  const raw = extractErrorMessage(e).trim();
   const known = KNOWN_CODES[raw];
   if (known) return { code: raw, ...known };
   // Dedupe index hit — the prose comes from booking-service and is safe to show.
@@ -68,7 +68,9 @@ export async function POST(req: NextRequest) {
   const { success } = await rl.limit(user.id);
   if (!success) return NextResponse.json({ error: 'too_many_requests' }, { status: 429 });
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const body = parsed.data;
   if (!body.provider_service_id && !body.service_sku_id) {

@@ -2,7 +2,7 @@ import type { NextRequest} from 'next/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRole, getSupabaseServer } from '@urban-assist/db/server';
-import { isUuid } from '@urban-assist/utils';
+import { extractErrorMessage, isUuid, readJson, safeRouteError } from '@urban-assist/utils';
 import { getProviderKyc } from '@urban-assist/domain/admin';
 
 import { getAuthErrorStatus, requireAdminPermission } from '../../../../lib/admin-auth';
@@ -51,9 +51,12 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
       profile: data.profile,
       documents: documentsWithUrls,
     });
-  } catch (e: any) {
-    const status = e.message === 'forbidden' ? 403 : e.message === 'unauthorized' || e.message === 'mfa_required' ? 401 : 404;
-    return NextResponse.json({ error: e.message }, { status });
+  } catch (e: unknown) {
+    const raw = extractErrorMessage(e).trim();
+    const status = raw === 'forbidden' ? 403 : raw === 'unauthorized' || raw === 'mfa_required' ? 401 : 404;
+    const message = safeRouteError(e, 'kyc_load_failed');
+    if (message === 'kyc_load_failed') console.error('[admin/kyc/id] GET failed:', e);
+    return NextResponse.json({ error: message }, { status });
   }
 }
 
@@ -68,7 +71,9 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   try {
     const { db, user } = await requireAdminPermission('can_manage_kyc');
 
-    const parsed = ActionSchema.safeParse(await req.json());
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = ActionSchema.safeParse(json.body);
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
     const requestContext = getRequestContext(req);
@@ -82,8 +87,10 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     });
     if (error) throw error;
     return NextResponse.json({ ok: true, vettingStatus: data });
-  } catch (e: any) {
+  } catch (e: unknown) {
     const status = getAuthErrorStatus(e) ?? 400;
-    return NextResponse.json({ error: e.message }, { status });
+    const message = safeRouteError(e, 'kyc_action_failed');
+    if (message === 'kyc_action_failed') console.error('[admin/kyc/id] POST failed:', e);
+    return NextResponse.json({ error: message }, { status });
   }
 }

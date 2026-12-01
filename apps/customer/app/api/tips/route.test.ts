@@ -141,7 +141,95 @@ describe('POST /api/tips boundary', () => {
         customerId: 'customer-1',
         providerStripeAccountId: 'acct_123',
         amountPence: 200,
+        idempotencyKey: 'urban-assist:tip:b0000000-0000-4000-8000-000000000001:customer-1:200:acct_123',
       }),
     );
+  });
+
+  it('uses validated Idempotency-Key header when supplied and ignores invalid ones', async () => {
+    tables.set('bookings', [
+      {
+        id: 'b0000000-0000-4000-8000-000000000001',
+        customer_id: 'customer-1',
+        provider_id: 'provider-1',
+      },
+    ]);
+    tables.set('profiles', [{ id: 'provider-1', stripe_account_id: 'acct_123' }]);
+
+    const withValidHeader = await POST(
+      new Request('http://local/api/tips', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'idempotency-key': 'tip-retry-key-9876' },
+        body: JSON.stringify({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 }),
+      }) as any,
+    );
+    expect(withValidHeader.status).toBe(200);
+    expect(createTipIntent).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        idempotencyKey: 'urban-assist:tip:b0000000-0000-4000-8000-000000000001:customer-1:tip-retry-key-9876',
+      }),
+    );
+
+    const withInvalidHeader = await POST(
+      new Request('http://local/api/tips', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'idempotency-key': 'bad key!' },
+        body: JSON.stringify({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 }),
+      }) as any,
+    );
+    expect(withInvalidHeader.status).toBe(200);
+    expect(createTipIntent).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        idempotencyKey: 'urban-assist:tip:b0000000-0000-4000-8000-000000000001:customer-1:200:acct_123',
+      }),
+    );
+  });
+
+  it('returns 400 invalid_json on malformed JSON', async () => {
+    const res = await POST(
+      new Request('http://local/api/tips', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{bad',
+      }) as any,
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({ error: 'invalid_json' });
+  });
+
+  it('returns 409 idempotency_key_reused when Stripe rejects parameter mismatch on reused key', async () => {
+    tables.set('bookings', [
+      {
+        id: 'b0000000-0000-4000-8000-000000000001',
+        customer_id: 'customer-1',
+        provider_id: 'provider-1',
+      },
+    ]);
+    tables.set('profiles', [{ id: 'provider-1', stripe_account_id: 'acct_123' }]);
+    createTipIntent.mockRejectedValueOnce(
+      Object.assign(new Error('Keys for idempotent requests can only be used with the same parameters'), {
+        type: 'StripeIdempotencyError',
+      }),
+    );
+
+    const res = await post({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 });
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toEqual({ error: 'idempotency_key_reused' });
+  });
+
+  it('scrubs unexpected Stripe or DB errors to tip_failed', async () => {
+    tables.set('bookings', [
+      {
+        id: 'b0000000-0000-4000-8000-000000000001',
+        customer_id: 'customer-1',
+        provider_id: 'provider-1',
+      },
+    ]);
+    tables.set('profiles', [{ id: 'provider-1', stripe_account_id: 'acct_123' }]);
+    createTipIntent.mockRejectedValueOnce(new Error('No such account: acct_internal_123'));
+
+    const res = await post({ booking_id: 'b0000000-0000-4000-8000-000000000001', amount_pence: 200 });
+    expect(res.status).toBe(500);
+    await expect(res.json()).resolves.toEqual({ error: 'tip_failed' });
   });
 });

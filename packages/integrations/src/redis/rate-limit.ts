@@ -265,3 +265,11 @@ export function providerLocationRateLimit() {
 export function jobStartCodeRateLimit() {
   return limiter('rl:job:start-code', 5, '15 m');
 }
+
+export function cspReportRateLimit() {
+  return limiter('rl:csp:report', 30, '1 m');
+}
+
+export function adminActionRateLimit(name: string, max = 20, window: Duration = '15 m') {
+  return limiter(`rl:admin:${name}`, max, window);
+}

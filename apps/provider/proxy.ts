@@ -14,6 +14,7 @@ import { updateSupabaseSession } from '@urban-assist/db/middleware';
 // /offline fallback, no web push). Found on-device 2026-11-05. They contain no data.
 const PUBLIC_PATHS = new Set([
   '/login',
+  '/wrong-app',
   '/offline',
   '/robots.txt',
   '/manifest.webmanifest',

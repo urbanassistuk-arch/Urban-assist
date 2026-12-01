@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getAdminProviderDetail } from '../../../../lib/admin-providers';
-import { isUuid, isValidPostcodePattern } from '@urban-assist/utils';
+import { extractErrorMessage, isUuid, isValidPostcodePattern, readJson, safeRouteError } from '@urban-assist/utils';
 import { requireAdminRole } from '../../../../lib/admin-auth';
 import { setAuthBan } from '../../../../lib/admin-ban';
 import { logAdminAction } from '../../../../lib/admin-audit';
@@ -20,9 +20,12 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ id: stri
   try {
     const data = await getAdminProviderDetail(params.id);
     return NextResponse.json(data);
-  } catch (e: any) {
-    const status = e.message === 'forbidden' ? 403 : e.message === 'unauthorized' || e.message === 'mfa_required' ? 401 : 404;
-    return NextResponse.json({ error: e.message }, { status });
+  } catch (e: unknown) {
+    const raw = extractErrorMessage(e).trim();
+    const status = raw === 'forbidden' ? 403 : raw === 'unauthorized' || raw === 'mfa_required' ? 401 : 404;
+    const message = safeRouteError(e, 'provider_load_failed');
+    if (message === 'provider_load_failed') console.error('[admin/providers] GET failed:', e);
+    return NextResponse.json({ error: message }, { status });
   }
 }
 
@@ -60,7 +63,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   try {
     const preliminary = await requireAdminRole(['super_admin', 'ops_admin', 'support_agent']);
 
-    const parsed = MutationSchema.safeParse(await req.json());
+    const json = await readJson(req);
+    if (!json.ok) return json.response;
+    const parsed = MutationSchema.safeParse(json.body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
@@ -94,8 +99,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       // the next sign-in (PR1). Surface a ban failure instead of reporting success.
       const ban = await setAuthBan(db, params.id, body.action === 'block');
       if (!ban.ok) {
+        console.error('[admin/providers] setAuthBan failed:', ban.error);
         return NextResponse.json(
-          { error: 'auth_ban_failed', detail: ban.error, isBlocked: data },
+          { error: 'auth_ban_failed', isBlocked: data },
           { status: 502 },
         );
       }
@@ -109,7 +115,11 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         raw: { full_name: body.full_name, phone: body.phone ?? '' },
         request: req,
       });
-      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      if (!r.ok) {
+        const error = safeRouteError(r.error, 'profile_update_failed', { allowProse: true });
+        if (error === 'profile_update_failed') console.error('[admin/providers/profile]', r.error);
+        return NextResponse.json({ error }, { status: r.status });
+      }
       return NextResponse.json({ ok: true });
     }
     if (body.action === 'revoke_sessions') {
@@ -119,7 +129,11 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         reason: body.reason || 'admin: provider page',
         request: req,
       });
-      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      if (!r.ok) {
+        const error = safeRouteError(r.error, 'revoke_sessions_failed');
+        if (error === 'revoke_sessions_failed') console.error('[admin/providers/revoke_sessions]', r.error);
+        return NextResponse.json({ error }, { status: r.status });
+      }
       return NextResponse.json({ ok: true, revoked: r.revoked });
     }
     if (body.action === 'remove_device') {
@@ -129,14 +143,22 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         token: body.token,
         request: req,
       });
-      if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+      if (!r.ok) {
+        const error = safeRouteError(r.error, 'remove_device_failed');
+        if (error === 'remove_device_failed') console.error('[admin/providers/remove_device]', r.error);
+        return NextResponse.json({ error }, { status: r.status });
+      }
       return NextResponse.json({ ok: true });
     }
 
     if (body.action === 'message') {
       const message = { title: body.title, body: body.body, link: body.link };
       const result = await sendAdminNotification(db, params.id, message);
-      if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+      if (!result.ok) {
+        const error = safeRouteError(result.error, 'notification_failed');
+        if (error === 'notification_failed') console.error('[admin/providers/message]', result.error);
+        return NextResponse.json({ error }, { status: 400 });
+      }
       await logAdminAction(db, authorization.user, {
         action: 'NOTIFICATION_SEND',
         entityType: 'provider',
@@ -172,9 +194,11 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     });
     if (error) throw error;
     return NextResponse.json(data);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'provider_update_failed';
-    const status = message === 'forbidden' ? 403 : message === 'unauthorized' || message === 'mfa_required' ? 401 : 400;
+  } catch (error: unknown) {
+    const raw = extractErrorMessage(error).trim();
+    const status = raw === 'forbidden' ? 403 : raw === 'unauthorized' || raw === 'mfa_required' ? 401 : 400;
+    const message = safeRouteError(error, 'provider_update_failed');
+    if (message === 'provider_update_failed') console.error('[admin/providers] PATCH failed:', error);
     return NextResponse.json({ error: message }, { status });
   }
 }

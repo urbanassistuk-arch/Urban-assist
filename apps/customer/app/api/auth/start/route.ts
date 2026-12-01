@@ -8,7 +8,7 @@ import {
   otpPhoneRateLimit,
   rateLimited,
 } from '@urban-assist/integrations/redis';
-import { getClientIp, inPhoneE164, normaliseMobile, ukPhoneE164 } from '@urban-assist/utils';
+import { getClientIp, inPhoneE164, normaliseMobile, readJson, ukPhoneE164 } from '@urban-assist/utils';
 import { z } from 'zod';
 import { isCustomerRoleAllowed } from '../../../../lib/auth-login';
 
@@ -35,17 +35,21 @@ export async function POST(req: NextRequest) {
     if (!ipRes.success) return rateLimited(ipRes, TOO_MANY_ATTEMPTS);
   }
 
-  const { mode, value, referralCode: rawReferralCode } = (await req.json()) as {
-    mode: 'email' | 'phone';
-    value: string;
-    referralCode?: unknown;
-  };
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const payload =
+    typeof json.body === 'object' && json.body !== null && !Array.isArray(json.body)
+      ? (json.body as Record<string, unknown>)
+      : {};
+  const { mode, value, referralCode: rawReferralCode } = payload;
   const referralResult = z.string().trim().max(32).optional().safeParse(rawReferralCode);
   if (!referralResult.success) {
     return NextResponse.json({ error: 'Invalid referral code' }, { status: 400 });
   }
   const referralCode = referralResult.data || undefined;
-  if (!value) return NextResponse.json({ error: 'Missing value' }, { status: 400 });
+  if (typeof value !== 'string' || !value) {
+    return NextResponse.json({ error: 'Missing value' }, { status: 400 });
+  }
 
   // STRICTLY phone-only authentication
   if (mode !== 'phone') {

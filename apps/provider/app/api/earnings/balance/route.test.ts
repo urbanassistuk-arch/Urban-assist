@@ -30,9 +30,22 @@ function feed(builder: Builder, data: unknown) {
 const bookingsChain = chain([]);
 const payoutsChain = chain([]);
 const ledgerRpc = vi.fn(async (): Promise<{ data: unknown; error: null }> => ({ data: [], error: null }));
+let userRole: string | null = 'provider';
 
 vi.mock('@urban-assist/db/server', () => ({
-  getSupabaseServer: vi.fn(async () => ({ auth: { getUser } })),
+  getSupabaseServer: vi.fn(async () => ({
+    auth: { getUser },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({
+            data: userRole ? { role: userRole } : null,
+            error: null,
+          }),
+        }),
+      }),
+    }),
+  })),
   createServiceRole: vi.fn(() => ({
     from: vi.fn((table: string) => (table === 'bookings' ? bookingsChain : payoutsChain)),
     rpc: ledgerRpc,
@@ -76,10 +89,21 @@ function payout(bookingId: string, status: string, leaseInFuture: boolean) {
 describe('GET /api/earnings/balance', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    userRole = 'provider';
     getUser.mockResolvedValue({ data: { user: { id: 'provider-1' } } });
     feed(bookingsChain, []);
     feed(payoutsChain, []);
     ledgerRpc.mockResolvedValue({ data: [], error: null });
+  });
+
+  it('returns 403 for a customer session', async () => {
+    userRole = 'customer';
+
+    const res = await GET();
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
+    expect(ledgerRpc).not.toHaveBeenCalled();
   });
 
   it('reports the cash commission owed for this provider only, never negative', async () => {

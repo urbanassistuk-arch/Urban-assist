@@ -11,6 +11,7 @@ import { getSupabaseServer, createServiceRole } from '@urban-assist/db/server';
 import { confirmCashPayment } from '@urban-assist/domain';
 import { clampOccurredAt } from '@urban-assist/domain/job-status';
 import { getRouteUser } from '@urban-assist/db/route-auth';
+import { readJson, safeRouteError } from '@urban-assist/utils';
 
 // occurred_at: the provider offline outbox replays a cash confirmation later;
 // record when it was tapped (clamped like job events), not when it arrived.
@@ -25,7 +26,9 @@ export async function POST(req: NextRequest) {
   const { user, denied } = await getRouteUser(await getSupabaseServer());
   if (!user) return denied;
 
-  const parsed = Schema.safeParse(await req.json());
+  const json = await readJson(req);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   try {
@@ -35,7 +38,9 @@ export async function POST(req: NextRequest) {
       occurredAt: clampOccurredAt(parsed.data.occurred_at),
     });
     return NextResponse.json({ ok: true });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message ?? 'failed' }, { status: 400 });
+  } catch (e: unknown) {
+    const message = safeRouteError(e, 'failed');
+    if (message === 'failed') console.error('[provider/cash-confirm] failed:', e);
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

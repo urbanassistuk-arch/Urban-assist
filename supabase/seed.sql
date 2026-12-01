@@ -171,7 +171,16 @@ grant select on public.chef_reviews to authenticated;
 -- Without this, `supabase db reset` silently reopens the 43 SECURITY DEFINER
 -- anon-executable hole that the migration closes. Keepers are the only functions
 -- RLS policies evaluate as the calling role, plus the two intentional public RPCs.
-revoke insert, update, delete on public.spatial_ref_sys from anon, authenticated;
+-- postgis moved to `extensions` in 20261001170000; guard so the seed runs either way.
+do $$
+begin
+  if to_regclass('public.spatial_ref_sys') is not null then
+    execute 'revoke insert, update, delete on public.spatial_ref_sys from anon, authenticated';
+  end if;
+  if to_regclass('extensions.spatial_ref_sys') is not null then
+    execute 'revoke insert, update, delete on extensions.spatial_ref_sys from anon, authenticated';
+  end if;
+end $$;
 
 do $$
 declare

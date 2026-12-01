@@ -11,9 +11,10 @@ const isProtected = (path: string) =>
 describe('provider proxy public paths', () => {
   // Regression (on-device 2026-11-05): /sw.js 307'd to /login, and browsers refuse
   // to register a worker whose script redirects — no SW ever installed.
-  it('serves service worker scripts without a session', () => {
+  it('serves service worker scripts and wrong-app interstitial without a session', () => {
     expect(isProtected('/sw.js')).toBe(false);
     expect(isProtected('/firebase-messaging-sw.js')).toBe(false);
+    expect(isProtected('/wrong-app')).toBe(false);
   });
 
   it('keeps app pages behind the session check', () => {

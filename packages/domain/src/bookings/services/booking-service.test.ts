@@ -17,7 +17,7 @@ vi.mock('@urban-assist/integrations/stripe', () => ({
 import { cancelBooking, computeNetServicePrice, confirmCashPayment, createBooking, retryMatching, settleCancelledBookingMoney } from './booking-service';
 import { sendNextOffer } from '@urban-assist/domain/matching';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
-import { refundPaymentIntent } from '@urban-assist/integrations/stripe';
+import { createBookingIntent, refundPaymentIntent, stripeConfigured } from '@urban-assist/integrations/stripe';
 
 const CUSTOMER_ID = 'cust-1';
 const BOOKING_ID = 'b-1';
@@ -374,6 +374,61 @@ describe('createBooking time guard (audit #15)', () => {
       } as never),
     ).rejects.toThrow('invalid_time');
     expect((admin as any).from).not.toHaveBeenCalled();
+  });
+
+  it('passes a deterministic idempotencyKey when creating the initial card PaymentIntent', async () => {
+    vi.mocked(stripeConfigured).mockReturnValueOnce(true);
+    vi.mocked(createBookingIntent).mockResolvedValueOnce({ id: 'pi_init_1', client_secret: 'cs_init_1' } as never);
+    let insertedBooking: any = null;
+
+    const from = (table: string) => {
+      const c: any = {
+        then: (res: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(res),
+      };
+      for (const m of ['select', 'eq', 'in']) c[m] = vi.fn(() => c);
+      c.insert = vi.fn((row: any) => {
+        if (table === 'bookings') insertedBooking = { id: 'b-init-1', short_code: 'UA-1', provider_id: null, ...row };
+        return {
+          select: () => ({ single: async () => ({ data: insertedBooking, error: null }) }),
+          then: (res: (v: unknown) => unknown) => Promise.resolve({ data: null, error: null }).then(res),
+        };
+      });
+      c.single = vi.fn(async () => {
+        if (table === 'service_skus') {
+          return {
+            data: { id: 'sku-1', name: 'Deep clean', min_price_pence: 5000, duration_mins: 60, subcategory: { category_id: 'cat-1' } },
+            error: null,
+          };
+        }
+        return { data: null, error: null };
+      });
+      c.maybeSingle = vi.fn(async () => {
+        if (table === 'profiles') return { data: { is_blocked: false }, error: null };
+        if (table === 'service_skus') return { data: { min_price_pence: 5000 }, error: null };
+        if (table === 'addresses') return { data: { postcode: 'SW1A 1AA' }, error: null };
+        return { data: null, error: null };
+      });
+      return c;
+    };
+    const admin = { from: vi.fn(from), rpc: vi.fn() } as unknown as SupabaseClient;
+
+    const res = await createBooking(admin, admin, {
+      customerId: CUSTOMER_ID,
+      serviceSkuId: 'sku-1',
+      addressId: 'addr-1',
+      scheduledAt: new Date(Date.now() + 3_600_000).toISOString(),
+      paymentMethod: 'card',
+    } as never);
+
+    expect(res.payment).toEqual({ method: 'card', clientSecret: 'cs_init_1' });
+    expect(createBookingIntent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        bookingId: 'b-init-1',
+        customerId: CUSTOMER_ID,
+        amountPence: insertedBooking.total_pence,
+        idempotencyKey: `urban-assist:booking:b-init-1:initial-intent:${insertedBooking.total_pence}`,
+      }),
+    );
   });
 });
 

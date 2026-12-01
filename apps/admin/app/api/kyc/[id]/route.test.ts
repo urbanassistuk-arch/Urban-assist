@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireAdminPermission = vi.fn();
+const getProviderKyc = vi.fn();
 const rpc = vi.fn();
 
 vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
@@ -9,10 +10,11 @@ vi.mock('../../../../lib/admin-auth', async (importOriginal) => {
 });
 vi.mock('@urban-assist/db/server', () => ({
   getSupabaseServer: vi.fn(),
+  createServiceRole: vi.fn(),
 }));
-vi.mock('@urban-assist/domain/admin', () => ({ getProviderKyc: vi.fn() }));
+vi.mock('@urban-assist/domain/admin', () => ({ getProviderKyc }));
 
-const { POST } = await import('./route');
+const { GET, POST } = await import('./route');
 
 function post(body: unknown) {
   return POST(
@@ -84,5 +86,23 @@ describe('admin KYC mutation authorization boundary', () => {
 
     expect(res.status).not.toBe(200);
     await expect(res.json()).resolves.toEqual({ error: 'dbs_missing_or_expired' });
+  });
+
+  it('preserves 401/403 status on GET for plain { message } auth errors', async () => {
+    getProviderKyc.mockRejectedValueOnce({ message: 'forbidden' });
+    const denied = await GET(
+      new Request('http://local/api/kyc/a0000000-0000-4000-8000-000000000001') as any,
+      { params: Promise.resolve({ id: 'a0000000-0000-4000-8000-000000000001' }) },
+    );
+    expect(denied.status).toBe(403);
+    await expect(denied.json()).resolves.toEqual({ error: 'forbidden' });
+
+    getProviderKyc.mockRejectedValueOnce({ message: 'mfa_required' });
+    const mfa = await GET(
+      new Request('http://local/api/kyc/a0000000-0000-4000-8000-000000000001') as any,
+      { params: Promise.resolve({ id: 'a0000000-0000-4000-8000-000000000001' }) },
+    );
+    expect(mfa.status).toBe(401);
+    await expect(mfa.json()).resolves.toEqual({ error: 'mfa_required' });
   });
 });

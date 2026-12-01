@@ -33,12 +33,15 @@ export async function runQualityAction(input: {
   }
 
   const booking = Array.isArray(review.booking) ? review.booking[0] : review.booking;
-  const providerId = review.target_id as string;
+  const providerId = review.target_id as string | null;
   const stars = Number(review.rating);
   const comment = (review.comment as string | null)?.trim() || 'No comment';
   const extra = input.note?.trim();
 
   if (input.action === 'warn') {
+    if (!providerId) {
+      return { ok: false, error: 'The reviewed provider account has been deleted.' };
+    }
     const noteText = [
       `Quality warning (${stars}★) on booking ${booking?.short_code ?? review.booking_id}.`,
       comment,
@@ -78,7 +81,7 @@ export async function runQualityAction(input: {
       .from('support_tickets')
       .insert({
         booking_id: review.booking_id,
-        raised_by: review.author_id,
+        raised_by: review.author_id ?? null,
         category: 'quality_review',
         description: description.slice(0, 2000),
         status: 'open',
@@ -98,6 +101,9 @@ export async function runQualityAction(input: {
   }
 
   // restrict_category
+  if (!providerId) {
+    return { ok: false, error: 'The reviewed provider account has been deleted.' };
+  }
   if (!booking?.category_id) {
     return { ok: false, error: 'Booking has no category to restrict.' };
   }

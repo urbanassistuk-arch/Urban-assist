@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServer } from '@urban-assist/db/server';
 import { adminMfaRateLimit } from '@urban-assist/integrations/redis';
+import { readJson } from '@urban-assist/utils';
 import {
   auditAdminLogin,
   auditAdminSessionEvent,
@@ -15,7 +16,9 @@ const Schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const parsed = Schema.safeParse(await request.json().catch(() => null));
+  const json = await readJson(request);
+  if (!json.ok) return json.response;
+  const parsed = Schema.safeParse(json.body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'Enter the six-digit authenticator code.' }, { status: 400 });
   }
@@ -62,11 +65,12 @@ export async function POST(request: Request) {
     // A wrong TOTP against a known admin account is worth a row (PR2): the
     // limiter stops guessing, the audit shows it happened.
     if (wrongCode) await auditAdminSessionEvent(user.id, 'ADMIN_MFA_FAILED', request);
+    if (!wrongCode) console.error('[admin/auth/mfa/verify] failed:', error);
     return NextResponse.json(
       {
         error: wrongCode
           ? 'That authenticator code is invalid.'
-          : `Two-factor verification failed: ${error.message}`,
+          : 'Two-factor verification failed. Please try again.',
       },
       { status: 400 },
     );
