@@ -1,0 +1,5044 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 7
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"cue-9\" is 0.13s but its slot (data-duration) is 0.27s — the slot is shortened to the media length when rendered. Set data-duration to ~0.13s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "ua-film",
+          "data-start": "0",
+          "data-duration": "90",
+          "data-fps": "30",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"cue-14\" is 0.13s but its slot (data-duration) is 0.27s — the slot is shortened to the media length when rendered. Set data-duration to ~0.13s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "ua-film",
+          "data-start": "0",
+          "data-duration": "90",
+          "data-fps": "30",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 0,
+    "infoCount": 23,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "error",
+        "time": 70.894,
+        "selector": "section.gif-stage.gif-compare > div:nth-of-type(4)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 133,
+          "top": 932,
+          "right": 254.67,
+          "bottom": 982,
+          "width": 121.67,
+          "height": 50
+        },
+        "containerSelector": "div.gif-compare-tag.gif-after-tag",
+        "text": "Before",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 133,
+          "y": 932,
+          "width": 121.67,
+          "height": 50
+        },
+        "firstSeen": 70.894,
+        "lastSeen": 71.397,
+        "occurrences": 2,
+        "heldMs": 503.0000000000001,
+        "times": [
+          70.894,
+          71.397
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.25,
+        "selector": "#ua-shot-1 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 728.15,
+          "top": -18.06,
+          "right": 1404.79,
+          "bottom": 1098.06,
+          "width": 676.64,
+          "height": 1116.12
+        },
+        "containerSelector": "#ua-shot-1 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 748.8,
+          "top": 16,
+          "right": 1384.14,
+          "bottom": 1064,
+          "width": 635.34,
+          "height": 1048
+        },
+        "overflow": {
+          "left": 20.65,
+          "right": 20.65,
+          "top": 34.06,
+          "bottom": 34.06
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 728.15,
+          "y": -18.06,
+          "width": 676.64,
+          "height": 1116.12
+        },
+        "firstSeen": 1.25,
+        "lastSeen": 1.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.25,
+        "selector": "#ua-shot-1 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1374.25,
+          "top": -0.92,
+          "right": 1927.86,
+          "bottom": 553.42,
+          "width": 553.62,
+          "height": 554.33
+        },
+        "containerSelector": "#ua-shot-1 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1391.14,
+          "top": 16,
+          "right": 1910.97,
+          "bottom": 536.5,
+          "width": 519.83,
+          "height": 520.5
+        },
+        "overflow": {
+          "left": 16.89,
+          "right": 16.89,
+          "top": 16.92,
+          "bottom": 16.92
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 1374.25,
+          "y": -0.92,
+          "width": 553.62,
+          "height": 554.33
+        },
+        "firstSeen": 1.25,
+        "lastSeen": 1.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.25,
+        "selector": "#ua-shot-1 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1374.25,
+          "top": 526.58,
+          "right": 1927.86,
+          "bottom": 1080.92,
+          "width": 553.62,
+          "height": 554.33
+        },
+        "containerSelector": "#ua-shot-1 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1391.14,
+          "top": 543.5,
+          "right": 1910.97,
+          "bottom": 1064,
+          "width": 519.83,
+          "height": 520.5
+        },
+        "overflow": {
+          "left": 16.89,
+          "right": 16.89,
+          "top": 16.92,
+          "bottom": 16.92
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 1374.25,
+          "y": 526.58,
+          "width": 553.62,
+          "height": 554.33
+        },
+        "firstSeen": 1.25,
+        "lastSeen": 1.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.25
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 4.66,
+        "selector": "#ua-shot-7 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -77.6,
+          "top": -40.5,
+          "right": 1986.4,
+          "bottom": 1120.5,
+          "width": 2064,
+          "height": 1161
+        },
+        "containerSelector": "#ua-shot-7 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 77.6,
+          "right": 66.4,
+          "top": 40.5,
+          "bottom": 40.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": -77.6,
+          "y": -40.5,
+          "width": 2064,
+          "height": 1161
+        },
+        "firstSeen": 4.66,
+        "lastSeen": 4.66,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.66
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 10.41,
+        "selector": "#ua-shot-19 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -61.99,
+          "top": -29.05,
+          "right": 1961.31,
+          "bottom": 1109.05,
+          "width": 2023.3,
+          "height": 1138.1
+        },
+        "containerSelector": "#ua-shot-19 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 61.99,
+          "right": 41.31,
+          "top": 29.05,
+          "bottom": 29.05
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": -61.99,
+          "y": -29.05,
+          "width": 2023.3,
+          "height": 1138.1
+        },
+        "firstSeen": 10.41,
+        "lastSeen": 10.41,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.41
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 14.1,
+        "selector": "#ua-shot-22 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 727.45,
+          "top": -19.21,
+          "right": 1405.49,
+          "bottom": 1099.21,
+          "width": 678.04,
+          "height": 1118.43
+        },
+        "containerSelector": "#ua-shot-22 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 748.8,
+          "top": 16,
+          "right": 1384.14,
+          "bottom": 1064,
+          "width": 635.34,
+          "height": 1048
+        },
+        "overflow": {
+          "left": 21.35,
+          "right": 21.35,
+          "top": 35.21,
+          "bottom": 35.21
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": 727.45,
+          "y": -19.21,
+          "width": 678.04,
+          "height": 1118.43
+        },
+        "firstSeen": 14.1,
+        "lastSeen": 14.1,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.1
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 14.1,
+        "selector": "#ua-shot-22 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1373.67,
+          "top": -1.49,
+          "right": 1928.43,
+          "bottom": 553.99,
+          "width": 554.76,
+          "height": 555.48
+        },
+        "containerSelector": "#ua-shot-22 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1391.14,
+          "top": 16,
+          "right": 1910.97,
+          "bottom": 536.5,
+          "width": 519.83,
+          "height": 520.5
+        },
+        "overflow": {
+          "left": 17.47,
+          "right": 17.46,
+          "top": 17.49,
+          "bottom": 17.49
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": 1373.67,
+          "y": -1.49,
+          "width": 554.76,
+          "height": 555.48
+        },
+        "firstSeen": 14.1,
+        "lastSeen": 14.1,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.1
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 14.1,
+        "selector": "#ua-shot-22 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1373.67,
+          "top": 526.01,
+          "right": 1928.43,
+          "bottom": 1081.49,
+          "width": 554.76,
+          "height": 555.48
+        },
+        "containerSelector": "#ua-shot-22 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1391.14,
+          "top": 543.5,
+          "right": 1910.97,
+          "bottom": 1064,
+          "width": 519.83,
+          "height": 520.5
+        },
+        "overflow": {
+          "left": 17.47,
+          "right": 17.46,
+          "top": 17.49,
+          "bottom": 17.49
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": 1373.67,
+          "y": 526.01,
+          "width": 554.76,
+          "height": 555.48
+        },
+        "firstSeen": 14.1,
+        "lastSeen": 14.1,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.1
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 20.5,
+        "selector": "#ua-shot-34 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -32.97,
+          "top": -34.34,
+          "right": 1069.77,
+          "bottom": 1114.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "containerSelector": "#ua-shot-34 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1036.8,
+          "bottom": 1080,
+          "width": 1036.8,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 32.97,
+          "right": 32.97,
+          "top": 34.34,
+          "bottom": 34.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": -32.97,
+          "y": -34.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "firstSeen": 20.5,
+        "lastSeen": 20.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.5
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 20.5,
+        "selector": "#ua-shot-34 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -32.97,
+          "top": -34.34,
+          "right": 1069.77,
+          "bottom": 1114.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "containerSelector": "#ua-film",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 32.97,
+          "top": 34.34,
+          "bottom": 34.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": -32.97,
+          "y": -34.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "firstSeen": 20.5,
+        "lastSeen": 20.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 26.1,
+        "selector": "#ua-shot-40 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -40.44,
+          "top": -42.12,
+          "right": 1077.23,
+          "bottom": 1122.12,
+          "width": 1117.67,
+          "height": 1164.24
+        },
+        "containerSelector": "#ua-shot-40 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1036.8,
+          "bottom": 1080,
+          "width": 1036.8,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 40.44,
+          "right": 40.43,
+          "top": 42.12,
+          "bottom": 42.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": -40.44,
+          "y": -42.12,
+          "width": 1117.67,
+          "height": 1164.24
+        },
+        "firstSeen": 26.1,
+        "lastSeen": 26.1,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          26.1
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 26.1,
+        "selector": "#ua-shot-40 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -40.44,
+          "top": -42.12,
+          "right": 1077.23,
+          "bottom": 1122.12,
+          "width": 1117.67,
+          "height": 1164.24
+        },
+        "containerSelector": "#ua-film",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 40.44,
+          "top": 42.12,
+          "bottom": 42.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": -40.44,
+          "y": -42.12,
+          "width": 1117.67,
+          "height": 1164.24
+        },
+        "firstSeen": 26.1,
+        "lastSeen": 26.1,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          26.1
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 31,
+        "selector": "#ua-shot-47 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 850.32,
+          "top": -34.24,
+          "right": 1952.85,
+          "bottom": 1114.24,
+          "width": 1102.53,
+          "height": 1148.47
+        },
+        "containerSelector": "#ua-shot-47 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 883.19,
+          "top": 0,
+          "right": 1919.98,
+          "bottom": 1080,
+          "width": 1036.8,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 32.87,
+          "right": 32.87,
+          "top": 34.24,
+          "bottom": 34.24
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 850.32,
+          "y": -34.24,
+          "width": 1102.53,
+          "height": 1148.47
+        },
+        "firstSeen": 31,
+        "lastSeen": 31,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          31
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 31,
+        "selector": "#ua-shot-47 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 850.32,
+          "top": -34.24,
+          "right": 1952.85,
+          "bottom": 1114.24,
+          "width": 1102.53,
+          "height": 1148.47
+        },
+        "containerSelector": "#ua-film",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 32.85,
+          "top": 34.24,
+          "bottom": 34.24
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 850.32,
+          "y": -34.24,
+          "width": 1102.53,
+          "height": 1148.47
+        },
+        "firstSeen": 31,
+        "lastSeen": 31,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          31
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 46.2,
+        "selector": "#ua-shot-66 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -30.05,
+          "top": -23.92,
+          "right": 1975.01,
+          "bottom": 1103.92,
+          "width": 2005.06,
+          "height": 1127.84
+        },
+        "containerSelector": "#ua-shot-66 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 30.05,
+          "right": 55.01,
+          "top": 23.92,
+          "bottom": 23.92
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": -30.05,
+          "y": -23.92,
+          "width": 2005.06,
+          "height": 1127.84
+        },
+        "firstSeen": 46.2,
+        "lastSeen": 46.2,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          46.2
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 52.2,
+        "selector": "#ua-shot-75 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 853.9,
+          "top": -30.51,
+          "right": 1949.27,
+          "bottom": 1110.51,
+          "width": 1095.38,
+          "height": 1141.02
+        },
+        "containerSelector": "#ua-shot-75 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 883.19,
+          "top": 0,
+          "right": 1919.98,
+          "bottom": 1080,
+          "width": 1036.8,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 29.29,
+          "right": 29.29,
+          "top": 30.51,
+          "bottom": 30.51
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 853.9,
+          "y": -30.51,
+          "width": 1095.38,
+          "height": 1141.02
+        },
+        "firstSeen": 52.2,
+        "lastSeen": 52.2,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          52.2
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 52.2,
+        "selector": "#ua-shot-75 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 853.9,
+          "top": -30.51,
+          "right": 1949.27,
+          "bottom": 1110.51,
+          "width": 1095.38,
+          "height": 1141.02
+        },
+        "containerSelector": "#ua-film",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 29.27,
+          "top": 30.51,
+          "bottom": 30.51
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 853.9,
+          "y": -30.51,
+          "width": 1095.38,
+          "height": 1141.02
+        },
+        "firstSeen": 52.2,
+        "lastSeen": 52.2,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          52.2
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 55.5,
+        "selector": "#ua-shot-79 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -64.78,
+          "top": -31.1,
+          "right": 1965.81,
+          "bottom": 1111.1,
+          "width": 2030.59,
+          "height": 1142.21
+        },
+        "containerSelector": "#ua-shot-79 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 64.78,
+          "right": 45.81,
+          "top": 31.1,
+          "bottom": 31.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": -64.78,
+          "y": -31.1,
+          "width": 2030.59,
+          "height": 1142.21
+        },
+        "firstSeen": 55.5,
+        "lastSeen": 55.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          55.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 68.2,
+        "selector": "#ua-shot-94 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -54.56,
+          "top": -35.1,
+          "right": 1990.24,
+          "bottom": 1115.1,
+          "width": 2044.8,
+          "height": 1150.2
+        },
+        "containerSelector": "#ua-shot-94 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 54.56,
+          "right": 70.24,
+          "top": 35.1,
+          "bottom": 35.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": -54.56,
+          "y": -35.1,
+          "width": 2044.8,
+          "height": 1150.2
+        },
+        "firstSeen": 68.2,
+        "lastSeen": 68.2,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          68.2
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 72.3,
+        "selector": "#ua-shot-101 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 860.64,
+          "top": -23.49,
+          "right": 1942.53,
+          "bottom": 1103.49,
+          "width": 1081.9,
+          "height": 1126.98
+        },
+        "containerSelector": "#ua-shot-101 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 883.19,
+          "top": 0,
+          "right": 1919.98,
+          "bottom": 1080,
+          "width": 1036.8,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 22.55,
+          "right": 22.55,
+          "top": 23.49,
+          "bottom": 23.49
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 860.64,
+          "y": -23.49,
+          "width": 1081.9,
+          "height": 1126.98
+        },
+        "firstSeen": 72.3,
+        "lastSeen": 72.3,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          72.3
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 78,
+        "selector": "#ua-shot-106 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -32.97,
+          "top": -34.34,
+          "right": 1069.77,
+          "bottom": 1114.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "containerSelector": "#ua-shot-106 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1036.8,
+          "bottom": 1080,
+          "width": 1036.8,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 32.97,
+          "right": 32.97,
+          "top": 34.34,
+          "bottom": 34.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-6.html",
+        "bbox": {
+          "x": -32.97,
+          "y": -34.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "firstSeen": 78,
+        "lastSeen": 78,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          78
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 78,
+        "selector": "#ua-shot-106 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -32.97,
+          "top": -34.34,
+          "right": 1069.77,
+          "bottom": 1114.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "containerSelector": "#ua-film",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 32.97,
+          "top": 34.34,
+          "bottom": 34.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-6.html",
+        "bbox": {
+          "x": -32.97,
+          "y": -34.34,
+          "width": 1102.74,
+          "height": 1148.69
+        },
+        "firstSeen": 78,
+        "lastSeen": 78,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          78
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 85.2,
+        "selector": "#ua-shot-119 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -55.9,
+          "top": -24.57,
+          "right": 1951.46,
+          "bottom": 1104.57,
+          "width": 2007.36,
+          "height": 1129.14
+        },
+        "containerSelector": "#ua-shot-119 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 55.9,
+          "right": 31.46,
+          "top": 24.57,
+          "bottom": 24.57
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-6.html",
+        "bbox": {
+          "x": -55.9,
+          "y": -24.57,
+          "width": 2007.36,
+          "height": 1129.14
+        },
+        "firstSeen": 85.2,
+        "lastSeen": 85.2,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          85.2
+        ]
+      }
+    ],
+    "duration": 90,
+    "samples": [
+      1.25,
+      4.66,
+      10.41,
+      14.1,
+      20.5,
+      24.1,
+      26.1,
+      31,
+      34.1,
+      36,
+      42.5,
+      46.2,
+      49,
+      52.2,
+      55.5,
+      59.1,
+      61.5,
+      63.3,
+      64.9,
+      68.2,
+      70.7,
+      72.3,
+      75.3,
+      78,
+      80.4,
+      85.2,
+      89.1
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 24,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.25,
+      26.1,
+      52.2,
+      68.2,
+      89.1
+    ],
+    "checked": 13,
+    "passed": 13
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 51,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"A leaking tap.\" (3 words) is on screen 0.89 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "A leaking tap.",
+        "selector": "#ua-shot-5 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 497.38,
+          "width": 502.63,
+          "height": 113
+        },
+        "time": 3.108,
+        "words": 3,
+        "seconds": 0.893,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 2.705,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.855,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.005,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.155,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 3.306,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 3.456,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 3.606,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 3.756,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 3.907,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 4.057,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.207,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.357,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Around the home\" (3 words) is on screen 0.89 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Around the home",
+        "selector": "#ua-shot-5 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 968,
+          "width": 230.01999999999998,
+          "height": 38
+        },
+        "time": 3.108,
+        "words": 3,
+        "seconds": 0.893,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 2.705,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.855,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.005,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.155,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 3.306,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 3.456,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 3.606,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 3.756,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 3.907,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 4.057,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.207,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.357,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"A light to fit.\" (4 words) is on screen 0.87 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "A light to fit.",
+        "selector": "#ua-shot-9 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 497.34,
+          "width": 441.98,
+          "height": 112.99999999999994
+        },
+        "time": 5.203,
+        "words": 4,
+        "seconds": 0.873,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 4.808,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.958,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.109,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.259,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 5.409,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 5.559,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 5.71,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 5.86,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 6.01,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 6.16,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.311,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.461,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Around the home\" (3 words) is on screen 0.87 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Around the home",
+        "selector": "#ua-shot-9 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 968,
+          "width": 230.01999999999998,
+          "height": 38
+        },
+        "time": 5.203,
+        "words": 3,
+        "seconds": 0.873,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 4.808,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.958,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.109,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.259,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 5.409,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 5.559,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 5.71,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 5.86,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 6.01,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 6.16,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.311,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 6.461,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"A garden to tame.\" (4 words) is on screen 1.01 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "A garden to tame.",
+        "selector": "#ua-shot-13 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 494.01,
+          "width": 668.05,
+          "height": 113
+        },
+        "time": 7.268,
+        "words": 4,
+        "seconds": 1.005,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 6.912,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.062,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.212,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.362,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 7.513,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 7.663,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 7.813,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 7.963,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 8.114,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 8.264,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 8.414,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.564,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.715,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Around the home\" (3 words) is on screen 1.01 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Around the home",
+        "selector": "#ua-shot-13 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 968,
+          "width": 230.01999999999998,
+          "height": 38
+        },
+        "time": 7.268,
+        "words": 3,
+        "seconds": 1.005,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 6.912,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.062,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.212,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.362,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 7.513,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 7.663,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 7.813,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 7.963,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 8.114,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 8.264,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 8.414,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.564,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.715,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Find help at home.\" (4 words) is on screen 0.97 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Find help at home.",
+        "selector": "#ua-shot-20 > div:nth-of-type(1) > header:nth-of-type(1) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-1.html",
+        "bbox": {
+          "x": 74,
+          "y": 64.01,
+          "width": 678.61,
+          "height": 112.99999999999999
+        },
+        "time": 10.734,
+        "words": 4,
+        "seconds": 0.967,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 10.367,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.518,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.668,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.818,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 10.968,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 11.119,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 11.269,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 11.419,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 11.569,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 11.72,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.87,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.02,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Or the whole home.\" (4 words) is on screen 1.14 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Or the whole home.",
+        "selector": "#ua-shot-38 > div:nth-of-type(1) > header:nth-of-type(1) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": 74,
+          "y": 60.06,
+          "width": 725.86,
+          "height": 113
+        },
+        "time": 22.106,
+        "words": 4,
+        "seconds": 1.136,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 21.786,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.937,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.087,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22.237,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 22.387,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 22.538,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 22.688,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 22.838,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 22.988,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 23.139,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 23.289,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.439,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.589,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning\" (3 words) is on screen 0.67 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning",
+        "selector": "div.gif-search-result > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-2.html",
+        "bbox": {
+          "x": 279,
+          "y": 622.79,
+          "width": 425.9100000000001,
+          "height": 50
+        },
+        "time": 24.002,
+        "words": 3,
+        "seconds": 0.667,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 23.589,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.74,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.89,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.04,
+            "opacity": 0.84,
+            "heightPx": 50
+          },
+          {
+            "time": 24.19,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 24.341,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 24.491,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 24.641,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 24.791,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.942,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 25.092,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Where should we come?\" (4 words) is on screen 0.80 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Where should we come?",
+        "selector": "#ua-shot-49 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 105.78,
+          "y": 524.55,
+          "width": 581.84,
+          "height": 233.95000000000005
+        },
+        "time": 32.238,
+        "words": 4,
+        "seconds": 0.798,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 31.853,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.003,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.154,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.304,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 32.454,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 32.604,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 32.755,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 32.905,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 33.055,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.205,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.356,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Add a new address\" (4 words) is on screen 0.80 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Add a new address",
+        "selector": "#ua-shot-49 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 1067.39,
+          "y": 604.98,
+          "width": 343.6099999999999,
+          "height": 54
+        },
+        "time": 32.238,
+        "words": 4,
+        "seconds": 0.798,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 31.853,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.003,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.154,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 32.304,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 32.454,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 32.604,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 32.755,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 32.905,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 33.055,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.205,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.356,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"10:00–12:00\" (4 words) is on screen 0.67 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "10:00–12:00",
+        "selector": "#ua-shot-53 > div:nth-of-type(1) > div:nth-of-type(3) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 95,
+          "y": 521.97,
+          "width": 786.41,
+          "height": 181
+        },
+        "time": 35.741,
+        "words": 4,
+        "seconds": 0.667,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 35.309,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35.459,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35.609,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35.76,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 35.91,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 36.06,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 36.21,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 36.361,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 36.511,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 36.661,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 36.811,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Sat 12 Dec · 10:00–12:00\" (7 words) is on screen 0.73 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Sat 12 Dec · 10:00–12:00",
+        "selector": "#ua-shot-58 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 1110.8,
+          "y": 584.69,
+          "width": 385.78999999999996,
+          "height": 45
+        },
+        "time": 39.234,
+        "words": 7,
+        "seconds": 0.733,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 38.915,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.065,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.215,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.366,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 39.516,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 39.666,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 39.816,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 39.967,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.267,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Book a service\" (3 words) is on screen 0.60 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Book a service",
+        "selector": "#ua-shot-58 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 1110.8,
+          "y": 968,
+          "width": 190.73000000000002,
+          "height": 38
+        },
+        "time": 39.366,
+        "words": 3,
+        "seconds": 0.601,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 38.915,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.065,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.215,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.366,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 39.516,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 39.666,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 39.816,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 39.967,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.117,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.267,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Pay after service\" (3 words) is on screen 0.90 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Pay after service",
+        "selector": "#ua-shot-59 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 1239.79,
+          "y": 542.45,
+          "width": 317.78,
+          "height": 52.379999999999995
+        },
+        "time": 39.967,
+        "words": 3,
+        "seconds": 0.902,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 39.516,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.666,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.816,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 39.967,
+            "opacity": 1,
+            "heightPx": 52
+          },
+          {
+            "time": 40.117,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 40.267,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 40.417,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 40.568,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 40.718,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 40.868,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.018,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.169,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Service\" (1 word) is on screen 0.30 s (±0.08 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Service",
+        "selector": "#ua-shot-60 > div:nth-of-type(1) > div:nth-of-type(4) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-3.html",
+        "bbox": {
+          "x": 111.48,
+          "y": 500.63,
+          "width": 441.64,
+          "height": 181
+        },
+        "time": 40.868,
+        "words": 1,
+        "seconds": 0.3,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 40.417,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.568,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.718,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.868,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 41.018,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 41.169,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.319,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.469,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"The booking lands\" (3 words) is on screen 0.60 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "The booking lands",
+        "selector": "#ua-shot-64 > div:nth-of-type(1) > div:nth-of-type(3) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 107.27,
+          "y": 500.63,
+          "width": 1092.36,
+          "height": 181
+        },
+        "time": 45.075,
+        "words": 3,
+        "seconds": 0.601,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 44.624,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 44.775,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 44.925,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45.075,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 45.225,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 45.376,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 45.526,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 45.676,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45.826,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 45.977,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Admin\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Admin",
+        "selector": "#ua-shot-67 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 131,
+          "y": 76,
+          "width": 285.14,
+          "height": 43
+        },
+        "time": 46.728,
+        "words": 3,
+        "seconds": 0.45,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 46.277,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.427,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.578,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.728,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 46.878,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 47.028,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 47.179,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.329,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.479,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning",
+        "selector": "#ua-shot-67 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 74,
+          "y": 409.17,
+          "width": 537.25,
+          "height": 203.00000000000006
+        },
+        "time": 46.728,
+        "words": 3,
+        "seconds": 0.45,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 46.277,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.427,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.578,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.728,
+            "opacity": 1,
+            "heightPx": 203
+          },
+          {
+            "time": 46.878,
+            "opacity": 1,
+            "heightPx": 203
+          },
+          {
+            "time": 47.028,
+            "opacity": 1,
+            "heightPx": 203
+          },
+          {
+            "time": 47.179,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.329,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.479,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Sat 12 Dec\" (3 words) is on screen 0.60 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Sat 12 Dec",
+        "selector": "#ua-shot-68 > div:nth-of-type(1) > div:nth-of-type(3) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 95,
+          "y": 521.97,
+          "width": 654.39,
+          "height": 181
+        },
+        "time": 47.179,
+        "words": 3,
+        "seconds": 0.601,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 46.728,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 46.878,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.028,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.179,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 47.329,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 47.479,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 47.629,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 47.78,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.93,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 48.08,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"10:00–12:00\" (4 words) is on screen 0.60 s (±0.08 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "10:00–12:00",
+        "selector": "#ua-shot-69 > div:nth-of-type(1) > div:nth-of-type(3) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 107.7,
+          "y": 521.97,
+          "width": 786.4,
+          "height": 181
+        },
+        "time": 47.78,
+        "words": 4,
+        "seconds": 0.601,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 47.329,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.479,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.629,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 47.78,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 47.93,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 48.08,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 48.23,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 48.381,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 48.531,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 48.681,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"A service match\" (3 words) is on screen 0.30 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "A service match",
+        "selector": "#ua-shot-71 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 111,
+          "y": 957,
+          "width": 267.69,
+          "height": 49
+        },
+        "time": 50.184,
+        "words": 3,
+        "seconds": 0.301,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 49.733,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 49.883,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.033,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.184,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 50.334,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 50.484,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.634,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.785,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Admin\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Admin",
+        "selector": "#ua-shot-72 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 157,
+          "y": 74,
+          "width": 318.61,
+          "height": 48
+        },
+        "time": 50.484,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 50.033,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.184,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.484,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 50.634,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 50.785,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 50.935,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.085,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.235,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning",
+        "selector": "#ua-shot-72 > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 112,
+          "y": 478.28,
+          "width": 370.73,
+          "height": 44
+        },
+        "time": 50.484,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 50.033,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.184,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.334,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.484,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 50.634,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 50.785,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 50.935,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.085,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.235,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"On the calendar\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "On the calendar",
+        "selector": "#ua-shot-73 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 111,
+          "y": 957,
+          "width": 272.48,
+          "height": 49
+        },
+        "time": 50.935,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 50.484,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.634,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.785,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 50.935,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 51.085,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 51.235,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 51.386,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.536,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.686,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Admin\" (3 words) is on screen 0.60 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Admin",
+        "selector": "#ua-shot-74 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 157,
+          "y": 74,
+          "width": 318.61,
+          "height": 48
+        },
+        "time": 51.386,
+        "words": 3,
+        "seconds": 0.601,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 50.935,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.085,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.235,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.386,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 51.536,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 51.686,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 51.836,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 51.987,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.137,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.287,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Admin\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Admin",
+        "selector": "#ua-shot-75 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 131,
+          "y": 76,
+          "width": 285.14,
+          "height": 43
+        },
+        "time": 51.987,
+        "words": 3,
+        "seconds": 0.45,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 51.536,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.686,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.836,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.987,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 52.137,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 52.287,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 52.437,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.588,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.738,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"A familiar pro\" (3 words) is on screen 0.45 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "A familiar pro",
+        "selector": "#ua-shot-75 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 74,
+          "y": 465.05,
+          "width": 508.78,
+          "height": 112.99999999999994
+        },
+        "time": 51.987,
+        "words": 3,
+        "seconds": 0.45,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 51.536,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.686,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.836,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 51.987,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 52.137,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 52.287,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 52.437,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.588,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.738,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning\" (3 words) is on screen 0.45 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning",
+        "selector": "#ua-shot-77 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 112,
+          "y": 489.2,
+          "width": 370.73,
+          "height": 44.00000000000006
+        },
+        "time": 53.038,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 52.588,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.738,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.888,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 53.038,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 53.189,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 53.339,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 53.489,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 53.639,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 53.79,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Select a provider\" (3 words) is on screen 0.45 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Select a provider",
+        "selector": "#ua-shot-77 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 108.15,
+          "y": 545.89,
+          "width": 363.4200000000001,
+          "height": 233.94999999999993
+        },
+        "time": 53.038,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 52.588,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.738,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.888,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 53.038,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 53.189,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 53.339,
+            "opacity": 1,
+            "heightPx": 234
+          },
+          {
+            "time": 53.489,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 53.639,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 53.79,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.45 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-80 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 157,
+          "y": 74,
+          "width": 269.53,
+          "height": 48
+        },
+        "time": 56.043,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 55.593,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 55.743,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 55.893,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.043,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 56.194,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 56.344,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 56.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.644,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.795,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.45 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-80 > div:nth-of-type(1) > div:nth-of-type(3) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 111.65,
+          "y": 500.63,
+          "width": 996.18,
+          "height": 181
+        },
+        "time": 56.043,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 55.593,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 55.743,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 55.893,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.043,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 56.194,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 56.344,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 56.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.644,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.795,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"The next visit\" (3 words) is on screen 0.45 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "The next visit",
+        "selector": "#ua-shot-81 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 111,
+          "y": 957,
+          "width": 221.45,
+          "height": 49
+        },
+        "time": 56.494,
+        "words": 3,
+        "seconds": 0.451,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 56.043,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.194,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.344,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.494,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 56.644,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 56.795,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 56.945,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.095,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.245,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning\" (3 words) is on screen 0.75 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning",
+        "selector": "#ua-shot-82 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 1070.77,
+          "y": 478.27,
+          "width": 427.21000000000004,
+          "height": 53.440000000000055
+        },
+        "time": 56.945,
+        "words": 3,
+        "seconds": 0.751,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 56.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.644,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.795,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.945,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 57.095,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.245,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.396,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.546,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.696,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.846,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.997,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Sat 12 Dec\" (3 words) is on screen 0.75 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Sat 12 Dec",
+        "selector": "#ua-shot-82 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 1067.39,
+          "y": 604.98,
+          "width": 198.83999999999992,
+          "height": 54
+        },
+        "time": 56.945,
+        "words": 3,
+        "seconds": 0.751,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 56.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.644,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.795,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.945,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.095,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.245,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.396,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.546,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 57.696,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.846,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.997,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.75 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-82 > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 157,
+          "y": 74,
+          "width": 269.53,
+          "height": 48
+        },
+        "time": 56.945,
+        "words": 3,
+        "seconds": 0.751,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 56.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.644,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.795,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.945,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 57.095,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 57.245,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 57.396,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 57.546,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 57.696,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.846,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.997,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.60 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-83 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 131,
+          "y": 76,
+          "width": 241.38,
+          "height": 43
+        },
+        "time": 57.696,
+        "words": 3,
+        "seconds": 0.601,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 57.245,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.396,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.546,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.696,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 57.846,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 57.997,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 58.147,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 58.297,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 58.447,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 58.598,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"10:00–12:00\" (4 words) is on screen 0.60 s (±0.07 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "10:00–12:00",
+        "selector": "#ua-shot-83 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-4.html",
+        "bbox": {
+          "x": 74,
+          "y": 583.67,
+          "width": 201.83000000000004,
+          "height": 45
+        },
+        "time": 57.696,
+        "words": 4,
+        "seconds": 0.601,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 57.245,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.396,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.546,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.696,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 57.846,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 57.997,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 58.147,
+            "opacity": 1,
+            "heightPx": 45
+          },
+          {
+            "time": 58.297,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 58.447,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 58.598,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.90 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-86 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 157,
+          "y": 74,
+          "width": 269.53,
+          "height": 48
+        },
+        "time": 61.152,
+        "words": 3,
+        "seconds": 0.901,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 60.701,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.851,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.002,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.152,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 61.302,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 61.452,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 61.603,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 61.753,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 61.903,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 62.053,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.204,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.354,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning\" (3 words) is on screen 0.90 s (±0.07 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning",
+        "selector": "#ua-shot-86 > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 112,
+          "y": 444.94,
+          "width": 370.73,
+          "height": 44
+        },
+        "time": 61.152,
+        "words": 3,
+        "seconds": 0.901,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 60.701,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.851,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.002,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.152,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 61.302,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 61.452,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 61.603,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 61.753,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 61.903,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 62.053,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.204,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.354,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Sat 12 Dec · 10:00–12:00\" (7 words) is on screen 0.90 s (±0.07 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Sat 12 Dec · 10:00–12:00",
+        "selector": "#ua-shot-86 > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 112,
+          "y": 683.38,
+          "width": 470.97,
+          "height": 53
+        },
+        "time": 61.152,
+        "words": 7,
+        "seconds": 0.901,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 60.701,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.851,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.002,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.152,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 61.302,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 61.452,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 61.603,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 61.753,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 61.903,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 62.053,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.204,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.354,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Swipe to mark arrived\" (4 words) is on screen 0.60 s (±0.07 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Swipe to mark arrived",
+        "selector": "div.gif-track-label.gif-prompt",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 733,
+          "y": 582,
+          "width": 453.98,
+          "height": 60
+        },
+        "time": 62.354,
+        "words": 4,
+        "seconds": 0.601,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 61.903,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.053,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.204,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 62.354,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 62.504,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 62.654,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 62.805,
+            "opacity": 1,
+            "heightPx": 60
+          },
+          {
+            "time": 62.955,
+            "opacity": 0.24,
+            "heightPx": 60
+          },
+          {
+            "time": 63.105,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 63.255,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.75 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-89 > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 157,
+          "y": 74,
+          "width": 269.53,
+          "height": 48
+        },
+        "time": 64.007,
+        "words": 3,
+        "seconds": 0.751,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 63.556,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 63.706,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 63.856,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 64.007,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 64.157,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 64.307,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 64.457,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 64.608,
+            "opacity": 1,
+            "heightPx": 48
+          },
+          {
+            "time": 64.758,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 64.908,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.058,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Verify and Start Job\" (4 words) is on screen 1.05 s (±0.08 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Verify and Start Job",
+        "selector": "#ua-shot-91 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 1205.91,
+          "y": 541.9,
+          "width": 385.53999999999996,
+          "height": 53.450000000000045
+        },
+        "time": 65.81,
+        "words": 4,
+        "seconds": 1.052,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 65.359,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.509,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.659,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.81,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 65.96,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 66.11,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 66.26,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 66.411,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 66.561,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 66.711,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 66.861,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 67.012,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 67.162,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Urban Assist Pro\" (3 words) is on screen 0.75 s (±0.08 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Urban Assist Pro",
+        "selector": "#ua-shot-101 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 131,
+          "y": 76,
+          "width": 241.38,
+          "height": 43
+        },
+        "time": 72.12,
+        "words": 3,
+        "seconds": 0.751,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 71.669,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 71.82,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 71.97,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.12,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 72.27,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 72.421,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 72.571,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 72.721,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 72.871,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.022,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.172,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Ready to wrap up.\" (4 words) is on screen 0.75 s (±0.08 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Ready to wrap up.",
+        "selector": "#ua-shot-101 > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 74,
+          "y": 502,
+          "width": 666.5,
+          "height": 113
+        },
+        "time": 72.12,
+        "words": 4,
+        "seconds": 0.751,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 71.669,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 71.82,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 71.97,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.12,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 72.27,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 72.421,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 72.571,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 72.721,
+            "opacity": 1,
+            "heightPx": 113
+          },
+          {
+            "time": 72.871,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.022,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.172,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Regular House Cleaning · In progress\" (5 words) is on screen 0.75 s (±0.08 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Regular House Cleaning · In progress",
+        "selector": "#ua-shot-102 > div:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 112,
+          "y": 662.03,
+          "width": 671.92,
+          "height": 53
+        },
+        "time": 72.871,
+        "words": 5,
+        "seconds": 0.752,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 72.421,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.571,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.721,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.871,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 73.022,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 73.172,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 73.322,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 73.472,
+            "opacity": 1,
+            "heightPx": 53
+          },
+          {
+            "time": 73.623,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.773,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.923,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Back to the customer.\" (4 words) is on screen 0.90 s (±0.08 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Back to the customer.",
+        "selector": "#ua-shot-105 > div:nth-of-type(1) > div:nth-of-type(3) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-5.html",
+        "bbox": {
+          "x": 105.78,
+          "y": 521.97,
+          "width": 1296.26,
+          "height": 181
+        },
+        "time": 76.177,
+        "words": 4,
+        "seconds": 0.901,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 75.726,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 75.876,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 76.027,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 76.177,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 76.327,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 76.477,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 76.628,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 76.778,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 76.928,
+            "opacity": 1,
+            "heightPx": 181
+          },
+          {
+            "time": 77.078,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 77.229,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 77.379,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Urban Assist\" (2 words) is on screen 1.73 s (±0.07 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Urban Assist",
+        "selector": "div.vis-frame.vis-end > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-6.html",
+        "bbox": {
+          "x": 90,
+          "y": 80,
+          "width": 205.8,
+          "height": 49
+        },
+        "time": 88.347,
+        "words": 2,
+        "seconds": 1.728,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 87.896,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.047,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.197,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.347,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 88.497,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 88.648,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 88.798,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 89.399,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 89.549,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 89.699,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 89.85,
+            "opacity": 1,
+            "heightPx": 49
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Home services, sorted.\" (3 words) is on screen 1.73 s (±0.07 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Home services, sorted.",
+        "selector": "div.vis-frame.vis-end > div:nth-of-type(2) > h2:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-6.html",
+        "bbox": {
+          "x": 90,
+          "y": 360.3,
+          "width": 887.19,
+          "height": 315.84
+        },
+        "time": 88.347,
+        "words": 3,
+        "seconds": 1.728,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 87.896,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.047,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.197,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.347,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 88.497,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 88.648,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 88.798,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 89.399,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 89.549,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 89.699,
+            "opacity": 1,
+            "heightPx": 316
+          },
+          {
+            "time": 89.85,
+            "opacity": 1,
+            "heightPx": 316
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"London & the South East\" (4 words) is on screen 1.73 s (±0.07 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "London & the South East",
+        "selector": "div.vis-frame.vis-end > footer:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/chapter-6.html",
+        "bbox": {
+          "x": 90,
+          "y": 957,
+          "width": 365.5,
+          "height": 43
+        },
+        "time": 88.347,
+        "words": 4,
+        "seconds": 1.728,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 87.896,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.047,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.197,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.347,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 88.497,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 88.648,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 88.798,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 89.399,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 89.549,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 89.699,
+            "opacity": 1,
+            "heightPx": 43
+          },
+          {
+            "time": 89.85,
+            "opacity": 1,
+            "heightPx": 43
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.15000000000000036,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": true,
+    "files": [
+      ".hyperframes\\artifacts\\snapshots\\20a9ae5f-b39d-4087-9e80-ce50a13e09f4\\frame-00-at-1.3s.png",
+      ".hyperframes\\artifacts\\snapshots\\20a9ae5f-b39d-4087-9e80-ce50a13e09f4\\frame-01-at-26.1s.png",
+      ".hyperframes\\artifacts\\snapshots\\20a9ae5f-b39d-4087-9e80-ce50a13e09f4\\frame-02-at-52.2s.png",
+      ".hyperframes\\artifacts\\snapshots\\20a9ae5f-b39d-4087-9e80-ce50a13e09f4\\frame-03-at-68.2s.png",
+      ".hyperframes\\artifacts\\snapshots\\20a9ae5f-b39d-4087-9e80-ce50a13e09f4\\frame-04-at-89.1s.png"
+    ],
+    "times": [
+      1.25,
+      26.1,
+      52.2,
+      68.2,
+      89.1
+    ],
+    "findingFiles": [
+      "C:\\workspace\\urban-assist\\brag-output-2026-12-10-180531\\composition\\.hyperframes\\artifacts\\snapshots\\20a9ae5f-b39d-4087-9e80-ce50a13e09f4\\finding-00-content_overlap.png"
+    ]
+  }
+}

@@ -1,0 +1,209 @@
+[
+  {
+    "kind": "split",
+    "title": "At the door.",
+    "image": "services/cleaning-banner.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 31
+  },
+  {
+    "kind": "macro",
+    "title": "Saturday",
+    "image": "",
+    "detail": "",
+    "items": [
+      "10:00",
+      "12:00"
+    ],
+    "selected": 1,
+    "frames": 24
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/cleaning-before.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "swipe",
+    "title": "Swipe to mark arrived",
+    "image": "",
+    "detail": "Urban Assist Pro",
+    "items": [
+      "Swipe to mark arrived"
+    ],
+    "selected": 0,
+    "frames": 46
+  },
+  {
+    "kind": "status",
+    "title": "Arrived",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 25
+  },
+  {
+    "kind": "code",
+    "title": "Start code",
+    "image": "",
+    "detail": "Demo code",
+    "items": [
+      "•",
+      "•",
+      "•",
+      "•"
+    ],
+    "selected": 0,
+    "frames": 34
+  },
+  {
+    "kind": "ui",
+    "title": "Start the visit",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Verify and Start Job"
+    ],
+    "selected": 0,
+    "frames": 42
+  },
+  {
+    "kind": "status",
+    "title": "In progress",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 24
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/regular-house-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/deep-kitchen-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/tile-grout-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/sofa-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/rug-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/internal-windows.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "compare",
+    "title": "",
+    "image": "services/cleaning-before.webp",
+    "detail": "",
+    "items": [
+      "services/cleaning-after.webp"
+    ],
+    "selected": 0,
+    "frames": 45
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/cleaning-after.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "split",
+    "title": "Finishing up.",
+    "image": "services/cleaning-card.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 22
+  },
+  {
+    "kind": "macro",
+    "title": "Job details",
+    "image": "",
+    "detail": "",
+    "items": [
+      "In progress"
+    ],
+    "selected": 1,
+    "frames": 22
+  },
+  {
+    "kind": "ui",
+    "title": "Finish the visit",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Complete and Submit Job"
+    ],
+    "selected": 0,
+    "frames": 46
+  },
+  {
+    "kind": "status",
+    "title": "Completed",
+    "image": "",
+    "detail": "Regular House Cleaning",
+    "items": [],
+    "selected": 0,
+    "frames": 34
+  },
+  {
+    "kind": "headline",
+    "title": "Your booking.",
+    "image": "",
+    "detail": "Urban Assist",
+    "items": [],
+    "selected": 0,
+    "frames": 19
+  }
+]

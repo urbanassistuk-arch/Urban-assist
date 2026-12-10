@@ -1,0 +1,208 @@
+[
+  {
+    "frames": 17,
+    "title": "Bookings",
+    "kind": "headline",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 18,
+    "title": "Bookings",
+    "kind": "ui",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Bookings",
+      "Providers"
+    ],
+    "selected": 0
+  },
+  {
+    "frames": 14,
+    "title": "",
+    "kind": "photo",
+    "image": "services/cleaning-banner.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 16,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/regular-house-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 16,
+    "title": "12",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 16,
+    "title": "Clock",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 54,
+    "title": "Assign provider",
+    "kind": "ui",
+    "image": "",
+    "detail": "Regular House Cleaning",
+    "items": [
+      "Sat 12 Dec",
+      "10:00–12:00",
+      "Assign provider"
+    ],
+    "selected": 2
+  },
+  {
+    "frames": 12,
+    "title": "",
+    "kind": "photo",
+    "image": "services/cleaning-card.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 14,
+    "title": "Cleaning",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 12,
+    "title": "",
+    "kind": "photo",
+    "image": "steps/step-2.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 20,
+    "title": "Available",
+    "kind": "ui",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Available"
+    ],
+    "selected": 0
+  },
+  {
+    "frames": 14,
+    "title": "",
+    "kind": "photo",
+    "image": "services/home-cleaning-big.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 16,
+    "title": "Preferred",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 15,
+    "title": "Select",
+    "kind": "ui",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Demo provider"
+    ],
+    "selected": 0
+  },
+  {
+    "frames": 56,
+    "title": "Provider assigned",
+    "kind": "headline",
+    "image": "",
+    "detail": "Regular House Cleaning",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 17,
+    "title": "",
+    "kind": "photo",
+    "image": "steps/step-3.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 15,
+    "title": "Pro",
+    "kind": "headline",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 13,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/deep-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 22,
+    "title": "My jobs",
+    "kind": "ui",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Cleaning",
+      "Saturday"
+    ],
+    "selected": 0
+  },
+  {
+    "frames": 18,
+    "title": "",
+    "kind": "photo",
+    "image": "services/cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 55,
+    "title": "Scheduled",
+    "kind": "ui",
+    "image": "",
+    "detail": "Regular House Cleaning",
+    "items": [
+      "Sat 12 Dec",
+      "10:00–12:00"
+    ],
+    "selected": 0
+  }
+]

@@ -1,0 +1,203 @@
+[
+  {
+    "kind": "cover",
+    "title": "What needs\ncleaning?",
+    "image": "services/items/regular-house-cleaning.webp",
+    "detail": "Urban Assist",
+    "items": [
+      "services/items/deep-kitchen-cleaning.webp",
+      "services/items/sofa-cleaning.webp"
+    ],
+    "selected": 0,
+    "frames": 45
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/rug-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/carpet-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/curtain-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "split",
+    "title": "Soft furnishings",
+    "image": "services/items/sofa-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 22
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/move-in-move-out-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/tile-grout-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/bathroom-deep-clean.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "split",
+    "title": "Bathrooms",
+    "image": "services/items/limescale-removal.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 24
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/fridge-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/oven-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/extractor-hood-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "split",
+    "title": "Kitchens",
+    "image": "services/items/deep-kitchen-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 24
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/external-windows.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/internal-windows.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/conservatory-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "mosaic",
+    "title": "Whole-home cleaning",
+    "image": "",
+    "detail": "",
+    "items": [
+      "services/items/deep-cleaning.webp",
+      "services/items/spring-cleaning.webp",
+      "services/items/end-of-tenancy-cleaning.webp"
+    ],
+    "selected": 0,
+    "frames": 34
+  },
+  {
+    "kind": "search",
+    "title": "Find a service",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Regular House Cleaning"
+    ],
+    "selected": 0,
+    "frames": 55
+  },
+  {
+    "kind": "split",
+    "title": "Regular House Cleaning",
+    "image": "services/items/regular-house-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 44
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/cleaning-before.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "ui",
+    "title": "Book a clean",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Regular House Cleaning",
+      "Pick a date & window"
+    ],
+    "selected": 1,
+    "frames": 34
+  }
+]

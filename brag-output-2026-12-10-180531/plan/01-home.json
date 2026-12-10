@@ -1,0 +1,198 @@
+[
+  {
+    "kind": "cover",
+    "title": "Home services,\nsorted.",
+    "image": "services/cleaning-card.webp",
+    "detail": "London & the South East",
+    "items": [
+      "services/plumbing-card.webp",
+      "services/gardening-card.webp"
+    ],
+    "selected": 0,
+    "frames": 57
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/tap-repair.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/sink-repair.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/shower-installation.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "split",
+    "title": "Plumbing.",
+    "image": "services/plumbing-banner.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 27
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/light-repair.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/light-fitting-installation.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/socket-repair.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "split",
+    "title": "Electrical.",
+    "image": "services/electrical-banner.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 26
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/grass-cutting.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/hedge-trimming.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/tree-pruning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "split",
+    "title": "Gardening.",
+    "image": "services/gardening-banner.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 30
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/room-painting.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/shelf-installation.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/oven-repair.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/bed-assembly.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 12
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "chef/italian.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "chef/hosting.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 13
+  },
+  {
+    "kind": "mosaic",
+    "title": "Home services.",
+    "image": "",
+    "detail": "",
+    "items": [
+      "services/painting-card.webp",
+      "services/carpentry-card.webp",
+      "services/chef-on-demand-card.webp"
+    ],
+    "selected": 0,
+    "frames": 29
+  },
+  {
+    "kind": "split",
+    "title": "Start with a clean.",
+    "image": "services/cleaning-card.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 39
+  }
+]

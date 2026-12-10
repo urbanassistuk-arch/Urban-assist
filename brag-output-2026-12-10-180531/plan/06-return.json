@@ -1,0 +1,204 @@
+[
+  {
+    "kind": "split",
+    "title": "How was your service?",
+    "image": "services/cleaning-after.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 44
+  },
+  {
+    "kind": "rating",
+    "title": "Rate your service",
+    "image": "",
+    "detail": "",
+    "items": [
+      "★",
+      "★",
+      "★",
+      "★",
+      "★"
+    ],
+    "selected": 0,
+    "frames": 36
+  },
+  {
+    "kind": "ui",
+    "title": "Your booking",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Completed",
+      "Book again"
+    ],
+    "selected": 1,
+    "frames": 32
+  },
+  {
+    "kind": "headline",
+    "title": "What’s next?",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 23
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/local-move.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/packing-service.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/furniture-transport.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/smart-lock-install.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/door-hanging.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/custom-shelves.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/boiler-service.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/radiator-installation.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/dishwasher-installation.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/deck-painting.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/turf-installation.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "services/items/stump-grinding.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "chef/modern-british.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "chef/live-grill.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "photo",
+    "title": "",
+    "image": "chef/hero.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0,
+    "frames": 11
+  },
+  {
+    "kind": "mosaic",
+    "title": "One home.",
+    "image": "",
+    "detail": "",
+    "items": [
+      "services/moving-services-card.webp",
+      "services/plumbing-card.webp",
+      "services/electrical-card.webp"
+    ],
+    "selected": 0,
+    "frames": 23
+  },
+  {
+    "kind": "end",
+    "title": "Home services,\nsorted.",
+    "image": "",
+    "detail": "London & the South East",
+    "items": [],
+    "selected": 0,
+    "frames": 67
+  }
+]

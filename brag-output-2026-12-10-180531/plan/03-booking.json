@@ -1,0 +1,207 @@
+[
+  {
+    "frames": 16,
+    "title": "",
+    "kind": "photo",
+    "image": "services/cleaning-before.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 11,
+    "title": "",
+    "kind": "photo",
+    "image": "services/subs/kitchen-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 11,
+    "title": "",
+    "kind": "photo",
+    "image": "services/subs/bathroom-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 11,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/carpet-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 58,
+    "title": "Regular House Cleaning",
+    "kind": "split",
+    "image": "services/items/regular-house-cleaning.webp",
+    "detail": "Weekly, fortnightly or monthly.",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 15,
+    "title": "Home",
+    "kind": "macro",
+    "image": "services/cleaning-banner.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 24,
+    "title": "Address",
+    "kind": "ui",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Home"
+    ],
+    "selected": 0
+  },
+  {
+    "frames": 12,
+    "title": "Location",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 55,
+    "title": "Pick a date & window",
+    "kind": "ui",
+    "image": "",
+    "detail": "Date",
+    "items": [
+      "Fri 11 Dec",
+      "Sat 12 Dec",
+      "Sun 13 Dec"
+    ],
+    "selected": 1
+  },
+  {
+    "frames": 14,
+    "title": "Saturday",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 20,
+    "title": "Clock",
+    "kind": "macro",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 49,
+    "title": "Time window",
+    "kind": "ui",
+    "image": "",
+    "detail": "Sat 12 Dec",
+    "items": [
+      "08:00–10:00",
+      "10:00–12:00",
+      "12:00–14:00"
+    ],
+    "selected": 1
+  },
+  {
+    "frames": 11,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/deep-kitchen-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 12,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/internal-windows.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 12,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/rug-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 22,
+    "title": "",
+    "kind": "photo",
+    "image": "services/home-cleaning-big.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 36,
+    "title": "Payment",
+    "kind": "ui",
+    "image": "",
+    "detail": "",
+    "items": [
+      "Pay after service"
+    ],
+    "selected": 0
+  },
+  {
+    "frames": 12,
+    "title": "",
+    "kind": "photo",
+    "image": "services/items/regular-house-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 62,
+    "title": "Confirm & pay",
+    "kind": "ui",
+    "image": "",
+    "detail": "Regular House Cleaning",
+    "items": [
+      "Home",
+      "Sat 12 Dec · 10:00–12:00",
+      "Pay after service"
+    ],
+    "selected": 1
+  },
+  {
+    "frames": 35,
+    "title": "Confirm booking",
+    "kind": "headline",
+    "image": "",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  },
+  {
+    "frames": 12,
+    "title": "",
+    "kind": "photo",
+    "image": "services/subs/home-cleaning.webp",
+    "detail": "",
+    "items": [],
+    "selected": 0
+  }
+]
