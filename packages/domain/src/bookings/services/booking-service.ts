@@ -7,7 +7,7 @@ import {
   type PricingModifierRule,
 } from '@urban-assist/domain/pricing';
 import { resolveSelection, type AddOnReceipt, type SkuSelection } from '@urban-assist/domain/catalogue';
-import { sendNextOffer } from '@urban-assist/domain/matching';
+import { isBookingDispatchable, sendNextOffer } from '@urban-assist/domain/matching';
 import { track } from '@urban-assist/domain/analytics';
 import { createBookingIntent, refundPaymentIntent, stripe, stripeConfigured } from '@urban-assist/integrations/stripe';
 import { appendBookingStatus } from '@urban-assist/integrations/firebase';
@@ -654,6 +654,62 @@ export async function retryMatching(
   });
 
   await sendNextOffer(admin, input.bookingId);
+}
+
+/**
+ * Aikido 9.7: card bookings are only offered once paid, so one whose checkout was abandoned
+ * would sit in pending_match forever (Stripe sends no event for a never-confirmed intent),
+ * clogging the cascade sweeper's oldest-first scan. Cancel those past the grace window and
+ * settle them like a customer cancel: wallet credit back, open intent cancelled.
+ */
+export const UNPAID_CARD_BOOKING_GRACE_MS = 2 * 60 * 60 * 1000;
+
+export async function expireUnpaidCardBookings(
+  admin: SupabaseClient,
+  now: number = Date.now(),
+): Promise<{ expired: number; errors: number }> {
+  const cutoff = new Date(now - UNPAID_CARD_BOOKING_GRACE_MS).toISOString();
+  // ponytail: 200 per run; a backlog drains over successive nightly runs.
+  const { data: stale, error } = await admin
+    .from('bookings')
+    .select('id, customer_id')
+    .eq('status', 'pending_match')
+    .eq('payment_method', 'card')
+    .lt('created_at', cutoff)
+    .order('created_at', { ascending: true })
+    .limit(200);
+  if (error) throw error;
+
+  let expired = 0;
+  let errors = 0;
+  for (const b of stale ?? []) {
+    try {
+      if (await isBookingDispatchable(admin, b.id)) continue; // paid: the sweeper owns it
+      const { data: cancelled } = await admin
+        .from('bookings')
+        .update({ status: 'cancelled', cancelled_at: new Date(now).toISOString(), cancellation_reason: 'payment_not_completed' })
+        .eq('id', b.id)
+        .eq('status', 'pending_match')
+        .select('id')
+        .maybeSingle();
+      if (!cancelled) continue;
+      await appendBookingStatus({
+        booking_id: b.id,
+        customer_id: b.customer_id,
+        provider_id: null,
+        status: 'cancelled',
+        actor_id: null,
+        actor_role: 'system',
+        source: 'booking',
+      });
+      await settleCancelledBookingMoney(admin, b.id);
+      expired += 1;
+    } catch (err) {
+      errors += 1;
+      console.error('[bookings] expire unpaid card booking failed', b.id, err instanceof Error ? err.message : err);
+    }
+  }
+  return { expired, errors };
 }
 
 export interface CancelBookingInput {

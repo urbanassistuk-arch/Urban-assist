@@ -90,6 +90,24 @@ export async function updateChefRequest(formData: FormData) {
     redirect(`/chef-requests/${id}?error=needs_price`);
   }
 
+  // Aikido 9.3: plain save must not move money once the quote has gone out — price
+  // changes after that go through requote (back to quoted + customer email).
+  if (intent === 'save') {
+    const { data: current } = await createServiceRole()
+      .from('chef_bookings')
+      .select('status, quoted_price_pence, chef_payout_pence')
+      .eq('id', id)
+      .maybeSingle();
+    if (current && current.status !== 'requested') {
+      // Reject rather than silently drop, so the audit row never records a price that didn't stick.
+      if (quoted !== current.quoted_price_pence || payout !== current.chef_payout_pence) {
+        redirect(`/chef-requests/${id}?error=use_requote`);
+      }
+      delete update.quoted_price_pence;
+      delete update.chef_payout_pence;
+    }
+  }
+
   const transition = intent === 'save' ? null : TRANSITIONS[intent];
   if (transition) update.status = transition.to;
   let query = createServiceRole().from('chef_bookings').update(update).eq('id', id);

@@ -120,7 +120,7 @@ export async function getProviderKyc(db: SupabaseClient, providerId: string, rea
   await requirePermission(db, 'can_manage_kyc');
   db = reader;
   const [profile, docs] = await Promise.all([
-    db.from('profiles').select('id, full_name, email, kyc_status').eq('id', providerId).single(),
+    db.from('profiles').select('id, full_name, email, kyc_status').eq('id', providerId).eq('role', 'provider').single(),
     db
       .from('provider_documents')
       .select('id, doc_type, storage_path, expires_at, uploaded_at, issued_on, dbs_level, purged_at')

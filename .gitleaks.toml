@@ -23,6 +23,8 @@ paths = [
   '''^opencode\.json$''',
   # Generated vector-index metadata; contains entry ids only.
   '''^data/memory/hnsw\.metadata\.json$''',
+  # hyperframes render cache (launch video, b072f0dc): "key" is a content hash, not a credential.
+  '''(^|/)\.hyperframes/cache/[^/]+\.json$''',
 ]
 
 regexes = [

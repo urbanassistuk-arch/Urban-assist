@@ -1,9 +1,29 @@
 'use client';
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, signInWithCustomToken } from 'firebase/auth';
+import { getAuth, signInWithCustomToken, signOut } from 'firebase/auth';
 
 let authentication: Promise<{ app: FirebaseApp; uid: string }> | null = null;
+let authenticationUid: string | null = null;
+
+/** The uid a Firebase custom token was minted for (JWT payload claim). */
+function tokenUid(customToken: string): string | null {
+  try {
+    const part = customToken.split('.')[1] ?? '';
+    const uid = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).uid;
+    return typeof uid === 'string' ? uid : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Call on every app logout so the next account on this browser can't inherit the session. */
+export async function signOutFirebase() {
+  authentication = null;
+  authenticationUid = null;
+  if (!getApps().length) return;
+  await signOut(getAuth(getApp())).catch(() => {});
+}
 
 // Auth sign-in failing with a configuration error (Firebase Auth not enabled
 // for the project) is permanent for the session — without this flag every
@@ -58,7 +78,15 @@ export async function authenticateFirebase(customToken: string) {
   if (isDisabled()) throw new Error('firebase_auth_disabled_for_session');
   const app = getFirebaseClientApp();
   const auth = getAuth(app);
-  if (auth.currentUser) return { app, uid: auth.currentUser.uid };
+  // Aikido 13: Firebase persists its user in IndexedDB across app logouts. Only reuse it
+  // when it is the account this token was minted for; otherwise sign it out first.
+  const expected = tokenUid(customToken);
+  if (auth.currentUser && expected && auth.currentUser.uid === expected) {
+    return { app, uid: auth.currentUser.uid };
+  }
+  if (auth.currentUser) await signOut(auth);
+  if (authenticationUid !== expected) authentication = null;
+  authenticationUid = expected;
   authentication ??= signInWithCustomToken(auth, customToken)
     .then((credential) => ({ app, uid: credential.user.uid }))
     .catch((error) => {

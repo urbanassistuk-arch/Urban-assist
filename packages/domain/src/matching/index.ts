@@ -1,1 +1,1 @@
-export { findCandidates, sendNextOffer, respondToOffer, expireOfferIfStale } from './services/matching-engine';
+export { findCandidates, isBookingDispatchable, sendNextOffer, respondToOffer, expireOfferIfStale } from './services/matching-engine';

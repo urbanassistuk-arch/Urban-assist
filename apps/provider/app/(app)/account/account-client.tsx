@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { Card, Button, Badge, Field, Input, useConfirm, AnimatedIcon } from '@urban-assist/ui';
 import { getSupabaseBrowser as supabase } from '@urban-assist/db/browser';
+import { signOutFirebase } from '@urban-assist/integrations/firebase/client-app';
 import { ukDate } from '@urban-assist/lib';
 import { downscaleImage, extensionForMime, normaliseMobile, SUPPORT_EMAIL } from '@urban-assist/utils';
 import Link from 'next/link';
@@ -189,7 +190,7 @@ export function AccountClient({
     // Never keep tracking a signed-out provider.
     await enRouteTracker().stop();
     await clearSessionVault();
-    await supabase().auth.signOut();
+    await signOutFirebase(); await supabase().auth.signOut();
     window.location.href = '/login';
   }
 
@@ -228,7 +229,7 @@ export function AccountClient({
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Deletion failed');
       purgeSavedPages();
       await clearSessionVault();
-      await supabase().auth.signOut();
+      await signOutFirebase(); await supabase().auth.signOut();
       window.location.href = '/login';
     } catch (err: any) {
       setGdprProgress(err.message ?? 'Deletion failed. Please try again.');

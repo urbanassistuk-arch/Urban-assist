@@ -76,6 +76,12 @@ grant select (dbs_verified_until) on public.profiles to anon, authenticated;
 grant select (kyc_decided_at) on public.profiles to authenticated;
 grant execute on function public.my_profile_phone() to authenticated;
 revoke execute on function public.my_profile_phone() from public, anon;
+-- 20261215130000 (Aikido 20): private provider fields leave the session grant above;
+-- the owner reads them via my_profile_private(). Mirror so local stays honest.
+revoke select (stripe_account_id, is_blocked, kyc_decided_at, notification_prefs, bg_consent, last_seen_at)
+  on public.profiles from anon, authenticated;
+grant execute on function public.my_profile_private() to authenticated;
+revoke execute on function public.my_profile_private() from public, anon;
 
 -- 202608080007: offer responses are service-role only. Without this the blanket grant
 -- above re-opens direct PATCH /rest/v1/booking_offers, which let a provider flip their own
@@ -123,6 +129,8 @@ revoke insert, update, delete, truncate on public.bookings from anon, authentica
 -- 202608170001: provider_sensitive_details is service-role write-only. Mirror
 -- here so local `supabase db reset` stays honest with hosted.
 revoke update, delete, truncate on public.provider_sensitive_details from anon, authenticated;
+-- 20261215120000: TRUNCATE ignores RLS; no client role ever needs it. Mirror the migration.
+revoke truncate on all tables in schema public from anon, authenticated;
 
 -- 20260901091125 (#95): promo codes are not enumerable pre-auth. The blanket
 -- SELECT grant above re-opens them to anon; the homepage banner reads via

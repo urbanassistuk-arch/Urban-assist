@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getSupabaseServer } from '@urban-assist/db/server';
+import { getOwnProfile } from '@urban-assist/db';
 import { SettingsView } from './settings-view';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export default async function SettingsPage() {
   if (!user) redirect('/login');
 
   const [{ data: profile }, { count: deviceCount }] = await Promise.all([
-    db.from('profiles').select('stripe_account_id, travel_radius_miles').eq('id', user.id).single(),
+    getOwnProfile(db, user.id),
     db
       .from('fcm_tokens')
       .select('token', { count: 'exact', head: true })

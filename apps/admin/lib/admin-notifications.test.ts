@@ -14,6 +14,11 @@ describe('MessageSchema', () => {
     expect(MessageSchema.safeParse({ title: 't', body: 'b', link: '/bookings' }).success).toBe(true);
     expect(MessageSchema.safeParse({ title: 't', body: 'b', link: 'https://evil.example' }).success).toBe(false);
     expect(MessageSchema.safeParse({ title: 't', body: 'b', link: '//evil.example' }).success).toBe(false);
+    // Browsers read '\\' as '/' and strip tabs, so these are off-site too (Aikido 25).
+    for (const link of ['/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/ok\\x']) {
+      expect(MessageSchema.safeParse({ title: 't', body: 'b', link }).success).toBe(false);
+    }
+    expect(MessageSchema.safeParse({ title: 't', body: 'b', link: '/bookings/1?x=y#z' }).success).toBe(true);
   });
 
   it('rejects empty or oversized text', () => {

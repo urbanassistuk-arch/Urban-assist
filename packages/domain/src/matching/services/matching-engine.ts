@@ -397,7 +397,27 @@ async function filterByAvailability(
   );
 }
 
+/**
+ * Aikido 9.7: a card booking is offered to providers only once it is paid. A wallet-covered
+ * card booking gets a 'succeeded' payment row at creation, so it passes straight through.
+ * The webhook's payment_intent.succeeded is what dispatches an unpaid one later.
+ * Mirrored in supabase/functions/match-cascade/cascade.ts (isDispatchable).
+ */
+export async function isBookingDispatchable(db: SupabaseClient, bookingId: string): Promise<boolean> {
+  const { data: booking, error } = await db.from('bookings').select('payment_method').eq('id', bookingId).maybeSingle();
+  if (error) throw error;
+  if (!booking || booking.payment_method !== 'card') return true;
+  const { count, error: payErr } = await db
+    .from('payments')
+    .select('id', { count: 'exact', head: true })
+    .eq('booking_id', bookingId)
+    .eq('status', 'succeeded');
+  if (payErr) throw payErr;
+  return (count ?? 0) > 0;
+}
+
 export async function sendNextOffer(db: SupabaseClient, bookingId: string) {
+  if (!(await isBookingDispatchable(db, bookingId))) return null;
   const locked = await acquireLock(bookingLockKey(bookingId));
   if (!locked) return null;
   try {

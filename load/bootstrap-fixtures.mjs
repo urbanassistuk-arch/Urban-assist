@@ -206,7 +206,7 @@ async function deleteSyntheticUsers(adminDb) {
   const users = await listAllAuthUsers(adminDb);
   const loadIds = new Set(Object.values(LOAD_IDS.users));
   const targets = users.filter((u) => {
-    const isLoadEmail = typeof u.email === 'string' && u.email.startsWith('load.');
+    const isLoadEmail = typeof u.email === 'string' && /^load\.[a-z0-9.]+@example\.com$/.test(u.email);
     return loadIds.has(u.id) || isLoadEmail;
   });
   for (let i = 0; i < targets.length; i += 20) {
@@ -337,7 +337,7 @@ export async function cleanupFixtures(env = process.env) {
   const userIds = Object.values(LOAD_IDS.users);
   const allUsers = await listAllAuthUsers(adminDb);
   const dynamicStaffIds = allUsers
-    .filter((u) => typeof u.email === 'string' && u.email.startsWith('load.staff.'))
+    .filter((u) => typeof u.email === 'string' && /^load\.staff\.[a-z0-9.]+@example\.com$/.test(u.email))
     .map((u) => u.id);
   const targetUserIds = Array.from(new Set([...userIds, ...dynamicStaffIds]));
 
@@ -354,7 +354,7 @@ export async function cleanupFixtures(env = process.env) {
     .from('bookings')
     .select('id')
     .or(
-      `customer_id.in.(${targetUserIds.join(',')}),provider_id.in.(${targetUserIds.join(',')}),short_code.like.LD-%`,
+      `customer_id.in.(${targetUserIds.join(',')}),provider_id.in.(${targetUserIds.join(',')})`,
     );
   const bookingIds = Array.from(
     new Set([...(loadBookings ?? []).map((b) => b.id), ...Object.values(LOAD_IDS.bookings)]),

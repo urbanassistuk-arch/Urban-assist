@@ -127,7 +127,7 @@ async function seedAdmin() {
   console.log('\n======================================================');
   console.log('SUCCESS! Admin account ready for login at localhost:3002');
   console.log(`Email:    ${email}`);
-  console.log(`Password: ${password}`);
+  console.log('Password: (the ADMIN_PASSWORD you supplied — not echoed)');
   console.log('======================================================\n');
 }
 

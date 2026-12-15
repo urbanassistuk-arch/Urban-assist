@@ -86,6 +86,10 @@ export async function resetAdminMfa(
   actor: Actor,
   input: { targetId: string; request?: Request | null },
 ): Promise<Result<{ removed: number }>> {
+  // Aikido 1.12: staff tooling only touches staff, same check as generateAdminResetLink.
+  const { data: profile } = await db.from('profiles').select('role').eq('id', input.targetId).maybeSingle();
+  if (profile?.role !== 'admin') return { ok: false, error: 'admin_not_found', status: 404 };
+
   const { data, error } = await db.auth.admin.mfa.listFactors({ userId: input.targetId });
   if (error) return { ok: false, error: error.message, status: 502 };
   const factors = (data?.factors ?? []) as { id: string }[];

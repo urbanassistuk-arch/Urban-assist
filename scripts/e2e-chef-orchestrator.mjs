@@ -207,7 +207,11 @@ async function main() {
   // Reset Admin MFA in pre-flight so enrollment surfaces fresh Manual key
   const { data: adminUserList } = await sbService.auth.admin.listUsers();
   const adminAuthUser = adminUserList?.users?.find(u => u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-  if (adminAuthUser) {
+  // This targets the shared prod project: wiping a real admin's MFA with no rollback must be
+  // an explicit, per-run decision, never a default side effect of running the e2e.
+  if (adminAuthUser && process.env.E2E_ALLOW_ADMIN_MFA_RESET !== '1') {
+    gate('Pre-flight', 'Admin MFA reset skipped', true, 'Supabase MFA', 'set E2E_ALLOW_ADMIN_MFA_RESET=1 to reset');
+  } else if (adminAuthUser) {
     const { data: factorData } = await sbService.auth.admin.mfa.listFactors({ userId: adminAuthUser.id });
     for (const factor of factorData?.factors ?? []) {
       await sbService.auth.admin.mfa.deleteFactor({ id: factor.id, userId: adminAuthUser.id });

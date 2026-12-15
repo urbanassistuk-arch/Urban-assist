@@ -98,13 +98,14 @@ function buildRemoteLimiter(
   max: number,
   window: Duration,
   fallback: RateLimiter,
+  failClosed = false,
 ): RateLimiter {
   let byPolicy = remoteLimiterCache.get(r);
   if (!byPolicy) {
     byPolicy = new Map();
     remoteLimiterCache.set(r, byPolicy);
   }
-  const cacheKey = `${prefix}:${max}:${window}`;
+  const cacheKey = `${prefix}:${max}:${window}:${failClosed}`;
   const cached = byPolicy.get(cacheKey);
   if (cached) return cached;
 
@@ -132,6 +133,12 @@ function buildRemoteLimiter(
         return { success: res.success, reset: res.reset, remaining: res.remaining };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
+        if (failClosed) {
+          // Aikido 16: a per-instance memory budget multiplies the attempt limit by the
+          // instance count, which is no limit for a 6-digit code. Refuse instead.
+          console.warn('[rate-limit] redis unavailable, failing closed:', prefix, message);
+          return { success: false, reset: Date.now() + 60_000, remaining: 0 };
+        }
         console.warn('[rate-limit] redis unavailable, using local fallback:', prefix, message);
         return fallback.limit(key);
       } finally {
@@ -144,11 +151,11 @@ function buildRemoteLimiter(
   return wrapped;
 }
 
-function limiter(prefix: string, max: number, window: Duration): RateLimiter {
+function limiter(prefix: string, max: number, window: Duration, failClosed = false): RateLimiter {
   const r = redis();
   const fallback = memoryLimiter(prefix, max, window);
   if (r instanceof Redis) {
-    return buildRemoteLimiter(r, prefix, max, window, fallback);
+    return buildRemoteLimiter(r, prefix, max, window, fallback, failClosed);
   }
   // VERCEL_ENV is the hosted signal (CI e2e runs `next start` without Upstash
   // against local Supabase and keeps memory fallback). Throwing fails closed on Vercel.
@@ -227,23 +234,28 @@ export function otpPhoneDailyRateLimit() {
 }
 
 export function adminLoginRateLimit() {
-  return limiter('rl:admin:login', 10, '15 m');
+  return limiter('rl:admin:login', 10, '15 m', true);
 }
 
 export function adminLoginIpRateLimit() {
-  return limiter('rl:admin:login:ip', 20, '15 m');
+  return limiter('rl:admin:login:ip', 20, '15 m', true);
 }
 
 export function adminMfaRateLimit() {
-  return limiter('rl:admin:mfa', 5, '15 m');
+  return limiter('rl:admin:mfa', 5, '15 m', true);
 }
 
 export function adminPasswordRateLimit() {
-  return limiter('rl:admin:password', 5, '15 m');
+  return limiter('rl:admin:password', 5, '15 m', true);
 }
 
 export function adminExportRateLimit() {
   return limiter('rl:admin:export', 10, '15 m');
+}
+
+// Aikido 18: each chef "discuss" re-runs paid LLM triage, so keep it far below writeRateLimit.
+export function chefDiscussRateLimit() {
+  return limiter('rl:chef-discuss', 5, '1 h');
 }
 
 export function writeRateLimit(name: string) {

@@ -4,7 +4,7 @@
 // requireAdminRole gates the page since service role bypasses RLS.
 import Link from 'next/link';
 import { createServiceRole } from '@urban-assist/db/server';
-import { requireAdminRole } from '@/lib/admin-auth';
+import { requireAdminPermission } from '@/lib/admin-auth';
 import { ChefHat, ChevronRight, PhoneCall } from 'lucide-react';
 import { pence } from '@urban-assist/lib';
 import {
@@ -24,7 +24,7 @@ export const dynamic = 'force-dynamic';
 export default async function ChefRequestsPage(props: {
   searchParams: Promise<{ status?: string }>;
 }) {
-  await requireAdminRole();
+  await requireAdminPermission('can_manage_bookings');
   const { status } = await props.searchParams;
   const filter = STATUSES.includes(status ?? '') ? status : undefined;
 

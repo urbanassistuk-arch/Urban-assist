@@ -15,7 +15,9 @@ export const MessageSchema = z.object({
     .string()
     .trim()
     .max(MESSAGE_LIMITS.link)
-    .regex(/^\/(?!\/)/, 'Must be an in-app path like /bookings')
+    // Aikido 25: browsers treat '\' as '/' and strip tabs/newlines, so '/\evil.com' went off-site.
+    // eslint-disable-next-line no-control-regex -- rejecting control chars is the point
+    .regex(/^\/(?![/\\])[^\\\s\x00-\x1f]*$/, 'Must be an in-app path like /bookings')
     .optional()
     .or(z.literal('').transform(() => undefined)),
 });

@@ -59,6 +59,20 @@ describe('admin ticket actions authorization & safety', () => {
     await expect(res.json()).resolves.toEqual({ error: 'forbidden' });
   });
 
+  it('refuses wallet credit to admins without the payments permission', async () => {
+    const { permissionsFromRoles } = await import('../../../../../lib/admin-policy');
+    vi.mocked(permissionsFromRoles).mockReturnValueOnce({ can_manage_payments: false } as any);
+    const insert = vi.fn();
+    const single = vi.fn().mockResolvedValue({ data: { id: 't1', raised_by: 'c1', bookings: null }, error: null });
+    const db = { from: (t: string) => (t === 'wallet_ledger' ? { insert } : { select: () => ({ eq: () => ({ single }) }) }) };
+    requireAdminPermission.mockResolvedValueOnce({ db, user: { id: 'admin-support' }, roles: ['support_admin'] });
+
+    const res = await post({ action: 'credit', amount_pence: 100, reason: 'goodwill' });
+
+    expect(res.status).toBe(403);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it('returns 400 invalid_json on malformed JSON', async () => {
     requireAdminPermission.mockResolvedValueOnce({ db: {}, user: { id: 'admin-1' }, roles: ['ops_admin'] });
 

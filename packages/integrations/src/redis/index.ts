@@ -25,6 +25,7 @@ export {
   adminPasswordRateLimit,
   adminExportRateLimit,
   writeRateLimit,
+  chefDiscussRateLimit,
   accountExportRateLimit,
   lookupRateLimit,
   providerLocationRateLimit,

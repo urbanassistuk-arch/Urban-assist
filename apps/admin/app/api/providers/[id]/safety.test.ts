@@ -51,8 +51,10 @@ describe('PATCH /api/providers/[id] error scrubbing & ban handling', () => {
       can_manage_providers: true,
       can_manage_users: true,
     });
+    // message looks up the target's role first (Aikido 1.11).
+    const from = () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role: 'provider' } }) }) }) });
     requireAdminRole.mockResolvedValue({
-      db: { rpc },
+      db: { rpc, from },
       user: { id: 'admin-1' },
       roles: ['super_admin'],
     });

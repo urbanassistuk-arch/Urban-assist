@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 // Client-safe entry: client components import the pure helpers below (commission
 // maths, JOB_FILTERS), and the root barrel re-exports server.ts, which is
 // 'server-only' — the provider build fails on the transitive import.
-import { OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
+import { getOwnProfile } from '@urban-assist/db/browser';
 import { OFFER_TTL_SECONDS } from '@urban-assist/utils/constants';
 
 /**
@@ -55,7 +55,7 @@ export async function loadServiceCatalog(db: SupabaseClient, providerId: string)
 export async function loadProviderDocuments(db: SupabaseClient, providerId: string) {
   const [{ data: profile, error: profileErr }, { data: docs, error: docsErr }] =
     await Promise.all([
-      db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', providerId).single(),
+      getOwnProfile(db, providerId),
       db.from('provider_documents').select('*').eq('provider_id', providerId),
     ]);
   if (profileErr) throw profileErr;
@@ -358,7 +358,7 @@ export type EarningsTransaction = {
  */
 export async function loadEarnings(db: SupabaseClient, providerId: string) {
   const [{ data: profile }, { data: bookings }, { data: payouts }] = await Promise.all([
-    db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', providerId).single(),
+    getOwnProfile(db, providerId),
     db
       .from('bookings')
       .select(
@@ -404,7 +404,7 @@ export async function loadEarnings(db: SupabaseClient, providerId: string) {
  */
 export async function loadAccount(db: SupabaseClient, providerId: string) {
   const [{ data: profile }, { data: reviews }, { data: tickets }] = await Promise.all([
-    db.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', providerId).single(),
+    getOwnProfile(db, providerId),
     db
       .from('reviews')
       .select('id, rating, comment, created_at, author:profiles!reviews_author_id_fkey(full_name)')

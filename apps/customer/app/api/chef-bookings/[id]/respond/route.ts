@@ -12,6 +12,7 @@ import { getSupabaseServer } from '@urban-assist/db/server';
 import { isUuid, readJson } from '@urban-assist/utils';
 import { runChefTriage } from '@urban-assist/domain/chef';
 import { getRouteRole } from '@urban-assist/db/route-auth';
+import { chefDiscussRateLimit } from '@urban-assist/integrations/redis';
 
 const Schema = z.object({
   action: z.enum(['accept', 'discuss', 'cancel']),
@@ -84,6 +85,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   if (row.status !== 'quoted') {
     return NextResponse.json({ error: 'not_quoted' }, { status: 409 });
   }
+  const { success: rlOk } = await chefDiscussRateLimit().limit(`${user.id}:${id}`);
+  if (!rlOk) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
   const appended = `${row.notes ? `${row.notes}\n` : ''}[Customer, ${stamp}] Wants to discuss: ${message?.trim() || 'please call again'}`;
   const { data, error } = await db

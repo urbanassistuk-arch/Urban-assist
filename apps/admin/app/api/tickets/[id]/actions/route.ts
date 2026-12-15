@@ -123,6 +123,10 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     }
 
     if (body.action === 'credit') {
+      // Aikido 1.3: wallet credit is money, so it needs the same gate as refunds above.
+      if (!permissionsFromRoles(roles).can_manage_payments) {
+        return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+      }
       await (admin as any).from('wallet_ledger').insert({
         profile_id: ticket.raised_by,
         booking_id: booking?.id ?? null,

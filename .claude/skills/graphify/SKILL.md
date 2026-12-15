@@ -109,9 +109,9 @@ $GRAPHIFY_PYTHON = Find-GraphifyPython
 # Not found — install then re-detect
 if (-not $GRAPHIFY_PYTHON) {
     if (Get-Command uv -ErrorAction SilentlyContinue) {
-        uv tool install --upgrade graphifyy -q 2>&1 | Select-Object -Last 3
+        uv tool install "graphifyy==0.9.96" -q 2>&1 | Select-Object -Last 3
     } else {
-        pip install graphifyy -q 2>&1 | Select-Object -Last 3
+        pip install "graphifyy==0.9.96" -q 2>&1 | Select-Object -Last 3
     }
     $GRAPHIFY_PYTHON = Find-GraphifyPython
 }

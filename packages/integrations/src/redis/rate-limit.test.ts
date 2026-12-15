@@ -141,12 +141,18 @@ describe('shared Upstash limiter caching, ephemeralCache, timeout, and fallback'
     vi.stubGlobal('fetch', vi.fn(async () => new Response('quota exceeded', { status: 429 })));
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => { });
 
-    const rl = adminMfaRateLimit();
-    for (let i = 0; i < 5; i++) {
-      expect((await rl.limit('admin-err')).success).toBe(true);
+    const rl = writeRateLimit('reject-fallback');
+    for (let i = 0; i < 30; i++) {
+      expect((await rl.limit('w-err')).success).toBe(true);
     }
-    expect((await rl.limit('admin-err')).success).toBe(false);
+    expect((await rl.limit('w-err')).success).toBe(false);
     expect(warnSpy).toHaveBeenCalled();
+  });
+
+  it('fails closed for admin MFA when Redis rejects (Aikido 16)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('quota exceeded', { status: 429 })));
+    vi.spyOn(console, 'warn').mockImplementation(() => { });
+    expect((await adminMfaRateLimit().limit('admin-err')).success).toBe(false);
   });
 
   it('falls back to memory limiter when Redis exceeds the 400ms timeout', async () => {

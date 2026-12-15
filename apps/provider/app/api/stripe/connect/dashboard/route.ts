@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   if (!rlRes.success) return rateLimited(rlRes);
 
   try {
-    const result = await createDashboardLoginLink(db, user.id);
+    const result = await createDashboardLoginLink(createServiceRole(), user.id);
     return NextResponse.json(result);
   } catch (loginErr: unknown) {
     // Stripe only issues a dashboard login link once onboarding is complete, and

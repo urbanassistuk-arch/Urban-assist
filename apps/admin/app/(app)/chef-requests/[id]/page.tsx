@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
-import { requireAdminRole } from '@/lib/admin-auth';
+import { requireAdminPermission } from '@/lib/admin-auth';
 import { customerAppUrl } from '@/lib/customer-app-url';
 import { ChevronLeft, PhoneCall } from 'lucide-react';
 import { PageHeader, TableTile, StatusChip, statusToneFrom } from '@/components/bento';
@@ -31,6 +31,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   bad_transition: 'That action is not allowed from the current status — reload to see the latest.',
   invalid: 'Some fields were invalid — check them and try again.',
   save_failed: 'Could not save — try again.',
+  use_requote: 'The quote has already gone out — change the price with Re-quote so the customer is told.',
 };
 
 const GOLD_LABEL = `mb-1 block text-xs font-bold uppercase tracking-wide ${GOLD_TEXT}`;
@@ -40,7 +41,7 @@ export default async function ChefRequestDetailPage(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; saved?: string; action?: string }>;
 }) {
-  await requireAdminRole();
+  await requireAdminPermission('can_manage_bookings');
   const [{ id }, { error: errorKey, saved, action }] = await Promise.all([props.params, props.searchParams]);
 
   const db = createServiceRole();

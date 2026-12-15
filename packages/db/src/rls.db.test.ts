@@ -99,11 +99,12 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
   it.each(['rating_avg', 'acceptance_rate', 'is_blocked', 'stripe_account_id'])(
     'provider CANNOT update %s',
     async (column) => {
-      const { data: before, error: readErr } = await authed
-        .from('profiles')
-        .select(column)
-        .eq('id', PROVIDER_APPROVED)
-        .single();
+      // is_blocked / stripe_account_id left the session grant (Aikido 20, 20261215130000):
+      // the owner reads them via my_profile_private(), so take 'before' from there.
+      const isPrivate = column === 'is_blocked' || column === 'stripe_account_id';
+      const { data: before, error: readErr } = isPrivate
+        ? await authed.rpc('my_profile_private').single()
+        : await authed.from('profiles').select(column).eq('id', PROVIDER_APPROVED).single();
 
       // The column exists and the provider can read it. Everything below is about the WRITE.
       expect(readErr).toBeNull();
@@ -116,7 +117,7 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
         .from('profiles')
         .update({ [column]: attempted } as Record<string, unknown>)
         .eq('id', PROVIDER_APPROVED)
-        .select(column);
+        .select(isPrivate ? 'id' : column);
 
       // 42501 = permission denied, i.e. the column-level grant. Pinned deliberately rather
       // than "some error": if protection ever moves to a trigger or a policy the code changes
@@ -126,6 +127,16 @@ describe.skipIf(!reachable)('RLS / grants (local Supabase)', () => {
       expect(written).toBeNull();
     },
   );
+
+  it('signed-in users CANNOT read private provider fields; the owner reads them via RPC (Aikido 20)', async () => {
+    for (const column of ['stripe_account_id', 'is_blocked', 'kyc_decided_at', 'notification_prefs', 'bg_consent', 'last_seen_at']) {
+      const { error } = await authed.from('profiles').select(column).limit(1);
+      expect(error?.code, column).toBe('42501');
+    }
+    const { data: own, error: rpcErr } = await authed.rpc('my_profile_private').single();
+    expect(rpcErr).toBeNull();
+    expect((own as any).id).toBe(PROVIDER_APPROVED);
+  });
 
   it('provider CANNOT update role / kyc_status (guard_profile_protected_columns)', async () => {
     const { error } = await authed

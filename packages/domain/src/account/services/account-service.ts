@@ -81,13 +81,17 @@ export async function deleteUserAccount(
 
   for (const bucket of ['avatars', 'provider_documents'] as const) {
     try {
-      const { data: objects } = await admin.storage.from(bucket).list(userId, { limit: 100 });
-      const paths = (objects ?? [])
-        .map((obj: { name?: string }) => obj.name)
-        .filter((name: string | undefined): name is string => Boolean(name))
-        .map((name) => `${userId}/${name}`);
-      if (paths.length > 0) {
+      // Aikido 24.1: list() pages at 100. Removing shifts the listing, so re-read the first
+      // page until it comes back empty (bounded, in case a remove silently fails).
+      for (let round = 0; round < 50; round++) {
+        const { data: objects } = await admin.storage.from(bucket).list(userId, { limit: 100 });
+        const paths = (objects ?? [])
+          .map((obj: { name?: string }) => obj.name)
+          .filter((name: string | undefined): name is string => Boolean(name))
+          .map((name) => `${userId}/${name}`);
+        if (paths.length === 0) break;
         await admin.storage.from(bucket).remove(paths);
+        if (paths.length < 100) break;
       }
     } catch {
       // Best-effort storage cleanup; auth deletion must proceed once DB PII is scrubbed.

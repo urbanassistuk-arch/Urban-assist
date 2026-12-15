@@ -6,6 +6,7 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createServiceRole } from '@urban-assist/db/server';
 import { pruneFirestoreRealtime } from '@urban-assist/integrations/firebase/prune-admin';
+import { expireUnpaidCardBookings } from '@urban-assist/domain/bookings';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,13 @@ async function handlePurge(req: NextRequest) {
     return { error: 'firestore_prune_failed' };
   });
 
+  // Third job on the same run (Aikido 9.7): abandoned card checkouts never get offered
+  // now, so cancel and settle them here. Isolated like the Firestore prune.
+  const unpaidCard = await expireUnpaidCardBookings(createServiceRole()).catch((e: unknown) => {
+    console.error('[cron] expire unpaid card bookings failed', e instanceof Error ? e.message : e);
+    return { error: 'expire_unpaid_failed' };
+  });
+
   try {
     const db = createServiceRole();
     const cutoff = new Date(Date.now() - RETENTION_DAYS * 86_400_000).toISOString();
@@ -72,7 +80,7 @@ async function handlePurge(req: NextRequest) {
 
     if (readErr) throw readErr;
     if (!due || due.length === 0) {
-      return NextResponse.json({ ok: true, purged: 0, firestore });
+      return NextResponse.json({ ok: true, purged: 0, firestore, unpaidCard });
     }
 
     const paths = due.map((d) => d.storage_path as string);
@@ -90,9 +98,9 @@ async function handlePurge(req: NextRequest) {
       );
     if (updateErr) throw updateErr;
 
-    return NextResponse.json({ ok: true, purged: paths.length, firestore });
+    return NextResponse.json({ ok: true, purged: paths.length, firestore, unpaidCard });
   } catch (e: unknown) {
     console.error('[cron/purge-dbs-scans] failed:', e);
-    return NextResponse.json({ error: safeRouteError(e, 'purge_failed'), firestore }, { status: 500 });
+    return NextResponse.json({ error: safeRouteError(e, 'purge_failed'), firestore, unpaidCard }, { status: 500 });
   }
 }

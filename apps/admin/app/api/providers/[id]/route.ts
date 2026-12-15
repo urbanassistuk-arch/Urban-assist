@@ -152,6 +152,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     }
 
     if (body.action === 'message') {
+      // Aikido 1.11: this route may only message providers, not customers or staff.
+      const { data: target } = await db.from('profiles').select('role').eq('id', params.id).maybeSingle();
+      if (target?.role !== 'provider') return NextResponse.json({ error: 'not_found' }, { status: 404 });
       const message = { title: body.title, body: body.body, link: body.link };
       const result = await sendAdminNotification(db, params.id, message);
       if (!result.ok) {

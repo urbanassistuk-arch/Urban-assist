@@ -128,6 +128,20 @@ function hav(a: number, b: number, c: number, d: number) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
 }
 
+/** Aikido 9.7: unpaid card bookings never reach providers. Mirrors isBookingDispatchable in @urban-assist/domain. */
+async function isDispatchable(deps: CascadeDeps, bookingId: string): Promise<boolean> {
+  const { data: booking, error } = await deps.db.from('bookings').select('payment_method').eq('id', bookingId).maybeSingle();
+  if (error) throw error;
+  if (!booking || (booking as any).payment_method !== 'card') return true;
+  const { count, error: payErr } = await deps.db
+    .from('payments')
+    .select('id', { count: 'exact', head: true })
+    .eq('booking_id', bookingId)
+    .eq('status', 'succeeded');
+  if (payErr) throw payErr;
+  return (count ?? 0) > 0;
+}
+
 export async function sendNext(
   deps: CascadeDeps,
   bookingId: string,
@@ -146,6 +160,7 @@ export async function sendNext(
       .maybeSingle();
     if (bookingErr) throw bookingErr;
     if (!booking) return 'skipped';
+    if (!(await isDispatchable(deps, bookingId))) return 'skipped';
 
     // Guard against concurrent kickoff/sweeper/createBooking creating a duplicate pending offer.
     const { count: livePendingCount, error: pendingErr } = await deps.db

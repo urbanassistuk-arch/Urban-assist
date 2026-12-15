@@ -4,6 +4,20 @@ vi.mock('./admin-audit', () => ({ logAdminAction: vi.fn(async () => 1) }));
 vi.mock('./admin-ban', () => ({ setAuthBan: vi.fn(async () => ({ ok: true })) }));
 
 const { deactivateAdmin, randomPassword, resetPasswordRedirect } = await import('./admin-staff');
+const { resetAdminMfa } = await import('./admin-staff');
+
+describe('resetAdminMfa', () => {
+  it('refuses non-staff targets without touching their factors (Aikido 1.12)', async () => {
+    const listFactors = vi.fn();
+    const db = {
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role: 'customer' } }) }) }) }),
+      auth: { admin: { mfa: { listFactors, deleteFactor: vi.fn() } } },
+    };
+    const res = await resetAdminMfa(db as any, { id: 'a1' } as any, { targetId: 'c1' });
+    expect(res).toEqual({ ok: false, error: 'admin_not_found', status: 404 });
+    expect(listFactors).not.toHaveBeenCalled();
+  });
+});
 
 describe('resetPasswordRedirect', () => {
   it('prefers the configured admin URL and falls back to the request origin', () => {

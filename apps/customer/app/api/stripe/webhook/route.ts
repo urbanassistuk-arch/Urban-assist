@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { reconcilePayoutReversal, stripe } from '@urban-assist/integrations/stripe';
 import { track } from '@urban-assist/domain/analytics';
 import { settleCancelledBookingMoney } from '@urban-assist/domain/bookings';
+import { sendNextOffer } from '@urban-assist/domain/matching';
 import { createServiceRole } from '@urban-assist/db/server';
 import { chargeMethodLabel } from '../../../../lib/stripe-charge-method';
 
@@ -188,6 +189,17 @@ async function handleEvent(db: ReturnType<typeof createServiceRole>, event: any)
     if (!count) {
       console.warn('[stripe-webhook] no non-terminal payment for intent', pi.id);
       return;
+    }
+
+    // Aikido 9.7: card bookings wait here, unoffered, until they are paid. This is the
+    // first succeeded transition (count > 0), so it dispatches once. A failure is logged,
+    // not thrown: the match-cascade sweeper picks up a paid pending_match booking anyway.
+    if ((paid as any)?.bookings?.status === 'pending_match') {
+      try {
+        await sendNextOffer(db, (paid as any).booking_id);
+      } catch (err) {
+        console.error('[stripe-webhook] sendNextOffer failed', (paid as any).booking_id, err instanceof Error ? err.message : err);
+      }
     }
 
     await track(db, pi.metadata?.customer_profile_id ?? null, {

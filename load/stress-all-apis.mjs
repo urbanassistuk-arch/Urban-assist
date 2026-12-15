@@ -854,7 +854,7 @@ async function main() {
   const allLocal = ['customer', 'provider', 'admin'].every((a) =>
     LOCAL_HOSTS.has(targets[a].host),
   );
-  if (!allLocal && !args.dryRun && !args.readsOnly && process.env.LOAD_ENABLE_MUTATIONS !== '1') {
+  if (!allLocal && !args.readsOnly && process.env.LOAD_ENABLE_MUTATIONS !== '1') {
     throw new Error(
       '[load] Refusing mutating stress run against non-local staging host without LOAD_ENABLE_MUTATIONS=1.',
     );

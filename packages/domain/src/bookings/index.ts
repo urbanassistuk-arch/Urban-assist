@@ -5,6 +5,7 @@ export {
   retryMatching,
   cancelBooking,
   settleCancelledBookingMoney,
+  expireUnpaidCardBookings,
   rescheduleBooking,
   updateJobStatus,
   applyProviderJobEvent,

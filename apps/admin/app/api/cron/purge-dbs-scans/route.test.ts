@@ -6,6 +6,8 @@ const selectChain = vi.fn();
 const pruneFirestoreRealtime = vi.fn();
 
 vi.mock('@urban-assist/integrations/firebase/prune-admin', () => ({ pruneFirestoreRealtime }));
+const expireUnpaidCardBookings = vi.fn(async () => ({ expired: 0, errors: 0 }));
+vi.mock('@urban-assist/domain/bookings', () => ({ expireUnpaidCardBookings }));
 
 function serviceRole() {
   return {
@@ -64,7 +66,7 @@ describe('/api/cron/purge-dbs-scans', () => {
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ ok: true, purged: 1, firestore: { error: 'firestore_prune_failed' } });
+    expect(body).toEqual({ ok: true, purged: 1, firestore: { error: 'firestore_prune_failed' }, unpaidCard: { expired: 0, errors: 0 } });
     expect(remove).toHaveBeenCalledWith(['p/dbs-1.pdf']);
     expect(pruneFirestoreRealtime).toHaveBeenCalledWith(30);
   });
@@ -101,7 +103,7 @@ describe('/api/cron/purge-dbs-scans', () => {
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ ok: true, purged: 1, firestore: { statusEvents: 3, chatMessages: 2 } });
+    expect(body).toEqual({ ok: true, purged: 1, firestore: { statusEvents: 3, chatMessages: 2 }, unpaidCard: { expired: 0, errors: 0 } });
     expect(remove).toHaveBeenCalledWith(['p/dbs-1.pdf']);
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({ storage_path: null, purged_at: expect.any(String) }),
@@ -124,7 +126,7 @@ describe('/api/cron/purge-dbs-scans', () => {
     const res = await GET(req({ authorization: 'Bearer s3cret' }));
     const body = await res.json();
 
-    expect(body).toEqual({ ok: true, purged: 0, firestore: { statusEvents: 3, chatMessages: 2 } });
+    expect(body).toEqual({ ok: true, purged: 0, firestore: { statusEvents: 3, chatMessages: 2 }, unpaidCard: { expired: 0, errors: 0 } });
     expect(remove).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Card, Button, Badge, Field, Input, Spinner, toast, useConfirm, PageSkeleton } from '@urban-assist/ui';
-import { getSupabaseBrowser as supabase, OWN_PROFILE_COLUMNS } from '@urban-assist/db/browser';
+import { getSupabaseBrowser as supabase, getOwnProfile } from '@urban-assist/db/browser';
+import { signOutFirebase } from '@urban-assist/integrations/firebase/client-app';
 import { customerAppUrl, downscaleImage, extensionForMime, formatUkPhone, normaliseMobile, pence, ukDate } from '@urban-assist/utils';
 import {
   User,
@@ -174,11 +175,7 @@ export function AccountClient({
         // select('*') fails outright on a column-granted table. The server
         // render supplies email via initialProfile; authUser.email covers the
         // cold-start fallback below.
-        const { data: p } = await sb
-          .from('profiles')
-          .select(OWN_PROFILE_COLUMNS)
-          .eq('id', authUser.id)
-          .single();
+        const { data: p } = await getOwnProfile(sb, authUser.id);
         if (p) {
           // Merge, don't replace: phone and email are outside the session grant
           // (audit #9 / #98), so this refetch carries neither and must not wipe the
@@ -348,7 +345,7 @@ export function AccountClient({
       const res = await fetch('/api/account/delete', { method: 'POST' });
       if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? 'Could not delete account');
       await teardownNativeSession();
-      await supabase().auth.signOut();
+      await signOutFirebase(); await supabase().auth.signOut();
       window.location.href = '/login';
     } catch (err: any) {
       setGdprProgress(err.message ?? 'Could not delete account. Check your connection and try again.');
@@ -358,7 +355,7 @@ export function AccountClient({
 
   async function handleLogout() {
     await teardownNativeSession();
-    await supabase().auth.signOut();
+    await signOutFirebase(); await supabase().auth.signOut();
     window.location.href = '/login';
   }
 

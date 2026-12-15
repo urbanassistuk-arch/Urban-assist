@@ -389,12 +389,16 @@ async function buildReleaseApk(toolchain) {
       // Step 3: apksigner sign if keystore exists
       if (fs.existsSync(keystorePath) && keystorePass) {
         console.log(`[Apksigner] Cryptographically signing APK with v1, v2, v3 schemes: ${path.basename(finalReleaseApkPath)}`);
+        // Hand passwords over via env:, never pass:, so they don't show up in process argv
+        // (ps / Task Manager / /proc/<pid>/cmdline). The child inherits process.env.
+        process.env.UA_APKSIGNER_KS_PASS = keystorePass;
+        process.env.UA_APKSIGNER_KEY_PASS = keyPass;
         const signArgs = [
           'sign',
           '--ks', keystorePath,
           '--ks-key-alias', keyAlias,
-          '--ks-pass', `pass:${keystorePass}`,
-          '--key-pass', `pass:${keyPass}`,
+          '--ks-pass', 'env:UA_APKSIGNER_KS_PASS',
+          '--key-pass', 'env:UA_APKSIGNER_KEY_PASS',
           '--min-sdk-version', '21',
           '--v1-signing-enabled', 'true',
           '--v2-signing-enabled', 'true',
